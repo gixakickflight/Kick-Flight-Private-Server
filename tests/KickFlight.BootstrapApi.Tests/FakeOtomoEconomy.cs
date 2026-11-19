@@ -352,6 +352,12 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
                 for (var i = 0; i < count; i++)
                 {
                     var item = pool.Item;
+                    if (item.StartsWith("disc:", StringComparison.Ordinal))
+                    {
+                        // economy.gacha's disc pools are copy_currency: a disc already owned is a copy and 50 disc_force.
+                        DrawDisc(player, item, pool.Rarity, DiscPoolDuplicateForce, draws, moved);
+                        continue;
+                    }
                     player.Items[item] = player.Items.GetValueOrDefault(item) + 1;
                     draws.Add(new
                     {
@@ -797,6 +803,30 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
         }
     }
 
+    // What a duplicate disc pays besides its copy, as kf-otomo's economy.gacha declares it (copy_currency).
+    public const long DiscPoolDuplicateForce = 50;
+    public const long CapsulePoolDuplicateForce = 25;
+
+    // One draw of a disc under copy_currency, as services/economy rolls it: a disc the player lacks is granted (a
+    // possession, qty 1); one they own is a duplicate that grants one disc_copy:<id> and pays disc_force. The moves are
+    // the roll's items: the item and the total held afterwards.
+    private static void DrawDisc(PlayerEconomy player, string disc, string rarity, long force, List<object> draws,
+        List<object> moved)
+    {
+        if (player.Items.GetValueOrDefault(disc) <= 0)
+        {
+            player.Items[disc] = 1;
+            draws.Add(new { item = disc, rarity, duplicate = false, paid_currency = (string?)null, paid_amount = 0L, from_pity = false });
+            moved.Add(new { item = disc, qty = 1L, total = 1L });
+            return;
+        }
+        var copy = "disc_copy:" + disc["disc:".Length..];
+        player.Items[copy] = player.Items.GetValueOrDefault(copy) + 1;
+        player.Balances["disc_force"] = player.Balances.GetValueOrDefault("disc_force") + force;
+        draws.Add(new { item = disc, rarity, duplicate = true, paid_currency = (string?)"disc_force", paid_amount = force, from_pity = false, copy_item = copy });
+        moved.Add(new { item = copy, qty = 1L, total = player.Items[copy] });
+    }
+
     // capsule.<type>: one capsule_<type> token per draw, idempotent by key; the one item every draw lands on is a disc.
     private IResult RollCapsulePool(HttpContext context, string account, string poolId, long count, string idempotencyKey)
     {
@@ -814,10 +844,7 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
             var moved = new List<object>();
             for (var i = 0; i < count; i++)
             {
-                var item = "disc:3010014";
-                player.Items[item] = player.Items.GetValueOrDefault(item) + 1;
-                draws.Add(new { item, rarity = "r", duplicate = false, paid_currency = (string?)null, paid_amount = 0L, from_pity = false });
-                moved.Add(new { item, qty = 1L, total = player.Items[item] });
+                DrawDisc(player, "disc:3010014", "r", CapsulePoolDuplicateForce, draws, moved);
             }
             var reply = new
             {

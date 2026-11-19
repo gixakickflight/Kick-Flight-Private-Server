@@ -1656,7 +1656,8 @@ public sealed partial class DemoSessionApi : IDisposable
     //
     // The price is the served DiscBuildup master's, read the way the client reads it (Otomo/EconomyDiscLevels.cs):
     // going from L to L + 1 costs row L + 1's Disc Force and total(L + 1) - total(L) duplicate copies of this same
-    // disc. Both leave through POST /internal/economy/consume in a single call - copies and Disc Force together or
+    // disc, which are disc_copy:<discId> items (the stack a gacha duplicate grants) and never the disc:<discId>
+    // possession itself. Both leave through POST /internal/economy/consume in a single call - copies and Disc Force together or
     // neither - keyed by the disc and the level it reaches (level-up:<player>:<disc>:<level>). Two requests that
     // both read level L, such as the adapter's own resend or a retry racing its original, name the same fact, and
     // economy answers the second with the first's result instead of spending again.
@@ -1672,8 +1673,8 @@ public sealed partial class DemoSessionApi : IDisposable
     // lives now. They carry different keys on purpose: economy keys idempotency per player across every operation, so
     // a key shared with the consume would be answered as that consume's replay instead of moving anything.
     //
-    // Economy checks that the player holds enough; the one thing it cannot check is that the disc itself survives
-    // (it deletes an item at zero), so the base copy is checked here against a fresh read before anything is sent.
+    // Economy checks that the player holds enough copies; that the player owns the disc being raised is checked here
+    // against a fresh read before anything is sent, since the consume does not touch the disc's own possession.
     // Every refusal is the game's error dialog, and only an unreachable economy is a 503.
     private async Task<IResult?> HandleDiscBuildupAsync(HttpContext context, KfIdentityTicket ticket,
         SessionState state, byte[] key)
@@ -1711,8 +1712,14 @@ public sealed partial class DemoSessionApi : IDisposable
         if (economy.Snapshot is null) return EconomyUnavailable(context, path, economy.Error);
         var snapshot = economy.Snapshot;
         var discItem = $"disc:{discId}";
+        // The copies a level-up spends are disc_copy:<id>, a stack of its own: economy grants one for each draw that
+        // lands on a disc the player already owns. The disc itself is a possession and is never spent.
+        var copyItem = EconomyCatalog.DiscCopyItem(discId);
         var owned = snapshot.Items.FirstOrDefault(item => item.Item == discItem);
-        var held = owned?.Qty ?? 0;
+        var ownedQty = owned?.Qty ?? 0;
+        var copies = snapshot.Items.FirstOrDefault(item => item.Item == copyItem)?.Qty ?? 0;
+        // What the client counts as held: the disc and its copies.
+        var held = ownedQty + copies;
 
         // DiscBuildupResponseData. The stats are not in it: the client recomputes attack, HP and cool time from
         // the DiscGrow master at the level it is handed (DiscParameterUtil.CalcGrowParameter).
@@ -1764,12 +1771,12 @@ public sealed partial class DemoSessionApi : IDisposable
                 _discLevels.MaxLevel(rarity));
             return BuildupRefused(context, "This disc is already at its highest level.");
         }
-        if (held < step.Copies + 1)
+        if (ownedQty < 1 || copies < step.Copies)
         {
             _logger.LogInformation("{Path} for user {UserId}: disc {DiscId} level {Level} -> {Target} needs {Copies} " +
-                "duplicate(s) and the disc itself; economy holds {Held}", path, state.UserId, discId, level,
-                step.TargetLevel, step.Copies, held);
-            return BuildupRefused(context, held < 1
+                "{CopyItem} and the disc itself; economy holds {Owned} disc and {Held} copies", path, state.UserId, discId,
+                level, step.TargetLevel, step.Copies, copyItem, ownedQty, copies);
+            return BuildupRefused(context, ownedQty < 1
                 ? "You do not own this disc."
                 : "You do not have enough copies of this disc to level it up.");
         }
@@ -1790,7 +1797,7 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             spent = await _economy.ConsumeAsync(new EconomyConsumeRequest(
                     ticket.OtomoPlayerId, consumeKey, "disc level-up", ProgressKeyPart($"disc-buildup:{discId}"),
-                    step.Copies > 0 ? [new EconomyItemCost(discItem, step.Copies)] : [],
+                    step.Copies > 0 ? [new EconomyItemCost(copyItem, step.Copies)] : [],
                     [new EconomyCurrencyCost(EconomyCatalog.DiscForceCurrency, step.DiscForce)]),
                 context.RequestAborted);
         }
@@ -1845,8 +1852,10 @@ public sealed partial class DemoSessionApi : IDisposable
                 EconomyDiscLevels.AdvanceKey(ticket.OtomoPlayerId, discId, step.TargetLevel), context.RequestAborted)).ToArray()
             : Array.Empty<int>();
 
-        // The answer's own totals; a consume that answered without them is what was read before, less the price.
-        var heldAfter = spent.Items?.FirstOrDefault(move => move.Item == discItem)?.Total ?? held - step.Copies;
+        // The answer's own totals; a consume that answered without them is what was read before, less the price. The
+        // disc itself is not spent, so it is still the one it was.
+        var copiesAfter = spent.Items?.FirstOrDefault(move => move.Item == copyItem)?.Total ?? copies - step.Copies;
+        var heldAfter = ownedQty + copiesAfter;
         var discForce = spent.Balances?.FirstOrDefault(balance => balance.Currency == EconomyCatalog.DiscForceCurrency)?.Balance
                         ?? Math.Max(0, DiscForceOf(snapshot) - step.DiscForce);
         _logger.LogInformation("{Path}: user {UserId} raised disc {DiscId} from level {Level} to {Target}, spending " +

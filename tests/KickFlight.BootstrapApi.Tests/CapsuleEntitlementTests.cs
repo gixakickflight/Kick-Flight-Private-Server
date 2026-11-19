@@ -202,12 +202,14 @@ public sealed class CapsuleEntitlementTests : IDisposable
         using var result = await f.PostAsync(player, "/battle/result", Result(entry, player.PlayerId, ctx.OwnTeamType!.Value));
         Assert.Equal(0, _economy.BalanceOf(account, "capsule_golden"));
         _economy.MakeDue(account);
-        var discsBefore = _economy.ItemsOf(account, "disc:3010014");
+        // A disc the player already owns comes back as a disc_copy, so "two discs out" is the disc and its copies.
+        long DiscsHeld() => _economy.ItemsOf(account, "disc:3010014") + _economy.ItemsOf(account, "disc_copy:3010014");
+        var discsBefore = DiscsHeld();
 
         using var open = await f.PostAsync(player, "/capsule/open", JsonSerializer.Serialize(new { slotNumber = 1 }));
 
         Assert.Equal(2, open.RootElement.GetProperty("dropDiscList").GetArrayLength());
-        Assert.Equal(discsBefore + 2, _economy.ItemsOf(account, "disc:3010014"));
+        Assert.Equal(discsBefore + 2, DiscsHeld());
         Assert.True(Assert.Single(_economy.EntitlementsOf(account)).Claimed);
         // One claim (economy's payout, keyed by the entitlement id), no further grants from the adapter, one roll.
         var claims = _economy.Requests.Where(call => call.Path.EndsWith("/claim") && call.Body!.Contains(account)).ToArray();
@@ -221,7 +223,7 @@ public sealed class CapsuleEntitlementTests : IDisposable
         // The same open again (the client's retry): the claim is already paid, the roll replays.
         using var again = await f.PostAsync(player, "/capsule/open", JsonSerializer.Serialize(new { slotNumber = 1 }));
         Assert.Equal(open.RootElement.GetProperty("dropDiscList").GetRawText(), again.RootElement.GetProperty("dropDiscList").GetRawText());
-        Assert.Equal(discsBefore + 2, _economy.ItemsOf(account, "disc:3010014"));
+        Assert.Equal(discsBefore + 2, DiscsHeld());
         Assert.Equal(0, _economy.BalanceOf(account, "capsule_golden"));
     }
 

@@ -191,7 +191,7 @@ public sealed class OnboardingEndToEndTests : IDisposable
         var host = Host_(ladder: false);
         var session = await CreateSessionAsync(host);
         // Bombster (rarity 1) starts at level 2: 2 -> 3 costs 400 Disc Force and no duplicate.
-        _economy.Seed(session.Account, balances: [("disc_force", 1700)], items: [("disc:3010003", 5)]);
+        _economy.Seed(session.Account, balances: [("disc_force", 1700)], items: [("disc:3010003", 1), ("disc_copy:3010003", 4)]);
         var startup = await PostAsync(session, "/startup/index", null);
         Assert.Equal(2000, ItemAmount(startup, EconomyCatalog.DiscForceItemId));
         Assert.Equal(2, DiscRow(startup, 3010003).GetProperty("level").GetInt32());
@@ -214,6 +214,11 @@ public sealed class OnboardingEndToEndTests : IDisposable
         Assert.Equal(4, next.GetProperty("userDisc").GetProperty("level").GetInt32());
         Assert.Equal(400, next.GetProperty("userItem").GetProperty("amount").GetInt32());
         Assert.Equal(1, _economy.ItemsOf(session.Account, "disc:3010003"));
+        Assert.Equal(0, _economy.ItemsOf(session.Account, "disc_copy:3010003"));
+        // The four duplicates left as disc_copy items; the disc itself was not part of the price.
+        var spentCopies = ConsumesFor(session.Account).Last().Body!;
+        Assert.Contains("\"item\":\"disc_copy:3010003\"", spentCopies);
+        Assert.DoesNotContain("\"item\":\"disc:3010003\"", spentCopies);
         // The client's amount is cumulative: the one copy held plus the four the levels spent.
         Assert.Equal(5, next.GetProperty("userDisc").GetProperty("amount").GetInt32());
 
@@ -221,6 +226,65 @@ public sealed class OnboardingEndToEndTests : IDisposable
         Assert.Equal(400, ItemAmount(after, EconomyCatalog.DiscForceItemId));
         Assert.Equal(4, DiscRow(after, 3010003).GetProperty("level").GetInt32());
         Assert.Equal(5, DiscRow(after, 3010003).GetProperty("amount").GetInt32());
+    }
+
+    // The owner's requirement, end to end: a draw that lands on a disc the player owns pays Disc Force AND grants a
+    // copy of the disc (disc_copy:<id>, economy's copy_currency policy), and those copies are what the next level-up
+    // spends. Moonball (3010014, rarity N) starts at level 1; 1 -> 2 is two copies and 70 Disc Force.
+    [Fact]
+    public async Task Duplicate_disc_draws_grant_copies_and_disc_force_that_pay_for_a_level_up()
+    {
+        var host = Host_(ladder: false);
+        var session = await CreateSessionAsync(host);
+        _economy.Seed(session.Account, balances: [("jetcoin", 600)], items: [("disc:3010014", 1)]);
+        var startup = await PostAsync(session, "/startup/index", null);
+        var forceBefore = ItemAmount(startup, EconomyCatalog.DiscForceItemId);
+        Assert.Equal(1, DiscRow(startup, 3010014).GetProperty("level").GetInt32());
+        Assert.Equal(1, DiscRow(startup, 3010014).GetProperty("amount").GetInt32());
+
+        for (var draw = 1; draw <= 2; draw++)
+        {
+            var drawn = await PostAsync(session, "/gacha/discDraw", new { gachaId = 1 });
+            var drop = Assert.Single(drawn.GetProperty("dropDiscList").EnumerateArray().ToList());
+            Assert.Equal(3010014, drop.GetProperty("discId").GetInt32());
+            Assert.Equal((int)FakeOtomoEconomy.DiscPoolDuplicateForce, drop.GetProperty("discForceAmount").GetInt32());
+            // The receipt shows the disc with the copy counted in: the disc plus every copy held.
+            var received = Assert.Single(drawn.GetProperty("receivedUserDiscList").EnumerateArray().ToList());
+            Assert.Equal(3010014, received.GetProperty("discId").GetInt32());
+            Assert.Equal(1 + draw, received.GetProperty("amount").GetInt32());
+        }
+        Assert.Equal(1, _economy.ItemsOf(session.Account, "disc:3010014"));
+        Assert.Equal(2, _economy.ItemsOf(session.Account, "disc_copy:3010014"));
+        Assert.Equal(forceBefore + 2 * FakeOtomoEconomy.DiscPoolDuplicateForce, _economy.BalanceOf(session.Account, "disc_force"));
+
+        var listed = await PostAsync(session, "/startup/index", null);
+        Assert.Equal(3, DiscRow(listed, 3010014).GetProperty("amount").GetInt32());
+
+        var raised = await PostAsync(session, "/disc/buildup", new { discId = 3010014 }, cacheId: "dupes-tap");
+        Assert.Equal(2, raised.GetProperty("userDisc").GetProperty("level").GetInt32());
+        // Cumulative, as the client counts it: the disc held, no copies left, and the two the level spent.
+        Assert.Equal(3, raised.GetProperty("userDisc").GetProperty("amount").GetInt32());
+        Assert.Equal(forceBefore + 100 - 70, raised.GetProperty("userItem").GetProperty("amount").GetInt32());
+        Assert.Equal(1, _economy.ItemsOf(session.Account, "disc:3010014"));
+        Assert.Equal(0, _economy.ItemsOf(session.Account, "disc_copy:3010014"));
+        Assert.Contains("\"item\":\"disc_copy:3010014\"", ConsumesFor(session.Account).Single().Body);
+    }
+
+    // A disc held with no copies cannot pay a step that needs copies, however the disc row itself reads: the price is
+    // disc_copy items, never the disc.
+    [Fact]
+    public async Task Disc_buildup_without_copies_is_refused_for_a_step_that_needs_them()
+    {
+        var host = Host_(ladder: false);
+        var session = await CreateSessionAsync(host);
+        _economy.Seed(session.Account, balances: [("disc_force", 5000)], items: [("disc:3010014", 1)]);
+        await PostAsync(session, "/startup/index", null);
+
+        var (_, code, error) = await PostRefusedAsync(session, "/disc/buildup", new { discId = 3010014 });
+        Assert.Equal("2502", code);
+        Assert.Contains("copies", error.GetProperty("error").GetProperty("message").GetString());
+        Assert.Empty(ConsumesFor(session.Account));
+        Assert.Equal(1, _economy.ItemsOf(session.Account, "disc:3010014"));
     }
 
     // The disc-upgrade badge fact is the economy advance's answer, and nothing else.
@@ -237,7 +301,7 @@ public sealed class OnboardingEndToEndTests : IDisposable
         var host = Host_(ladder: false);
 
         var session = await CreateSessionAsync(host);
-        _economy.Seed(session.Account, balances: [("disc_force", 2000)], items: [("disc:3010003", 5)]);
+        _economy.Seed(session.Account, balances: [("disc_force", 2000)], items: [("disc:3010003", 1), ("disc_copy:3010003", 4)]);
         await PostAsync(session, "/startup/index", null);
 
         var raised = await PostAsync(session, "/disc/buildup", new { discId = 3010003 }, cacheId: "badge-tap");
@@ -262,7 +326,7 @@ public sealed class OnboardingEndToEndTests : IDisposable
         // The same level-up with the advance refused: the charge still happens, and no badge is counted, because the
         // only thing that can tell the adapter the level moved is the answer that never arrived.
         var refused = await CreateSessionAsync(host);
-        _economy.Seed(refused.Account, balances: [("disc_force", 2000)], items: [("disc:3010003", 5)]);
+        _economy.Seed(refused.Account, balances: [("disc_force", 2000)], items: [("disc:3010003", 1), ("disc_copy:3010003", 4)]);
         await PostAsync(refused, "/startup/index", null);
         _economy.AdvanceUnavailable = true;
         try

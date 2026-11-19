@@ -152,14 +152,17 @@ public sealed record EconomyItemMove(
     [property: JsonPropertyName("qty")] long Qty,
     [property: JsonPropertyName("total")] long Total);
 
-// One draw's outcome. Duplicate and the conversion to currency are economy's decision, not the adapter's.
+// One draw's outcome. Duplicate and the conversion to currency are economy's decision, not the adapter's. CopyItem is
+// the duplicate copy a copy_currency pool granted (disc_copy:<id>), null when it granted none; the copy's move, with the
+// total held afterwards, is in the roll's items.
 public sealed record EconomyDraw(
     [property: JsonPropertyName("item")] string Item,
     [property: JsonPropertyName("rarity")] string? Rarity,
     [property: JsonPropertyName("duplicate")] bool Duplicate,
     [property: JsonPropertyName("paid_currency")] string? PaidCurrency,
     [property: JsonPropertyName("paid_amount")] long PaidAmount,
-    [property: JsonPropertyName("from_pity")] bool FromPity);
+    [property: JsonPropertyName("from_pity")] bool FromPity,
+    [property: JsonPropertyName("copy_item")] string? CopyItem = null);
 
 // POST /api/player/economy/shop/purchase.
 public sealed record EconomyPurchase(

@@ -357,7 +357,7 @@ public sealed partial class DemoSessionApi
         var snapshot = inventory.Snapshot ?? SnapshotFromRoll(roll);
         var payloads = Payloads(state);
         var dropDiscList = payloads.BuildDropDiscList(roll.Draws);
-        var receivedUserDiscList = payloads.BuildReceivedUserDiscList(roll.Items, discId => DiscStandingOf(snapshot, discId));
+        var receivedUserDiscList = payloads.BuildReceivedUserDiscList(roll.Items, discId => DiscStandingOf(snapshot, discId), snapshot);
         var receivedUserItemList = payloads.BuildReceivedCounters(roll.Balances, roll.Entries, roll.Items);
         var receivedRewardList = payloads.BuildReceivedRewards(roll.Entries, roll.Items);
         var effect = CapsuleEffectOf(roll.Draws);
