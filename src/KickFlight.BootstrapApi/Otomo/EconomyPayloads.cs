@@ -74,7 +74,8 @@ public sealed class EconomyPayloads
             }
             // A disc or a costume is not a counter on this screen; anything else is a name this adapter does not
             // know how to show, and it is said out loud rather than dropped in silence.
-            if (!EconomyCatalog.TryDiscId(item.Item, out _) && !EconomyCatalog.TryCostumeId(item.Item, out _))
+            if (!EconomyCatalog.TryDiscId(item.Item, out _) && !EconomyCatalog.TryDiscCopyId(item.Item, out _) &&
+                !EconomyCatalog.TryCostumeId(item.Item, out _))
             {
                 _logger.LogWarning("Economy holds item {Item}, which this adapter has no client id for", item.Item);
             }
@@ -90,7 +91,8 @@ public sealed class EconomyPayloads
     }
 
     // ResponseUserDisc[]: the discs the player owns, by Disc master row id, as standingOf says they stand. The
-    // amount is the client's cumulative count: what economy holds plus what the disc's levels spent.
+    // amount is the client's cumulative count: the disc and its duplicate copies (disc_copy:<id>) economy holds, plus
+    // what the disc's levels spent.
     public object[] BuildUserDiscList(EconomySnapshot snapshot, Func<int, DiscStanding> standingOf)
     {
         var rows = new List<object>();
@@ -104,19 +106,42 @@ public sealed class EconomyPayloads
                 _logger.LogWarning("Economy holds disc {DiscId}, which is not in the served Disc master", discId);
                 continue;
             }
-            rows.Add(BuildUserDisc(discId, item.Qty, standingOf(discId), item.AcquiredAt));
+            rows.Add(BuildUserDisc(discId, EconomyCatalog.HeldDiscCopies(snapshot.Items, discId), standingOf(discId),
+                item.AcquiredAt));
         }
         return rows.ToArray();
     }
 
-    // ResponseUserDisc[] for a receipt: the discs a call moved into the inventory, one row each.
-    public object[] BuildReceivedUserDiscList(IReadOnlyList<EconomyItemMove>? moves, Func<int, DiscStanding> standingOf)
+    // ResponseUserDisc[] for a receipt: one row per disc a call moved into the inventory, whether it moved the disc
+    // itself or a duplicate copy of it (a draw that lands on a disc the player owns grants disc_copy:<id>). Each row's
+    // amount is the disc plus its copies as they stand after the call: the move's own total where the call moved it,
+    // otherwise the inventory read after the call (`after`). A copy alone means the disc was already owned, so with no
+    // read to go on the disc counts as the one held.
+    public object[] BuildReceivedUserDiscList(IReadOnlyList<EconomyItemMove>? moves, Func<int, DiscStanding> standingOf,
+        EconomySnapshot? after = null)
     {
-        var rows = new List<object>();
+        var order = new List<int>();
+        var discTotals = new Dictionary<int, long>();
+        var copyTotals = new Dictionary<int, long>();
         foreach (var move in moves ?? [])
         {
-            if (!EconomyCatalog.TryDiscId(move.Item, out var discId) || !_knownDiscIds.Contains(discId)) continue;
-            rows.Add(BuildUserDisc(discId, move.Total, standingOf(discId), DateTimeOffset.UtcNow));
+            if (EconomyCatalog.TryDiscId(move.Item, out var discId)) discTotals[discId] = move.Total;
+            else if (EconomyCatalog.TryDiscCopyId(move.Item, out discId)) copyTotals[discId] = move.Total;
+            else continue;
+            if (_knownDiscIds.Contains(discId) && !order.Contains(discId)) order.Add(discId);
+        }
+
+        var rows = new List<object>();
+        foreach (var discId in order)
+        {
+            var held = after?.Items.FirstOrDefault(item => item.Item == $"disc:{discId}");
+            var disc = discTotals.TryGetValue(discId, out var discTotal) ? discTotal : held?.Qty ?? 1;
+            var copies = copyTotals.TryGetValue(discId, out var copyTotal)
+                ? copyTotal
+                : after?.Items.FirstOrDefault(item => item.Item == EconomyCatalog.DiscCopyItem(discId))?.Qty ?? 0;
+            // A disc this call granted is new now; one it only added a copy to keeps the date it was first acquired.
+            var acquired = discTotals.ContainsKey(discId) ? DateTimeOffset.UtcNow : held?.AcquiredAt ?? DateTimeOffset.UtcNow;
+            rows.Add(BuildUserDisc(discId, disc + copies, standingOf(discId), acquired));
         }
         return rows.ToArray();
     }
@@ -197,7 +222,9 @@ public sealed class EconomyPayloads
         foreach (var move in moves ?? [])
         {
             if (move.Qty <= 0) continue;
-            if (EconomyCatalog.TryDiscId(move.Item, out var discId)) Add(301, discId, move.Qty);
+            // A duplicate copy is a disc received, shown as one, the same as a new disc.
+            if (EconomyCatalog.TryDiscId(move.Item, out var discId) || EconomyCatalog.TryDiscCopyId(move.Item, out discId))
+                Add(301, discId, move.Qty);
             else if (EconomyCatalog.TryCostumeId(move.Item, out var costumeId)) Add(201, costumeId, move.Qty);
             else if (EconomyCatalog.TryItemIdForItem(move.Item, out var itemId) &&
                      EconomyCatalog.TryGoodsTypeForItemId(itemId, out var goodsType)) Add(goodsType, itemId, move.Qty);
@@ -360,7 +387,8 @@ public sealed class EconomyPayloads
             if (!EconomyCatalog.TryItemIdForItem(move.Item, out var itemId))
             {
                 // A disc or a costume has a receipt list of its own; anything else is a name with no client id.
-                if (!EconomyCatalog.TryDiscId(move.Item, out _) && !EconomyCatalog.TryCostumeId(move.Item, out _))
+                if (!EconomyCatalog.TryDiscId(move.Item, out _) && !EconomyCatalog.TryDiscCopyId(move.Item, out _) &&
+                    !EconomyCatalog.TryCostumeId(move.Item, out _))
                     _logger.LogWarning("Economy granted item {Item}, which this adapter has no client id for", move.Item);
                 continue;
             }

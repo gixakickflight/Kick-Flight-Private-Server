@@ -190,6 +190,32 @@ public static class EconomyCatalog
                int.TryParse(item.AsSpan(5), out discId) && discId > 0;
     }
 
+    // A duplicate copy of a disc: `disc_copy:<discId>`, a stackable item economy grants when a draw lands on a disc the
+    // player already owns (the copy_currency duplicate policy). A level-up spends these, never the disc itself, because
+    // economy deletes an item at zero and the disc's level lives on its own possession. Not a disc: TryDiscId is false.
+    public static string DiscCopyItem(int discId) => $"disc_copy:{discId}";
+
+    public static bool TryDiscCopyId(string? item, out int discId)
+    {
+        discId = 0;
+        return item is not null && item.StartsWith("disc_copy:", StringComparison.Ordinal) &&
+               int.TryParse(item.AsSpan(10), out discId) && discId > 0;
+    }
+
+    // What the client counts as "copies of this disc held": the disc itself plus its duplicate copies. In economy the
+    // disc is a possession (qty 1) and the copies are one stack, so this is 1 + copies for an owned disc.
+    public static long HeldDiscCopies(IEnumerable<EconomyItem> items, int discId)
+    {
+        var disc = $"disc:{discId}";
+        var copy = DiscCopyItem(discId);
+        long held = 0;
+        foreach (var item in items)
+        {
+            if (item.Item == disc || item.Item == copy) held += item.Qty;
+        }
+        return held;
+    }
+
     // A kicker costume: `skin:<kickerCostumeId>`, the KickerCostume master's row id.
     public static bool TryCostumeId(string? item, out int costumeId)
     {

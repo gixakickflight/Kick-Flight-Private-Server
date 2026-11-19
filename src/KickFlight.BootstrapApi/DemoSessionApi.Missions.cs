@@ -146,7 +146,7 @@ public sealed partial class DemoSessionApi
         {
             receivedUserCapsuleList = Array.Empty<object>(),
             receivedUserDiscList = payloads.BuildReceivedUserDiscList(claim.Items,
-                discId => DiscStandingOf(after.Snapshot ?? before.Snapshot, discId)),
+                discId => DiscStandingOf(after.Snapshot ?? before.Snapshot, discId), after.Snapshot),
             receivedUserHonorList = Array.Empty<object>(),
             receivedUserItemList = payloads.BuildReceivedCounters(claim.Balances, claim.Entries, claim.Items),
             receivedUserStampList = Array.Empty<object>(),

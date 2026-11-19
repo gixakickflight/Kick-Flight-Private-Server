@@ -108,6 +108,86 @@ public sealed class EconomyPayloadsTests
     }
 
     [Fact]
+    public void Disc_amount_counts_the_disc_its_copies_and_what_its_levels_spent()
+    {
+        // disc_copy:<id> is a duplicate copy of the disc, not a disc of its own: no row of its own, no warning.
+        var snapshot = Snapshot(items:
+        [
+            ("disc:3010001", 1),
+            ("disc_copy:3010001", 7),
+            ("disc_copy:3010002", 3) // copies of a disc not held: no row, there is no disc to show them on
+        ]);
+
+        var rows = Payload(Build().BuildUserDiscList(snapshot, _ => new DiscStanding(3, 2)))
+            .EnumerateArray().ToList();
+
+        var row = Assert.Single(rows);
+        Assert.Equal(3010001, row.GetProperty("discId").GetInt32());
+        Assert.Equal(1 + 7 + 2, row.GetProperty("amount").GetInt32());
+        Assert.Equal(1 + 7, EconomyCatalog.HeldDiscCopies(snapshot.Items, 3010001));
+    }
+
+    [Fact]
+    public void Disc_copy_ids_are_recognised_and_are_not_discs()
+    {
+        Assert.Equal("disc_copy:3010001", EconomyCatalog.DiscCopyItem(3010001));
+        Assert.True(EconomyCatalog.TryDiscCopyId("disc_copy:3010001", out var copyOf));
+        Assert.Equal(3010001, copyOf);
+        Assert.False(EconomyCatalog.TryDiscId("disc_copy:3010001", out _));
+        Assert.False(EconomyCatalog.TryDiscCopyId("disc:3010001", out _));
+        Assert.False(EconomyCatalog.TryDiscCopyId("disc_copy:", out _));
+    }
+
+    [Fact]
+    public void Receipt_shows_a_disc_whose_draw_granted_only_a_copy()
+    {
+        // A duplicate draw moves disc_copy:3010001 alone; the disc itself is not in the call's moves.
+        var moves = new[] { new EconomyItemMove("disc_copy:3010001", 1, 4) };
+        var after = Snapshot(items: [("disc:3010001", 1), ("disc_copy:3010001", 4)]);
+
+        var row = Assert.Single(Payload(Build().BuildReceivedUserDiscList(moves, _ => new DiscStanding(3, 2), after))
+            .EnumerateArray().ToList());
+        Assert.Equal(3010001, row.GetProperty("discId").GetInt32());
+        Assert.Equal(1 + 4 + 2, row.GetProperty("amount").GetInt32());
+
+        // Without the read after the call, a copy alone still means the disc is held: one disc plus the move's total.
+        var unread = Assert.Single(Payload(Build().BuildReceivedUserDiscList(moves, _ => new DiscStanding(3, 0)))
+            .EnumerateArray().ToList());
+        Assert.Equal(1 + 4, unread.GetProperty("amount").GetInt32());
+    }
+
+    [Fact]
+    public void Receipt_for_a_new_disc_and_its_copy_in_one_roll_is_one_row()
+    {
+        // A two-pull that lands on the same new disc twice: the disc, then a copy.
+        var moves = new[]
+        {
+            new EconomyItemMove("disc:3010002", 1, 1),
+            new EconomyItemMove("disc_copy:3010002", 1, 1),
+            new EconomyItemMove("disc_copy:9999999", 1, 1) // no Disc master row: not served
+        };
+
+        var row = Assert.Single(Payload(Build().BuildReceivedUserDiscList(moves, _ => new DiscStanding(3, 0)))
+            .EnumerateArray().ToList());
+        Assert.Equal(3010002, row.GetProperty("discId").GetInt32());
+        Assert.Equal(2, row.GetProperty("amount").GetInt32());
+    }
+
+    [Fact]
+    public void A_copy_is_a_disc_in_the_reward_popup_and_no_counter_row()
+    {
+        var moves = new[] { new EconomyItemMove("disc_copy:3010001", 1, 2) };
+
+        var rewards = Payload(Build().BuildReceivedRewards([], moves)).EnumerateArray().ToList();
+        var reward = Assert.Single(rewards);
+        Assert.Equal(301, reward.GetProperty("goodsType").GetInt32());
+        Assert.Equal(3010001, reward.GetProperty("goodsId").GetInt32());
+        Assert.Equal(1, reward.GetProperty("amount").GetInt32());
+
+        Assert.Empty(Payload(Build().BuildReceivedUserItemList(moves)).EnumerateArray());
+    }
+
+    [Fact]
     public void Kicker_list_comes_from_owned_costumes_and_always_keeps_the_active_one()
     {
         // The player owns costume 2010102 of kicker 1 only; the save says they are playing kicker 2's costume.

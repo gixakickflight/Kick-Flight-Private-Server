@@ -150,7 +150,7 @@ public sealed partial class DemoSessionApi
         // raised would otherwise be drawn at the wrong level, and a failed read falls back to exactly that.
         var inventory = await ReadPlayerEconomyAsync(ticket, EconomyRead.Inventory, path, context.RequestAborted);
         var receivedUserDiscList = payloads.BuildReceivedUserDiscList(moved,
-            discId => DiscStandingOf(inventory.Snapshot ?? EconomySnapshot.None, discId));
+            discId => DiscStandingOf(inventory.Snapshot ?? EconomySnapshot.None, discId), inventory.Snapshot);
         var receivedRewardList = payloads.BuildReceivedRewards(grant.Entries, moved);
 
         if (!draw)
@@ -236,7 +236,8 @@ public sealed partial class DemoSessionApi
                 path, state.UserId, discId);
             var owned = economy.Snapshot.Items.FirstOrDefault(item =>
                 EconomyCatalog.TryDiscId(item.Item, out var ownedDiscId) && ownedDiscId == discId);
-            userDisc = EconomyPayloads.BuildUserDisc(discId, owned?.Qty ?? 0,
+            userDisc = EconomyPayloads.BuildUserDisc(discId,
+                owned is null ? 0 : EconomyCatalog.HeldDiscCopies(economy.Snapshot.Items, discId),
                 DiscStandingOf(economy.Snapshot, discId), owned?.AcquiredAt);
         }
 
