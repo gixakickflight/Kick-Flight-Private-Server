@@ -18,9 +18,9 @@ public sealed class EconomyDiscLevelsTests
     // rarity, level -> target, Disc Force, duplicate copies spent
     [InlineData(0, 1, 2, 70, 2)]      // N: 1 -> 2 is row 2 (70 DF, total 3) minus the base copy
     [InlineData(1, 2, 3, 400, 0)]     // R: 2 -> 3 costs Disc Force alone (total 1 -> 1)
-    [InlineData(1, 3, 4, 1200, 4)]    // R: 3 -> 4, total 1 -> 5
-    [InlineData(2, 3, 4, 1880, 0)]    // SR: 3 -> 4
-    [InlineData(3, 9, 10, 28000, 1)]  // UR: 9 -> 10, total 4 -> 5
+    [InlineData(1, 3, 4, 1200, 3)]    // R: 3 -> 4, total 1 -> 4
+    [InlineData(2, 3, 4, 1880, 1)]    // SR: 3 -> 4, total 1 -> 2
+    [InlineData(3, 9, 10, 28000, 1)]  // UR: 9 -> 10, total 3 -> 4
     public void A_step_is_priced_by_the_next_row_and_spends_the_difference_in_copies(int rarity, int level,
         int target, int discForce, int copies)
     {
@@ -47,8 +47,8 @@ public sealed class EconomyDiscLevelsTests
 
         Assert.Equal(0, levels.CopiesSpent(1, 2, startLevel: 2));
         Assert.Equal(0, levels.CopiesSpent(1, 3, startLevel: 2));
-        Assert.Equal(4, levels.CopiesSpent(1, 4, startLevel: 2));
-        Assert.Equal(599, levels.CopiesSpent(0, 10, startLevel: 1));
+        Assert.Equal(3, levels.CopiesSpent(1, 4, startLevel: 2));
+        Assert.Equal(41, levels.CopiesSpent(0, 10, startLevel: 1));
     }
 
     [Fact]

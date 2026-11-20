@@ -191,14 +191,14 @@ public sealed class OnboardingEndToEndTests : IDisposable
         var host = Host_(ladder: false);
         var session = await CreateSessionAsync(host);
         // Bombster (rarity 1) starts at level 2: 2 -> 3 costs 400 Disc Force and no duplicate.
-        _economy.Seed(session.Account, balances: [("disc_force", 1700)], items: [("disc:3010003", 1), ("disc_copy:3010003", 4)]);
+        _economy.Seed(session.Account, balances: [("disc_force", 1700)], items: [("disc:3010003", 1), ("disc_copy:3010003", 3)]);
         var startup = await PostAsync(session, "/startup/index", null);
         Assert.Equal(2000, ItemAmount(startup, EconomyCatalog.DiscForceItemId));
         Assert.Equal(2, DiscRow(startup, 3010003).GetProperty("level").GetInt32());
 
         var raised = await PostAsync(session, "/disc/buildup", new { discId = 3010003 }, cacheId: "first-tap");
         Assert.Equal(3, raised.GetProperty("userDisc").GetProperty("level").GetInt32());
-        Assert.Equal(5, raised.GetProperty("userDisc").GetProperty("amount").GetInt32());
+        Assert.Equal(4, raised.GetProperty("userDisc").GetProperty("amount").GetInt32());
         Assert.Equal(1600, raised.GetProperty("userItem").GetProperty("amount").GetInt32());
         AssertMembers(raised, "userDisc", "userItem", "userMissionProgressList");
 
@@ -209,23 +209,23 @@ public sealed class OnboardingEndToEndTests : IDisposable
         Assert.Equal(1600, _economy.BalanceOf(session.Account, "disc_force"));
         Assert.Single(ConsumesFor(session.Account));
 
-        // A new tap is the next level: 3 -> 4 costs 1200 and four duplicates, and the disc itself stays.
+        // A new tap is the next level: 3 -> 4 costs 1200 and three duplicates, and the disc itself stays.
         var next = await PostAsync(session, "/disc/buildup", new { discId = 3010003 }, cacheId: "second-tap");
         Assert.Equal(4, next.GetProperty("userDisc").GetProperty("level").GetInt32());
         Assert.Equal(400, next.GetProperty("userItem").GetProperty("amount").GetInt32());
         Assert.Equal(1, _economy.ItemsOf(session.Account, "disc:3010003"));
         Assert.Equal(0, _economy.ItemsOf(session.Account, "disc_copy:3010003"));
-        // The four duplicates left as disc_copy items; the disc itself was not part of the price.
+        // The three duplicates left as disc_copy items; the disc itself was not part of the price.
         var spentCopies = ConsumesFor(session.Account).Last().Body!;
         Assert.Contains("\"item\":\"disc_copy:3010003\"", spentCopies);
         Assert.DoesNotContain("\"item\":\"disc:3010003\"", spentCopies);
-        // The client's amount is cumulative: the one copy held plus the four the levels spent.
-        Assert.Equal(5, next.GetProperty("userDisc").GetProperty("amount").GetInt32());
+        // The client's amount is cumulative: the one copy held plus the three the levels spent.
+        Assert.Equal(4, next.GetProperty("userDisc").GetProperty("amount").GetInt32());
 
         var after = await PostAsync(session, "/startup/index", null);
         Assert.Equal(400, ItemAmount(after, EconomyCatalog.DiscForceItemId));
         Assert.Equal(4, DiscRow(after, 3010003).GetProperty("level").GetInt32());
-        Assert.Equal(5, DiscRow(after, 3010003).GetProperty("amount").GetInt32());
+        Assert.Equal(4, DiscRow(after, 3010003).GetProperty("amount").GetInt32());
     }
 
     // The owner's requirement, end to end: a draw that lands on a disc the player owns pays Disc Force AND grants a
