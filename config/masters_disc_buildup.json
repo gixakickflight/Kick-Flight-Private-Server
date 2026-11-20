@@ -10,57 +10,57 @@
     "id": 2,
     "rarityType": 0,
     "level": 2,
-    "necessaryDiscForceAmount": 70,
-    "totalDiscAmount": 3
+    "necessaryDiscForceAmount": 40,
+    "totalDiscAmount": 1
   },
   {
     "id": 3,
     "rarityType": 0,
     "level": 3,
-    "necessaryDiscForceAmount": 390,
-    "totalDiscAmount": 6
+    "necessaryDiscForceAmount": 230,
+    "totalDiscAmount": 1
   },
   {
     "id": 4,
     "rarityType": 0,
     "level": 4,
-    "necessaryDiscForceAmount": 880,
-    "totalDiscAmount": 10
+    "necessaryDiscForceAmount": 530,
+    "totalDiscAmount": 2
   },
   {
     "id": 5,
     "rarityType": 0,
     "level": 5,
-    "necessaryDiscForceAmount": 1400,
-    "totalDiscAmount": 16
+    "necessaryDiscForceAmount": 840,
+    "totalDiscAmount": 2
   },
   {
     "id": 6,
     "rarityType": 0,
     "level": 6,
-    "necessaryDiscForceAmount": 2000,
-    "totalDiscAmount": 22
+    "necessaryDiscForceAmount": 1200,
+    "totalDiscAmount": 2
   },
   {
     "id": 7,
     "rarityType": 0,
     "level": 7,
-    "necessaryDiscForceAmount": 2800,
-    "totalDiscAmount": 28
+    "necessaryDiscForceAmount": 1680,
+    "totalDiscAmount": 3
   },
   {
     "id": 8,
     "rarityType": 0,
     "level": 8,
-    "necessaryDiscForceAmount": 4000,
-    "totalDiscAmount": 33
+    "necessaryDiscForceAmount": 2410,
+    "totalDiscAmount": 3
   },
   {
     "id": 9,
     "rarityType": 0,
     "level": 9,
-    "necessaryDiscForceAmount": 5600,
-    "totalDiscAmount": 37
+    "necessaryDiscForceAmount": 3370,
+    "totalDiscAmount": 3
   },
   {
     "id": 10,
@@ -73,50 +73,50 @@
     "id": 11,
     "rarityType": 1,
     "level": 3,
-    "necessaryDiscForceAmount": 400,
+    "necessaryDiscForceAmount": 260,
     "totalDiscAmount": 1
   },
   {
     "id": 12,
     "rarityType": 1,
     "level": 4,
-    "necessaryDiscForceAmount": 1200,
-    "totalDiscAmount": 4
+    "necessaryDiscForceAmount": 780,
+    "totalDiscAmount": 1
   },
   {
     "id": 13,
     "rarityType": 1,
     "level": 5,
-    "necessaryDiscForceAmount": 2000,
-    "totalDiscAmount": 7
+    "necessaryDiscForceAmount": 1290,
+    "totalDiscAmount": 1
   },
   {
     "id": 14,
     "rarityType": 1,
     "level": 6,
-    "necessaryDiscForceAmount": 3000,
-    "totalDiscAmount": 10
+    "necessaryDiscForceAmount": 1940,
+    "totalDiscAmount": 2
   },
   {
     "id": 15,
     "rarityType": 1,
     "level": 7,
-    "necessaryDiscForceAmount": 4300,
-    "totalDiscAmount": 13
+    "necessaryDiscForceAmount": 2780,
+    "totalDiscAmount": 2
   },
   {
     "id": 16,
     "rarityType": 1,
     "level": 8,
-    "necessaryDiscForceAmount": 6000,
-    "totalDiscAmount": 15
+    "necessaryDiscForceAmount": 3880,
+    "totalDiscAmount": 2
   },
   {
     "id": 17,
     "rarityType": 1,
     "level": 9,
-    "necessaryDiscForceAmount": 8400,
-    "totalDiscAmount": 17
+    "necessaryDiscForceAmount": 5430,
+    "totalDiscAmount": 2
   },
   {
     "id": 18,
@@ -129,43 +129,43 @@
     "id": 19,
     "rarityType": 2,
     "level": 4,
-    "necessaryDiscForceAmount": 1880,
-    "totalDiscAmount": 2
+    "necessaryDiscForceAmount": 1050,
+    "totalDiscAmount": 1
   },
   {
     "id": 20,
     "rarityType": 2,
     "level": 5,
-    "necessaryDiscForceAmount": 3300,
-    "totalDiscAmount": 3
+    "necessaryDiscForceAmount": 1840,
+    "totalDiscAmount": 1
   },
   {
     "id": 21,
     "rarityType": 2,
     "level": 6,
-    "necessaryDiscForceAmount": 5000,
-    "totalDiscAmount": 4
+    "necessaryDiscForceAmount": 2790,
+    "totalDiscAmount": 1
   },
   {
     "id": 22,
     "rarityType": 2,
     "level": 7,
-    "necessaryDiscForceAmount": 7200,
-    "totalDiscAmount": 5
+    "necessaryDiscForceAmount": 4010,
+    "totalDiscAmount": 1
   },
   {
     "id": 23,
     "rarityType": 2,
     "level": 8,
-    "necessaryDiscForceAmount": 10000,
-    "totalDiscAmount": 5
+    "necessaryDiscForceAmount": 5580,
+    "totalDiscAmount": 1
   },
   {
     "id": 24,
     "rarityType": 2,
     "level": 9,
-    "necessaryDiscForceAmount": 14000,
-    "totalDiscAmount": 6
+    "necessaryDiscForceAmount": 7810,
+    "totalDiscAmount": 1
   },
   {
     "id": 25,
@@ -178,63 +178,63 @@
     "id": 26,
     "rarityType": 3,
     "level": 5,
-    "necessaryDiscForceAmount": 4600,
+    "necessaryDiscForceAmount": 3300,
     "totalDiscAmount": 1
   },
   {
     "id": 27,
     "rarityType": 3,
     "level": 6,
-    "necessaryDiscForceAmount": 7000,
-    "totalDiscAmount": 2
+    "necessaryDiscForceAmount": 5020,
+    "totalDiscAmount": 1
   },
   {
     "id": 28,
     "rarityType": 3,
     "level": 7,
-    "necessaryDiscForceAmount": 10000,
-    "totalDiscAmount": 2
+    "necessaryDiscForceAmount": 7180,
+    "totalDiscAmount": 1
   },
   {
     "id": 29,
     "rarityType": 3,
     "level": 8,
-    "necessaryDiscForceAmount": 14000,
-    "totalDiscAmount": 3
+    "necessaryDiscForceAmount": 10050,
+    "totalDiscAmount": 1
   },
   {
     "id": 30,
     "rarityType": 3,
     "level": 9,
-    "necessaryDiscForceAmount": 20000,
-    "totalDiscAmount": 3
+    "necessaryDiscForceAmount": 14350,
+    "totalDiscAmount": 1
   },
   {
     "id": 31,
     "rarityType": 0,
     "level": 10,
-    "necessaryDiscForceAmount": 7800,
-    "totalDiscAmount": 42
+    "necessaryDiscForceAmount": 4700,
+    "totalDiscAmount": 4
   },
   {
     "id": 32,
     "rarityType": 1,
     "level": 10,
-    "necessaryDiscForceAmount": 11800,
-    "totalDiscAmount": 18
+    "necessaryDiscForceAmount": 7640,
+    "totalDiscAmount": 3
   },
   {
     "id": 33,
     "rarityType": 2,
     "level": 10,
-    "necessaryDiscForceAmount": 19600,
-    "totalDiscAmount": 7
+    "necessaryDiscForceAmount": 10920,
+    "totalDiscAmount": 2
   },
   {
     "id": 34,
     "rarityType": 3,
     "level": 10,
-    "necessaryDiscForceAmount": 28000,
-    "totalDiscAmount": 4
+    "necessaryDiscForceAmount": 20100,
+    "totalDiscAmount": 2
   }
 ]

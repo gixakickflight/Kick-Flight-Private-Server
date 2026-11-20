@@ -901,7 +901,9 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
     public const long MatchDiscForceWin = 200;
     public const long MatchDiscForceLoss = 100;
 
-    public const long StarterDiscForce = 300;
+    // Kept below the tutorial lesson's price (DiscBuildup R level 3, 260 Disc Force) so a fresh account in this suite
+    // is one that cannot pay the lesson; a test that wants the lesson paid seeds the rest.
+    public const long StarterDiscForce = 200;
 
     private readonly Dictionary<string, JsonElement> _internalReplies = new(StringComparer.Ordinal);
 
