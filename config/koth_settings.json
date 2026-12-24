@@ -1,0 +1,7 @@
+{
+  "capture_ms": 90000,
+  "radius_cm": 600,
+  "speed_permille": 700,
+  "lead_percent": 1,
+  "overtime_max_ms": 60000
+}

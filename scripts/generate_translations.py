@@ -24,6 +24,9 @@ replaces the old "Xxx: {0}" placeholders (a `{0}` is kept only when the key says
 translations are never touched. Rerun after editing TEXTS:
 
     python scripts/generate_translations.py
+
+The same run writes the KotH texts to config/koth_translation.json (never into the main table, which is served
+even with KotH switched off).
 """
 import json
 import re
@@ -31,6 +34,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 MASTER = ROOT / "config" / "masters_translation.json"
+KOTH_MASTER = ROOT / "config" / "koth_translation.json"
 PREFAB_KEYS = ROOT / "docs" / "localize_keys.json"
 LITERALS = ROOT.parent / "Kick-Flight-Assets" / "server_revival_analysis" / "il2cpp" / "stringliteral.json"
 
@@ -159,6 +163,15 @@ TEXTS = {
     "replay.invalidVersionAnnounce": "This replay was recorded with another version.",
 }
 
+# Order is the order of config/koth_translation.json. The game serves its texts in English only.
+KOTH_TEXTS = {
+    "koth.name": "King of the Hill",
+    "koth.description": "Hold your own zone; enemies inside block it. First to 100%, or the highest percent at time-up, wins.",
+    "koth.contested": "CONTESTED",
+    "koth.overtime": "OVERTIME",
+    "koth.captured": "ZONE CAPTURED",
+}
+
 # Historical hand-written values that should now be generated from TEXTS. Keep this list narrow so rerunning
 # the generator preserves all other existing translations.
 LEGACY_TEXTS = {
@@ -181,6 +194,27 @@ def fallback(key: str) -> str:
     return text
 
 
+PLACEHOLDER = re.compile(r"^[A-Z][a-z]*: \{0\}$")
+
+
+def write_rows(path: Path, rows: list) -> None:
+    path.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def generate_koth() -> None:
+    """Fill the KotH table; hand-edited texts and extra rows are kept, canonical keys come first."""
+    rows = json.loads(KOTH_MASTER.read_text(encoding="utf-8")) if KOTH_MASTER.exists() else []
+    texts = {r["key"]: r["text"] for r in rows}
+    if len(texts) != len(rows):
+        raise SystemExit(f"{KOTH_MASTER.name}: duplicate keys, fix them by hand")
+    for key, text in KOTH_TEXTS.items():
+        if key not in texts or PLACEHOLDER.match(texts[key]):
+            texts[key] = text
+    order = list(KOTH_TEXTS) + [r["key"] for r in rows if r["key"] not in KOTH_TEXTS]
+    write_rows(KOTH_MASTER, [{"key": key, "text": texts[key]} for key in order])
+    print(f"{KOTH_MASTER.name}: {len(order)} rows")
+
+
 def main() -> None:
     rows = json.loads(MASTER.read_text(encoding="utf-8"))
     by_key = {r["key"]: r for r in rows}
@@ -193,7 +227,7 @@ def main() -> None:
         for lit in (x["value"] for x in json.loads(LITERALS.read_text(encoding="utf-8"))):
             if re.match(r"^[a-z][A-Za-z0-9]*\.[A-Za-z0-9_]+$", lit) and lit.split(".")[0] in sections:
                 wanted.add(lit)
-    placeholder = re.compile(r"^[A-Z][a-z]*: \{0\}$")
+    wanted = {k for k in wanted if not k.startswith("koth.")}  # those live in koth_translation.json
     added = fixed = 0
     next_id = max(r["id"] for r in rows) + 1
     for key in sorted(wanted | set(by_key)):
@@ -201,7 +235,7 @@ def main() -> None:
             row = by_key[key]
             if row["text"] in LEGACY_TEXTS.get(key, set()):
                 row["text"] = TEXTS.get(key, fallback(key)); fixed += 1
-            elif placeholder.match(row["text"]):
+            elif PLACEHOLDER.match(row["text"]):
                 row["text"] = TEXTS.get(key, fallback(key)); fixed += 1
             elif key in TEXTS and row["text"] != TEXTS[key] and row["text"].lower() == fallback(key).lower():
                 row["text"] = TEXTS[key]; fixed += 1
@@ -209,8 +243,9 @@ def main() -> None:
         row = {"id": next_id, "key": key, "text": TEXTS.get(key, fallback(key))}
         next_id += 1
         rows.append(row); by_key[key] = row; added += 1
-    MASTER.write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    write_rows(MASTER, rows)
     print(f"masters_translation.json: {len(rows)} rows ({added} added, {fixed} placeholders replaced)")
+    generate_koth()
 
 
 if __name__ == "__main__":

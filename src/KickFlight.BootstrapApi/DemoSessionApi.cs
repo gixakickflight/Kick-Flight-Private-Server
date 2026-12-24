@@ -93,6 +93,7 @@ public sealed partial class DemoSessionApi : IDisposable
     private readonly OpsTelemetryService _ops;
     private readonly HarnessOptions _harnessOptions;
 
+    private bool _kothEnabled;
     private readonly ChatService _chat;
 
     public DemoSessionApi(ILogger<DemoSessionApi> logger, IWebHostEnvironment environment,
@@ -806,6 +807,8 @@ public sealed partial class DemoSessionApi : IDisposable
         _encryptedMasters["BattleReplayChannel"] = EncryptMaster(battleReplayChannelJson);
         _encryptedMasters["MovieCategory"] = EncryptMaster(movieCategoryJson);
 
+        if (_harnessOptions.EnableKoth) ApplyKoth(contentRoot);
+
         string masterVersion;
         using (var sha = SHA256.Create())
         {
@@ -820,6 +823,28 @@ public sealed partial class DemoSessionApi : IDisposable
         }
         _masterState = new MasterCatalogState(_encryptedMasters.ToFrozenDictionary(StringComparer.Ordinal), masterVersion);
         _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", masterVersion, _masterState.Masters.Count);
+    }
+
+    // Runs after every table is resolved, so overrides and fallbacks are what gets copied. Only a successful overlay
+    // turns on the rule metadata and the fourth ranked slot.
+    private void ApplyKoth(string contentRoot)
+    {
+        var key = Encoding.ASCII.GetBytes(CommonCode);
+        var tables = _encryptedMasters.ToDictionary(t => t.Key,
+            t => Encoding.UTF8.GetString(D2CCodec.Decode(t.Value, key)), StringComparer.Ordinal);
+        var changed = KothMasterOverlay.TryApply(tables, contentRoot, _mastersOverrides.Directory, _logger);
+        if (changed is null) return;
+
+        _kothEnabled = true;
+        foreach (var name in changed) _encryptedMasters[name] = EncryptMaster(tables[name]);
+        _encryptedMasters["RankerMatchBattleSchedule"] = EncryptMaster(RankedModeRotation.BuildScheduleJson(koth: true));
+        foreach (var (ruleId, matchType) in new[] { (KothRules.CasualRuleId, 1), (KothRules.RankedRuleId, 2) })
+        {
+            _battleRuleTypeById[ruleId] = KothRules.BattleRuleType;
+            _battleMatchTypeById[ruleId] = matchType;
+            _battleTimeSecondsById[ruleId] = KothRules.BattleTimeSeconds;
+        }
+        _logger.LogInformation("King of the Hill enabled ({Tables})", string.Join(", ", changed));
     }
 
     public void OnBotAiProfilesReloaded(BotAiProfileSnapshot snapshot)
@@ -2295,8 +2320,8 @@ public sealed partial class DemoSessionApi : IDisposable
         // issued: once an entry/room exists its stored rule is authoritative (battle start and result both read it),
         // so crossing the boundary during matchmaking cannot strand a battle on the wrong mode. Non-ranked rules
         // (and an undecodable body, which falls back to rule 1) are unaffected.
-        var activeRankedRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow());
-        if (RankedModeRotation.IsRankedRule(battleRuleId) && battleRuleId != activeRankedRuleId)
+        var activeRankedRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow(), _kothEnabled);
+        if (RankedModeRotation.IsRankedRule(battleRuleId, _kothEnabled) && battleRuleId != activeRankedRuleId)
         {
             _logger.LogInformation("Rejected stale ranked entry for {UserId}: requested rule={RuleId}, active rule={ActiveRuleId}",
                 state.UserId, battleRuleId, activeRankedRuleId);
@@ -2328,7 +2353,7 @@ public sealed partial class DemoSessionApi : IDisposable
         _ops.RecordEntry(state.UserId, battleEntryId, ticketId, battleRuleId, ruleMetadata.MatchType,
             state.KickerId, state.KickerCostumeId, IsDiagClient(context), OpsClientInfo.FromRequest(context));
         _logger.LogInformation("Handled /battle/entry for {UserId}: ticket={TicketId}", state.UserId, ticketId);
-        if (RankedModeRotation.IsRankedRule(battleRuleId))
+        if (RankedModeRotation.IsRankedRule(battleRuleId, _kothEnabled))
         {
             // Fire-and-forget: never delays or fails the entry response.
             _rankedNotifier?.NotifyInBackground(state.PlayerId, id => _matchmaking.IsUserQueued(id.ToString()), LastActivityOf);

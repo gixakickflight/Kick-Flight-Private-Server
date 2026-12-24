@@ -1,0 +1,22 @@
+[
+ {
+  "key": "koth.name",
+  "text": "King of the Hill"
+ },
+ {
+  "key": "koth.description",
+  "text": "Hold your own zone; enemies inside block it. First to 100%, or the highest percent at time-up, wins."
+ },
+ {
+  "key": "koth.contested",
+  "text": "CONTESTED"
+ },
+ {
+  "key": "koth.overtime",
+  "text": "OVERTIME"
+ },
+ {
+  "key": "koth.captured",
+  "text": "ZONE CAPTURED"
+ }
+]

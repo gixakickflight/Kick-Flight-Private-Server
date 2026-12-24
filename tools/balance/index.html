@@ -183,6 +183,8 @@
   footer#foot .note { font-size: 11px; }
   #saveStatus { max-height: 6rem; overflow-y: auto; margin-top: 6px; }
   #saveStatus:empty { display: none; }
+  body.tab-koth #foot #save, body.tab-koth #foot #revert, body.tab-koth #foot #dirtyCount { display: none; }
+  .koth-edit td.note { text-align: left; }
   #saveStatus .line { font: 11px/1.5 ui-monospace, Consolas, monospace; }
   #saveStatus .line.ok { color: var(--ok); }
   #saveStatus .line.err { color: var(--err); }
@@ -580,6 +582,7 @@
       <button type="button" data-tab="guardians" data-i18n="tabs.guardians">Guardianes</button>
       <button type="button" data-tab="carry-slowdown" data-i18n="tabs.carrySlowdown">Ralentización</button>
       <button type="button" data-tab="bot-ai" data-i18n="tabs.botAi">IA de bots</button>
+      <button type="button" data-tab="koth" data-i18n="tabs.koth">KotH</button>
       <button type="button" data-tab="latest-information" data-i18n="tabs.latestInformation">Última información</button>
       <button type="button" data-tab="health" data-i18n="tabs.health">Salud</button>
       <button type="button" data-tab="maintenance" data-i18n="tabs.maintenance">Mantenimiento</button>
@@ -755,6 +758,7 @@ const state = {
   savingClientUpdate: false,
   latestInformation: null,
   savingLatestInformation: false,
+  koth: { server: null, draft: null, loading: false, saving: false, error: null, message: null },
   botAi: {
     loading: false,
     loaded: false,
@@ -1064,6 +1068,12 @@ function renderList() {
     list.appendChild(el("li", { class: "count" }, isEs
       ? "Ralentización al cargar cristales, balones y banderas"
       : "Slowdown while carrying crystals, balls and flags"));
+    return;
+  }
+  if (state.tab === "koth") {
+    list.appendChild(el("li", { class: "count" }, isEs
+      ? "Ajustes del modo King of the Hill"
+      : "King of the Hill mode settings"));
     return;
   }
   if (state.tab === "guardians") {
@@ -1446,6 +1456,10 @@ function renderPanel() {
   }
   if (state.tab === "bot-ai") {
     renderBotAiPanel(panel);
+    return;
+  }
+  if (state.tab === "koth") {
+    renderKothPanel(panel);
     return;
   }
   if (state.tab === "guardians") {
@@ -2228,6 +2242,153 @@ function renderCarrySlowdownPanel(panel) {
     wrap.appendChild(section);
   }
   panel.appendChild(wrap);
+}
+
+/* ------------------------------------------------------------------ KotH tab */
+
+/* POST field -> [min, max, step, decimals]; the server re-checks all of it exactly (no rounding). */
+const KOTH_FIELDS = {
+  radius_m: [3, 15, "0.01", 2],
+  speed_percent: [30, 100, "0.1", 1]
+};
+
+function kothDraftOf(data) {
+  return { radius_m: data.radius_m.toFixed(2), speed_percent: data.speed_percent.toFixed(1) };
+}
+
+function kothIsDirty() {
+  const koth = state.koth;
+  if (!koth.server || !koth.draft) return false;
+  const stored = kothDraftOf(koth.server);
+  return Object.keys(KOTH_FIELDS).some(function (field) { return koth.draft[field] !== stored[field]; });
+}
+
+async function loadKoth() {
+  const koth = state.koth;
+  koth.loading = true;
+  koth.error = null;
+  try {
+    const body = await fetchJSON("/api/koth/settings", { cache: "no-store" });
+    koth.server = body;
+    koth.draft = kothDraftOf(body);
+  } catch (error) {
+    koth.server = null;
+    koth.draft = null;
+    koth.error = error.message;
+  }
+  koth.loading = false;
+  if (state.tab === "koth") renderPanel();
+}
+
+/* The typed text goes into the body verbatim, so the browser cannot round it before the server checks it. */
+function kothBody() {
+  const parts = [];
+  for (const field of Object.keys(KOTH_FIELDS)) {
+    const text = state.koth.draft[field];
+    if (!/^(0|[1-9]\d*)(\.\d+)?$/.test(text)) return null;
+    parts.push(JSON.stringify(field) + ":" + text);
+  }
+  parts.push('"expectedHash":' + JSON.stringify(state.koth.server.hash));
+  return "{" + parts.join(",") + "}";
+}
+
+async function kothSubmit(url, body) {
+  const koth = state.koth;
+  if (koth.saving) return;
+  const isEs = BalanceI18n.getLang() === "es";
+  koth.saving = true;
+  koth.message = null;
+  renderPanel();
+  try {
+    await fetchJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: body });
+    koth.message = ["ok", isEs
+      ? "Guardado. Pulsa «Reiniciar API para aplicar»."
+      : "Saved. Press \"Restart API to apply\"."];
+    await loadKoth();
+  } catch (error) {
+    koth.message = ["err", error.message];
+  }
+  koth.saving = false;
+  await loadOverrides();
+  await loadApplyStatus();
+  renderPanel();
+}
+
+function renderKothPanel(panel) {
+  const isEs = BalanceI18n.getLang() === "es";
+  const koth = state.koth;
+  const wrap = el("div", { class: "mpanel koth-panel" });
+  const head = el("div", { class: "phead" });
+  const box = el("div");
+  box.appendChild(el("h1", null, "King of the Hill"));
+  box.appendChild(el("div", { class: "meta" }, isEs
+    ? "Aviso: los cambios NO se aplican en vivo. Requieren reiniciar el servidor del juego («Reiniciar API para aplicar») y los jugadores deben cerrar y volver a abrir el juego. Solo tienen efecto si KotH está activado en el servidor."
+    : "Note: changes are NOT applied live. They require restarting the game server (\"Restart API to apply\") and players must close and reopen the game. They have effect only when KotH is enabled on the server."));
+  head.appendChild(box);
+  wrap.appendChild(head);
+  if (koth.message) wrap.appendChild(el("p", { class: "note koth-message " + koth.message[0] }, koth.message[1]));
+  if (!koth.server) {
+    wrap.appendChild(el("p", { class: "empty" }, koth.error || (isEs ? "Cargando…" : "Loading…")));
+    if (koth.error) {
+      const retry = el("button", { type: "button", id: "kothReload" }, isEs ? "Reintentar" : "Retry");
+      retry.addEventListener("click", function () { loadKoth(); });
+      const reset = el("button", { type: "button", id: "kothRevert" }, isEs ? "Volver a los valores por defecto" : "Revert to defaults");
+      reset.addEventListener("click", function () { kothRevert(); });
+      wrap.appendChild(retry);
+      wrap.appendChild(reset);
+    }
+    panel.appendChild(wrap);
+    return;
+  }
+  const labels = {
+    radius_m: [isEs ? "Radio de la zona (metros)" : "Zone radius (metres)",
+      isEs ? "De 3.00 a 15.00, en pasos de 0.01." : "3.00 to 15.00, step 0.01."],
+    speed_percent: [isEs ? "Velocidad (%)" : "Speed (%)",
+      isEs ? "De 30.0 a 100.0, en pasos de 0.1. 100 % = sin ralentización." : "30.0 to 100.0, step 0.1. 100 % = no slowdown."]
+  };
+  const grid = el("table", { class: "guardian-edit koth-edit" });
+  for (const field of Object.keys(KOTH_FIELDS)) {
+    const spec = KOTH_FIELDS[field];
+    const input = el("input", { type: "number", id: "koth_" + field, min: String(spec[0]), max: String(spec[1]), step: spec[2], value: koth.draft[field] });
+    input.addEventListener("input", function () { koth.draft[field] = input.value; });
+    const tr = el("tr");
+    const name = el("td");
+    name.appendChild(el("label", { for: "koth_" + field }, labels[field][0]));
+    const cell = el("td");
+    cell.appendChild(input);
+    tr.appendChild(name);
+    tr.appendChild(cell);
+    tr.appendChild(el("td", { class: "note" }, labels[field][1]));
+    grid.appendChild(tr);
+  }
+  wrap.appendChild(grid);
+  const save = el("button", { type: "button", id: "kothSave" }, isEs ? "Guardar" : "Save");
+  save.addEventListener("click", function () {
+    const body = kothBody();
+    if (body === null) {
+      koth.message = ["err", isEs ? "Escribe un número válido en ambos campos." : "Enter a valid number in both fields."];
+      renderPanel();
+      return;
+    }
+    kothSubmit("/api/koth/settings", body);
+  });
+  const discard = el("button", { type: "button", id: "kothReload" }, isEs ? "Descartar y recargar" : "Discard and reload");
+  discard.addEventListener("click", function () { koth.message = null; loadKoth(); });
+  const reset = el("button", { type: "button", id: "kothRevert" }, isEs ? "Volver a los valores por defecto" : "Revert to defaults");
+  reset.disabled = koth.server.source !== "override";
+  reset.addEventListener("click", function () { kothRevert(); });
+  save.disabled = discard.disabled = koth.saving;
+  wrap.appendChild(save);
+  wrap.appendChild(discard);
+  wrap.appendChild(reset);
+  panel.appendChild(wrap);
+}
+
+function kothRevert() {
+  const isEs = BalanceI18n.getLang() === "es";
+  if (!window.confirm(isEs ? "¿Borrar la modificación de KotH y volver a los valores por defecto?"
+    : "Delete the KotH override and go back to the default values?")) return;
+  kothSubmit("/api/koth/settings/revert", "{}");
 }
 
 function renderClientUpdatePanel(panel) {
@@ -4261,14 +4422,17 @@ function wireEvents() {
       for (const other of tabs) other.classList.toggle("on", other === button);
       if (state.tab === "client-update") loadClientUpdate().then(renderPanel);
       document.getElementById("filters").style.display =
-        state.tab === "maintenance" || state.tab === "client-update" || state.tab === "latest-information" || state.tab === "health" || state.tab === "bot-ai" || state.tab === "guardians" || state.tab === "carry-slowdown" ? "none" : "flex";
+        state.tab === "maintenance" || state.tab === "client-update" || state.tab === "latest-information" || state.tab === "health" || state.tab === "bot-ai" || state.tab === "guardians" || state.tab === "carry-slowdown" || state.tab === "koth" ? "none" : "flex";
       document.getElementById("discFilters").style.display =
         state.tab === "discs" ? "block" : "none";
       const foot = document.getElementById("foot");
       if (foot) {
-        foot.style.display = (state.tab === "kickers" || state.tab === "discs" || state.tab === "text" || state.tab === "guardians" || state.tab === "carry-slowdown") ? "block" : "none";
+        foot.style.display = (state.tab === "kickers" || state.tab === "discs" || state.tab === "text" || state.tab === "guardians" || state.tab === "carry-slowdown" || state.tab === "koth") ? "block" : "none";
       }
       document.body.classList.toggle("tab-bot-ai", state.tab === "bot-ai");
+      document.body.classList.toggle("tab-koth", state.tab === "koth");
+      /* Reload on every visit unless there is an unsaved draft. */
+      if (state.tab === "koth" && !kothIsDirty()) loadKoth();
       const topHint = document.getElementById("topHint");
       if (topHint) {
         if (state.tab === "bot-ai") {

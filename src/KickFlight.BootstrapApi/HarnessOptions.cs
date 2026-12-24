@@ -18,6 +18,8 @@ public sealed class HarnessOptions
     /// incomplete and has unverified reconstructed wire rows; keep this disabled unless an operator explicitly activates it.
     /// </summary>
     public bool EnableIosTestProfile { get; set; }
+    /// <summary>Serves the King of the Hill battle rules (KothMasterOverlay) and adds them to the ranked rotation.</summary>
+    public bool EnableKoth { get; set; }
     /// <summary>Wire asset version of the staged iOS test profile. Supplied by deployment (0 = not configured).</summary>
     public int IosTestProfileAssetVersion { get; set; }
     /// <summary>Current revision of the staged iOS test profile. Supplied by deployment (0 = not configured).</summary>

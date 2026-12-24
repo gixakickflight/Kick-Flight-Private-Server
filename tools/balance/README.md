@@ -129,7 +129,7 @@ rebinding.
 
 ## What it edits
 
-Left sidebar: **Kickers** (14), **Discs**, **Text**, **Ralentización**, **Bot AI**, **Latest information**, **Health** and **Maintenance**. A text filter and, for discs,
+Left sidebar: **Kickers** (14), **Discs**, **Text**, **Ralentización**, **Bot AI**, **KotH**, **Latest information**, **Health** and **Maintenance**. A text filter and, for discs,
 rarity/type dropdowns. Every entry shows its icon from `tools/balance/icons/`.
 
 **Ralentización** (tab "Ralentización al cargar objetos") edits `masters_battle_rule_parameter.json`
@@ -156,6 +156,17 @@ Flag Flight, Rapid Ball) and 13 profile roles (39 total profiles):
   via SHA-256 base revision verification (returning HTTP 409 Conflict if modified concurrently).
 - **Client Cave Note:** `lowHpDepositThreshold` is fixed to 35% in native ARM64 machine code (`0x159D854`),
   so it is displayed read-only with a notice. Experimental kicker profile roles require `KF_EXPERIMENTAL_AI_ROLES=1`.
+
+**KotH** edits `koth_settings.json`, a flat non-master object
+(`capture_ms`, `radius_cm`, `speed_permille`, `lead_percent`, `overtime_max_ms`). Only two values are editable:
+radius (3.00-15.00 m, step 0.01 -> `radius_cm`) and speed (30.0-100.0 %, step 0.1 -> `speed_permille`, 100 % =
+no slowdown). The conversion is exact (`Decimal`); anything off the step is rejected, never rounded. The other
+three keys are kept as stored. Saves go to `<override dir>/koth_settings.json` (backup first, atomic write);
+the tracked seed `config/koth_settings.json` is never written, and a malformed stored file is not overwritten
+(revert it, which backs it up first). Changes need a game server restart and a game relaunch by players, and
+only matter when KotH is enabled on the server. A save or revert is listed as pending (`koth_settings`) until
+the API restarts; a revert leaves an empty `koth_settings.reverted` marker in the override directory for that.
+It is not a `masters_*.json`, so it is not part of the zip export.
 
 **Latest information** edits the page opened by the game at Notices → Latest information. Choose one of three modes;
 the saved mode and content live in `data/latest-information.json`, and no API restart is needed:
@@ -325,7 +336,10 @@ and JSON body are passed through to the browser.
 | `POST /api/table/<name>/revert` | deletes the override (backup first), returns `{ok, reverted, source}` |
 | `GET /api/bot-ai/profiles` | `{ok, source: "seed"|"override", path, revision, schemaRevision, profiles: {...}}` |
 | `POST /api/bot-ai/profiles` | body `{"profiles": {...}, "baseRevision": "..."}`; validates, backs up, writes durable override, returns `{ok, written, revision}` |
-| `GET /api/overrides/export` | zip download of every override file |
+| `GET /api/koth/settings` | `{ok, radius_m, speed_percent, hash, source: "seed"\|"override"}`; 500 if the stored file is malformed |
+| `POST /api/koth/settings` | body `{"radius_m": n, "speed_percent": n, "expectedHash"?}`, nothing else; returns `{ok, source, hash}`; 400 invalid, 409 malformed/changed/symlink |
+| `POST /api/koth/settings/revert` | backs up and deletes the override; returns `{ok, reverted, source}`; 404 if none |
+| `GET /api/overrides/export` | zip download of every `masters_*.json` override |
 | `GET /api/apply` | `{pending, overrides, apiStartedAt, apiStartedAtIso, container, applyCmd, health}` |
 | `POST /api/apply` | runs the restart command, polls health, returns `{ok, command, output, health, elapsedSeconds, pending}` |
 | `GET /api/diff/<name>` | `{"changed": [{id, field, before, after}, ...]}` vs. the newest backup |
@@ -347,6 +361,7 @@ session. `GET /login` and `POST /api/login` are the only public UI/API routes.
 ```
 python3 tools/balance/test_auth.py     # auth/store unit tests (unittest)
 python3 tools/balance/test_balance.py  # end-to-end: override flow, apply, admin and ops proxies
+python3 -m pytest tools/balance/test_koth.py  # KotH settings endpoints
 ```
 
 `test_balance.py` starts the real server plus a mock API (`MockAdmin`) and needs no Docker; the ops

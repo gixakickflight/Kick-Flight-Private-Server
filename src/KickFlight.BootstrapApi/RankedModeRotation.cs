@@ -3,27 +3,26 @@ using System.Text.Json;
 namespace KickFlight.BootstrapApi;
 
 /// <summary>
-/// The ranked mode rotates in global UTC hour blocks. The daily client schedule is evaluated in JST, which is
-/// UTC+9; because both the UTC day and this three-mode sequence are divisible by three, their hour slots align.
+/// The ranked mode rotates in hour blocks, indexed by the JST (UTC+9) hour of day because that is what the daily
+/// client schedule is evaluated in. Both the mode count without KotH (3) and with it (4) divide 24, so the slots
+/// stay continuous across midnight.
 /// </summary>
 public static class RankedModeRotation
 {
     public const int CrystalRuleId = 7;
     public const int FlagRuleId = 8;
     public const int RapidBallRuleId = 4;
-    private const int ModesPerCycle = 3;
+    private static readonly int[] Modes = [CrystalRuleId, FlagRuleId, RapidBallRuleId];
+    private static readonly int[] ModesWithKoth = [.. Modes, KothRules.RankedRuleId];
 
-    public static int RuleIdAt(DateTimeOffset utcNow)
+    public static int RuleIdAt(DateTimeOffset utcNow, bool koth = false)
     {
-        var seconds = utcNow.ToUnixTimeSeconds();
-        var hour = seconds >= 0 ? seconds / 3600 : (seconds - 3599) / 3600;
-        // Normalize modulo into [0, ModesPerCycle), including instants before the Unix epoch.
-        var index = (int)((hour % ModesPerCycle + ModesPerCycle) % ModesPerCycle);
-        return RuleIdForMode(index);
+        var modes = koth ? ModesWithKoth : Modes;
+        return modes[utcNow.ToOffset(TimeSpan.FromHours(9)).Hour % modes.Length];
     }
 
-    public static bool IsRankedRule(int ruleId) =>
-        ruleId is CrystalRuleId or FlagRuleId or RapidBallRuleId;
+    public static bool IsRankedRule(int ruleId, bool koth = false) =>
+        (koth ? ModesWithKoth : Modes).Contains(ruleId);
 
     /// <summary>
     /// The served RankerMatchBattleSchedule: one row per JST hour for each seasonMatchBattleRuleType group.
@@ -41,29 +40,32 @@ public static class RankedModeRotation
     /// "00:00:00" is really [23:00, 00:00 next day): the 24 hourly windows partition the day with no gap and no
     /// overlap. Using "23:59:59" there would leave the last second of the day uncovered.
     /// </remarks>
-    public static string BuildScheduleJson()
+    public static string BuildScheduleJson(bool koth = false)
     {
+        var modes = koth ? ModesWithKoth : Modes;
         var rows = new List<object>(48);
-        var sortOrderByMode = new int[ModesPerCycle];
+        var sortOrderByType = new int[Modes.Length];
         for (var hour = 0; hour < 24; hour++)
         {
-            var modeIndex = hour % ModesPerCycle;
-            sortOrderByMode[modeIndex]++;
+            var modeIndex = hour % modes.Length;
+            var battleRuleId = modes[modeIndex];
+            // The 1/2/3 values are the client's BattleRuleType enum, which has no fourth member: KotH is a Flag rule.
+            var seasonRuleType = battleRuleId == KothRules.RankedRuleId ? KothRules.BattleRuleType : modeIndex + 1;
+            sortOrderByType[seasonRuleType - 1]++;
             var nextHour = (hour + 1) % 24;
             var startTime = $"{hour:00}:00:00";
             var endTime = $"{nextHour:00}:00:00";
-            var battleRuleId = RuleIdForMode(modeIndex);
             // Ids order the client's list (GetRankerMatchSchedule sorts by MasterData.Id), so the -1 rows use a
             // second, disjoint id block and stay in hour order inside their own group.
             rows.Add(new
             {
                 id = hour + 1,
-                seasonMatchBattleRuleType = modeIndex + 1,
+                seasonMatchBattleRuleType = seasonRuleType,
                 groupId = 1,
                 startTime,
                 endTime,
                 battleRuleId,
-                sortOrder = sortOrderByMode[modeIndex]
+                sortOrder = sortOrderByType[seasonRuleType - 1]
             });
             rows.Add(new
             {
@@ -79,11 +81,4 @@ public static class RankedModeRotation
 
         return JsonSerializer.Serialize(rows);
     }
-
-    private static int RuleIdForMode(int modeIndex) => modeIndex switch
-    {
-        0 => CrystalRuleId,
-        1 => FlagRuleId,
-        _ => RapidBallRuleId
-    };
 }

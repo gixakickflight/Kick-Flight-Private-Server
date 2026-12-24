@@ -97,7 +97,7 @@ public sealed partial class DemoSessionApi
         if (request is null) return StatusError(context, key);
         // Crown ranking tabs show the currently rotating ranked mode. The request's battleRuleId is client
         // state and can be stale (or absent), so it must not select a different ladder than matchmaking.
-        var battleRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow());
+        var battleRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow(), _kothEnabled);
         if (!_battleRuleTypeById.TryGetValue(battleRuleId, out var battleRuleType))
             battleRuleType = RegularBattleRuleType;
 
