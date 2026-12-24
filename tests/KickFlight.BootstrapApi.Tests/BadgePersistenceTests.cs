@@ -217,6 +217,27 @@ public sealed class BadgePersistenceTests
         Assert.Equal((1, 1), (stats.WinStreaks[10].Current, stats.ModeWins[10]));
         Assert.Equal((2, 3, 5L), (stats.WinStreaks[2].Current, stats.WinStreaks[2].Best, stats.WinStreaks[2].Battles));
         Assert.Equal(5, stats.WinsTotal);
+
+        // The two ladders stay apart, each with its own order.
+        var named = reloaded.TryLoad(id)!;
+        named.UserName = "Koth Row";
+        reloaded.Save(named);
+        var other = reloaded.ResolvePlayerId("koth-other");
+        reloaded.Save(new SessionState { UserId = other.ToString(), UserName = "Other Row" });
+        reloaded.SaveRank(other, ProgressionKey.KingOfTheHill, new RankState(3100, 7));
+        (long, int)[] Ladder(ProgressionKey key) =>
+            reloaded.ListRanks(key, null, 0, 10).Select(row => (row.Profile.PlayerId, row.BattlePoint)).ToArray();
+        Assert.Equal(new[] { (id, 3700), (other, RankProgression.StartBattlePoint) }, Ladder(ProgressionKey.Flag));
+        Assert.Equal(new[] { (other, 3100), (id, 2950) }, Ladder(ProgressionKey.KingOfTheHill));
+
+        // A rejected draw lowers the KotH streak in the tables; Flag's row is not touched.
+        Rules().RecordVerifiedBattle(new SessionState { UserId = id.ToString() }, reloaded, "koth-2",
+            stats: new BadgeBattleStatReport
+            {
+                CreditStats = false, Key = ProgressionKey.KingOfTheHill, Outcome = BadgeBattleOutcome.Tie
+            });
+        Assert.Equal(new[] { "10:0:1:2", "2:2:3:5" }, Rows(cs,
+            $"select streak_key || ':' || current_streak || ':' || best_streak || ':' || battles from player_badge_streaks where player_id = {id} order by streak_key"));
     }
 
     // ---- shared scenarios ----

@@ -159,7 +159,8 @@ Flag Flight, Rapid Ball) and 13 profile roles (39 total profiles):
 
 **KotH** edits `koth_settings.json`, a flat non-master object
 (`capture_ms`, `radius_cm`, `speed_permille`, `lead_percent`, `overtime_max_ms`; a stored `overtime_max_ms` outside
-0..120000 is treated as malformed). Only two values are editable:
+0..120000 is read clamped into that range, as the game server does, and the next save stores the clamped value).
+Only two values are editable:
 radius (3.00-15.00 m, step 0.01 -> `radius_cm`) and speed (30.0-100.0 %, step 0.1 -> `speed_permille`, 100 % =
 no slowdown). The conversion is exact (`Decimal`); anything off the step is rejected, never rounded. The other
 three keys are kept as stored. Saves go to `<override dir>/koth_settings.json` (backup first, atomic write);

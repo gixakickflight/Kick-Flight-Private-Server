@@ -250,20 +250,23 @@ def test_symlink_is_not_written(panel, tmp_path):
     assert panel.file.is_symlink() and target.read_bytes() == SEED
 
 
-@pytest.mark.parametrize("overtime,accepted", [(0, True), (120000, True), (120001, False), (180000, False), (-1, False)])
-def test_overtime_range_of_the_stored_file(panel, overtime, accepted):
+@pytest.mark.parametrize("stored_value,saved_value", [
+    (0, 0), (120000, 120000), (120001, 120000), (180000, 120000), (-1, 0)])
+def test_out_of_range_stored_overtime_is_clamped_on_read_and_saved_clamped(panel, stored_value, saved_value):
     stored = json.loads(SEED)
-    stored["overtime_max_ms"] = overtime
+    stored["overtime_max_ms"] = stored_value
     panel.file.write_text(json.dumps(stored))
     before = panel.file.read_bytes()
     status, reply = panel.call(URL)[:2]
-    assert status == (200 if accepted else 500), reply
-    assert panel.save("6", "70")[0] == (200 if accepted else 409)
-    if accepted:
-        assert json.loads(panel.file.read_text())["overtime_max_ms"] == overtime
-    else:
-        assert "overtime_max_ms must be between 0 and 120000" in reply["error"]
-        assert panel.file.read_bytes() == before
+    assert (status, reply["hash"]) == (200, hashlib.sha256(before).hexdigest()), reply
+    assert panel.file.read_bytes() == before  # a read never rewrites
+    # overtime is not editable: an explicit value is refused, in range or not
+    for value in (120001, 120000):
+        assert panel.call(URL, '{"radius_m": 6, "speed_percent": 70, "overtime_max_ms": %d}' % value)[0] == 400
+    assert panel.file.read_bytes() == before
+    assert panel.save("6", "70", ', "expectedHash": "%s"' % reply["hash"])[0] == 200
+    assert json.loads(panel.file.read_text())["overtime_max_ms"] == saved_value
+    assert before in panel.backup_contents()
 
 
 def test_auth_and_origin(panel):

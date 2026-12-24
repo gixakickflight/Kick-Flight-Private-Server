@@ -90,7 +90,7 @@ Served as `Translation` rows `koth.<key>` with a decimal integer as text.
 - VERIFIED (simulated clock): a result 240 s after start is normal.
 - VERIFIED: ops labels a battle `dropped_silent` at start + 300 s (180 + 120) until the result arrives. With the
   default overtime this leaves 60 s of margin, which also has to cover loading. `overtime_max_ms` is capped at
-  120000 (server clamp and `/balance` validation); see "Ops label" below.
+  120000: the server and `/balance` clamp a larger stored value (up to 180000 was once valid); see "Ops label" below.
 - UNKNOWN: Luxon player TTL over the longer battle.
 
 ### Ops label
@@ -125,7 +125,17 @@ tried on a device.
   the value. A missing row is a new player (2900 points, rank 7). Flag data is never copied.
 - The JSON store (local runs) keeps ranks in memory only, for every mode.
 - As in Flag (rules 2 and 8), casual 9 and ranked 10 share one streak and mode-win counter. Only rule 10 moves rank.
-- A tie leaves KotH points and rank unchanged and sets the KotH streak to 0. The Flag streak is untouched.
+- A tie leaves KotH points and rank unchanged and sets the KotH streak to 0; a loss also sets it to 0. The Flag
+  streak is untouched.
+- This also holds (KotH only) when the stats report is rejected but the server still decided a tie or loss, which
+  today means a stat field out of bounds. Nothing else is credited, a rejected win does not advance the streak, and
+  a retry of the same entry does nothing.
+- When the caller carries the breakaway or bad-connection flag, the streak is neither advanced nor cut and rank does
+  not move.
+- When no outcome is decided (for example `too_early`, `entry_too_old`, no room, missing or malformed team scores or
+  user list), rank and streak do not move. Such an entry still counts as processed, so a later retry of it does not
+  touch the streak.
+- Flag and the other modes keep their earlier behaviour: a rejected report never moves their streak.
 
 ### On the wire
 

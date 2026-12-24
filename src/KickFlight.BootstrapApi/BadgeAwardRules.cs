@@ -314,7 +314,15 @@ public sealed class BadgeAwardRules
     /// </summary>
     private static void ApplyBattleStats(SessionState state, string battleEntryId, BadgeBattleStatReport stats, DateTimeOffset now)
     {
-        if (!stats.CreditStats) return;
+        if (!stats.CreditStats)
+        {
+            // King of the Hill only: a draw or loss the rank update trusts still cuts the streak. Nothing is credited.
+            // The caller's processed-entry gate makes this happen at most once per entry.
+            if (stats.Key == ProgressionKey.KingOfTheHill && !stats.CallerFlagged
+                && stats.Outcome is BadgeBattleOutcome.Tie or BadgeBattleOutcome.Loss)
+                state.BadgeStats.RecordStreak(stats.Key, won: false);
+            return;
+        }
         var counters = state.BadgeStats;
         // Entries are only accepted inside MaxEntryAgeSeconds, so a record older than that can never be replayed.
         if (!BadgeStatState.TryRecord(counters.CreditedBattles, battleEntryId,

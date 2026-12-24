@@ -211,6 +211,7 @@ public static class BadgeBattleStatEvaluator
                 rejected.Outcome = report.Outcome;
                 rejected.OutcomeReason = report.OutcomeReason;
                 rejected.CallerFlagged = flagged;
+                rejected.Key = report.Key;
                 return rejected;
             }
             if (field.OnlyIn is { } onlyIn && onlyIn != report.Key) continue;

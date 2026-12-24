@@ -190,6 +190,227 @@ public sealed partial class KothTests
         return null;
     }
 
+    // A KotH-enabled server with a simulated clock and two players who can be matched against each other.
+    private sealed record Arena(Clock Clock, HttpClient Client, BattleMatchmakingService Matchmaking,
+        IPlayerStore Store, Session[] Players);
+
+    private sealed record Match(string BattleId, string[] EntryIds, int[] Teams);
+
+    private async Task<Arena> ArenaAsync()
+    {
+        var clock = new Clock(NextHour(KothRules.RankedRuleId));
+        var factory = Server(true, clock);
+        var client = factory.CreateClient();
+        var matchmaking = factory.Services.GetRequiredService<BattleMatchmakingService>();
+        matchmaking.MatchWindow = TimeSpan.FromSeconds(2);
+        matchmaking.JoinIncrementBaseSeconds = 0;
+        return new Arena(clock, client, matchmaking, factory.Services.GetRequiredService<IPlayerStore>(),
+            [await AuthAsync(client), await AuthAsync(client)]);
+    }
+
+    private static async Task<Match> MatchAsync(Arena arena, int ruleId)
+    {
+        arena.Clock.Now = NextHour(ruleId == RankedModeRotation.FlagRuleId ? ruleId : KothRules.RankedRuleId);
+        using var cancel = new CancellationTokenSource();
+        var entries = new List<(string EntryId, Task Stream, Writer Writer)>();
+        foreach (var player in arena.Players)
+        {
+            using var entry = await PostAsync(arena.Client, player, "/battle/entry", new { battleRuleId = ruleId });
+            var writer = new Writer();
+            var stream = arena.Matchmaking.StreamAssignmentsAsync(
+                entry.RootElement.GetProperty("battleEntryTicketId").GetString()!, writer, cancel.Token);
+            entries.Add((entry.RootElement.GetProperty("battleEntryId").GetString()!, stream, writer));
+        }
+        foreach (var e in entries) await e.Writer.Final.WaitAsync(TimeSpan.FromSeconds(20));
+        var contexts = entries.Select(e => arena.Matchmaking.GetBadgeBattleContext(e.EntryId)!).ToArray();
+        Assert.Equal(contexts[0].BattleId, contexts[1].BattleId);
+        cancel.Cancel();
+        foreach (var e in entries)
+            try { await e.Stream; } catch (OperationCanceledException) { }
+        return new Match(contexts[0].BattleId!, entries.Select(e => e.EntryId).ToArray(),
+            contexts.Select(c => c.OwnTeamType!.Value).ToArray());
+    }
+
+    // The first player wins; returns the honors the result newly awarded to them.
+    private static async Task<int[]> WinAsync(Arena arena, int ruleId)
+    {
+        var match = await MatchAsync(arena, ruleId);
+        arena.Clock.Now = DateTimeOffset.UtcNow.AddMinutes(5);
+        var player = arena.Players[0];
+        using var result = await PostAsync(arena.Client, player, "/battle/result", new
+        {
+            battleEntryId = match.EntryIds[0],
+            teamScoreList = new[]
+            {
+                new { teamType = match.Teams[0], score = 1 }, new { teamType = 1 - match.Teams[0], score = 0 }
+            },
+            userScoreList = new[]
+            {
+                new { userId = player.PlayerId, score = 1, mvpFlag = false, aiFlag = false, breakawayFlag = false, badConnectionFlag = false }
+            }
+        });
+        return result.RootElement.GetProperty("receivedUserHonorList").EnumerateArray()
+            .Select(honor => honor.GetProperty("honorId").GetInt32()).ToArray();
+    }
+
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(8, false)]
+    [InlineData(9, true)]
+    [InlineData(10, true)]
+    public async Task Roster_and_guardian_rank_follow_the_rules_progression(int ruleId, bool koth)
+    {
+        var arena = await ArenaAsync();
+        int[] flag = [16, 14], hill = [9, 11];
+        for (var i = 0; i < 2; i++)
+        {
+            var id = arena.Players[i].PlayerId;
+            arena.Store.SaveRank(id, ProgressionKey.Flag, new RankState(RankProgression.FloorBattlePoint(flag[i]), flag[i]));
+            arena.Store.SaveRank(id, ProgressionKey.KingOfTheHill, new RankState(RankProgression.FloorBattlePoint(hill[i]), hill[i]));
+        }
+        var expected = koth ? hill : flag;
+
+        var match = await MatchAsync(arena, ruleId);
+        var roster = arena.Matchmaking.GetRoomRoster(match.BattleId);
+        for (var i = 0; i < 2; i++)
+        {
+            var id = arena.Players[i].PlayerId.ToString();
+            Assert.Equal(expected[i], Assert.Single(roster, p => p.userId == id).rank);
+        }
+
+        foreach (var player in arena.Players)
+        {
+            using var start = await PostAsync(arena.Client, player, "/battle/start",
+                new { battleId = match.BattleId, battleRuleId = ruleId });
+            var guardian = start.RootElement.GetProperty("guardianParameter");
+            // The room's lowest human rank, in the standing of this rule.
+            Assert.Equal(expected.Min(), guardian.GetProperty("rank").GetInt32());
+            Assert.Equal(GuardianBalance.RowId(ruleId, expected.Min()), guardian.GetProperty("id").GetInt32());
+        }
+    }
+
+    [Fact]
+    public async Task Koth_wins_never_reach_a_flag_streak_or_rank_badge()
+    {
+        const int flagStreakHonor = 6010801; // Flag Flight Hero: 3 wins in a row
+        const int flagRankHonor = 6010701;   // Flag Flight Meister: rank 13
+        var flagHonors = FlagHonorIds();
+        Assert.Contains(flagStreakHonor, flagHonors);
+        Assert.Contains(flagRankHonor, flagHonors);
+        var arena = await ArenaAsync();
+        var playerId = arena.Players[0].PlayerId;
+        // A KotH standing already at the Flag rank badge's threshold.
+        arena.Store.SaveRank(playerId, ProgressionKey.KingOfTheHill, new RankState(RankProgression.FloorBattlePoint(13), 13));
+
+        foreach (var ruleId in new[] { KothRules.RankedRuleId, KothRules.CasualRuleId, KothRules.RankedRuleId })
+            Assert.DoesNotContain(await WinAsync(arena, ruleId), flagHonors.Contains);
+        var state = arena.Store.TryLoad(playerId)!;
+        Assert.Equal(3, state.BadgeStats.WinStreaks[(int)ProgressionKey.KingOfTheHill].Current);
+        Assert.False(state.BadgeStats.WinStreaks.ContainsKey((int)ProgressionKey.Flag));
+        Assert.DoesNotContain(state.UserHonorIds, flagHonors.Contains);
+
+        // The Flag streak starts from zero: only the third Flag win awards it.
+        Assert.DoesNotContain(flagStreakHonor, await WinAsync(arena, RankedModeRotation.FlagRuleId));
+        Assert.DoesNotContain(flagStreakHonor, await WinAsync(arena, 2));
+        Assert.Contains(flagStreakHonor, await WinAsync(arena, RankedModeRotation.FlagRuleId));
+        Assert.DoesNotContain(flagRankHonor, arena.Store.TryLoad(playerId)!.UserHonorIds);
+    }
+
+    // One decided battle where the first player sends the given result; a moving distance above the cap voids the
+    // stats but leaves the outcome, which is what rank trusts.
+    private static async Task ReportAsync(Arena arena, Match match, int own, int other, bool rejected)
+    {
+        var player = arena.Players[0];
+        using var result = await PostAsync(arena.Client, player, "/battle/result", new
+        {
+            battleEntryId = match.EntryIds[0],
+            movingDistance = rejected ? BadgeStatLimits.MaxMovingDistanceMetres + 1 : 10,
+            killCount = 1,
+            teamScoreList = new[]
+            {
+                new { teamType = match.Teams[0], score = own }, new { teamType = 1 - match.Teams[0], score = other }
+            },
+            userScoreList = new[]
+            {
+                new { userId = player.PlayerId, score = 1, mvpFlag = true, aiFlag = false, breakawayFlag = false, badConnectionFlag = false }
+            }
+        });
+    }
+
+    [Fact]
+    public async Task A_rejected_report_cuts_only_the_koth_streak_and_only_once()
+    {
+        var arena = await ArenaAsync();
+        var playerId = arena.Players[0].PlayerId;
+        BadgeStatState Stats() => arena.Store.TryLoad(playerId)!.BadgeStats;
+        int Streak(ProgressionKey key) => Stats().WinStreaks[(int)key].Current;
+        string Counters()
+        {
+            var stats = Stats();
+            return JsonSerializer.Serialize(new
+            {
+                stats.WinsTotal, stats.Totals, stats.ModeWins, stats.KickerWins, stats.QueueWins, stats.CreditedBattles
+            });
+        }
+        async Task<Match> PlayAsync(int ruleId, int own, int other, bool rejected)
+        {
+            var match = await MatchAsync(arena, ruleId);
+            arena.Clock.Now = DateTimeOffset.UtcNow.AddMinutes(5);
+            await ReportAsync(arena, match, own, other, rejected);
+            return match;
+        }
+
+        foreach (var (ruleId, own, other) in new[] { (KothRules.RankedRuleId, 0, 0), (KothRules.CasualRuleId, 0, 1) })
+        {
+            await PlayAsync(KothRules.RankedRuleId, 1, 0, rejected: false);
+            Assert.Equal(1, Streak(ProgressionKey.KingOfTheHill));
+            var counters = Counters();
+            var rank = arena.Store.LoadRank(playerId, ProgressionKey.KingOfTheHill);
+            var cut = await PlayAsync(ruleId, own, other, rejected: true);
+            Assert.Equal(0, Streak(ProgressionKey.KingOfTheHill));
+            Assert.Equal(counters, Counters());
+            if (own == other) Assert.Equal(rank, arena.Store.LoadRank(playerId, ProgressionKey.KingOfTheHill));
+
+            // A retry of the old entry leaves a streak built afterwards alone.
+            await PlayAsync(KothRules.CasualRuleId, 1, 0, rejected: false);
+            var before = Stats().WinStreaks[(int)ProgressionKey.KingOfTheHill];
+            await ReportAsync(arena, cut, own, other, rejected: true);
+            var after = Stats().WinStreaks[(int)ProgressionKey.KingOfTheHill];
+            Assert.Equal((before.Battles, before.Current), (after.Battles, after.Current));
+            Assert.Equal(1, after.Current);
+            // Start the next round from a cut streak.
+            await PlayAsync(KothRules.CasualRuleId, 0, 1, rejected: false);
+        }
+
+        await PlayAsync(KothRules.CasualRuleId, 1, 0, rejected: false);
+        var streak = Stats().WinStreaks[(int)ProgressionKey.KingOfTheHill];
+        var credited = Counters();
+        await PlayAsync(KothRules.RankedRuleId, 1, 0, rejected: true);
+        Assert.Equal((streak.Battles, 1), (Stats().WinStreaks[(int)ProgressionKey.KingOfTheHill].Battles, Streak(ProgressionKey.KingOfTheHill)));
+        Assert.Equal(credited, Counters());
+
+        // Flag Flight keeps its behaviour: a rejected report leaves the streak as it was.
+        await PlayAsync(2, 1, 0, rejected: false);
+        await PlayAsync(RankedModeRotation.FlagRuleId, 0, 0, rejected: true);
+        await PlayAsync(2, 0, 1, rejected: true);
+        Assert.Equal(1, Streak(ProgressionKey.Flag));
+        Assert.Equal(1, Streak(ProgressionKey.KingOfTheHill));
+    }
+
+    [Fact]
+    public void A_flagged_caller_with_a_rejected_report_keeps_the_koth_streak()
+    {
+        var rules = BadgeAwardRules.Parse("""{ "entries": [] }""");
+        var state = new SessionState { UserId = "1000001" };
+        state.BadgeStats.RecordStreak(ProgressionKey.KingOfTheHill, won: true);
+        var report = new BadgeBattleStatReport
+        {
+            CreditStats = false, Key = ProgressionKey.KingOfTheHill, Outcome = BadgeBattleOutcome.Tie, CallerFlagged = true
+        };
+        Assert.True(rules.TryApplyVerifiedBattle(state, "flagged", out _, stats: report));
+        Assert.Equal(1, state.BadgeStats.WinStreaks[(int)ProgressionKey.KingOfTheHill].Current);
+    }
+
     [Fact]
     public async Task Ranking_endpoints_serve_the_ladder_of_the_hours_rule()
     {
@@ -226,10 +447,19 @@ public sealed partial class KothTests
             // Without a KotH row a player is a new player there, whatever their Flag Flight standing.
             Assert.Equal(RankProgression.StartBattlePoint, hill.Points[flagOnly.PlayerId]);
             Assert.Equal(RankProgression.StartBattlePoint, hill.Points[newcomer.PlayerId]);
-            if (hill.Self is not { } self) continue;
+            // Only the region ranking carries no self entry and no next reward.
+            if (route == "/ranking/region")
+            {
+                Assert.Null(hill.Self);
+                Assert.Null(hill.Next);
+                continue;
+            }
+            var self = Assert.NotNull(hill.Self);
+            Assert.NotNull(hill.Next);
             Assert.Equal(RankProgression.StartBattlePoint, self.GetProperty("battlePoint").GetInt32());
             Assert.Equal(RankProgression.StartRank, self.GetProperty("rank").GetInt32());
             var fresh = await Ranking(newcomer, route);
+            Assert.NotNull(fresh.Next);
             Assert.Equal(fresh.Next, hill.Next);
             Assert.Equal(fresh.Self!.Value.GetProperty("percentile").GetDouble(), self.GetProperty("percentile").GetDouble());
         }
