@@ -3125,10 +3125,12 @@ KF_KOTH_HOOKS = [
     (29, 0x156E8E0, "ff0301d1"),  # GameManager.UpdateState; I0 = sub sp,sp,#0x40
     (30, 0x15F49BC, "fc6fbaa9"),  # FlagFlightRuleController.OnChangeMasterClient; I0 = stp x28,x27,[sp,#-0x60]!
     (31, 0x15F5588, "f44fbea9"),  # FlagFlightRuleController.CanGettingItem; I0 = stp x20,x19,[sp,#-0x20]!
-    (32, 0x15EBC94, "f657bda9"),  # Flag.SetVisible; I0 = stp x22,x21,[sp,#-0x30]!
+    (32, 0x15FAC18, "f44fbea9"),  # FlagModelController.SetVisible; I0 = stp x20,x19,[sp,#-0x20]!
+    (33, 0x15F9928, "f50f1df8"),  # flag minimap icon: BindMiniMapFlagModel b__1(bool); I0 = str x21,[sp,#-0x30]!
+    (34, 0x15FD68C, "f657bda9"),  # FlagPositionIconView.SetVisible(bool, team); I0 = stp x22,x21,[sp,#-0x30]!
 ]
-KF_KOTH_VHOST = 0x13CDB18  # still inside the dead PlayerCharacter.UpdateLookTarget body, after the CRI/ping veneers (guard covers 6 x 24 B)
-KF_KOTH_VHOST_EXPECTED = bytes.fromhex("29815ff83f0108eb00150054e0031faab119f997f4031faaf6030032e00314aae1031faa0c901094800b00b476000034e0031faaa819f997e00314aae1031faa05901094f50300aa550000b5a219f997e00315aae1031faabf430194e00900b476000034e0031faa9b19f997e00314aae1031faaf88f1094f50300aa550000b59519f997e00315aae1031faab2430194")
+KF_KOTH_VHOST = 0x13CDB18  # still inside the dead PlayerCharacter.UpdateLookTarget body, after the CRI/ping veneers (guard covers 7 x 24 B)
+KF_KOTH_VHOST_EXPECTED = bytes.fromhex("29815ff83f0108eb00150054e0031faab119f997f4031faaf6030032e00314aae1031faa0c901094800b00b476000034e0031faaa819f997e00314aae1031faa05901094f50300aa550000b5a219f997e00315aae1031faabf430194e00900b476000034e0031faa9b19f997e00314aae1031faaf88f1094f50300aa550000b59519f997e00315aae1031faab2430194f50300aa550000b58f19f997e00315aae1031faa3ed31194")
 # Crash families 4/5 (hooks_unity.c): hooks in libunity.so itself (Unity 2018.4.11f1, arm64), slot table in the libunity .bss tail
 # (RVA 0x1466C00; PT_LOAD #2 memsz ends 0x1466B48, the anonymous .bss mapping is page-rounded to 0x1467000 - verified in /proc/pid/maps;
 # code only addresses the page below 0x1466B48, so 0x1466C00..0x1467000 is zero and never referenced). Entries: (slot, function RVA

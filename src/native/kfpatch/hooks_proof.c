@@ -22,6 +22,8 @@ KOTH_HOOK_DECL(koth_update)
 KOTH_HOOK_DECL(koth_master)
 KOTH_HOOK_DECL(koth_canget)
 KOTH_HOOK_DECL(koth_visible)
+KOTH_HOOK_DECL(koth_minimap)
+KOTH_HOOK_DECL(koth_marker)
 #ifdef KF_PINGHUD_OPTION
 extern i64 hook_sbcv_init(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t sbcv_ret;
@@ -39,7 +41,9 @@ const kf_hook_t kf_hooks[] = {
     {29, 0x156E8E0, (void*)hook_koth_update, &koth_update_ret, 4},   // GameManager.UpdateState
     {30, 0x15F49BC, (void*)hook_koth_master, &koth_master_ret, 4},   // FlagFlightRuleController.OnChangeMasterClient
     {31, 0x15F5588, (void*)hook_koth_canget, &koth_canget_ret, 4},   // FlagFlightRuleController.CanGettingItem
-    {32, 0x15EBC94, (void*)hook_koth_visible, &koth_visible_ret, 4}, // Flag.SetVisible
+    {32, 0x15FAC18, (void*)hook_koth_visible, &koth_visible_ret, 4}, // FlagModelController.SetVisible
+    {33, 0x15F9928, (void*)hook_koth_minimap, &koth_minimap_ret, 4}, // flag minimap icon (BindMiniMapFlagModel b__1)
+    {34, 0x15FD68C, (void*)hook_koth_marker, &koth_marker_ret, 4},   // FlagPositionIconView.SetVisible
     {0, 0, 0, 0},
 };
 const int kf_hook_count = sizeof kf_hooks / sizeof kf_hooks[0] - 1;  // without the terminator

@@ -1,4 +1,4 @@
-# KotH phase 2: hooks, room keys, hazards (static work only; NOT run in game)
+# KotH phase 2: hooks, room keys, hazards
 
 Code: `src/native/kfpatch/hooks_koth.c` (hooks), `koth_core.c` (pure logic), `koth_api.h` (interface for later phases).
 Binary: pristine `libil2cpp.so` 2.11.0, SHA-256 `c92a03cc...`. Design background: `koth.md` sections 4-6.
@@ -11,13 +11,15 @@ Binary: pristine `libil2cpp.so` 2.11.0, SHA-256 `c92a03cc...`. Design background
 | 29 | 0x156E8E0 | `GameManager.UpdateState` | original, then tick (authority) or read |
 | 30 | 0x15F49BC | `FlagFlightRuleController.OnChangeMasterClient` | original, then step on next update |
 | 31 | 0x15F5588 | `FlagFlightRuleController.CanGettingItem` | returns false |
-| 32 | 0x15EBC94 | `Flag.SetVisible` | original with visible=false |
+| 32 | 0x15FAC18 | `FlagModelController.SetVisible` | original with visible=false (3D flag) |
+| 33 | 0x15F9928 | `FlagFlightRuleController.BindMiniMapFlagModel` b__1 | original with false (minimap flag icon) |
+| 34 | 0x15FD68C | `FlagPositionIconView.SetVisible` | original with false (screen marker and distance) |
 
 KotH = `ArchiveData.BattleRuleInfo` id (+0x14) 9 or 10 and type (+0x18) 2. Anything else: pure pass-through.
 
-Not hooked: the flag minimap icon. `MiniMapFlagModel.UpdateState` 0x1715F48 writes `_isVisible` (+0x20), but the
-subscriber of that bool (lambda 0x15F9928) makes no visible `SetActive`/`GetObject` call; the position and other
-lambdas do. Neither skipping the original nor forcing the bool false is proven to hide the icon (slot 33 is unused).
+`Flag.SetVisible` 0x15EBC94 is not the hook: `Flag.Initialize` shows the model by calling the controller directly, so a
+hook there never saw `true` and the flag stayed on screen. Lambda 0x15F9928 tail-branches to `MiniMapView.SetIconVisible`
+(0x171E458). Still shown: the flag HUD bar and counters, and dashed circles on the minimap at the flag spots.
 
 ## Room keys (boxed Int32)
 
@@ -46,11 +48,18 @@ lambdas do. Neither skipping the original nor forcing the bool false is proven t
 | 12009 | snapshot resync or repair |
 | 12011 / 12012 | left room / back |
 | 12013 | master switch callback |
-| 12014 / 12015 | flag pickup refused / flag kept hidden |
+| 12014 / 12015 | flag pickup refused / 3D flag kept hidden |
+| 12016 / 12017 | flag minimap icon / screen marker hidden |
 | 12100 | 1/s status: players and teams (alive/total), occupancy, ms, percent, seq, writes, reads, stale, UpdateState calls |
+| 12101 | 1/s per player, authority only: index, team, alive, x and z (cm) |
+
+## Verified on emulators (2026-12-24)
+
+Rule id already set at `CreateGoalObject` (rules 9/10); bots listed by `GetPlayers`; a second battle in the same app session
+starts at 0; fill 0 to 90 s at the default values; contest; master switch and reconnect; normal Flag battle unaffected.
+Hooks 32-34 hide the flag visuals.
 
 ## Not verified
 
-Everything in game. Also: rule id already set when `CreateGoalObject` runs; bots present in `GetPlayers`; `GetPlayers`
-and `GetFootPosition` throwing on torn-down objects; arrows/effects/announcements tied to flags; a second battle in the
-same Photon room.
+A dead ally not filling (core test only); `GetPlayers` / `GetFootPosition` on torn-down objects; a second battle in the same
+Photon room.

@@ -1,5 +1,5 @@
 // King of the Hill, phase 2 (docs/re-notes/koth.md, koth-phase2.md): glue between the pure core (koth_core.c) and the game.
-// Every hook is a `b` + fail-safe veneer wrapper (slots 28-33). Outside KotH (kotH_active() false) each one behaves exactly like
+// Every hook is a `b` + fail-safe veneer wrapper (slots 28-34). Outside KotH (kotH_active() false) each one behaves exactly like
 // the original. All managed calls are method pointers (base + RVA, MethodInfo* = NULL) on the Unity main thread.
 // Static memory holds no managed pointer: only copied values and GC handles for the key strings.
 #include <string.h>
@@ -255,6 +255,14 @@ static void presence(koth_presence_t* out) {
         if (samples[i].team == KOTH_BLUE) { d.blue++; d.alive_blue += samples[i].alive; }
         if (samples[i].team == KOTH_RED) { d.red++; d.alive_red += samples[i].alive; }
     }
+    static uint64_t last_pos;  // one position dump per second, to check occupancy against the zones
+    uint64_t pos_now = mono_ms();
+    if (pos_now - last_pos >= 1000) {
+        last_pos = pos_now;
+        for (int i = 0; i < count; i++)
+            KDIAG("v=12101 i=%d team=%d alive=%d x=%d z=%d", i, samples[i].team, samples[i].alive,
+                  (int)(samples[i].x * 100), (int)(samples[i].z * 100));
+    }
 #endif
     koth_presence_compute(samples, count, s.centre, s.core.cfg.radius_cm, out);
 }
@@ -421,7 +429,9 @@ KF_ORIG_STUB1(koth_goal, 0xfc1c0fea)     // str d10,[sp,#-0x40]!
 KF_ORIG_STUB1(koth_update, 0xd10103ff)   // sub sp,sp,#0x40
 KF_ORIG_STUB1(koth_master, 0xa9ba6ffc)   // stp x28,x27,[sp,#-0x60]!
 KF_ORIG_STUB1(koth_canget, 0xa9be4ff4)   // stp x20,x19,[sp,#-0x20]!
-KF_ORIG_STUB1(koth_visible, 0xa9bd57f6)  // stp x22,x21,[sp,#-0x30]!
+KF_ORIG_STUB1(koth_visible, 0xa9be4ff4)  // stp x20,x19,[sp,#-0x20]!
+KF_ORIG_STUB1(koth_minimap, 0xf81d0ff5)  // str x21,[sp,#-0x30]!
+KF_ORIG_STUB1(koth_marker, 0xa9bd57f6)   // stp x22,x21,[sp,#-0x30]!
 
 #define ARGS i64 a, i64 b, i64 c, i64 e, i64 f, i64 g, i64 h, i64 i
 #define PASS a, b, c, e, f, g, h, i
@@ -482,11 +492,30 @@ i64 hook_koth_canget(ARGS) {
     return koth_canget_orig(PASS);
 }
 
-// Flag.SetVisible(bool): flags stay hidden.
+// FlagModelController.SetVisible(bool): the 3D flag stays hidden. Not Flag.SetVisible: Flag.Initialize shows the model by calling
+// the controller directly, so a hook on Flag.SetVisible never sees it.
 i64 hook_koth_visible(ARGS) {
     if (kf_koth_active()) {
         if (b) KDIAG("v=%d flag kept hidden", 12015);
         b = 0;
     }
     return koth_visible_orig(PASS);
+}
+
+// FlagFlightRuleController.<BindMiniMapFlagModel>b__1(bool): forwards the bool to MiniMapView.SetIconVisible. Flag icons only.
+i64 hook_koth_minimap(ARGS) {
+    if (kf_koth_active()) {
+        if (b & 1) KDIAG("v=%d flag minimap icon hidden", 12016);
+        b = 0;
+    }
+    return koth_minimap_orig(PASS);
+}
+
+// FlagPositionIconView.SetVisible(bool, team): the on/off-screen flag marker with its distance. false only deactivates it.
+i64 hook_koth_marker(ARGS) {
+    if (kf_koth_active()) {
+        if (b & 1) KDIAG("v=%d flag marker hidden", 12017);
+        b = 0;
+    }
+    return koth_marker_orig(PASS);
 }
