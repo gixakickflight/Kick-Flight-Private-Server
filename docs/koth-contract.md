@@ -56,7 +56,10 @@ Served as `Translation` rows `koth.<key>` with a decimal integer as text.
   (percent, 30.0..100.0) and lists a save or revert as pending until the API restarts.
 - Client contract: missing or non-numeric -> default; out of range -> clamp. The master client copies the values
   into the room.
-- UNKNOWN: the client reading new `Translation` keys (spike S2).
+- **Difference (client phase 2):** `libkfpatch` clamps `overtime_max_ms` to **0..120000**; the server still accepts
+  0..180000. A served value above 120000 is used as 120000 by the client. Server unchanged.
+- VERIFIED (emulator, 2026-12-24): the client master reads the `Translation` keys and copies them into the room
+  (changed `radius_cm` and `capture_ms` reached both clients after an API and app restart).
 - Change flow: save, restart the game server (`/balance`, "Restart API to apply"), relaunch the game.
 
 ## Texts

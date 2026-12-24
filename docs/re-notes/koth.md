@@ -2,7 +2,8 @@
 
 **Scope:** feasibility of a KotH mode on top of the flag rule (`BattleRuleType` 2), client 2.11.807 plus libkfpatch.
 
-**Everything here is static analysis (disassembly, IL2CPP dump, asset typetrees, repo source). Nothing was run in game.**
+**Sections 1-11 are static analysis (disassembly, IL2CPP dump, asset typetrees, repo source). What phase 2 later proved
+or disproved on emulators is in section 12, which wins where they differ.**
 
 Tags: **VERIFIED** (checked at an RVA, path or value), **INFERRED** (reasoned, not observed), **UNKNOWN** (not established). RVAs are for arm64 `libil2cpp.so` 2.11.0. Names come from the IL2CPP dump, which has no recorded source hash (call targets agree with the binary at the sites checked). Call-site lists come from direct `b`/`bl` scans, so `blr`/delegate callers can be missing.
 
@@ -262,7 +263,7 @@ All through libkfpatch (one `b` at the site). **Entry** = the C hook replaces th
 
 **Bots:** VERIFIED that `AIFlagBattleGameHelper.CollectTargets` 0x1801654 only adds the enemy flag if it is visible and unheld, and a bot sees only its own goal while carrying. Hidden flags therefore should drop out of targets (INFERRED). The zones are the goals: a bot objective would append a goal entry (own zone to fill; the enemy zone to block it, never to capture it) after the original call, regardless of flag holding (candidate, effect UNKNOWN). Bots are separate scope, not yet approved (section 10).
 
-**Flags:** keep them spawned but **unpickable and hidden** (`CanGettingItem` 0x15F5588 returns false; `Flag.SetVisible` 0x15EBC94 forced to false), rather than suppressing the spawn, which would reach null guards. The initial spawn site was not found.
+**Flags:** keep them spawned but **unpickable and hidden** (`CanGettingItem` 0x15F5588 returns false; visuals: see section 12, `Flag.SetVisible` is **not** enough), rather than suppressing the spawn, which would reach null guards.
 
 ## 8. HUD measures
 
@@ -350,3 +351,51 @@ Units are battle canvas units, origin top-left, y down.
 | Bots | Separate scope, not yet approved |
 | Draw and win streaks | A draw currently breaks the streak; confirm |
 | Proposed defaults | Radius 6.0 m (3.0-15.0), speed factor 0.70 (0.30-1.00): PROPOSAL, awaiting confirmation |
+
+## 12. Phase 2 results (2026-12-24, two x86_64 emulators, arm64 translated, local server, gym bots)
+
+**Proven in game**
+- The master reads `koth.*` `Translation` rows (spike S2) and copies them into the room; other clients use the room copy.
+- A new rule id (9 casual, 10 ranked) reaches the battle; it is set when `CreateGoalObject` runs; lobby cards exist (phase 1).
+- Bots are listed by `ObjectManager.GetPlayers` (spike S6, membership only; 4 v 4 seen).
+- Zone centres equal the goal table in Q1 on fields 101, 301, 401, 701, 901.
+- `GameManager.UpdateState` runs once per frame (about 60-63 calls/s on a 60 fps emulator).
+- Fill 0 to 100% takes 90.0 s at the default 90000 ms; the value never decreases.
+- Master switch and short network drop keep progress. A force-stopped master left **34.5 s** without authority
+  (Luxon peer timeout); the takeover credited the 2000 ms cap only.
+
+**Corrected**
+- `Flag.SetVisible` 0x15EBC94 does not control the flag at spawn: `Flag.Initialize` 0x15EC018 shows the model by calling
+  `FlagModelController.SetVisible` 0x15FAC18 through its vtable. That is the hooked method now.
+- The minimap icon is hidden at `BindMiniMapFlagModel` b__1 0x15F9928, the screen marker at
+  `FlagPositionIconView.SetVisible` 0x15FD68C.
+- The patcher now rejects duplicated slots, overlapping veneers and overlapping hook sites.
+- The client clamps `overtime_max_ms` to 0..120000 (section 5 proposed 0..180000).
+
+**Final hooks** (one `b` each, 24-byte veneers, original instruction position independent)
+
+| Slot | RVA | Method | Veneer | Original word |
+|---|---|---|---|---|
+| 28 | 0x17B6BD8 | `FieldManager.CreateGoalObject` | 0x13CDB18 | `ea0f1cfc` |
+| 29 | 0x156E8E0 | `GameManager.UpdateState` | 0x13CDB30 | `ff0301d1` |
+| 30 | 0x15F49BC | `FlagFlightRuleController.OnChangeMasterClient` | 0x13CDB48 | `fc6fbaa9` |
+| 31 | 0x15F5588 | `FlagFlightRuleController.CanGettingItem` | 0x13CDB60 | `f44fbea9` |
+| 32 | 0x15FAC18 | `FlagModelController.SetVisible` | 0x13CDB78 | `f44fbea9` |
+| 33 | 0x15F9928 | `BindMiniMapFlagModel` b__1 (minimap icon) | 0x13CDB90 | `f50f1df8` |
+| 34 | 0x15FD68C | `FlagPositionIconView.SetVisible` | 0x13CDBA8 | `f657bda9` |
+
+Words are in stored byte order. Slot table: `.bss` RVA 0x4982C00.
+
+**Room keys** (boxed Int32): `KothCfgCaptureMs`, `KothCfgRadiusCm`, `KothCfgSpeedPm`, `KothCfgLeadPct`, `KothCfgOtMaxMs`,
+`KothSeq`, `KothState`, `KothTs`, `KothBlueMs`, `KothRedMs`. Writes every 500 ms while progress moves.
+
+**What later phases need** (`src/native/kfpatch/koth_api.h`)
+
+| Phase | Needs | From |
+|---|---|---|
+| 3 slowdown and halo | KotH on; radius, speed factor, zone centres | `kf_koth_active`, `kf_koth_view` (`cfg.radius_cm`, `cfg.speed_permille`, `centre[]`). New hooks and the halo radius r0 still to do |
+| 4 victory and overtime | percent, phase, winner; authority; publish a decision | `kf_koth_view` (`percent[]`, `ms[]`, `cfg`, `phase`, `winner`), `kf_koth_is_authority`, `kf_koth_set_phase`. Rule-controller hooks still to do |
+| 4B | NOT ESTABLISHED: not defined in this repository | - |
+| 5 HUD | monotonic percent, status per zone, phase, winner | `kf_koth_view` (`shown_percent[]`, `status[]`, `phase`, `winner`). The flag HUD bar and counters are still shown |
+
+**Not verified:** see `koth-phase2.md`.

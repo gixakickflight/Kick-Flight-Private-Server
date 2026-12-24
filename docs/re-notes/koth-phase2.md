@@ -55,11 +55,37 @@ hook there never saw `true` and the flag stayed on screen. Lambda 0x15F9928 tail
 
 ## Verified on emulators (2026-12-24)
 
-Rule id already set at `CreateGoalObject` (rules 9/10); bots listed by `GetPlayers`; a second battle in the same app session
-starts at 0; fill 0 to 90 s at the default values; contest; master switch and reconnect; normal Flag battle unaffected.
-Hooks 32-34 hide the flag visuals.
+Two x86_64 API 35 emulators (arm64 translated), local API and Luxon, mostly gym mode (bots that do not move).
 
-## Not verified
+- Rule id already set at `CreateGoalObject` (9 and 10); bots listed by `GetPlayers`; a second battle in the same app session
+  starts at 0; zone centres match `koth.md`.
+- Fill 0 to 100% in 90.0 s at the default values; stops at 100; does not drop on leaving.
+- Contest (living enemy inside, or lone enemy) stops progress.
+- Two clients: at equal `seq` the reader's ms is at most 484 ms behind the master's live value (publish interval 500 ms).
+  Samples (master / reader): seq 5 2098 / 1633, seq 56 27976 / 27839, seq 60 30069 / 29893. `KothTs` is not logged, so
+  values were matched by `seq`, not by `KothTs`.
+- Master force-stop: the other client took over after 34.5 s with the 2000 ms cap only. Short network cut (in-process
+  reconnect), both reader and master: progress kept.
+- Hooks 32-34 hide the 3D flag, minimap icon and marker (checked on the normal APK).
+- Flag Flight with the final diag APK: flag, icons and markers shown, AI players pick up and score, no `v=12xxx` lines, no
+  `Koth*` room keys.
 
-A dead ally not filling (core test only); `GetPlayers` / `GetFootPosition` on torn-down objects; a second battle in the same
-Photon room.
+The capture, contest, two-client and config tests ran on the build before hooks 32-34 changed; those hooks do not touch
+that logic.
+
+## Not verified (with steps)
+
+- **Progress value from a normal-APK master.** Enter first with the normal APK, then join with a diag APK; take the normal
+  client into its own zone; read `v=12100 ... ms=` on the diag client. (Only indirect evidence: `KothSeq` writes every
+  500 ms for 66 s in the Photon log while the player stood at the goal.)
+- **Dead ally does not fill** (core test only). Two clients on one team; one dies inside the zone; `ms` must not move.
+- **Dead enemy does not block** (core test only). Same, with the dead player from the other team while the owner stays in.
+- **Rejoin after an app restart.** Force-stopping offered no rejoin (the app went to home). Look for the rejoin prompt
+  after a crash or a shorter stop; compare `ms` and `seq` after rejoining.
+- **Flag pickup and scoring by a human** with the final APK: play Flag Flight, carry the enemy flag to your goal.
+- `GetPlayers` / `GetFootPosition` on torn-down objects; a second battle in the same Photon room.
+
+## Phase 1 UI observation
+
+With King of the Hill selected, the rule selector highlights "Flag Flight" (same rule type); King of the Hill is further
+down the list. The lobby card itself reads "King of the Hill".
