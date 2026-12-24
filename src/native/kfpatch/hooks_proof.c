@@ -15,12 +15,16 @@ extern i64 hook_csobj(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t csobj_ret;
 extern i64 hook_settime(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t settime_ret;
+// hooks_koth.c: King of the Hill phase 2 (slots 28+, pass-through outside KotH).
+#define KOTH_HOOK_DECL(n) extern i64 hook_##n(i64, i64, i64, i64, i64, i64, i64, i64); extern uint64_t n##_ret;
+KOTH_HOOK_DECL(koth_goal)
+KOTH_HOOK_DECL(koth_update)
+KOTH_HOOK_DECL(koth_master)
+KOTH_HOOK_DECL(koth_canget)
+KOTH_HOOK_DECL(koth_visible)
 #ifdef KF_PINGHUD_OPTION
 extern i64 hook_sbcv_init(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t sbcv_ret;
-#define KF_OPT_N 1
-#else
-#define KF_OPT_N 0
 #endif
 const kf_hook_t kf_hooks[] = {
 #ifdef KF_PINGHUD_OPTION
@@ -31,12 +35,12 @@ const kf_hook_t kf_hooks[] = {
 #if KF_PROOF_RVA
     {0, KF_PROOF_RVA, (void*)hook_proof, &proof_ret, 0},
 #endif
+    {28, 0x17B6BD8, (void*)hook_koth_goal, &koth_goal_ret, 4},       // FieldManager.CreateGoalObject
+    {29, 0x156E8E0, (void*)hook_koth_update, &koth_update_ret, 4},   // GameManager.UpdateState
+    {30, 0x15F49BC, (void*)hook_koth_master, &koth_master_ret, 4},   // FlagFlightRuleController.OnChangeMasterClient
+    {31, 0x15F5588, (void*)hook_koth_canget, &koth_canget_ret, 4},   // FlagFlightRuleController.CanGettingItem
+    {32, 0x15EBC94, (void*)hook_koth_visible, &koth_visible_ret, 4}, // Flag.SetVisible
     {0, 0, 0, 0},
 };
-const int kf_hook_count =
-#if KF_PROOF_RVA
-    3 + KF_OPT_N;
-#else
-    2 + KF_OPT_N;
-#endif
+const int kf_hook_count = sizeof kf_hooks / sizeof kf_hooks[0] - 1;  // without the terminator
 void kf_register_hooks(void) {}
