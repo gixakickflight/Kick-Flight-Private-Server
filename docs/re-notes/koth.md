@@ -6,6 +6,15 @@
 
 Tags: **VERIFIED** (checked at an RVA, path or value), **INFERRED** (reasoned, not observed), **UNKNOWN** (not established). RVAs are for arm64 `libil2cpp.so` 2.11.0. Names come from the IL2CPP dump, which has no recorded source hash (call targets agree with the binary at the sites checked). Call-site lists come from direct `b`/`bl` scans, so `blr`/delegate callers can be missing.
 
+## Mode rules (CONFIRMED by the user)
+
+- Each team fills **only its own zone**, at its own flag goal. Nobody captures the rival zone. 100% takes `capture_ms` of filling (default 90 s, 1.111 %/s).
+- **Any living enemy inside a zone blocks filling**, even a single one. More allies do not speed it up. The percent never decreases. Dead players do not count.
+- **The zone slows both teams**; the factor is tuned from the balance page.
+- **Only the halo is enlarged.** The goal model keeps its size; the halo edge matches the real zone radius.
+- First to 100% wins, otherwise the higher percent at time-up. A tie goes to overtime until a 1% lead, at most 60 s, else draw.
+- Progress bars have the states **idle, capturing, contested, complete**.
+
 ## 1. Recommendation: ADJUST (not a plain "go")
 
 No blocker was found by static analysis. Product decisions taken by the user on 2026-12-24 are listed in section 11. The plan should be adjusted, and a short emulator spike should run before phase 1, because:
@@ -18,7 +27,7 @@ No blocker was found by static analysis. Product decisions taken by the user on 
 
 | # | Test | Pass | Fail | Fallback |
 |---|---|---|---|---|
-| S1 | Flag match; set the goal effect `localScale` to (2,1,2); screenshot at scale 1 and 2 | The ring visibly grows about 2x in the horizontal plane; r0 (outer radius at scale 1) measured against the 7.5 m goal disc | No visible change, wrong layers grow, or r0 not measurable | Scale a `gm_001` clone by (R/3.75, 1, R/3.75) with its `MeshCollider` disabled; or edit the `ef_cm_026.vfxb` unit scales (bundle revision bump, also iOS) |
+| S1 | Flag match; set the goal effect `localScale` to (2,1,2); screenshot at scale 1 and 2 | The ring visibly grows about 2x in the horizontal plane; r0 (outer radius at scale 1) measured against the 7.5 m goal disc | No visible change, wrong layers grow, or r0 not measurable | Edit the `ef_cm_026.vfxb` unit scales (bundle revision bump, also iOS), or draw a separate ring at the zone radius; the goal model keeps its size |
 | S2 | Add `Translation` row `koth.test` through the master override; read it from native with `LocalizeManager.GetText` | Native reads the served string | Empty string or `"-="` | The safety defaults of section 5, built in, for v1 (balance changes then need a `libkfpatch` rebuild) or another served master |
 | S3 | Add an extra `BattleRule` row (type 2) plus schedule rows; open the lobby | The card shows, matchmaking uses the new id, the id reads back in battle | No card, crash or wrong id | Reuse an existing rule slot (custom match or ranked rotation) for the first release |
 | S4 | Ship one new sprite bundle and request one deliberately missing path via `LoadSprite` in battle, with probes; repeat with a fresh cache | Sprite arrives non-null; CDN request seen on fresh cache | No callback or null sprite | Clone an existing `white_dot_in_game` filled gauge and tint it (no asset change) |
@@ -144,21 +153,23 @@ See section 8.
 
 ## 4. End rules (to implement exactly)
 
-Progress per team is kept in milliseconds of capture; 90000 ms = 100%.
+`C` = room-copied `capture_ms` (default 90000). `L` = room-copied `lead_percent` (default 1). `O` = room-copied `overtime_max_ms` (default 60000). Progress `a` (blue), `b` (red) is kept in milliseconds of filling and never decreases.
 
-**Displayed percent (DECIDED, user):** `pct(ms) = floor(ms / 900)`. The same function is used for the display and for the tie test.
+**Filling:** a team's progress grows by elapsed time (not multiplied by head count) while at least one living member is inside its own zone and no living enemy is inside it.
+
+**Displayed percent:** `pct(ms) = min(100, floor(ms * 100 / C))`. The same function is used for the display and for the tie test. Use 64-bit (or otherwise overflow-safe) integer math.
 
 **Normal time**
-- A team reaching 90000 ms ends the match at once; that team wins.
-- At 180 s elapsed, if `pct(blue) != pct(red)` the higher percent wins.
-- **DECIDED (user):** if `pct(blue) == pct(red)` at 180 s (equal displayed integer percent, not equal milliseconds), overtime starts.
+- A team reaching `ms >= C` ends the match at once; that team wins.
+- At 180 s elapsed, if `pct(a) != pct(b)` the higher percent wins.
+- If `pct(a) == pct(b)` at 180 s (equal displayed integer percent, not equal milliseconds), overtime starts.
 
 **Overtime** (the lead requirement applies only here)
-- A team reaching 90000 ms: ends, that team wins.
-- A lead of at least 900 ms, measured in milliseconds: ends, the leader wins.
-- 240 s elapsed since battle start: ends as a **draw**, even if one side is slightly ahead.
+- A team reaching `ms >= C`: ends, that team wins.
+- A lead of `L` percent of `C`, tested as `|a - b| * 100 >= C * L` in 64-bit (900 ms at the defaults): ends, the leader wins.
+- `180 s + O` elapsed since battle start (240 s at the default): ends as a **draw**, even if one side is slightly ahead.
 
-**DECIDED (user):** both teams reaching 90000 ms in the same tick is a draw (0-0 result).
+Both teams reaching `ms >= C` in the same tick is a **draw** (0-0 result).
 
 **Implementation shape (design, untested)**
 - The master stores `phase` (Normal, Overtime, Done) and `winner` (Blue, Red, none) in room properties, **once each**.
@@ -166,7 +177,7 @@ Progress per team is kept in milliseconds of capture; 90000 ms = 100%.
 - `IsExtensionCheck`: true if the stored phase is Overtime, or it is Normal and `pct(blue) == pct(red)` (store Overtime first). Keep the once-guard `+0x10`; do **not** set `+0x11` or call `SetExtensionInfo` (flag-object dereferences).
 - `IsFinishedGame`: true when phase is Done. Non-masters only read.
 - The team score exposed to the game (`GetRoomTotalPlayerScore`) is only **0 or 1**: `winner == team`. It shows 0-0 until the match is decided.
-- `GetExtensionRemainingTime`: `max(0, ceil(240 - elapsed))`, giving a 60 s overtime window from elapsed 180 to 240.
+- `GetExtensionRemainingTime`: `max(0, ceil(180 + O/1000 - elapsed))`; at the default this is a 60 s window from elapsed 180 to 240.
 - `GetTeamMinRemainingDistance`: constant, so 0-0 is a draw.
 - INFERRED: Photon delivers one sender's property updates in order, so others see `winner` before `RoomState` 7.
 
@@ -177,14 +188,14 @@ Progress per team is kept in milliseconds of capture; 90000 ms = 100%.
 
 | Key | Content |
 |---|---|
-| `KothCfg...` (CaptureMs, RadiusCm, SpeedPm, LeadMs, OtMaxMs) | Config copied by the master at match start |
+| `KothCfg...` (CaptureMs, RadiusCm, SpeedPm, LeadPct, OtMaxMs) | Config copied by the master at match start |
 | `KothSeq` | Monotonic sequence; readers drop lower values |
-| `KothState` | Occupancy flags for the two zones, phase, winner |
+| `KothState` | Per zone: living owner inside, living enemy inside; phase, winner |
 | `KothTs` | Server timestamp (ms) of the sample |
 | `KothBlueMs`, `KothRedMs` | Progress |
 
 - **Cadence:** write at once on every transition (zone occupancy, overtime, finish) plus a heartbeat every 500-1000 ms while progress moves. Far below the server limit of 1500 messages/s.
-- **Readers:** extrapolate `progress = sample + rate * max(0, now - ts)` with `int32` subtraction, clamp to the cap; never declare a winner from extrapolation.
+- **Readers:** extrapolate `progress = sample + rate * max(0, now - ts)` with `int32` subtraction, clamp to the cap; never declare a winner from extrapolation. The shown percent is kept monotonic (never lower than already displayed), since the rule is that it never decreases.
 - **Takeover:** the new master seeds from the cached values and continues with `seq + 1`. Whether the gap is extrapolated or frozen is a design choice (freeze proposed). A new master that finds phase Done must still move the room to state 7.
 - **Rejoin:** values come back with the room properties; the client reads them on each use. The zone visuals depend on the UNKNOWN in Q6 (app restart).
 - **Remaining risk:** there is no CAS and no server-side master check, so a late write from the old master can overwrite the server's copy. Readers reject it by `seq`, but a player joining afterwards would receive the stale copy until the next heartbeat.
@@ -197,11 +208,11 @@ The keys, defaults and ranges below are a **PROPOSAL, not decided by the user**:
 
 | Translation key | Default (PROPOSAL) | Range (PROPOSAL) | Note |
 |---|---|---|---|
-| `koth.capture_ms` | 90000 | 10000..150000 | 100%. The decided display `floor(ms/900)` assumes 90000: keep this value unless the percent rule is generalised |
+| `koth.capture_ms` | 90000 | 10000..150000 | `C`: filling time for 100% |
 | `koth.radius_cm` | 600 (6.0 m) | 300..1500 | Capture, slowdown area and halo |
 | `koth.speed_permille` | 700 (speed factor 0.70) | 300..1000 | `SpeedRate` multiplier inside a zone; 1000 = no slowdown |
-| `koth.lead_ms` | 900 | 0..10000 | 1%; the decided rule is 900 |
-| `koth.overtime_max_ms` | 60000 | 0..180000 | Counted from 180 s |
+| `koth.lead_percent` | 1 | 1..10 | `L`: overtime lead in percent of `C` |
+| `koth.overtime_max_ms` | 60000 | 0..180000 | `O`: counted from 180 s; the confirmed rule is 60 s |
 
 A missing, empty or non-numeric value falls back to these safety defaults (so a missing speed key still gives factor 0.70); out-of-range values are clamped.
 
@@ -211,14 +222,14 @@ All through libkfpatch (one `b` at the site). **Entry** = the C hook replaces th
 
 | RVA | Method | Kind | Purpose | 807 | Risk |
 |---|---|---|---|---|---|
-| 0x17BF820 | `ConditionActionController.UpdateConditionParameter` | wrapper | Multiply `[[this+0x10]+0x18]` (SpeedRate) by the speed factor if the owner `[this+0x30]` is an affected player in a zone | same | Call rate UNKNOWN; NPC owners must be filtered |
+| 0x17BF820 | `ConditionActionController.UpdateConditionParameter` | wrapper | Multiply `[[this+0x10]+0x18]` (SpeedRate) by the speed factor if the owner `[this+0x30]` is a player (either team) inside a zone | same | Call rate UNKNOWN; NPC owners must be filtered |
 | 0x17B71EC | `FieldManager.CreateGoalEffect` | wrapper | Find the two effect-24 instances and scale them to `radius / r0` (positions already correct) | same | Instance lookup untested (below) |
-| 0x17B6BD8 | `FieldManager.CreateGoalObject` | wrapper | Capture `FieldManager` (zone centres); adjust the goal models only if needed | same | Do not cache `this` across battles |
+| 0x17B6BD8 | `FieldManager.CreateGoalObject` | wrapper | Capture `FieldManager` (zone centres); the goal models are left unchanged | same | Do not cache `this` across battles |
 | 0x1612BA8 | `TeamScorePresenter.Initialize` | wrapper | View = `*(*(this+0x28)+0x20)`; hide `_scoreRoot`, add the HUD | same | Shared by all rules; filter |
 | 0x156E8E0 | `GameManager.UpdateState` | wrapper | Progress tick (master only), HUD update (all clients) | same | Runs on every client; check master in the hook |
 | 0x15F2BBC | `FlagFlightRuleController.IsFinishedGame` | entry | KotH end rule | same | Also called outside the master gate: non-masters only read |
 | 0x15F2D74 | `FlagFlightRuleController.IsExtensionCheck` | entry | Overtime on tie | same | `GameUpdate` gating on `+0x11` only INFERRED |
-| 0x15F3794 | `FlagFlightRuleController.GetExtensionRemainingTime` | entry | `ceil(240 - elapsed)` | same | none found |
+| 0x15F3794 | `FlagFlightRuleController.GetExtensionRemainingTime` | entry | `ceil(180 + O/1000 - elapsed)` | same | none found |
 | 0x18E2930 | `PhotonUtil.GetRoomTotalPlayerScore` (static) | entry | Return winner bit 0/1 | same | About 30 call sites; HUD shows 0-0 until decided |
 | 0x15F41B8 | `FlagFlightRuleController.GetTeamMinRemainingDistance` | entry | Constant, so 0-0 is a draw | same | `remainingDistance` sent and replayed becomes constant |
 | 0x15F5588 | `FlagFlightRuleController.CanGettingItem` | entry | Flags unpickable | same | Consumer of the ownership list UNKNOWN |
@@ -249,7 +260,7 @@ All through libkfpatch (one `b` at the site). **Entry** = the C hook replaces th
 | Bots | Low to medium (extra scope) | `CollectTargets` candidate | Effect on scoring and movement UNKNOWN |
 | Server | High | 1-0/0-1/0-0 already handled | Rule, schedule and rotation data work |
 
-**Bots:** VERIFIED that `AIFlagBattleGameHelper.CollectTargets` 0x1801654 only adds the enemy flag if it is visible and unheld, and a bot sees only its own goal while carrying. Hidden flags therefore should drop out of targets (INFERRED). The zones are the goals: a bot objective would append a goal entry (own zone to capture; the enemy zone if it should contest) after the original call, regardless of flag holding (candidate, effect UNKNOWN). Bots are separate scope, not yet approved (section 10).
+**Bots:** VERIFIED that `AIFlagBattleGameHelper.CollectTargets` 0x1801654 only adds the enemy flag if it is visible and unheld, and a bot sees only its own goal while carrying. Hidden flags therefore should drop out of targets (INFERRED). The zones are the goals: a bot objective would append a goal entry (own zone to fill; the enemy zone to block it, never to capture it) after the original call, regardless of flag holding (candidate, effect UNKNOWN). Bots are separate scope, not yet approved (section 10).
 
 **Flags:** keep them spawned but **unpickable and hidden** (`CanGettingItem` 0x15F5588 returns false; `Flag.SetVisible` 0x15EBC94 forced to false), rather than suppressing the spawn, which would reach null guards. The initial spawn site was not found.
 
@@ -277,6 +288,7 @@ Units are battle canvas units, origin top-left, y down.
 - Both colour variants of the fill are needed on both sides; the measures above do not change.
 - UNKNOWN: which side a spectator or replay viewer sees.
 - **Existing score view:** deactivate or move off-screen only its `_scoreRoot` (+0x38); keep view and presenter alive, because `OnScoreRefresh` dereferences the view. Never null the stored reference.
+- **Bar states:** idle, capturing, contested, complete. Proposed mapping: complete at 100%; contested when a living enemy is inside the zone; capturing when a living owner-team member is inside and no enemy; idle otherwise. State visuals are not yet designed.
 - **Cloneable bar:** member-icon HP gauge (68x14, `white_dot_in_game`, filled horizontal), no asset change.
 
 ## 9. Remaining unknowns
@@ -305,11 +317,11 @@ Units are battle canvas units, origin top-left, y down.
 
 | Phase | Changes |
 |---|---|
-| 1. Contract, server and balance | Fix the room keys and `Translation` keys with the proposed defaults (section 5). Write down which players are slowed and whether enemies inside a zone block progress (not recorded in this note). Server: `BattleRule` row (type 2), schedule rows for both season groups, new id in the `BattleRuleField` generation (`DemoSessionApi.cs:281-282`), banner, server type/mode maps (`ScrambleBotCompositionSelector.cs:180-182`), `RankedModeRotation` for ranked. Balance page: radius and speed factor; a change needs a server restart and a client relaunch. The server receives 1-0, 0-1 or 0-0, never percentages |
-| 2. Capture and sync | Two zones at `FieldData+0x50` / `+0x5C`, XZ distance with the room radius. Master-authoritative room keys, takeover, rejoin. Flags unpickable and hidden |
-| 3. Slowdown and halo | `UpdateConditionParameter` wrapper; force-move skills are not slowed (accepted). Halo scaled to `radius / r0`; all effect layers grow (per-layer control needs a vfxb asset edit) |
-| 4. Victory and overtime | Rule-controller hooks; tie on `floor(ms/900)`, overtime lead on milliseconds, simultaneous 100% = draw |
-| 5. UI | Own bar left, enemy right, real team colours, both fill variants; hide the native `_scoreRoot` |
+| 1. Contract, server and balance | Fix the room keys and `Translation` keys with the proposed defaults (section 5). Contract follows the mode rules above, including `capture_ms` (`C`) and `lead_percent`. Server: `BattleRule` row (type 2), schedule rows for both season groups, new id in the `BattleRuleField` generation (`DemoSessionApi.cs:281-282`), banner, server type/mode maps (`ScrambleBotCompositionSelector.cs:180-182`), `RankedModeRotation` for ranked. Balance page: radius and speed factor; a change needs a server restart and a client relaunch. The server receives 1-0, 0-1 or 0-0, never percentages |
+| 2. Capture and sync | Two zones at `FieldData+0x50` / `+0x5C`, XZ distance with the room radius; each team fills only its own, any living enemy inside blocks, dead players ignored, progress never decreases. Master-authoritative room keys, takeover, rejoin. Flags unpickable and hidden |
+| 3. Slowdown and halo | `UpdateConditionParameter` wrapper, slowing both teams; force-move skills are not slowed (accepted). Only the halo is scaled, to `radius / r0` (goal model unchanged); all effect layers grow (per-layer control needs a vfxb asset edit) |
+| 4. Victory and overtime | Rule-controller hooks; finish at `ms >= C`, tie on `floor(ms*100/C)`, overtime lead `\|a-b\|*100 >= C*L`, overtime at most `O`, simultaneous 100% = draw; overflow-safe math |
+| 5. UI | Own bar left, enemy right, real team colours, both fill variants, four bar states; hide the native `_scoreRoot` |
 | 6. Integration and release | All new hooks through libkfpatch; master-switch and reconnect tests; client release gate (`AGENTS.md`); fix the stale 12-byte trampoline text separately |
 
 **Separate scope, not yet approved: bot behaviour.** Depends on phase 2 (bots contesting the zones). Effect on scoring and movement is UNKNOWN.
@@ -321,11 +333,15 @@ Units are battle canvas units, origin top-left, y down.
 | Topic | Decision |
 |---|---|
 | Zone position | Each team's own flag goal (`FieldData+0x50` blue, `+0x5C` red), XZ distance |
-| Tie at 180 s | Equal displayed integer percent, `floor(ms/900)`, starts overtime; otherwise the higher percent wins. Overtime lead >= 900 ms |
+| Tie at 180 s | Equal displayed integer percent starts overtime; otherwise the higher percent wins. Overtime ends on a 1% lead, at most 60 s |
 | HUD sides | Own team left, enemy right, real team colours |
 | Radius and slowdown | Variable, tuned from the balance page (numeric defaults in section 5 are only a proposal) |
 | Force-move skills | Not slowed |
 | Both teams at 100% in the same tick | Draw (0-0) |
+| Filling and blocking | Own zone only; any living enemy blocks; allies do not stack; percent never decreases; dead players ignored |
+| Slowdown target | Both teams |
+| Halo | Only the halo is enlarged, its edge matching the zone radius; goal model unchanged |
+| Bar states | Idle, capturing, contested, complete |
 
 **Still open**
 
