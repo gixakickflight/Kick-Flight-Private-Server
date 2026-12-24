@@ -250,6 +250,22 @@ def test_symlink_is_not_written(panel, tmp_path):
     assert panel.file.is_symlink() and target.read_bytes() == SEED
 
 
+@pytest.mark.parametrize("overtime,accepted", [(0, True), (120000, True), (120001, False), (180000, False), (-1, False)])
+def test_overtime_range_of_the_stored_file(panel, overtime, accepted):
+    stored = json.loads(SEED)
+    stored["overtime_max_ms"] = overtime
+    panel.file.write_text(json.dumps(stored))
+    before = panel.file.read_bytes()
+    status, reply = panel.call(URL)[:2]
+    assert status == (200 if accepted else 500), reply
+    assert panel.save("6", "70")[0] == (200 if accepted else 409)
+    if accepted:
+        assert json.loads(panel.file.read_text())["overtime_max_ms"] == overtime
+    else:
+        assert "overtime_max_ms must be between 0 and 120000" in reply["error"]
+        assert panel.file.read_bytes() == before
+
+
 def test_auth_and_origin(panel):
     body = '{"radius_m": 6, "speed_percent": 70}'
     assert panel.call(URL, cookie=False)[0] == 401

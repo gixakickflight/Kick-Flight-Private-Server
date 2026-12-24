@@ -102,7 +102,8 @@ public sealed class BadgeBattleStatReport
     /// <summary>False means: count participation only, credit no stat, win or streak movement.</summary>
     public bool CreditStats { get; set; }
     public string Reason { get; set; } = "";
-    public int BattleRuleType { get; set; }
+    /// <summary>Progression the battle counts for; decides mode gating, streak, mode wins.</summary>
+    public ProgressionKey Key { get; set; }
     public int KickerId { get; set; }
     public bool QueuedAsParty { get; set; }
     /// <summary>True win, false loss/tie, null when the outcome cannot be decided or the caller was flagged.</summary>
@@ -121,30 +122,31 @@ public static class BadgeBattleStatEvaluator
 {
     // AllowFraction: the client may send a float (metres); it is floored. SkipOutsideMode: a field that is irrelevant
     // in the match mode is not even read, so an odd value there cannot void the other stats.
-    private sealed record StatField(string Json, string Stat, long Cap, int? OnlyInRuleType,
+    private sealed record StatField(string Json, string Stat, long Cap, ProgressionKey? OnlyIn,
         bool AllowFraction = false, bool SkipOutsideMode = false);
 
-    // Mode gating: a stat is credited only in the mode whose objective produces it.
+    // Mode gating: a stat is credited only in the mode whose objective produces it. King of the Hill has its own key,
+    // so Flag Flight goal/drop stats are not credited there.
     private static readonly StatField[] Fields =
     [
         new("killCount", BadgeStatNames.Kills, BadgeStatLimits.MaxKills, null),
         new("killedCount", BadgeStatNames.Deaths, BadgeStatLimits.MaxDeaths, null),
-        new("acquiredCrystalCount", BadgeStatNames.CrystalsCollected, BadgeStatLimits.MaxCrystalsAcquired, 1),
-        new("releasedCrystalCount", BadgeStatNames.CrystalsReleased, BadgeStatLimits.MaxCrystalsReleased, 1),
-        new("guardianReleasedCrystalCount", BadgeStatNames.GuardianReleasedCrystals, BadgeStatLimits.MaxGuardianReleasedCrystals, 1),
-        new("flagGoalCount", BadgeStatNames.FlagGoals, BadgeStatLimits.MaxFlagGoals, 2),
-        new("enemyFlagDropCount", BadgeStatNames.FlagDrops, BadgeStatLimits.MaxEnemyFlagDrops, 2),
-        new("ballShootPoint", BadgeStatNames.BallGoals, BadgeStatLimits.MaxBallGoals, 3, SkipOutsideMode: true),
-        new("ballDropCount", BadgeStatNames.BallDrops, BadgeStatLimits.MaxBallDrops, 3, SkipOutsideMode: true),
+        new("acquiredCrystalCount", BadgeStatNames.CrystalsCollected, BadgeStatLimits.MaxCrystalsAcquired, ProgressionKey.Crystal),
+        new("releasedCrystalCount", BadgeStatNames.CrystalsReleased, BadgeStatLimits.MaxCrystalsReleased, ProgressionKey.Crystal),
+        new("guardianReleasedCrystalCount", BadgeStatNames.GuardianReleasedCrystals, BadgeStatLimits.MaxGuardianReleasedCrystals, ProgressionKey.Crystal),
+        new("flagGoalCount", BadgeStatNames.FlagGoals, BadgeStatLimits.MaxFlagGoals, ProgressionKey.Flag),
+        new("enemyFlagDropCount", BadgeStatNames.FlagDrops, BadgeStatLimits.MaxEnemyFlagDrops, ProgressionKey.Flag),
+        new("ballShootPoint", BadgeStatNames.BallGoals, BadgeStatLimits.MaxBallGoals, ProgressionKey.Ball, SkipOutsideMode: true),
+        new("ballDropCount", BadgeStatNames.BallDrops, BadgeStatLimits.MaxBallDrops, ProgressionKey.Ball, SkipOutsideMode: true),
         new("movingDistance", BadgeStatNames.MovingDistance, BadgeStatLimits.MaxMovingDistanceMetres, null, AllowFraction: true),
     ];
 
     public static BadgeBattleStatReport Evaluate(
-        string? resultJson, BattleMatchmakingService.BadgeBattleEntryContext? context, DateTimeOffset now)
+        string? resultJson, BattleMatchmakingService.BadgeBattleEntryContext? context, DateTimeOffset now, bool kothEnabled)
     {
         try
         {
-            return EvaluateCore(resultJson, context, now);
+            return EvaluateCore(resultJson, context, now, kothEnabled);
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or FormatException
                                        or OverflowException or ArgumentException)
@@ -154,7 +156,8 @@ public static class BadgeBattleStatEvaluator
     }
 
     private static BadgeBattleStatReport EvaluateCore(
-        string? resultJson, BattleMatchmakingService.BadgeBattleEntryContext? context, DateTimeOffset now)
+        string? resultJson, BattleMatchmakingService.BadgeBattleEntryContext? context, DateTimeOffset now,
+        bool kothEnabled)
     {
         if (context is null) return BadgeBattleStatReport.Rejected("no_entry");
         if (context.BattleRuleType is not (>= 1 and <= 3)) return BadgeBattleStatReport.Rejected("mode_not_counted");
@@ -185,7 +188,7 @@ public static class BadgeBattleStatEvaluator
         {
             CreditStats = true,
             Reason = "ok",
-            BattleRuleType = context.BattleRuleType.Value,
+            Key = ProgressionKeys.Resolve(context.BattleRuleId, context.BattleRuleType.Value, kothEnabled),
             KickerId = context.KickerId,
             QueuedAsParty = context.QueuedAsParty
         };
@@ -201,7 +204,7 @@ public static class BadgeBattleStatEvaluator
         // Bound and mode-gate every stat before crediting any: one bad field voids the whole set.
         foreach (var field in Fields)
         {
-            if (field.SkipOutsideMode && field.OnlyInRuleType is { } gate && gate != report.BattleRuleType) continue;
+            if (field.SkipOutsideMode && field.OnlyIn is { } gate && gate != report.Key) continue;
             if (!TryReadCount(root, field.Json, field.Cap, out var value, out var problem, field.AllowFraction))
             {
                 var rejected = BadgeBattleStatReport.Rejected(problem);
@@ -210,7 +213,7 @@ public static class BadgeBattleStatEvaluator
                 rejected.CallerFlagged = flagged;
                 return rejected;
             }
-            if (field.OnlyInRuleType is { } onlyIn && onlyIn != report.BattleRuleType) continue;
+            if (field.OnlyIn is { } onlyIn && onlyIn != report.Key) continue;
             if (value > 0) report.Stats[field.Stat] = value;
         }
 

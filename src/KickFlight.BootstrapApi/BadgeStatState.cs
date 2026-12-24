@@ -16,11 +16,11 @@ public sealed class BadgeStatState
     public long WinsTotal { get; set; }
     // kickerId -> wins with that kicker (the kicker the server recorded when it issued the entry).
     public Dictionary<int, long> KickerWins { get; set; } = new();
-    // battleRuleType (1 Scramble, 2 Flag Flight, 3 Rapid Ball) -> wins.
+    // ProgressionKey (1 Scramble, 2 Flag Flight, 3 Rapid Ball, 10 King of the Hill) -> wins.
     public Dictionary<int, long> ModeWins { get; set; } = new();
     // "solo" | "team" (entry queued without / with a team lobby) -> wins.
     public Dictionary<string, long> QueueWins { get; set; } = new(StringComparer.Ordinal);
-    // battleRuleType -> consecutive-win state.
+    // ProgressionKey -> consecutive-win state.
     public Dictionary<int, WinStreakState> WinStreaks { get; set; } = new();
     // Bounded ledger of battle entries whose client-reported stats were already credited: entryId -> unix seconds.
     public Dictionary<string, long> CreditedBattles { get; set; } = new(StringComparer.Ordinal);
@@ -49,13 +49,15 @@ public sealed class BadgeStatState
     public static void Increment<TKey>(Dictionary<TKey, long> counters, TKey key) where TKey : notnull =>
         counters[key] = (counters.TryGetValue(key, out var value) ? value : 0) + 1;
 
-    public void RecordStreak(int battleRuleType, bool won)
+    public void RecordModeWin(ProgressionKey key) => Increment(ModeWins, (int)key);
+
+    public void RecordStreak(ProgressionKey key, bool won)
     {
-        var streak = WinStreaks.TryGetValue(battleRuleType, out var existing) ? existing : new WinStreakState();
+        var streak = WinStreaks.TryGetValue((int)key, out var existing) ? existing : new WinStreakState();
         streak.Battles++;
         streak.Current = won ? streak.Current + 1 : 0;
         streak.Best = Math.Max(streak.Best, streak.Current);
-        WinStreaks[battleRuleType] = streak;
+        WinStreaks[(int)key] = streak;
     }
 
     /// <summary>

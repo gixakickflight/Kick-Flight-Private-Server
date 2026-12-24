@@ -95,17 +95,17 @@ public sealed class PlayerStoreSocialTests : IDisposable
         var bob = CreatePlayer(store, "rank-bob-device", "Bob");
         var carol = CreatePlayer(store, "rank-carol-device", "Carol");
 
-        store.SaveRank(alice, 4, new RankState(3000, 7));
-        store.SaveRank(bob, 4, new RankState(3100, 7));
-        store.SaveRank(carol, 4, new RankState(3000, 7));
+        store.SaveRank(alice, (ProgressionKey)4, new RankState(3000, 7));
+        store.SaveRank(bob, (ProgressionKey)4, new RankState(3100, 7));
+        store.SaveRank(carol, (ProgressionKey)4, new RankState(3000, 7));
 
         Assert.Null(store.FindProfile(long.MaxValue));
         Assert.Equal(new[] { alice, carol }, store.FindProfiles(new[] { carol, long.MaxValue, alice }).Select(p => p.PlayerId));
 
-        var rankings = store.ListRanks(4, null, 0, 10);
+        var rankings = store.ListRanks((ProgressionKey)4, null, 0, 10);
         Assert.Equal(new[] { bob, alice, carol }, rankings.Select(row => row.Profile.PlayerId));
         Assert.Equal(new long[] { 1, 2, 3 }, rankings.Select(row => row.Position));
-        var filtered = Assert.Single(store.ListRanks(4, new[] { carol }, 0, 10));
+        var filtered = Assert.Single(store.ListRanks((ProgressionKey)4, new[] { carol }, 0, 10));
         Assert.Equal(3, filtered.Position);
     }
 

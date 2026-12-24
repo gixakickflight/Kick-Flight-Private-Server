@@ -58,10 +58,11 @@ public interface IPlayerStore
     // must not fall back to another player's session.
     SessionRecord? FindSession(string accessToken);
 
-    // Rank per battle rule type. Absent rows read as the starting rank, so a new player needs no seeding.
-    RankState LoadRank(long playerId, int battleRuleType);
+    // Rank per progression key (ProgressionKeys.Resolve), never per raw battleRuleType. Absent rows read as the
+    // starting rank, so a new player needs no seeding.
+    RankState LoadRank(long playerId, ProgressionKey key);
 
-    void SaveRank(long playerId, int battleRuleType, RankState rank);
+    void SaveRank(long playerId, ProgressionKey key, RankState rank);
 
     // Whether another player already goes by this name. Case-insensitive, because a name is how a player is
     // identified on the ranking and profile screens, where "Tanuki" and "tanuki" reading as two people is a bug
@@ -93,7 +94,7 @@ public interface IPlayerStore
 
     // A null playerIds selects the complete named-player ranking. Filtered results retain their global position.
     IReadOnlyList<RankedPlayer> ListRanks(
-        int battleRuleType,
+        ProgressionKey key,
         IReadOnlyCollection<long>? playerIds,
         int offset,
         int limit);

@@ -47,7 +47,7 @@ Served as `Translation` rows `koth.<key>` with a decimal integer as text.
 | `radius_cm` | 600 | 300..1500 | cm |
 | `speed_permille` | 700 | 300..1000 | 1/1000 of normal speed (1000 = no slowdown) |
 | `lead_percent` | 1 | 1..10 | percent |
-| `overtime_max_ms` | 60000 | 0..180000 | ms |
+| `overtime_max_ms` | 60000 | 0..120000 | ms |
 
 - VERIFIED: source is `config/koth_settings.json`; `<override dir>/koth_settings.json`
   (`.local/masters-overrides`) replaces the whole file. Out-of-range integers are clamped by the server; missing
@@ -89,16 +89,103 @@ Served as `Translation` rows `koth.<key>` with a decimal integer as text.
 
 - VERIFIED (simulated clock): a result 240 s after start is normal.
 - VERIFIED: ops labels a battle `dropped_silent` at start + 300 s (180 + 120) until the result arrives. With the
-  default overtime this leaves 60 s of margin, which also has to cover loading. `overtime_max_ms` above 120000 can
-  exceed it.
+  default overtime this leaves 60 s of margin, which also has to cover loading. `overtime_max_ms` is capped at
+  120000 (server clamp and `/balance` validation); see "Ops label" below.
 - UNKNOWN: Luxon player TTL over the longer battle.
 
-## Shared with Flag (`battleRuleType` 2)
+### Ops label
 
-- VERIFIED: ranked rank and ladder (`DemoSessionApi.cs`, rank save and `ListRanks` in
-  `DemoSessionApi.SocialRanking.cs`), win streak counter (`BadgeStatState.cs`, `BadgeAwardRules.cs`) and Flag
-  badges (`BadgeAwardRules.cs`) are all keyed by rule type, so KotH and ranked Flag share them.
-- VERIFIED: the ranked push text names no mode.
+VERIFIED in code: `T0` is when the server receives `/battle/start`; a participant is `dropped_silent` once
+`now >= T0 + 180 + 120` (`OpsStatusRules.cs`), evaluated by a 60 s sweep.
+
+The result arrives at `T0 + load + countdown + 180 + overtime + result latency`, where load is whatever remains after
+`/battle/start` (UNKNOWN, never measured).
+
+- Overtime 60 s: labelled only if `load + countdown + latency >= 60 s`.
+- Overtime 120 s: the battle alone reaches `T0 + 300`, so any load, countdown or latency puts the result past the
+  threshold. A full overtime can therefore be labelled `dropped_silent` until the result arrives.
+
+The label is temporary: a late result recomputes the participant status and the battle outcome while the battle is
+still in memory (10 minutes after its outcome). It stays only if the result comes later than that or after a server
+restart. It affects the ops panel only. The threshold was not changed.
+
+## Progression (separate from Flag)
+
+VERIFIED here means server code and tests. Client statements come from static analysis of Android 2.11.0
+`libil2cpp.so` (sha256 `c92a03cc...daa0`) and are marked CLIENT-STATIC (read in the binary) or INFERRED. Nothing was
+tried on a device.
+
+### Key and storage
+
+- VERIFIED: rank, ladder, win streak, mode wins and mode badges are addressed by `ProgressionKey`
+  (`ProgressionKey.cs`): 1 Scramble, 2 Flag Flight, 3 Rapid Ball, **10 King of the Hill**. One resolver:
+  rule 9 or 10 while KotH is on -> 10, otherwise the `battleRuleType`.
+- VERIFIED: no schema change and no data rewrite. KotH uses `player_ranks.battle_rule_type = 10`, streak key `"10"`,
+  counter `mode_wins:10`, and `ModeWins[10]` / `WinStreaks[10]` in account JSON. Neither column has a constraint on
+  the value. A missing row is a new player (2900 points, rank 7). Flag data is never copied.
+- The JSON store (local runs) keeps ranks in memory only, for every mode.
+- As in Flag (rules 2 and 8), casual 9 and ranked 10 share one streak and mode-win counter. Only rule 10 moves rank.
+- A tie leaves KotH points and rank unchanged and sets the KotH streak to 0. The Flag streak is untouched.
+
+### On the wire
+
+- `/battle/result`: `beforeUserBattleRank` and `userBattleRank` carry the KotH standing with `battleRuleType` 2.
+- `userBattleRankList` (home and profile): exactly types 1, 2, 3; type 2 is Flag only.
+- Ranking endpoints: in the hours whose rotation rule is 10 they serve the KotH ladder, self entry and next reward;
+  players without a KotH row show the starting points. Other hours are unchanged.
+- Matchmaking roster rank and guardian rank use the KotH standing for rules 9/10. Pairing never used rank.
+
+### What the current client shows
+
+- CLIENT-STATIC: own ranks are cached by type and filled only at startup/home. `RegularBattleRank` takes the best
+  rank over all entries, so no fourth entry is sent.
+- CLIENT-STATIC: the result screen takes both ranks from the response and the traced flow does not write the cache.
+  INFERRED: it shows KotH points without changing the displayed Flag rank. If the rank rises the client sets
+  `IsRankUpLastBattle`; what it shows later is UNKNOWN.
+- **Check the ranked result screen on an emulator before enabling the flag.**
+- Limitation (INFERRED): mode cards, rule info and friend/invite cells read the cached rank by type, so a KotH card
+  shows the player's **Flag** rank. The server cannot change this without corrupting Flag's display.
+- Limitation: ranking rows carry no type or rule field, so the ranking screen does not say which ladder it is.
+  Which rule id the client sends to ranking endpoints is UNKNOWN (the server ignores it).
+
+Options to show KotH progression (none implemented): a leaderboard on the website read from key 10, or a phase 5
+client hook that shows KotH rank on KotH cards and names the ladder.
+
+### Badges
+
+- VERIFIED: KotH advances no Flag badge: no rank, win streak or mode-win badge of type 2, and no `flag_goals` or
+  `flag_drops` stat.
+- Mode-agnostic counters keep counting and still feed their badges: verified battle count (`battle_count`), total
+  wins (`wins_total`), kicker wins (`kicker_wins`), solo/team queue wins (`queue_wins`), and the `stat_total` /
+  `mvp_count` badges of kills, deaths, MVP, moving distance and likes received.
+- No KotH badge exists and no new honor id is granted (CLIENT-STATIC: an unknown honor id raises a
+  NullReferenceException in `BadgeSetWindow`, 0x3205890).
+
+**Proposal for phase 5, not implemented.** Mirror the Flag rank tiers (`rank` rules with `rule` 2) and Flag win
+streak tiers (`win_streak` with `battleRuleType` 2) of `config/badge_rule_catalog.json` for key 10. Each tier needs:
+a new honor id with its `HonorMaster` row, the badge art bundle for that id (Android and iOS) in the client's
+catalog, name and description translations, and a catalog rule. The client must have the row and art before the
+server grants the id.
+
+### Seasons
+
+No season rollover, reset or reward exists for any mode, and none was added. `RankerMatchBattleSchedule` rows for
+rule 10 keep season type 2.
+
+### Earlier data and rollback
+
+- Any KotH result recorded by a server without this change (phase 1 with the flag on) was stored under Flag (key 2).
+  It is not migrated and cannot be told apart. The flag is off by default.
+- Rollback: turn `KF_KOTH_ENABLED` off, or revert the code. Key 10 rows are then never read. The previous code loads
+  them without error; if it runs with KotH on again it writes KotH under key 2.
+- Optional cleanup, only after a database backup and only key 10:
+  `delete from player_ranks where battle_rule_type = 10;`
+  `delete from player_badge_streaks where streak_key = '10';`
+  `delete from player_badge_counters where counter_key = 'mode_wins:10';`
+  The JSON mirror in `players.state` keeps `ModeWins["10"]` / `WinStreaks["10"]` and the code folds it back into the
+  tables, so remove those two entries too if the values must be gone.
+
+The ranked push text names no mode.
 
 ## Banner (correction to `docs/re-notes/koth.md`)
 

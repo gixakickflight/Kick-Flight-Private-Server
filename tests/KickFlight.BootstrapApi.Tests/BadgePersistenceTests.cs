@@ -28,7 +28,7 @@ public sealed class BadgePersistenceTests
 
     private static BadgeBattleStatReport Win() => new()
     {
-        CreditStats = true, Reason = "ok", BattleRuleType = 1, KickerId = 1, Won = true,
+        CreditStats = true, Reason = "ok", Key = ProgressionKey.Crystal, KickerId = 1, Won = true,
         Stats = { [BadgeStatNames.Kills] = 2 }
     };
 
@@ -176,6 +176,47 @@ public sealed class BadgePersistenceTests
         // The untouched legacy player (never written since the migration) still reads its document.
         Assert.Equal(7, migrated.TryLoad(players[1])!.VerifiedBattleCount);
         Assert.Equal(0, migrated.TryLoad(players[2])!.VerifiedBattleCount);
+    }
+
+    [PostgresBadgeFact]
+    public void Pg_koth_progression_is_stored_beside_old_rows_and_reinit_changes_nothing()
+    {
+        using var database = TempDatabase.Create();
+        var cs = database.ConnectionString;
+        var store = new PostgresPlayerStore(NullLogger<PostgresPlayerStore>.Instance, cs);
+        var id = store.ResolvePlayerId("koth-old-rows");
+        // Rows as the previous code wrote them (keys are the battleRuleType).
+        Exec(cs, $"insert into player_ranks (player_id, battle_rule_type, battle_point, rank) values ({id},1,3000,7),({id},2,3700,8),({id},3,4200,9)");
+        Exec(cs, $"insert into player_badge_streaks (player_id, streak_key, current_streak, best_streak, battles) values ({id},'2',2,3,5)");
+        Exec(cs, $"insert into player_badge_counters (player_id, counter_key, value) select {id}, k, v from (values ('wins_total',4)) as t(k,v)");
+        string[] Snapshot() => Rows(cs, """
+            select 'r:' || battle_rule_type || ':' || battle_point || ':' || rank || ':' || updated_at from player_ranks
+            union all select 's:' || streak_key || ':' || current_streak || ':' || best_streak || ':' || battles from player_badge_streaks
+            union all select 'c:' || counter_key || ':' || value from player_badge_counters
+            union all select 'm:' || version || '@' || applied_at from schema_meta
+            order by 1
+            """);
+        var before = Snapshot();
+        _ = new PostgresPlayerStore(NullLogger<PostgresPlayerStore>.Instance, cs);
+        var again = new PostgresPlayerStore(NullLogger<PostgresPlayerStore>.Instance, cs);
+        Assert.Equal(before, Snapshot());
+        Assert.Equal(new RankState(3700, 8), again.LoadRank(id, ProgressionKey.Flag));
+        Assert.Equal(RankProgression.Starting, again.LoadRank(id, ProgressionKey.KingOfTheHill));
+        Assert.Equal((2, 3), (again.TryLoad(id)!.BadgeStats.WinStreaks[2].Current, again.TryLoad(id)!.BadgeStats.WinStreaks[2].Best));
+
+        again.SaveRank(id, ProgressionKey.KingOfTheHill, new RankState(2950, 7));
+        var report = Win();
+        report.Key = ProgressionKey.KingOfTheHill;
+        Rules().RecordVerifiedBattle(new SessionState { UserId = id.ToString() }, again, "koth-1",
+            ProgressionKey.KingOfTheHill, 7, report);
+
+        var reloaded = new PostgresPlayerStore(NullLogger<PostgresPlayerStore>.Instance, cs);
+        Assert.Equal(new RankState(2950, 7), reloaded.LoadRank(id, ProgressionKey.KingOfTheHill));
+        Assert.Equal(new RankState(3700, 8), reloaded.LoadRank(id, ProgressionKey.Flag));
+        var stats = reloaded.TryLoad(id)!.BadgeStats;
+        Assert.Equal((1, 1), (stats.WinStreaks[10].Current, stats.ModeWins[10]));
+        Assert.Equal((2, 3, 5L), (stats.WinStreaks[2].Current, stats.WinStreaks[2].Best, stats.WinStreaks[2].Battles));
+        Assert.Equal(5, stats.WinsTotal);
     }
 
     // ---- shared scenarios ----

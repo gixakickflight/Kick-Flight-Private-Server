@@ -656,18 +656,18 @@ public sealed class PostgresPlayerStore : IPlayerStore
         return reader.Read() ? new SessionRecord(reader.GetInt64(0), reader.GetFieldValue<byte[]>(1)) : null;
     }
 
-    public RankState LoadRank(long playerId, int battleRuleType)
+    public RankState LoadRank(long playerId, ProgressionKey key)
     {
         using var connection = _dataSource.OpenConnection();
         using var command = connection.CreateCommand();
         command.CommandText = "select battle_point, rank from player_ranks where player_id = $1 and battle_rule_type = $2";
         command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(battleRuleType);
+        command.Parameters.AddWithValue((int)key);
         using var reader = command.ExecuteReader();
         return reader.Read() ? new RankState(reader.GetInt32(0), reader.GetInt32(1)) : RankProgression.Starting;
     }
 
-    public void SaveRank(long playerId, int battleRuleType, RankState rank)
+    public void SaveRank(long playerId, ProgressionKey key, RankState rank)
     {
         using var connection = _dataSource.OpenConnection();
         using var command = connection.CreateCommand();
@@ -680,7 +680,7 @@ public sealed class PostgresPlayerStore : IPlayerStore
                 updated_at   = now()
             """;
         command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(battleRuleType);
+        command.Parameters.AddWithValue((int)key);
         command.Parameters.AddWithValue(rank.BattlePoint);
         command.Parameters.AddWithValue(rank.Rank);
         command.ExecuteNonQuery();
@@ -929,7 +929,7 @@ public sealed class PostgresPlayerStore : IPlayerStore
     }
 
     public IReadOnlyList<RankedPlayer> ListRanks(
-        int battleRuleType,
+        ProgressionKey key,
         IReadOnlyCollection<long>? playerIds,
         int offset,
         int limit)
@@ -942,7 +942,7 @@ public sealed class PostgresPlayerStore : IPlayerStore
         command.CommandText = playerIds is null
             ? RankingQuery(includePlayerFilter: false)
             : RankingQuery(includePlayerFilter: true);
-        command.Parameters.AddWithValue(battleRuleType);
+        command.Parameters.AddWithValue((int)key);
         command.Parameters.AddWithValue(RankProgression.StartBattlePoint);
         command.Parameters.AddWithValue(RankProgression.StartRank);
         if (playerIds is not null)

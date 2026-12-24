@@ -35,7 +35,7 @@ public static class KothMasterOverlay
         ("radius_cm", 600, 300, 1_500),
         ("speed_permille", 700, 300, 1_000),
         ("lead_percent", 1, 1, 10),
-        ("overtime_max_ms", 60_000, 0, 180_000),
+        ("overtime_max_ms", 60_000, 0, 120_000),
     ];
 
     private static readonly (int Source, int Target, int MatchType)[] Rules =

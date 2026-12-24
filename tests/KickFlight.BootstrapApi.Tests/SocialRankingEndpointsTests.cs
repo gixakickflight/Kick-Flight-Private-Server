@@ -97,9 +97,9 @@ public sealed class SocialRankingEndpointsTests
         var aliceId = long.Parse(alice.UserId);
         var bobId = long.Parse(bob.UserId);
         var carolId = long.Parse(carol.UserId);
-        store.SaveRank(aliceId, DemoSessionApi.RegularBattleRuleType, new RankState(1200, 8));
-        store.SaveRank(bobId, DemoSessionApi.RegularBattleRuleType, new RankState(3400, 11));
-        store.SaveRank(carolId, DemoSessionApi.RegularBattleRuleType, new RankState(2200, 9));
+        store.SaveRank(aliceId, ProgressionKey.Crystal, new RankState(1200, 8));
+        store.SaveRank(bobId, ProgressionKey.Crystal, new RankState(3400, 11));
+        store.SaveRank(carolId, ProgressionKey.Crystal, new RankState(2200, 9));
         await PostAsync(alice, "/follow/add", new { followUserId = bob.UserId });
 
         var world = await PostAsync(alice, "/ranking/index", new { battleRuleId = 1 });
@@ -162,15 +162,15 @@ public sealed class SocialRankingEndpointsTests
         var carolId = long.Parse(carol.UserId);
 
         // Give each ladder a different order and points so a stale client battleRuleId cannot pass by coincidence.
-        store.SaveRank(aliceId, 1, new RankState(100_001_100, 11));
-        store.SaveRank(bobId, 1, new RankState(100_001_200, 12));
-        store.SaveRank(carolId, 1, new RankState(100_001_300, 13));
-        store.SaveRank(aliceId, 2, new RankState(200_002_300, 23));
-        store.SaveRank(bobId, 2, new RankState(200_002_100, 21));
-        store.SaveRank(carolId, 2, new RankState(200_002_200, 22));
-        store.SaveRank(aliceId, 3, new RankState(300_003_100, 31));
-        store.SaveRank(bobId, 3, new RankState(300_003_300, 33));
-        store.SaveRank(carolId, 3, new RankState(300_003_200, 32));
+        store.SaveRank(aliceId, (ProgressionKey)1, new RankState(100_001_100, 11));
+        store.SaveRank(bobId, (ProgressionKey)1, new RankState(100_001_200, 12));
+        store.SaveRank(carolId, (ProgressionKey)1, new RankState(100_001_300, 13));
+        store.SaveRank(aliceId, (ProgressionKey)2, new RankState(200_002_300, 23));
+        store.SaveRank(bobId, (ProgressionKey)2, new RankState(200_002_100, 21));
+        store.SaveRank(carolId, (ProgressionKey)2, new RankState(200_002_200, 22));
+        store.SaveRank(aliceId, (ProgressionKey)3, new RankState(300_003_100, 31));
+        store.SaveRank(bobId, (ProgressionKey)3, new RankState(300_003_300, 33));
+        store.SaveRank(carolId, (ProgressionKey)3, new RankState(300_003_200, 32));
         await PostAsync(alice, "/follow/add", new { followUserId = bob.UserId });
 
         var routes = new[] { "/ranking/index", "/ranking/user", "/ranking/follow", "/ranking/region" };
@@ -221,11 +221,11 @@ public sealed class SocialRankingEndpointsTests
 
             // Ranking queries are projections and must not alter any of the three stored ladders.
             Assert.Equal(new[] { new RankState(100_001_100, 11), new RankState(200_002_300, 23), new RankState(300_003_100, 31) },
-                Enumerable.Range(1, 3).Select(type => store.LoadRank(aliceId, type)).ToArray());
+                Enumerable.Range(1, 3).Select(type => store.LoadRank(aliceId, (ProgressionKey)type)).ToArray());
             Assert.Equal(new[] { new RankState(100_001_200, 12), new RankState(200_002_100, 21), new RankState(300_003_300, 33) },
-                Enumerable.Range(1, 3).Select(type => store.LoadRank(bobId, type)).ToArray());
+                Enumerable.Range(1, 3).Select(type => store.LoadRank(bobId, (ProgressionKey)type)).ToArray());
             Assert.Equal(new[] { new RankState(100_001_300, 13), new RankState(200_002_200, 22), new RankState(300_003_200, 32) },
-                Enumerable.Range(1, 3).Select(type => store.LoadRank(carolId, type)).ToArray());
+                Enumerable.Range(1, 3).Select(type => store.LoadRank(carolId, (ProgressionKey)type)).ToArray());
 
             clock.Advance(TimeSpan.FromHours(1));
         }
