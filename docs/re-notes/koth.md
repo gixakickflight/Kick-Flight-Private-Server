@@ -3,7 +3,7 @@
 **Scope:** feasibility of a KotH mode on top of the flag rule (`BattleRuleType` 2), client 2.11.807 plus libkfpatch.
 
 **Sections 1-11 are static analysis (disassembly, IL2CPP dump, asset typetrees, repo source). What phase 2 later proved
-or disproved on emulators is in section 12, which wins where they differ.**
+or disproved on emulators is in sections 12 and 13, which win where they differ.**
 
 Tags: **VERIFIED** (checked at an RVA, path or value), **INFERRED** (reasoned, not observed), **UNKNOWN** (not established). RVAs are for arm64 `libil2cpp.so` 2.11.0. Names come from the IL2CPP dump, which has no recorded source hash (call targets agree with the binary at the sites checked). Call-site lists come from direct `b`/`bl` scans, so `blr`/delegate callers can be missing.
 
@@ -20,7 +20,7 @@ Tags: **VERIFIED** (checked at an RVA, path or value), **INFERRED** (reasoned, n
 
 No blocker was found by static analysis. Product decisions taken by the user on 2026-12-24 are listed in section 11. The plan should be adjusted, and a short emulator spike should run before phase 1, because:
 
-- Question 2 is still partly open: it is not proven that scaling the goal effect visibly enlarges the halo, and its current radius is unknown.
+- Question 2 is still partly open: it is not proven that scaling the goal effect visibly enlarges the halo, and its current radius is unknown. (Settled in section 13.)
 - Loading a new sprite bundle is unproven.
 - Bot behaviour with a KotH objective is unproven.
 
@@ -81,10 +81,10 @@ Goal positions (flag variant `fld<id>_2`, VERIFIED from typetrees, radius 4.0):
 - VERIFIED: the halo candidate is a separate effect, `effect/cm/ef_cm_026/ef_cm_026` (`EffectPath[24]`), spawned without a model parent by `FieldManager.CreateGoalEffect` 0x17B71EC, with triggers `flag_goal_blue` / `flag_goal_red`. The model is a separate 0.17 m flat disc of radius 3.75.
 - INFERRED (strong): this effect is what the player sees as the halo.
 - VERIFIED: the SPFX instance uses `localToWorldMatrix` including scale, and the native plugin stores the full 3x3 without normalising.
-- UNKNOWN: whether particle positions and sizes follow that scale; the current radius r0 (candidates in the vfxb: 2.2 tall column, about 3.3, 3.7 ring/disc); the shape (no hemisphere verified). Existing captures show no measurable goal.
-- Once r0 is measured, `localScale = (radius/r0, 1, radius/r0)` (template scale is 1), where `radius` is the room-copied KotH radius (section 5). This scales **all layers** of the effect. Both effects already sit at the zone centres, so no move is needed.
+- Phase 3 (section 13): the halo does follow that scale and its visible radius r0 is 3.33 m. Still UNKNOWN: the shape (no hemisphere verified).
+- With r0 measured, `localScale = (radius/r0, 1, radius/r0)` (template scale is 1), where `radius` is the room-copied KotH radius (section 5). This scales **all layers** of the effect. Both effects already sit at the zone centres, so no move is needed.
 - The instance is not stored in `FieldManager`; after creation it is only in `EffectManager._effects` (+0x30, `EffectInfo+0x10`). See section 6 for how to reach it.
-- Settled by spike S1.
+- Settled in phase 3 (section 13).
 
 ### Q3. Battle end, overtime, winner
 
@@ -102,7 +102,7 @@ Goal positions (flag variant `fld<id>_2`, VERIFIED from typetrees, radius 4.0):
 - VERIFIED: `ConditionActionController.UpdateConditionParameter` 0x17BF820 rebuilds `SpeedRate` (float at `[[this+0x10]+0x18]`) from 1.0 on every call, on both owned and remote paths. A multiply after it does not accumulate and needs no restore. Owner is `[this+0x30]` (also used by `NPCGuardian`; filter for `PlayerCharacter`). The multiplier is the room-copied speed factor (section 5), applied inside a zone of the room-copied radius.
 - VERIFIED: every `GetSpeed` with flag 4 applies it (flight, dash, acceleration, landing, skill end). **Force-move skill movement (flags = 1) does not**, so those are not slowed. **DECIDED (user):** accepted.
 - VERIFIED: positions replicate from the owner, so slowing on the owner is what others see (INFERRED end to end).
-- UNKNOWN: per-frame call rate (assumed), whether current velocity drops at once, whether bot movement uses these paths. Test: timed flight inside and outside the zone: normal, dash, skill, bot.
+- Phase 3 (section 13): about 59-60 calls per second per character, and velocity does not change at once (about 1 s ramp at 700 permille). Still UNKNOWN: the bots' actual speed.
 - Fallback if the wrapper fails: entry hook on `GetSpeed(float,int)` 0x1755F38. It would also see force-move calls (not required), needs a float-typed stub and risks a double slow through `AutoMove`, which stores a `GetSpeed` result and feeds it back.
 
 ### Q5. Who is inside the zone
@@ -142,7 +142,7 @@ See section 8.
 - VERIFIED: a C entry hook can call the original and continue (post-hook). Production example: `hook_settime` in `src/native/kfpatch/hooks_pinghud.c:261-295`; also `hooks_pinghud_opt.c:131-136`. The stub runs the displaced instruction and jumps to entry+4; `ret` comes back into the hook.
 - VERIFIED: the displaced instruction must be position independent. Existing stubs are `int64` x8 only: **float or vector arguments and returns need typed stubs**.
 - VERIFIED: a plain C hook in the **middle** of a function is unsafe (it would clobber caller-saved registers, and the stub runs on the wrong stack frame). Use entry wrappers; a mid-function hook would first need an assembly thunk that saves and restores all registers, `NZCV` and `sp` (not built).
-- VERIFIED capacity: 128 slots, 13 used by il2cpp in release; veneer space about 0x8C4 bytes free in the host body `PlayerCharacter.UpdateLookTarget` (24 bytes per C veneer). The patcher has no slot-uniqueness check.
+- VERIFIED capacity (phase 0 count, before any KotH hook): 128 slots, 13 used by il2cpp in release; veneer space about 0x8C4 bytes free in the host body `PlayerCharacter.UpdateLookTarget` (24 bytes per C veneer). Current KotH slots and veneers are in sections 12 and 13; the patcher now rejects duplicated slots.
 - VERIFIED: no existing hook is per-frame. Hooks must not be boot-time.
 
 ### Q10. Versions and server
@@ -203,7 +203,7 @@ Both teams reaching `ms >= C` in the same tick is a **draw** (0-0 result).
 
 **Config channel:** `Translation` keys with integer text. Peers may hold different master versions (the server builds masters at boot; clients refresh at launch), so the master copies the five values into the room and everyone, including a new master and rejoiners, uses the room copy. **A balance change needs a game-server restart and a client relaunch.**
 
-**DECIDED (user):** zone radius and slowdown are variable and tuned from the balance page; there is no fixed product value. The room-copied radius is the single runtime source for capture, slowdown area and halo scale (`radius / r0`, r0 still to be measured).
+**DECIDED (user):** zone radius and slowdown are variable and tuned from the balance page; there is no fixed product value. The room-copied radius is the single runtime source for capture, slowdown area and halo scale (`radius / r0`, r0 = 3.33 m, section 13).
 
 The keys, defaults and ranges below are a **PROPOSAL, not decided by the user**:
 
@@ -223,8 +223,8 @@ All through libkfpatch (one `b` at the site). **Entry** = the C hook replaces th
 
 | RVA | Method | Kind | Purpose | 807 | Risk |
 |---|---|---|---|---|---|
-| 0x17BF820 | `ConditionActionController.UpdateConditionParameter` | wrapper | Multiply `[[this+0x10]+0x18]` (SpeedRate) by the speed factor if the owner `[this+0x30]` is a player (either team) inside a zone | same | Call rate UNKNOWN; NPC owners must be filtered |
-| 0x17B71EC | `FieldManager.CreateGoalEffect` | wrapper | Find the two effect-24 instances and scale them to `radius / r0` (positions already correct) | same | Instance lookup untested (below) |
+| 0x17BF820 | `ConditionActionController.UpdateConditionParameter` | wrapper | Multiply `[[this+0x10]+0x18]` (SpeedRate) by the speed factor if the owner `[this+0x30]` is a player (either team) inside a zone | same | About 59-60 calls/s (section 13); NPC owners are filtered |
+| 0x17B71EC | `FieldManager.CreateGoalEffect` | wrapper | Find the two effect-24 instances and scale them to `radius / r0` (positions already correct) | same | Instance lookup works (section 13) |
 | 0x17B6BD8 | `FieldManager.CreateGoalObject` | wrapper | Capture `FieldManager` (zone centres); the goal models are left unchanged | same | Do not cache `this` across battles |
 | 0x1612BA8 | `TeamScorePresenter.Initialize` | wrapper | View = `*(*(this+0x28)+0x20)`; hide `_scoreRoot`, add the HUD | same | Shared by all rules; filter |
 | 0x156E8E0 | `GameManager.UpdateState` | wrapper | Progress tick (master only), HUD update (all clients) | same | Runs on every client; check master in the hook |
@@ -241,10 +241,10 @@ All through libkfpatch (one `b` at the site). **Entry** = the C hook replaces th
 
 - **Entry checks (VERIFIED):** the first instruction of every entry/wrapper target is position independent (0x1612BA8 starts with `sub sp,sp,#0x80`, 0x17BF820 with `sub sp,sp,#0x50`). For the three wrappers that replace mid-function sites (0x17BF820, 0x17B71EC, 0x1612BA8), no internal branch returns to the entry.
 - **Speed fields (VERIFIED from the dump):** `ConditionActionController` `+0x10` is the `ConditionParameter` object (type `ConditionActionParameter`, `SpeedRate` float at `+0x18`), `+0x18` the variant without ability, `+0x30` `<Target>` (`CharacterBase`, the owner).
-- **Budget:** 14 new C veneers x 24 bytes = 336 bytes of about 2244 free; 14 slots of 107 usable (slots 0-7 are proof/diag).
+- **Budget (phase 0 estimate; actual slots are in sections 12 and 13):** 14 new C veneers x 24 bytes = 336 bytes of about 2244 free; 14 slots of 107 usable (slots 0-7 are proof/diag).
 - **Arguments:** VERIFIED from the dump declarations, none of these methods takes or returns a float or vector, so the existing `int64` stub form fits. `CreateGoalEffect` ends in a tail branch (`b` `set_position`), which still returns into the wrapper.
 - **Mid-function sites rejected:** 0x17BF91C, 0x17B72C8, 0x17B7378, 0x1613198 and the call sites 0x17B7358 / 0x17B741C. The entry wrappers above replace them, so no register-saving thunk is needed.
-- **Effect lookup (INFERRED, untested):** `EffectManager._effects` (+0x30) is a `ModulePool<EffectInfo>` with `Spfx` at `EffectInfo+0x10` and no path field. Candidates: compare the set of active `Spfx` before and after the original call (two new entries expected); match the effect transform position with the `FieldData` goal centres; or read `SPFXInstanceBase.m_FilePath` (+0x20), if it is filled (UNKNOWN). How to obtain the `EffectManager` instance from native code still needs to be written and tested.
+- **Effect lookup (phase 0 candidates; section 13 records the one built and tested):** `EffectManager._effects` (+0x30) is a `ModulePool<EffectInfo>` with `Spfx` at `EffectInfo+0x10` and no path field. Candidates: compare the set of active `Spfx` before and after the original call (two new entries expected); match the effect transform position with the `FieldData` goal centres; or read `SPFXInstanceBase.m_FilePath` (+0x20), if it is filled (UNKNOWN). How to obtain the `EffectManager` instance from native code still needs to be written and tested.
 - **`CharacterBase.IsMine` 0x16B69BC is already patched in 807** (entry branches to our offline-ownership cave). Calling it runs that cave; do not assume pristine behaviour.
 
 ## 7. Feasibility per component
@@ -296,14 +296,14 @@ Units are battle canvas units, origin top-left, y down.
 
 | Unknown | Settling test |
 |---|---|
-| Halo scales visibly; r0; which layers grow | Spike S1 |
+| Halo scales visibly; r0; which layers grow | Settled, section 13 |
 | Height band for the zones (if any) | Play-test per field |
 | HUD side for spectator and replay | Open a replay and a spectator session |
 | Native read of a custom `Translation` key | Spike S2 |
 | Lobby card for a new rule id; custom-match mapping; banner | Spike S3 |
 | New bundle through `LoadSprite`; behaviour on a missing entry | Spike S4 |
-| Wrapper hook stability; `UpdateConditionParameter` call rate | Spike S5 with a counter probe |
-| Bots in the player list; bot movement slowed; bot objective | Spike S6, then a bot match |
+| Wrapper hook stability; `UpdateConditionParameter` call rate | Settled, section 13 (59-60/s) |
+| Bots in the player list; bot movement slowed; bot objective | List: yes (section 12). Slowed speed of bots: not measured (section 13). Objective: open |
 | Call rate of `UpdateState`; `_isPause` meaning | Probe in a full match |
 | Result screen, MVP and `TeamScore`/`UserScore` with 0/1 scores | Finish a win and a draw |
 | Master leaves before, during and after overtime | Force-leave the master in each phase |
@@ -393,9 +393,155 @@ Words are in stored byte order. Slot table: `.bss` RVA 0x4982C00.
 
 | Phase | Needs | From |
 |---|---|---|
-| 3 slowdown and halo | KotH on; radius, speed factor, zone centres | `kf_koth_active`, `kf_koth_view` (`cfg.radius_cm`, `cfg.speed_permille`, `centre[]`). New hooks and the halo radius r0 still to do |
+| 3 slowdown and halo | KotH on; radius, speed factor, zone centres | Done, section 13: `kf_koth_active`, `kf_koth_zones` (cached centres, radius, speed permille) |
 | 4 victory and overtime | percent, phase, winner; authority; publish a decision | `kf_koth_view` (`percent[]`, `ms[]`, `cfg`, `phase`, `winner`), `kf_koth_is_authority`, `kf_koth_set_phase`. Rule-controller hooks still to do |
 | 4B | NOT ESTABLISHED: not defined in this repository | - |
 | 5 HUD | monotonic percent, status per zone, phase, winner | `kf_koth_view` (`shown_percent[]`, `status[]`, `phase`, `winner`). The flag HUD bar and counters are still shown |
 
 **Not verified:** see `koth-phase2.md`.
+
+## 13. Phase 3 results (2026-12-24, slowdown and halo)
+
+Two x86_64 emulators (arm64 translated), local server, gym bots or normal bot matches. Test APKs had `KF_KOTH_DIAG=1`
+unless noted. **VERIFIED** here means read from a log, screenshot or build on the stated number of runs; it is not a live
+server or physical device result. Evidence is local and not committed: `.local/run/koth-phase3/` (round 1) and
+`.local/run/koth-phase3/r2/` (round 2) in the phase 3 worktree.
+
+### 13.1 Hooks
+
+| Slot | RVA | Method | Veneer | Original word |
+|---|---|---|---|---|
+| 9 | 0x17BF820 | `ConditionActionController.UpdateConditionParameter` | 0x13CDBC0 | `ff4301d1` |
+| 10 | 0x17B71EC | `FieldManager.CreateGoalEffect` | 0x13CDBD8 | `ea0f1cfc` |
+
+Words are in stored byte order. Slots 11 and 12 are free (veneer room 0x13CDBF0 and 0x13CDC08). Phase 4 uses slots 13
+and above (39-43 on its branch, veneers from 0x13CDC20).
+
+### 13.2 Slowdown
+
+- Method (VERIFIED from source): call the original, which rebuilds `SpeedRate` from 1.0, then multiply it once.
+- Check order: cached zones (static reads); release builds stop at 1000 permille; KotH active; owner and parameter present;
+  owner is a player (NPCs share the code); owner not synchronised (`IsSynchronized` 0x16B6A94 false); permille not 1000;
+  alive; XZ position inside either zone.
+- Applied by the client that simulates the character (bots on the master). The zone test (`koth_zone_contains`, boundary
+  inside) is the one capture uses.
+- Call rate (VERIFIED): 59-60 per second per character; lower windows (55-58) also occur.
+
+Speeds, team 1, override radius 15 m, cruise 1000 cm/s outside (VERIFIED):
+
+| Permille | Steady speed inside | Battles |
+|---|---|---|
+| 300 | 301 cm/s (8 plateaus) | 1 |
+| 700 | about 701 cm/s | 3 |
+| 1000 | 1001 cm/s | 2 |
+
+Time to cover 90 % of the change (VERIFIED, 100 ms samples):
+
+| Permille | Entering | Leaving | Outliers |
+|---|---|---|---|
+| 700 | 0.92-0.97 s (3 battles) | 0.62-0.65 s | two short extra runs gave 0.92/1.05 s and 0.53/0.60 s |
+| 300 | about 2.1 s (1 battle) | about 1.3 s | 0.9 to 1.3 s entering and 0.7 to 4.1 s leaving in passes with turns, stops or a partly slowed start |
+
+- Combination with other speed conditions (VERIFIED from `SpeedRate` before and after): 1.2 gives 0.84 and 0.4 gives 0.28
+  at 700 permille.
+- Force-move dash (Giamoth) at 300 permille (VERIFIED, 1 run each): 59.6 m in 3.22 s through the zone, 59.5 m in 3.23 s
+  outside. Not slowed, as decided.
+
+### 13.3 Halo
+
+- r0 = 3.33 m, the outer edge of the visible ring (VERIFIED, field 901: 8 views, forced scales 1 and 2, sd 0.05 m, range
+  3.26-3.45 m). The ring mesh rim is 3.7 m; its texture stops being visible inside that.
+- Scale is the prefab scale times (radius/r0, 1, radius/r0). The effect is the same shared one, so there is no bundle
+  change; only these two instances are scaled.
+- If the room config has not arrived at creation (every new battle), the scale is applied later from the update hook.
+- The effects are found by position against the zone centres, and only if there is exactly one per team. No Unity pointer
+  is kept between calls.
+- Overlays at 3, 6 and 15 m: field 901 only. At 15 m the column widens too; the height does not change.
+- At 3 m the halo is smaller than the 3.75 m goal disc, so it lies on top of it.
+- Edge of the slowdown at 6 m (VERIFIED, 1 pass): `SpeedRate` stayed 1.0 down to 6.11 m from the centre and was 0.7 from
+  5.95 m. Screenshots were taken at 6.37 m (outside) and 4.85 m (inside).
+
+### 13.4 Zones at 15 m (static, from the goal table in Q1)
+
+No two zones overlap on any field; the closest centres are 72 m apart (401). On 601 the 15 m circle passes the field's
+bounding circle by about 0.7 m (INFERRED). Flag spawn points and crystals were not located.
+
+### 13.5 libkfpatch load failure during phase 3
+
+`libkfpatch.so` failed to load with `dlopen failed: cannot locate symbol "hypotf"` (libm was not linked). This affected
+**only `KF_KOTH_DIAG=1` builds**, from `efd86e9` up to the fix `44bb230`: the only `hypotf` call was in diagnostic code.
+VERIFIED by rebuilding `643eb7b` (PR #101), `efd86e9`, `5119bfc` and the head without `-lm`, with diagnostics off and on:
+no diagnostics-off build and neither PR #101 build had an unresolved libm symbol. The build now links `-lm` with
+`-Wl,--no-undefined`.
+
+### 13.6 In-match reconnect: FAILED in both attempts
+
+Cut with `svc wifi disable/enable` on one client (round 2, phase 3 diagnostic build, field 901, rule 9):
+
+| Attempt | Cut | Into the battle | Client role at the cut | After the cut |
+|---|---|---|---|---|
+| 1 | 6.1 s | about 51 s | master | rejoined, exception; left again 5 s later, rejoined, exception; left 19 s later; `HomeScene` |
+| 2 | 2.0 s | about 37 s | not master | rejoined, exception; left again 6 s later, rejoined, exception; left 19 s later; `HomeScene` |
+
+In both, the client reached `HomeScene` without a `ResultScene`, while the battle still had time left. The exception:
+
+```
+KeyNotFoundException
+  Dictionary`2.get_Item
+  ObjectManager+<CreateItemAsync>d__75.MoveNext
+  ItemManager.RegisterItem
+  GameManager.CallbackRoomPropertiesUpdate
+```
+
+**The exception is not caused by phase 3 (VERIFIED).** The same stack appears twice in the phase 2 build, which has no
+phase 3 code: `T7c-logcat-5558.txt`, 16:02:40.682 and 16:02:46.305 (`.local/run/koth-p2/` in the phase 2 worktree).
+
+**Why the client did not get back into the battle: UNKNOWN.** The phase 2 "short network cut" pass (section 12) does not
+answer it:
+- `T7b` (8 s airplane-mode cut, about 85 s into the battle) had no exception and played on to `ResultScene`. It is a real
+  recovery, but not through the failing path.
+- `T7c` had the exception, but the cut came about 189 s after `GameScene` and `ResultScene` followed 0.5 s after the
+  second rejoin, at the usual end of a match. It does not show that a client survives the exception.
+
+Static analysis of pristine 2.11.0 (`libil2cpp.so` `c92a03cc...`):
+- VERIFIED: the throwing indexer is the static `ItemManager._propertyItemKeys` (`Dictionary<int, List<string>>`), read in
+  `CreateItemAsync`'s `MoveNext` (0x15450F4, 0x1545160) with a loop counter as the key. The cache is built once (0x1513000)
+  while `ItemCountMax` is recomputed on each call.
+- INFERRED: the missing key is an index at or above the cached size. `RegisterItem` appends to `_itemInfos` without
+  clearing it (0x1518388), so a replay of the room properties could make the list longer than the cache. The key value
+  was not logged.
+- VERIFIED: `UpdateConditionParameter` is not called from `ReconnectItemAsync`, `RegisterItem` or `CreateItemAsync`.
+  `ReconnectItemAsync` (entry 0x151B400) does call the hooked `CreateGoalEffect` (at 0x151C5F4), after it creates the
+  `CreateItemAsync` enumerator. No halo log line appeared after any rejoin, so that hook was not seen to run there.
+
+Not tested: the same cut on a flag battle or on a build without KotH, so it is UNKNOWN whether stock reconnect has this
+failure. Phase 3 hooks were loaded in the process that failed and no identical cut was run without them.
+
+### 13.7 Diagnostics and scripts
+
+- Build: `KF_KOTH_DIAG=1 scripts/build-kfpatch.sh` (independent of `KF_DIAG`; none of the measuring code is in a release
+  build). Optional: `KF_KOTH_CENTRE=x,z[,x2,z2]` moves the zones, `KF_KOTH_HALO_FORCE=x,y,z` forces the halo scale.
+- Runtime override, read at battle start from `/data/data/world.global.fenix/files/koth_diag.txt`: lines `force=x,y,z`,
+  `centre=x,z[,x2,z2]`, `permille=1..1000`.
+- KFDIAG: 12200 slowdown per player, 12300-12305 halo (12305 = duplicate halos), 12400 projected circles, 12500 speed
+  samples, 12600-12602 overrides.
+- `scripts/re/koth_speed_read.py LOGCAT`: steady speeds and transition times. Its target speed is the median of the next
+  segment, so turns or stops after a crossing distort the time; the figures above use the nominal target on raw samples.
+- `scripts/re/koth_halo_overlay.py LOGCAT SCREENSHOT [--edge x,y ...]`: draws the logged circles and solves radii
+  (needs Pillow).
+- Screenshots (local, `.local/run/koth-phase3/r2/`): `flag-goal.png` (before), `koth-off.png` (6 m), `three1-ov.png`
+  (3 m), `six1-ov.png` (6 m), `fifteen1-ov.png` (15 m).
+
+### 13.8 NOT VERIFIED
+
+| Item | How to check |
+|---|---|
+| Reconnect, and duplicate halos after it (**FAILED** before reaching the battle) | Run the same cut on a flag battle, on the PR #101 build and on this build; log the cached key count, `ItemCountMax` and `_itemInfos` count at the throw. After a rejoin that works, look for KFDIAG 12305 and take a screenshot |
+| Steady speed for team 2 | Run the 15 m speed route on the other team and read it with `koth_speed_read.py` |
+| Bots' actual slowed speed | On the master, keep a bot inside a zone while it flies and read its 12500 `who=B` samples |
+| Death while inside a zone | Die inside; check 12200 shows `after` = `before` while dead and the zone rate returns on respawn |
+| `NPCGuardian` not slowed, no crash | Summon the guardian inside a zone and watch its speed and the log |
+| `SpeedRate` in a flag battle | Flag battle on a diagnostic build: no 12200 lines, speeds as before |
+| Remote view (only one pass each way at 1 Hz, no jump seen) | Record the other client through several entries and exits and compare positions at 10 Hz |
+| 15 m on fields other than 901 | Start each field at `radius_cm` 1500 and take top and edge views |
+| Stale room keys from an earlier battle | Play two battles in a row with different `koth.*` values and check 12002 and the halo scale in the second |
