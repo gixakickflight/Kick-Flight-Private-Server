@@ -66,6 +66,9 @@ static bool built, gave_up, masked;
 static koth_hud_t hud;
 static koth_hud_view_t last;            // what the widgets show
 static uint32_t warned;
+#define FLAG_MAX 16
+static uint32_t h_flag[FLAG_MAX];   // flag widgets switched off in KotH
+static int flag_count, flag_tries;
 
 // .rodata icall names used by the AssetBundle wrappers (preflight: il2cpp_resolve_icall must know them)
 #define LIT_LOAD_MEMORY 0x32E182Eu
@@ -289,12 +292,60 @@ static void log_canvas(void* canvas, void* under) {
     HLOG("canvas %.0fx%.0f children(%d):%s", r.w, r.h, n, line);
 }
 
+// ---- flag leftovers ----
+
+// KotH runs on the Flag Flight rule, so the battle HUD still builds its flag widgets. Switched off (the views and presenters stay
+// alive, they are still called): FlagBattleTeamScoreView._scoreRoot (+0x38: score banner and the goal distance line, the timer is not
+// under it) and the MiniMapFlagCircleIconView objects (dashed circles on the minimap).
+static void walk_flags(void* tr, void* score_type, void* circle_type, int depth, int* nodes) {
+    if (!tr || depth > 14 || ++*nodes > 6000 || flag_count >= FLAG_MAX) return;
+    void* go = go_of(tr);
+    void* score = go && score_type ? FN(void*, 0x23DE744u, void*, void*, void*)(go, score_type, NULL) : NULL;   // GetComponent(Type)
+    void* circle = go && circle_type ? FN(void*, 0x23DE744u, void*, void*, void*)(go, circle_type, NULL) : NULL;
+    void* target = score ? *(void**)((char*)score + 0x38) : circle ? go : NULL;
+    if (alive(target)) {
+        h_flag[flag_count++] = kf_gc_new(target);
+        HLOG("flag widget found: %s", score ? "score root" : "minimap circle");
+    }
+    int n = FN(int, 0x278B11Cu, void*, void*)(tr, NULL);
+    for (int i = 0; i < n; i++)
+        walk_flags(FN(void*, 0x278B6C0u, void*, int, void*)(tr, i, NULL), score_type, circle_type, depth + 1, nodes);
+}
+
+static void hide_flags(void) {
+    for (int i = 0; i < flag_count; i++) {
+        void* go = kf_gc_get(h_flag[i]);
+        if (alive(go)) FN(void, 0x23DED74u, void*, int, void*)(go, 0, NULL);
+    }
+}
+
+// The widgets may appear a little after the timer: a few searches, 1 s apart (from TimeView.SetTime), then give up.
+static void find_flags(void* view) {
+    if (flag_tries >= 5) return;
+    flag_tries++;
+    void* under = NULL;
+    void* canvas = find_canvas(transform_of(view), &under);
+    if (!canvas) return;
+    void* score = find_class("Colorful", "FlagBattleTeamScoreView");
+    void* circle = find_class("Colorful", "MiniMapFlagCircleIconView");
+    if (!score) warn_once(22, "class FlagBattleTeamScoreView");
+    if (!circle) warn_once(23, "class MiniMapFlagCircleIconView");
+    for (int i = 0; i < flag_count; i++) { kf_gc_free(h_flag[i]); h_flag[i] = 0; }
+    flag_count = 0;
+    int nodes = 0;
+    walk_flags(canvas, score ? type_of_class(score) : NULL, circle ? type_of_class(circle) : NULL, 0, &nodes);
+    HLOG("flag search %d: %d widgets in %d nodes", flag_tries, flag_count, nodes);
+    hide_flags();
+}
+
 // ---- lifetime ----
 
 static void forget(void) {   // handles only; the objects die with their scene or were destroyed by the caller
     for (int i = 0; i < O_N; i++) { kf_gc_free(h_obj[i]); h_obj[i] = 0; }
     for (int i = 0; i < SP_N; i++) { kf_gc_free(h_sprite[i]); h_sprite[i] = 0; }
     built = gave_up = masked = false;
+    for (int i = 0; i < FLAG_MAX; i++) { kf_gc_free(h_flag[i]); h_flag[i] = 0; }
+    flag_count = flag_tries = 0;
     warned = 0;
     koth_hud_reset(&hud);
 }
@@ -314,6 +365,13 @@ void kf_kothhud_tick(void* view) {
         kf_kothhud_reset();
         h_time_view = kf_gc_new(view);
     }
+#ifndef KF_KOTHHUD_OFF
+    if (!kf_koth_active()) return;
+    // The score root and both circles are expected: keep looking until something beyond the root alone shows up.
+    if (flag_count < 3) find_flags(view);
+    else hide_flags();
+    if (flag_tries >= 5) hide_flags();
+#endif
 }
 
 // The network was lost and recovered: the logic state restarts and every widget is written again.
