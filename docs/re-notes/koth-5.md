@@ -135,7 +135,68 @@ barras quedaban dentro del marcador de puntuación y sin tocar la línea de dist
 - Las dos pruebas `IosResourceCatalogTests` fallan en esta máquina porque falta
   `.local/Fenix-2.11.807.apk`.
 
+## HUD de batalla, etapa 2 (captura real, anuncios, prórroga, lentitud, restos de bandera)
+
+Sin hooks, slots ni caves nuevos y **0 veneers usados** (las dos libres siguen libres). Todo cuelga de los hooks de la etapa 1.
+
+### Captura real
+Flag de prueba `KF_KOTH_CENTRE_ON_ME=1` (exige `KF_KOTH_DIAG=1`, apagado por defecto, nunca en una versión publicable): tras el
+inicio, la zona que llena el equipo local pasa a la posición del jugador local. Solo cambia el centro; reglas, tiempos, decisión y
+publicación son los de siempre. El centro no viaja por la sala, así que sirve para partidas locales con un único cliente humano.
+Observado: capturando, porcentaje creciente, disputada (bots), completa y vista final al 100 %. El porcentaje mostrado coincide con
+`floor(ms*100/capture_ms)` (99 % como tope hasta completar) sobre los mismos `ms` que usa la decisión. No se cambiaron las reglas.
+
+### Anuncios
+`koth_banner` propio (440x110) bajo `Canvas`, centrado, `y` = 520 unidades; en prórroga `y` = 640, porque el aviso nativo de
+prórroga ocupa la franja de 520. Textos servidos `koth.contested`, `koth.overtime`, `koth.captured` con respaldo en inglés. Duración
+y repetición las decide `koth_hud_logic` (2 s; prioridad capturada > prórroga > disputada). Sin raycast (tampoco las etiquetas).
+
+### Prórroga
+En el hook de `TimeView.SetTime` se escribe `OVERTIME m:ss` en `_extensionText` (+0x48) una vez por segundo. **Es un
+`Colorful.LocalizeText` (subclase de `UnityEngine.UI.Text`), no TextMeshPro**: escribirlo con `TMP_Text.set_text` cerraba el juego
+al empezar la prórroga (SIGSEGV en UnityMain). Se usa `UI.Text.set_text` (0x266BC94) solo si la clase hereda de `UI.Text`; si no,
+se reactivan los dígitos (`_seconds`, +0x38). `TimeView` es por partida; además se repone `common.suddenDeath` al reiniciar.
+
+### Icono de lentitud
+`koth_icon_slow` (32x32) a la derecha del icono de zona mientras el jugador local, vivo, está en una zona que frena. Se oculta si
+el icono nativo está encendido: `_conditionParameterWithoutAbility.SpeedRate` (controlador +0x18, +0x18) < 1, que es el criterio de
+`MemberIconView`. La lentitud de zona escribe el otro agregado (+0x10), así que no cuenta, y un aumento neto de velocidad no lo
+oculta. Límite: un aumento y una lentitud simultáneos se ven como su producto.
+
+### Restos de bandera ocultos (solo KotH)
+Búsqueda por el `Canvas` una vez por segundo (también durante la introducción, desde `GameManager.UpdateState`) hasta que el número
+se estabiliza; después se reaplica una vez por segundo. Se desactivan, con vistas y presentadores vivos:
+`FlagBattleTeamScoreView._scoreRoot` (+0x38), `MiniMapGoalIconView` (las "G"), `MiniMapFlagCircleIconView`,
+`MiniMapFlagIconView` (banderas y líneas), la imagen `MemberIconView` +0x78 (bandera del retrato, asignación inferida de
+`SetFlagSprite`) y `PlayerLookIcon(Clone)/Icon/Flag` (indicador de jugador fuera de pantalla). 27 objetos en una partida 4 contra 4.
+`_scoreRoot` sigue con `activeSelf=0` cuando se decide el ganador (puntuación interna 0 -> 1).
+
+### Restos todavía visibles
+- Pantalla de transición a resultados: banner "3 2 1 | 1 2 3" con línea de meta y "G" (inferido
+  `Colorful.ResultFlagFlightScoreView`, del flujo de resultados, no del HUD de batalla). No se tocó.
+- Contadores con iconos de bandera en la tabla de resultados.
+- El efecto de disfraz/confusión no volvió a aparecer tras el cambio: los objetos que mostraba quedan desactivados por nombre o
+  clase, pero no está visto en pantalla bajo ese efecto.
+
+### Diferencias respecto a la maqueta (añadidas)
+- El anuncio va más abajo (520 / 640) que la franja 400-480 propuesta.
+- La prórroga se muestra en la caja amarilla nativa de "Sudden Death", no en un elemento propio.
+- El aviso nativo de prórroga del juego se mantiene junto al nuestro.
+
+### Verificación release de la etapa 2 (incompleta)
+APK `Fenix-koth5-release.apk` (cf8ec74, sin flags de diagnóstico). Proceso 1: tres KotH seguidas; SIGABRT en UnityMain unos 3,5 s
+después del final de la tercera (SIGSEGV del guest en `libunity.so+0x2b9f24`, precedido por "unity release guard: rejected old
+block", fallo ya anotado en `koth.md` 15.3). Proceso 2: KotH, Flag Flight (HUD y marcador intactos) y KotH sin fallos; la
+siguiente se interrumpió. **No se repitió con el HUD apagado** (`Fenix-koth5-hudoff.apk` quedó compilado, sin probar), así que el
+fallo no está atribuido ni descartado.
+
+### Arranque: "Communication Error"
+El fallo de la etapa 1 (`timeline/gameready/gr_00702_03.unity3d`) no se reprodujo en esta sesión: varios arranques seguidos sin
+error, con el archivo servido siempre con 200 (37806 bytes). No se comparó con un APK/catálogo sin nuestro bundle.
+
 ## iOS
+
+La etapa 2 es código de libkfpatch para Android (RVAs de `libil2cpp.so`); no hay nada portado a iOS.
 
 Este bundle es solo Android (BuildTarget 13) y no sirve para iOS. El catálogo iOS
 (`catalog-ios-12346.json`, revisión de cable 47, sin relación con la 47 de Android) no lee
