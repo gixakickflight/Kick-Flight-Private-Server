@@ -86,6 +86,7 @@ static struct {
     bool left_room;    // out of the room since the last step: reset the reader on return
     bool force;        // run the next step without waiting for the rate limit
     uint64_t last_step, last_poll;
+    koth_view_t final;  // the view when the battle finished, for the HUD
 } s;
 static int last_hook;  // diagnostics: kept across the per-match reset
 
@@ -470,6 +471,14 @@ static void follow_extension(void) {
 // re-create the singleton), players or fields, and no authority or view stays live. s.result stays for the end hooks.
 static void finish_battle(const char* why) {
     if (s.core_ready) {
+        if (s.cfg_in_room) {  // the HUD keeps showing how the battle ended (kf_koth_final_view)
+            int32_t now = server_ts();
+            koth_view(&s.core, now != 0 ? now : s.core.room.ts, &s.final);
+            if (s.final.valid) {
+                s.final.winner = s.result.winner;
+                s.final.phase = KOTH_PHASE_DONE;
+            }
+        }
         koth_step_down(&s.core);
         koth_reset(&s.core);  // keeps the config (overtime length)
     }
@@ -524,6 +533,7 @@ static void step(void* gm) {
         s.left_room = false;
         if (s.core_ready) koth_reset(&s.core);
         s.cfg_in_room = false;
+        kf_kothhud_rejoin();
         force = true;
         KDIAG("v=%d back in room", 12012);
     }
@@ -615,6 +625,11 @@ bool kf_koth_view(koth_view_t* out) {
     return out->valid;
 }
 
+bool kf_koth_final_view(koth_view_t* out) {
+    *out = s.over && kf_koth_active() ? s.final : (koth_view_t){0};
+    return out->valid;
+}
+
 bool kf_koth_zones(koth_zones_t* out) {
     if (!s.have_centre || !s.core_ready) return false;
     if (!koth_zones_live(&s.core)) return false;
@@ -660,6 +675,7 @@ i64 hook_koth_goal(ARGS) {
     // Suspect S4, not a proven crash cause: every new battle starts clean, KotH or not. (Only flag rules build goals.)
     memset(&s, 0, sizeof s);
     kf_koth_halo_reset();
+    kf_kothhud_reset();
     int32_t rule = koth_rule_id();
     if (!rule) return r;
     KFLOG("koth reset match start last_hook=%d", last_hook);
@@ -689,6 +705,7 @@ i64 hook_koth_update(ARGS) {
 #endif
         step((void*)a);
         kf_koth_halo_update();
+        kf_kothhud_frame();
 #ifdef KF_KOTH_DIAG
         kf_kdiag_update();
 #endif

@@ -13,6 +13,15 @@ bool kf_koth_active(void);
 // `out` zeroed) outside KotH, before the room holds a complete config, or before this client has progress.
 bool kf_koth_view(koth_view_t *out);
 
+// The view as it was when the battle ended (kf_koth_view stops answering then). False while the battle runs.
+bool kf_koth_final_view(koth_view_t *out);
+
+// hooks_kothhud.c. reset: destroys and forgets the previous battle's HUD. frame: call every frame of a KotH battle.
+// rejoin: the client is back in the room, rewrite the HUD.
+void kf_kothhud_reset(void);
+void kf_kothhud_frame(void);
+void kf_kothhud_rejoin(void);
+
 // Cached zones for per-frame hooks: static reads only (no room access, no managed call). False until this client has the
 // centres and the config, and once the phase is Done. The cache survives the battle: also check kf_koth_active().
 typedef struct {

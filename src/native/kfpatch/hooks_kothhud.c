@@ -1,15 +1,19 @@
-// KotH phase 5 step 3 (docs/re-notes/koth-5-sprites.md): can libkfpatch load and show ONE custom Sprite in battle?
-// Test A: AssetBundle bytes embedded in this library (kothhud_bundle.S) -> LoadFromMemory -> LoadAsset(name, Sprite) -> Unload(false)
-// -> strong GC handle -> new GameObject + Image under TimeView. If LoadFromMemory yields nothing, the bytes are written to the app files
-// directory and loaded with LoadFromFileAsync, polled on later ticks.
-// Driven by the existing TimeView.SetTime hook (hooks_pinghud.c, slot 26): Unity main thread, ~1 Hz. One attempt per TimeView (= per
-// match); any failure is logged and disables the icon until the next match. KotH only (kf_koth_active()).
+// KotH phase 5, HUD stage 1 (docs/re-notes/koth-5.md): two capture bars, percentages, zone icon and bar states.
+// Sprites come from the AssetBundle embedded in this library (kothhud_bundle.S). Every decision is koth_hud_logic's; this file only
+// turns its view into uGUI objects built under the battle Canvas. Stage 2 (announcements, overtime seconds, slow icon, hiding the
+// flag widgets) goes in apply() under the matching KOTH_HUD_DIRTY_* bits.
+// Driven by existing hooks, all on the Unity main thread: TimeView.SetTime (kf_kothhud_tick: which battle HUD is alive),
+// GameManager.UpdateState (kf_kothhud_frame) and FieldManager.CreateGoalObject (kf_kothhud_reset).
+// Cross-frame objects are held only through strong GC handles and checked with alive(). Any missing piece is logged once and
+// skipped or drawn as a plain tinted Image.
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "kfpatch.h"
 #include "koth_api.h"
+#include "koth_hud_logic.h"
 
 extern uintptr_t g_base;
 uint32_t kf_gc_new(void* o);            // hooks_pinghud.c
@@ -24,29 +28,49 @@ extern const unsigned char kf_kothhud_bundle[], kf_kothhud_bundle_end[];   // ko
 
 typedef struct { float x, y, z; } v3_t;
 typedef struct { float x, y; } v2f_t;
+typedef struct { float x, y, w, h; } rectf_t;
+typedef struct { float r, g, b, a; } col_t;
 
-#define ASSET_NAME "assets/colorful/assetbundleresources/ui/koth/koth_icon_zone_bold.png"
-#define OBJ_NAME "KFKothIcon"
-#define ICON_SIZE 56.0f
-#ifndef KF_KOTHHUD_X
-#define KF_KOTHHUD_X 0.0f               // local position relative to the TimeView (GameTime) pivot
-#endif
-#ifndef KF_KOTHHUD_Y
-#define KF_KOTHHUD_Y -300.0f            // TimeView "Time" sits near the screen centre: -300 = ~150 px below it on 320x640, clear of HUD
-#endif
-#define FILE_PATH "/data/data/world.global.fenix/files/kf_kothhud.bundle"
-#define FILE_WAIT_TICKS 10
+// Layout in Canvas units (reference 750x1334), x from the left edge, y from the top.
+#define REF_HALF_W 375.0f
+#define BAR_W 180.0f
+#define BAR_H 28.0f
+#define BAR_X_LEFT 148.5f               // left edge of the left bar
+#define BAR_X_RIGHT 424.5f              // left edge of the right bar
+#define BAR_Y 98.0f
+#define FILL_W 172.0f                   // koth_bar_fill at 1/6 (frame 1080x168 -> 180x28)
+#define FILL_H 20.0f
+#define FILL_SLANT (FILL_H * 2.0f / 7.0f)
+#define FILL_TRAVEL (FILL_W - FILL_SLANT)   // shifting the slanted fill by this much empties the slanted mask at every height
+#define EDGE_W (128.0f / 6.0f)
+#define EDGE_H (160.0f / 6.0f)
+#define ZONE_X 376.5f                   // centre of the zone icon
+#define ZONE_Y 60.0f
+#define ZONE_SIZE 56.0f
+#define CONTEST_SIZE 36.0f              // icon_contested, centred on the outer end of its bar
+#define PERCENT_FONT 22.0f
+#define SHINE_PERIOD_MS 1200
+
+enum { SP_FRAME, SP_FILL, SP_EDGE, SP_CONTESTED, SP_BANNER, SP_ICON_ZONE, SP_ICON_ZONE_BOLD, SP_ICON_CONTESTED, SP_ICON_SLOW, SP_N };
+static const char* const kSpriteName[SP_N] = {"koth_bar_frame", "koth_bar_fill", "koth_bar_edge", "koth_bar_contested",
+    "koth_banner", "koth_icon_zone", "koth_icon_zone_bold", "koth_icon_contested", "koth_icon_slow"};
+
+// Every object of the HUD that is touched after creation. All are children (at any depth) of O_ROOT.
+enum { O_ROOT, O_ZONE, O_SIDE };
+enum { P_MASK, P_FILL, P_STRIPES, P_GLOW, P_FRAME, P_ICON, P_TEXT, P_N };   // per side, P_MASK is also the dim track
+#define O_OF(side, piece) (O_SIDE + (side) * P_N + (piece))
+#define O_N (O_SIDE + KOTH_HUD_TEAMS * P_N)
+
+static uint32_t h_time_view, h_obj[O_N], h_sprite[SP_N];
+static bool built, gave_up, masked;
+static koth_hud_t hud;
+static koth_hud_view_t last;            // what the widgets show
+static uint32_t warned;
 
 // .rodata icall names used by the AssetBundle wrappers (preflight: il2cpp_resolve_icall must know them)
 #define LIT_LOAD_MEMORY 0x32E182Eu
-#define LIT_LOAD_FILE 0x32E177Cu
 #define LIT_LOAD_ASSET 0x32E18E7u
 #define LIT_UNLOAD 0x32E197Au
-
-enum { ST_IDLE, ST_WAIT_FILE, ST_DONE, ST_FAILED };
-static int st, waited;
-static uint32_t h_view, h_sprite, h_request, h_go, h_icon_tr;
-static int geom_ticks;
 
 static int alive(void* o) {
     return o && *(void* volatile*)((char*)o + 0x10) != NULL && FN(int, 0x23E1338u, void*, void*)(o, NULL) != 0;
@@ -55,78 +79,27 @@ static void* klass_of(void* o) { return *(void* volatile*)o; }
 static void* type_of_class(void* klass) {   // il2cpp_type_get_object(il2cpp_class_get_type(klass))
     return FN(void*, 0x120A318u, void*)(FN(void*, 0x1208D10u, void*)(klass));
 }
-static void fail(const char* step) {
-    st = ST_FAILED;
-    HLOG("FAIL at %s: icon disabled for this match", step);
+static void* find_class(const char* ns, const char* name) {
+    size_t n = 0;
+    void** as = FN(void**, 0x120A014u, void*, size_t*)(FN(void*, 0x120A008u, void)(), &n);
+    void* klass = NULL;
+    for (size_t i = 0; as && i < n && !klass; i++)
+        klass = FN(void*, 0x1208CACu, void*, const char*, const char*)(FN(void*, 0x1208C84u, void*)(as[i]), ns, name);
+    return klass;
+}
+static void warn_once(uint32_t bit, const char* what) {
+    if (warned & (1u << bit)) return;
+    warned |= 1u << bit;
+    HLOG("missing %s: piece skipped or plain", what);
 }
 
-static int icall_known(uint32_t lit, const char* what) {
-    const char* name = (const char*)(g_base + lit);
-    void* p = FN(void*, 0x1208C54u, const char*)(name);
-    HLOG("icall %s \"%.96s\" -> %p", what, name, p);
-    return p != NULL;
+static uint64_t mono_ms(void) {
+    struct timespec t;
+    clock_gettime(CLOCK_MONOTONIC, &t);
+    return (uint64_t)t.tv_sec * 1000u + (uint64_t)t.tv_nsec / 1000000u;
 }
 
-static void* sprite_from_bundle(void* ab, void* spriteKlass) {
-    void* type = type_of_class(spriteKlass);
-    if (!type) return NULL;
-    void* spr = FN(void*, 0x319BDA0u, void*, void*, void*, void*)(ab, kf_il2cpp_str(ASSET_NAME), type, NULL);
-    HLOG("LoadAsset(%s, Sprite) -> %p", ASSET_NAME, spr);
-    FN(void, 0x319C500u, void*, int, void*)(ab, 0, NULL);   // Unload(false): keep the loaded sprite
-    HLOG("Unload(false) done");
-    if (!spr || klass_of(spr) != spriteKlass || !alive(spr)) return NULL;
-    return spr;
-}
-
-// Returns 1 when the icon was created. `name` must be unique per call site (the count log proves exactly one per TimeView).
-static int make_icon(void* view, void* bgImg, void* sprite, const char* name, float y, uint32_t* h_out) {
-    void* viewGo = FN(void*, 0x29ADEF0u, void*, void*)(view, NULL);
-    void* viewTr = FN(void*, 0x29ADE84u, void*, void*)(view, NULL);
-    if (!viewGo || !viewTr) { fail("TimeView gameObject/transform"); return 0; }
-    void* go = FN(void*, 0x1223ED8u, void*)(klass_of(viewGo));   // object_new(GameObject)
-    if (!go) { fail("new GameObject"); return 0; }
-    FN(void, 0x23DE48Cu, void*, void*, void*)(go, kf_il2cpp_str(name), NULL);
-    void* img = FN(void*, 0x23DE6D4u, void*, void*, void*)(go, type_of_class(klass_of(bgImg)), NULL);   // AddComponent(Image)
-    if (!img) { fail("AddComponent(Image)"); return 0; }
-    FN(void, 0x23DED00u, void*, int, void*)(go, FN(int, 0x23DEC94u, void*, void*)(viewGo, NULL), NULL);   // layer
-    FN(void, 0x2491DB8u, void*, void*, void*)(img, sprite, NULL);   // Image.sprite
-    FN(void, 0x248A860u, void*, int, void*)(img, 0, NULL);          // raycastTarget = false
-    void* tr = FN(void*, 0x29ADE84u, void*, void*)(img, NULL);
-    if (!tr) { fail("icon transform"); return 0; }
-    FN(void, 0x278A224u, void*, void*, int, void*)(tr, viewTr, 0, NULL);   // SetParent(worldPositionStays: false)
-    v2f_t size = {ICON_SIZE, ICON_SIZE};
-    FN(void, 0x2777DB4u, void*, v2f_t, void*)(tr, size, NULL);
-    v3_t one = {1.0f, 1.0f, 1.0f}, pos = {KF_KOTHHUD_X, y, 0.0f};
-    FN(void, 0x278A05Cu, void*, v3_t, void*)(tr, one, NULL);
-    FN(void, 0x2789768u, void*, v3_t, void*)(tr, pos, NULL);
-    FN(void, 0x278B1F4u, void*, void*)(tr, NULL);
-    kf_gc_free(*h_out);
-    *h_out = kf_gc_new(go);
-    kf_gc_free(h_icon_tr);
-    h_icon_tr = kf_gc_new(tr);
-    geom_ticks = 0;
-
-    int n = FN(int, 0x278B11Cu, void*, void*)(viewTr, NULL), icons = 0;   // evidence: exactly one icon under this TimeView
-    for (int i = 0; i < n && i < 64; i++) {
-        void* child = FN(void*, 0x278B6C0u, void*, int, void*)(viewTr, i, NULL);
-        void* nm = child ? FN(void*, 0x23EB894u, void*, void*)(child, NULL) : NULL;   // Object.get_name
-        if (!nm || *(int*)((char*)nm + 0x10) != (int)strlen(name)) continue;
-        const uint16_t* c = (const uint16_t*)((char*)nm + 0x14);
-        size_t k = 0;
-        while (k < strlen(name) && c[k] == (uint16_t)name[k]) k++;
-        if (k == strlen(name)) icons++;
-    }
-    HLOG("icon shown: %s go=%p img=%p sprite=%p view=%p icons_under_view=%d", name, go, img, sprite, view, icons);
-    return 1;
-}
-
-static void finish_with_bundle(void* view, void* bgImg, void* spriteKlass, void* ab) {
-    void* spr = sprite_from_bundle(ab, spriteKlass);
-    if (!spr) { fail("LoadAsset sprite"); return; }
-    kf_gc_free(h_sprite);
-    h_sprite = kf_gc_new(spr);
-    if (make_icon(view, bgImg, spr, OBJ_NAME, KF_KOTHHUD_Y, &h_go)) st = ST_DONE;
-}
+// ---- sprites ----
 
 // The committed bundle is in the served (Octo) form, which the client de-obfuscates after download: the first 7 bytes are "UnityFS" XOR
 // kXor, the plain file is "Uni" + bytes[7..] with byte 55 (inside the blocks info) inverted. Same transform as octo_to_unityfs in
@@ -151,201 +124,396 @@ static const unsigned char* plain_bundle(size_t* out_n) {
     return plain;
 }
 
-static void start_file_fallback(void) {
-    size_t n = 0;
-    const unsigned char* bytes = plain_bundle(&n);
-    if (!bytes) { fail("decode bundle"); return; }
-    FILE* f = fopen(FILE_PATH, "wb");
-    if (!f) { fail("fallback fopen"); return; }
-    size_t w = fwrite(bytes, 1, n, f);
-    if (fclose(f) != 0 || w != n) { fail("fallback write"); return; }
-    if (!icall_known(LIT_LOAD_FILE, "LoadFromFileAsync")) { fail("LoadFromFileAsync icall"); return; }
-    void* req = FN(void*, 0x319BBBCu, void*, void*)(kf_il2cpp_str(FILE_PATH), NULL);
-    HLOG("LoadFromFileAsync(%s) -> request %p", FILE_PATH, req);
-    if (!req) { fail("LoadFromFileAsync"); return; }
-    kf_gc_free(h_request);
-    h_request = kf_gc_new(req);
-    st = ST_WAIT_FILE;
-    waited = 0;
+static int icall_known(uint32_t lit) {
+    return FN(void*, 0x1208C54u, const char*)((const char*)(g_base + lit)) != NULL;
 }
 
-static void start_embedded(void* view, void* bgImg, void* spriteKlass) {
+// Embedded bytes -> byte[] -> AssetBundle.LoadFromMemory -> LoadAsset(key, Sprite) x9 -> Unload(false). Returns sprites loaded.
+static int load_sprites(void* spriteKlass) {
     size_t n = 0;
     const unsigned char* bytes = plain_bundle(&n);
-    if (!bytes) { fail("decode bundle"); return; }
-    if (!icall_known(LIT_LOAD_ASSET, "LoadAsset") || !icall_known(LIT_UNLOAD, "Unload")) { fail("AssetBundle icalls"); return; }
+    if (!bytes) return 0;
+    if (!icall_known(LIT_LOAD_MEMORY) || !icall_known(LIT_LOAD_ASSET) || !icall_known(LIT_UNLOAD)) return 0;
     void* corlib = FN(void*, 0x1208C4Cu, void)();
     void* byteKlass = corlib ? FN(void*, 0x1208CACu, void*, const char*, const char*)(corlib, "System", "Byte") : NULL;
-    if (!byteKlass) { fail("System.Byte class"); return; }
-    void* arr = FN(void*, 0x1208C6Cu, void*, size_t)(byteKlass, n);
-    if (!arr || *(size_t*)((char*)arr + 0x18) != n) { fail("il2cpp_array_new"); return; }
+    void* arr = byteKlass ? FN(void*, 0x1208C6Cu, void*, size_t)(byteKlass, n) : NULL;
+    if (!arr || *(size_t*)((char*)arr + 0x18) != n) return 0;
     memcpy((char*)arr + 0x20, bytes, n);
     uint32_t h_arr = kf_gc_new(arr);
-    void* ab = NULL;
-    if (icall_known(LIT_LOAD_MEMORY, "LoadFromMemory")) {
-        ab = FN(void*, 0x319BCB8u, void*, void*)(arr, NULL);
-        HLOG("LoadFromMemory(%zu bytes) -> %p", n, ab);
-    }
+    void* ab = FN(void*, 0x319BCB8u, void*, void*)(arr, NULL);
     kf_gc_free(h_arr);
-    if (ab) finish_with_bundle(view, bgImg, spriteKlass, ab);
-    else start_file_fallback();
-}
-
-#ifdef KF_KOTHHUD_SERVED
-// Test B: the same sprite from the catalog bundle through the game's ResourceManager (Octo download + decode). No completion delegate is
-// built from native code: LoadAssetBundle gets a null callback and Octo's AssetBundleManager.IsLoaded(name) is polled once per tick, then
-// its _assetList dictionary is asked for the AssetBundleData (+0x20 = AssetBundle). The bundle stays owned by the game (no Unload here).
-#define SERVED_NAME "ui/koth/koth_ui.unity3d"
-#define SERVED_WAIT_TICKS 30
-enum { SB_IDLE, SB_WAIT, SB_DONE, SB_FAILED };
-static int sb, sb_waited;
-static uint32_t h_go_served, h_served_sprite;
-
-static void sfail(const char* step) {
-    sb = SB_FAILED;
-    HLOG("served FAIL at %s", step);
-}
-
-static void* octo_manager(void) {   // Octo.OctoManager._assetBundleManager (static_fields +0x98)
-    static void* klass;
-    if (!klass) {
-        size_t n = 0;
-        void** as = FN(void**, 0x120A014u, void*, size_t*)(FN(void*, 0x120A008u, void)(), &n);
-        for (size_t i = 0; as && i < n && !klass; i++)
-            klass = FN(void*, 0x1208CACu, void*, const char*, const char*)(FN(void*, 0x1208C84u, void*)(as[i]), "Octo", "OctoManager");
-        if (!klass) return NULL;
+    void* type = type_of_class(spriteKlass);
+    if (!ab || !type) return 0;
+    int got = 0;
+    for (int i = 0; i < SP_N; i++) {
+        char key[128];
+        snprintf(key, sizeof key, "assets/colorful/assetbundleresources/ui/koth/%s.png", kSpriteName[i]);
+        void* spr = FN(void*, 0x319BDA0u, void*, void*, void*, void*)(ab, kf_il2cpp_str(key), type, NULL);
+        if (!spr || klass_of(spr) != spriteKlass || !alive(spr)) continue;
+        h_sprite[i] = kf_gc_new(spr);
+        got++;
     }
-    void* statics = *(void**)((char*)klass + 0xB8);
-    void* mgr = statics ? *(void**)((char*)statics + 0x98) : NULL;
-    if (!mgr) return NULL;
-    const char* cn = *(const char**)((char*)klass_of(mgr) + 0x10);   // Il2CppClass.name
-    return cn && strcmp(cn, "AssetBundleManager") == 0 ? mgr : NULL;
+    FN(void, 0x319C500u, void*, int, void*)(ab, 0, NULL);   // Unload(false): keep the loaded sprites
+    return got;
 }
 
-static void* served_bundle(void* mgr, void* name) {
-    void* dict = *(void**)((char*)mgr + 0x18);
-    if (!dict) return NULL;
-    void* m = FN(void*, 0x1208CD4u, void*, const char*, int)(klass_of(dict), "TryGetValue", 2);
-    if (!m) return NULL;
-    void* data = NULL;
-    void* exc = NULL;
-    void* args[2] = {name, &data};
-    FN(void*, 0x120A274u, void*, void*, void**, void**)(m, dict, args, &exc);
-    return exc || !data ? NULL : *(void**)((char*)data + 0x20);
+// ---- uGUI helpers ----
+
+static void* obj(int i) {
+    void* o = kf_gc_get(h_obj[i]);
+    return alive(o) ? o : NULL;
+}
+static void* transform_of(void* component) { return component ? FN(void*, 0x29ADE84u, void*, void*)(component, NULL) : NULL; }
+static void* go_of(void* component) { return component ? FN(void*, 0x29ADEF0u, void*, void*)(component, NULL) : NULL; }
+static void set_active(void* component, int on) {
+    void* go = go_of(component);
+    if (go) FN(void, 0x23DED74u, void*, int, void*)(go, on, NULL);
+}
+static void set_pos(void* tr, float x, float y) {
+    v2f_t p = {x, y};
+    FN(void, 0x2777C80u, void*, v2f_t, void*)(tr, p, NULL);   // anchoredPosition
+}
+static void set_color(void* img, col_t c) {
+    if (img) FN(void, 0x248A810u, void*, col_t, void*)(img, c, NULL);
+}
+static col_t rgba(uint32_t rgb, float brightness, float a) {
+    col_t c = {(float)((rgb >> 16) & 0xFF) / 255.0f * brightness, (float)((rgb >> 8) & 0xFF) / 255.0f * brightness,
+               (float)(rgb & 0xFF) / 255.0f * brightness, a};
+    return c;
 }
 
-static void served_tick(void* view, void* bgImg, void* spriteKlass) {
-    if (sb == SB_DONE || sb == SB_FAILED) return;
-    void* spr = kf_gc_get(h_served_sprite);
-    if (alive(spr)) {
-        HLOG("served sprite %p still loaded, reusing", spr);
-    } else {
-        void* mgr = octo_manager();
-        if (!mgr) { sfail("AssetBundleManager instance"); return; }
-        void* name = kf_il2cpp_str(SERVED_NAME);
-        if (sb == SB_IDLE) {
-            int exists = FN(int, 0x1A83638u, void*, void*)(name, NULL) & 0xff;
-            HLOG("served IsAssetBundleExists(%s) -> %d", SERVED_NAME, exists);
-            if (!exists) { sfail("bundle not in catalog"); return; }
-            int id = FN(int, 0x1A820DCu, void*, void*, void*, uint32_t, void*)(name, NULL, NULL, 0, NULL);
-            HLOG("served LoadAssetBundle -> id %d", id);
-            if (id < 0) { sfail("LoadAssetBundle"); return; }
-            sb = SB_WAIT;
-            sb_waited = 0;
-            return;
-        }
-        if (!(FN(int, 0x1F087E4u, void*, void*, void*)(mgr, name, NULL) & 0xff)) {
-            if (++sb_waited > SERVED_WAIT_TICKS) sfail("IsLoaded timeout");
-            return;
-        }
-        void* ab = served_bundle(mgr, name);
-        HLOG("served IsLoaded after %d ticks, assetBundle=%p", sb_waited, ab);
-        if (!ab) { sfail("AssetBundle from _assetList"); return; }
-        void* type = type_of_class(spriteKlass);
-        spr = FN(void*, 0x319BDA0u, void*, void*, void*, void*)(ab, kf_il2cpp_str(ASSET_NAME), type, NULL);
-        HLOG("served LoadAsset -> %p", spr);
-        if (!spr || klass_of(spr) != spriteKlass || !alive(spr)) { sfail("LoadAsset sprite"); return; }
-        kf_gc_free(h_served_sprite);
-        h_served_sprite = kf_gc_new(spr);
+// Centre anchors and pivot (top centre for the root), size, position; scale 1.
+static void place(void* tr, void* parent, float anchor_y, float x, float y, float w, float h) {
+    FN(void, 0x278A224u, void*, void*, int, void*)(tr, parent, 0, NULL);   // SetParent(worldPositionStays: false)
+    v2f_t anchor = {0.5f, anchor_y}, pivot = {0.5f, anchor_y}, size = {w, h};
+    FN(void, 0x2777A18u, void*, v2f_t, void*)(tr, anchor, NULL);
+    FN(void, 0x2777B4Cu, void*, v2f_t, void*)(tr, anchor, NULL);
+    FN(void, 0x2777EE8u, void*, v2f_t, void*)(tr, pivot, NULL);
+    FN(void, 0x2777DB4u, void*, v2f_t, void*)(tr, size, NULL);
+    set_pos(tr, x, y);
+    v3_t one = {1.0f, 1.0f, 1.0f};
+    FN(void, 0x278A05Cu, void*, v3_t, void*)(tr, one, NULL);
+}
+
+// New GameObject on the HUD layer with one component of class `klass` (RectTransform or Image). Returns the component.
+static void* new_node(void* viewGo, void* klass, const char* name) {
+    void* go = FN(void*, 0x1223ED8u, void*)(klass_of(viewGo));   // object_new(GameObject)
+    if (!go) return NULL;
+    FN(void, 0x23DE48Cu, void*, void*, void*)(go, kf_il2cpp_str(name), NULL);   // .ctor(name)
+    FN(void, 0x23DED00u, void*, int, void*)(go, FN(int, 0x23DEC94u, void*, void*)(viewGo, NULL), NULL);   // layer
+    return FN(void*, 0x23DE6D4u, void*, void*, void*)(go, type_of_class(klass), NULL);   // AddComponent
+}
+
+typedef struct { void* view_go; void* rect_klass; void* image_klass; } ctx_t;
+
+static void* new_rect(const ctx_t* c, void* parent, const char* name, float anchor_y, float x, float y, float w, float h) {
+    void* tr = new_node(c->view_go, c->rect_klass, name);
+    if (tr) place(tr, parent, anchor_y, x, y, w, h);
+    return tr;
+}
+
+// Image with sprite `sp` (plain if missing). Stored as object `slot`; returns its transform.
+static void* new_image(const ctx_t* c, void* parent, int slot, const char* name, int sp, float x, float y, float w, float h) {
+    void* img = new_node(c->view_go, c->image_klass, name);
+    if (!img) return NULL;
+    void* sprite = kf_gc_get(h_sprite[sp]);
+    if (alive(sprite)) FN(void, 0x2491DB8u, void*, void*, void*)(img, sprite, NULL);
+    else warn_once((uint32_t)sp, kSpriteName[sp]);
+    FN(void, 0x248A860u, void*, int, void*)(img, 0, NULL);   // raycastTarget = false
+    void* tr = transform_of(img);
+    if (!tr) return NULL;
+    place(tr, parent, 0.5f, x, y, w, h);
+    h_obj[slot] = kf_gc_new(img);
+    return tr;
+}
+
+// Percentage label: a clone of the timer's TextMeshProUGUI (font and material come with it).
+static void new_label(void* seconds, void* parent, int slot) {
+    void* t = alive(seconds) ? FN(void*, 0x23EF774u, void*, void*, int, void*)(seconds, parent, 0, NULL) : NULL;
+    void* tr = transform_of(t);
+    if (!tr) { warn_once(20, "percent label (TimeView._seconds)"); return; }
+    place(tr, parent, 0.5f, 0.0f, 0.0f, BAR_W, BAR_H);
+    FN(void, 0x19AC8F4u, void*, int, void*)(t, 0, NULL);                      // enableAutoSizing
+    FN(void, 0x19AC638u, void*, float, void*)(t, PERCENT_FONT, NULL);         // fontSize
+    FN(void, 0x19ACAA0u, void*, int, void*)(t, 514, NULL);                    // alignment: Center
+    FN(void, 0x19ACA2Cu, void*, int, void*)(t, 1, NULL);                      // bold
+    FN(void, 0x19AC45Cu, void*, uint32_t, void*)(t, 0xFF000000u, NULL);       // outline colour
+    FN(void, 0x19AC5B8u, void*, float, void*)(t, 0.25f, NULL);                // outline width
+    FN(void, 0x19ABA80u, void*, void*, void*)(t, kf_il2cpp_str(""), NULL);
+    set_active(t, 1);
+    h_obj[slot] = kf_gc_new(t);
+}
+
+// UnityEngine.UI.Mask on the track image: the fill, stripes and glow are clipped to the slanted shape of the fill sprite.
+static bool add_mask(void* track) {
+    void* klass = find_class("UnityEngine.UI", "Mask");
+    void* go = go_of(track);
+    void* mask = klass && go ? FN(void*, 0x23DE6D4u, void*, void*, void*)(go, type_of_class(klass), NULL) : NULL;
+    if (!mask) { warn_once(21, "UI.Mask (fill ends will not be slanted)"); return false; }
+    FN(void, 0x2656B04u, void*, int, void*)(mask, 1, NULL);   // showMaskGraphic: the track stays visible
+    return true;
+}
+
+static void name_of(void* o, char* out, int cap) {
+    void* nm = o ? FN(void*, 0x23EB894u, void*, void*)(o, NULL) : NULL;
+    int len = nm ? *(int*)((char*)nm + 0x10) : 0, k = 0;
+    for (; k < len && k < cap - 1; k++) out[k] = (char)((const uint16_t*)((char*)nm + 0x14))[k];
+    out[k] = 0;
+}
+
+// The battle Canvas, and in `under` its direct child that contains the TimeView (the gameplay HUD: popups and results are later
+// siblings or other canvases).
+static void* find_canvas(void* tr, void** under) {
+    *under = NULL;
+    for (int i = 0; tr && i < 10; i++) {
+        char name[16];
+        name_of(tr, name, (int)sizeof name);
+        if (strcmp(name, "Canvas") == 0) return tr;
+        *under = tr;
+        tr = FN(void*, 0x277944Cu, void*, void*)(tr, NULL);
     }
-    if (make_icon(view, bgImg, spr, "KFKothIconServed", KF_KOTHHUD_Y - 80.0f, &h_go_served)) sb = SB_DONE;
-    else sfail("served icon");
+    return NULL;
 }
-#endif
 
-// Geometry evidence for the icon, logged on the two ticks after creation (after any layout pass): the transform and its parent chain with
-// local/world position, size and activeInHierarchy.
-static void log_geometry(void* tr) {
-    for (int i = 0; tr && i < 8; i++, tr = FN(void*, 0x277944Cu, void*, void*)(tr, NULL)) {
-        void* nm = FN(void*, 0x23EB894u, void*, void*)(tr, NULL);
-        char name[40];
-        int len = nm ? *(int*)((char*)nm + 0x10) : 0, k = 0;
-        for (; k < len && k < (int)sizeof name - 1; k++) name[k] = (char)((const uint16_t*)((char*)nm + 0x14))[k];
-        name[k] = 0;
-        v3_t l = FN(v3_t, 0x27896C4u, void*, void*)(tr, NULL), w = FN(v3_t, 0x2789584u, void*, void*)(tr, NULL);
-        v2f_t sz = FN(v2f_t, 0x2777D18u, void*, void*)(tr, NULL);
-        void* go = FN(void*, 0x29ADEF0u, void*, void*)(tr, NULL);
-        HLOG("geom[%d] %s lpos(%.0f,%.0f) world(%.2f,%.2f) size(%.0f,%.0f) active=%d siblings_below=%d", i, name, l.x, l.y, w.x, w.y,
-             sz.x, sz.y, FN(int, 0x23DEE54u, void*, void*)(go, NULL) & 0xff, FN(int, 0x278B11Cu, void*, void*)(tr, NULL));
+static void log_canvas(void* canvas, void* under) {
+    rectf_t r = FN(rectf_t, 0x27778DCu, void*, void*)(canvas, NULL);
+    char line[320];
+    int n = FN(int, 0x278B11Cu, void*, void*)(canvas, NULL), len = 0;
+    line[0] = 0;
+    for (int i = 0; i < n && i < 24 && len < (int)sizeof line - 40; i++) {
+        void* child = FN(void*, 0x278B6C0u, void*, int, void*)(canvas, i, NULL);
+        char name[32];
+        name_of(child, name, (int)sizeof name);
+        len += snprintf(line + len, sizeof line - (size_t)len, " %s%s", name, child == under ? "*" : "");
     }
+    HLOG("canvas %.0fx%.0f children(%d):%s", r.w, r.h, n, line);
 }
 
+// ---- lifetime ----
+
+static void forget(void) {   // handles only; the objects die with their scene or were destroyed by the caller
+    for (int i = 0; i < O_N; i++) { kf_gc_free(h_obj[i]); h_obj[i] = 0; }
+    for (int i = 0; i < SP_N; i++) { kf_gc_free(h_sprite[i]); h_sprite[i] = 0; }
+    built = gave_up = masked = false;
+    warned = 0;
+    koth_hud_reset(&hud);
+}
+
+void kf_kothhud_reset(void) {
+    void* root = obj(O_ROOT);
+    if (built) HLOG("reset: previous HUD %s", root ? "still alive, destroying" : "already gone with its scene");
+    if (root) FN(void, 0x23EF9ACu, void*, void*)(go_of(root), NULL);   // Object.Destroy
+    forget();
+    kf_gc_free(h_time_view);
+    h_time_view = 0;
+}
+
+// TimeView.SetTime (~1 Hz): remembers the HUD of the running battle. A different TimeView is a different battle.
 void kf_kothhud_tick(void* view) {
-#ifdef KF_KOTHHUD_OFF
-    (void)view;
-#else
-    if (h_icon_tr && view == kf_gc_get(h_view) && geom_ticks < 2) {
-        geom_ticks++;
-        void* tr = kf_gc_get(h_icon_tr);
-        if (alive(tr)) log_geometry(tr);
+    if (view != kf_gc_get(h_time_view)) {
+        kf_kothhud_reset();
+        h_time_view = kf_gc_new(view);
     }
-    if (view != kf_gc_get(h_view)) {   // new match: forget the previous one (its objects die with its scene)
-        kf_gc_free(h_view); kf_gc_free(h_request); kf_gc_free(h_go);
-        h_request = h_go = 0;
-        h_view = kf_gc_new(view);
-        st = ST_IDLE;
-        kf_gc_free(h_icon_tr);
-        h_icon_tr = 0;
-#ifdef KF_KOTHHUD_SERVED
-        kf_gc_free(h_go_served);
-        h_go_served = 0;
-        sb = SB_IDLE;
-#endif
-        HLOG("new TimeView %p koth=%d", view, kf_koth_active() ? 1 : 0);
+}
+
+// The network was lost and recovered: the logic state restarts and every widget is written again.
+void kf_kothhud_rejoin(void) { koth_hud_reset(&hud); }
+
+static bool build(void* view) {
+    void* bgImg = *(void* volatile*)((char*)view + 0x60);      // TimeView._bg (Image): template for the Image and Sprite classes
+    void* seconds = *(void* volatile*)((char*)view + 0x38);    // TimeView._seconds (TextMeshProUGUI)
+    void* bgSprite = alive(bgImg) ? FN(void*, 0x2491DB0u, void*, void*)(bgImg, NULL) : NULL;
+    void* viewGo = go_of(view);
+    void* viewTr = transform_of(view);
+    if (!bgSprite || !viewGo || !viewTr) { HLOG("FAIL: TimeView parts"); return false; }
+    void* under = NULL;
+    void* canvas = find_canvas(viewTr, &under);
+    if (!canvas || !under) { HLOG("FAIL: no Canvas above TimeView"); return false; }
+    log_canvas(canvas, under);
+
+    int got = load_sprites(klass_of(bgSprite));
+    HLOG("sprites loaded %d/%d", got, SP_N);
+
+    ctx_t c = {viewGo, klass_of(viewTr), klass_of(bgImg)};
+    void* root = new_rect(&c, canvas, "KFKothHud", 1.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+    if (!root) { HLOG("FAIL: root"); return false; }
+    h_obj[O_ROOT] = kf_gc_new(root);
+    // Just above the gameplay HUD, below whatever the Canvas draws after it.
+    FN(void, 0x278B260u, void*, int, void*)(root, FN(int, 0x278B2D4u, void*, void*)(under, NULL) + 1, NULL);
+
+    // The root is a zero-size point at the Canvas top centre; children are placed from it.
+    new_image(&c, root, O_ZONE, "KFKothZone", SP_ICON_ZONE_BOLD, ZONE_X - REF_HALF_W, -ZONE_Y, ZONE_SIZE, ZONE_SIZE);
+    masked = true;
+    for (int s = 0; s < KOTH_HUD_TEAMS; s++) {
+        float cx = (s == KOTH_HUD_LEFT ? BAR_X_LEFT : BAR_X_RIGHT) + BAR_W / 2.0f - REF_HALF_W;
+        void* side = new_rect(&c, root, "KFKothSide", 0.5f, cx, -(BAR_Y + BAR_H / 2.0f), BAR_W, BAR_H);
+        void* art = side ? new_rect(&c, side, "KFKothArt", 0.5f, 0.0f, 0.0f, BAR_W, BAR_H) : NULL;
+        if (!art) continue;
+        if (s == KOTH_HUD_RIGHT) {   // only the art is mirrored, never the text
+            v3_t mirror = {-1.0f, 1.0f, 1.0f};
+            FN(void, 0x278A05Cu, void*, v3_t, void*)(art, mirror, NULL);
+        }
+        void* track = new_image(&c, art, O_OF(s, P_MASK), "KFKothTrack", SP_FILL, 0.0f, 0.0f, FILL_W, FILL_H);
+        if (track) {
+            if (!add_mask(obj(O_OF(s, P_MASK)))) masked = false;
+            new_image(&c, track, O_OF(s, P_FILL), "KFKothFill", SP_FILL, -FILL_TRAVEL, 0.0f, FILL_W, FILL_H);
+            new_image(&c, track, O_OF(s, P_STRIPES), "KFKothStripes", SP_CONTESTED, 0.0f, 0.0f, FILL_W, FILL_H);
+            new_image(&c, track, O_OF(s, P_GLOW), "KFKothGlow", SP_EDGE, 0.0f, 0.0f, EDGE_W, EDGE_H);
+        }
+        new_image(&c, art, O_OF(s, P_FRAME), "KFKothFrame", SP_FRAME, 0.0f, 0.0f, BAR_W, BAR_H);
+        new_label(seconds, side, O_OF(s, P_TEXT));
+        float outer = s == KOTH_HUD_LEFT ? -BAR_W / 2.0f : BAR_W / 2.0f;
+        new_image(&c, side, O_OF(s, P_ICON), "KFKothContested", SP_ICON_CONTESTED, outer, 0.0f, CONTEST_SIZE, CONTEST_SIZE);
+        set_active(obj(O_OF(s, P_STRIPES)), 0);
+        set_active(obj(O_OF(s, P_GLOW)), 0);
+        set_active(obj(O_OF(s, P_ICON)), 0);
     }
-#ifdef KF_KOTHHUD_SERVED
-    if (!kf_koth_active()) return;   // test B runs after A has a result (below)
-    if (st == ST_FAILED || st == ST_DONE) {
-        void* bi = *(void* volatile*)((char*)view + 0x60);
-        void* bs = alive(bi) ? FN(void*, 0x2491DB0u, void*, void*)(bi, NULL) : NULL;
-        if (bs) served_tick(view, bi, klass_of(bs));
-        return;
+    HLOG("HUD built under Canvas (timeView=%p mask=%d)", view, masked ? 1 : 0);
+    return true;
+}
+
+// ---- update ----
+
+static float fill_fraction(int32_t percent) { return (float)percent / 100.0f; }
+
+static void apply_fill(int s, int32_t percent) {
+    void* fill = transform_of(obj(O_OF(s, P_FILL)));
+    if (!fill) return;
+    if (masked) {
+        set_pos(fill, -(1.0f - fill_fraction(percent)) * FILL_TRAVEL, 0.0f);
+    } else {   // no mask: shrink the fill from the outer end instead
+        v2f_t size = {FILL_W * fill_fraction(percent), FILL_H};
+        FN(void, 0x2777DB4u, void*, v2f_t, void*)(fill, size, NULL);
+        set_pos(fill, -(FILL_W - size.x) / 2.0f, 0.0f);
     }
-#else
-    if (st == ST_DONE || st == ST_FAILED || !kf_koth_active()) return;
+}
+
+static void apply(uint32_t dirty, const koth_hud_view_t* v) {
+    static const col_t white = {1.0f, 1.0f, 1.0f, 1.0f};
+    for (int s = 0; s < KOTH_HUD_TEAMS; s++) {
+        const koth_hud_bar_t* b = &v->bar[s];
+        bool colour = dirty & (KOTH_HUD_DIRTY_TEAM(s) | KOTH_HUD_DIRTY_STATE(s));
+        bool moved = dirty & (KOTH_HUD_DIRTY_TEAM(s) | KOTH_HUD_DIRTY_STATE(s) | KOTH_HUD_DIRTY_PERCENT(s));
+        if (colour) {
+            bool dim = b->state == KOTH_HUD_BAR_INACTIVE;
+            set_color(obj(O_OF(s, P_MASK)), rgba(0x000000u, 1.0f, dim ? 0.35f : 0.55f));
+            set_color(obj(O_OF(s, P_FILL)), rgba(b->rgb, dim ? 0.6f : 1.0f, dim ? 0.75f : 1.0f));
+            col_t frame = {1.0f, 1.0f, 1.0f, dim ? 0.55f : 1.0f};
+            set_color(obj(O_OF(s, P_FRAME)), frame);
+            col_t stripes = {1.0f, 1.0f, 1.0f, 0.5f};
+            set_color(obj(O_OF(s, P_STRIPES)), stripes);
+            set_color(obj(O_OF(s, P_GLOW)), white);
+            set_active(obj(O_OF(s, P_STRIPES)), b->state == KOTH_HUD_BAR_CONTESTED);
+            set_active(obj(O_OF(s, P_ICON)), b->state == KOTH_HUD_BAR_CONTESTED);
+            set_active(obj(O_OF(s, P_GLOW)), masked && (b->state == KOTH_HUD_BAR_CAPTURING || b->state == KOTH_HUD_BAR_COMPLETE));
+        }
+        if (moved) {
+            apply_fill(s, b->percent);
+            void* glow = transform_of(obj(O_OF(s, P_GLOW)));
+            if (glow && b->state == KOTH_HUD_BAR_CAPTURING) set_pos(glow, (fill_fraction(b->percent) - 0.5f) * FILL_TRAVEL, 0.0f);
+        }
+        void* text = obj(O_OF(s, P_TEXT));
+        if (text && (dirty & (KOTH_HUD_DIRTY_PERCENT(s) | KOTH_HUD_DIRTY_STATE(s) | KOTH_HUD_DIRTY_TEAM(s)))) {
+            char buf[48];
+            snprintf(buf, sizeof buf, "<nobr>%d%%</nobr>", b->percent);
+            FN(void, 0x19ABA80u, void*, void*, void*)(text, kf_il2cpp_str(buf), NULL);
+            col_t tc = {1.0f, 1.0f, 1.0f, b->state == KOTH_HUD_BAR_INACTIVE ? 0.7f : 1.0f};
+            FN(void, 0x19ABF70u, void*, col_t, void*)(text, tc, NULL);
+        }
+    }
+}
+
+// The only animation: the glow sweeping across a completed bar.
+static void shine(const koth_hud_view_t* v, uint64_t now) {
+    for (int s = 0; s < KOTH_HUD_TEAMS; s++) {
+        if (v->bar[s].state != KOTH_HUD_BAR_COMPLETE || !masked) continue;
+        void* glow = transform_of(obj(O_OF(s, P_GLOW)));
+        if (!glow) continue;
+        float t = (float)(now % SHINE_PERIOD_MS) / (float)SHINE_PERIOD_MS;
+        set_pos(glow, -(FILL_W + EDGE_W) / 2.0f + t * (FILL_W + EDGE_W), 0.0f);
+    }
+}
+
+#ifdef KF_KOTHHUD_DEMO
+// Synthetic inputs for captures (never in a release): cycles the states and fill levels for both local teams.
+#define DEMO_STEP_MS 7000
+static bool demo_input(koth_hud_input_t* in) {
+    static const struct { const char* name; int32_t p0, p1, st0, st1; } kStep[] = {
+        {"inactive", 0, 350, 0, 0},   {"capturing-low", 10, 500, 1, 1},  {"capturing-mid", 500, 250, 1, 1},
+        {"capturing-99", 990, 999, 1, 1}, {"contested", 600, 300, 2, 2}, {"complete", 1000, 420, 3, 0},
+    };
+    const int n = (int)(sizeof kStep / sizeof kStep[0]);
+    static uint64_t start;
+    static int current = -1;
+    uint64_t now = mono_ms();
+    if (current < 0 || !built) start = now;
+    int step = (int)((now - start) / DEMO_STEP_MS) % (2 * n);
+    if (step != current) {
+        current = step;
+        koth_hud_reset(&hud);
+        HLOG("demo step %d local_team=%d %s", step, step / n, kStep[step % n].name);
+    }
+    int i = step % n;
+    int32_t p[2] = {kStep[i].p0, kStep[i].p1}, st[2] = {kStep[i].st0, kStep[i].st1};
+    *in = (koth_hud_input_t){.now_ms = (int64_t)now, .local_team = step / n, .goal = 1000, .zone_active = true};
+    for (int t = 0; t < KOTH_HUD_TEAMS; t++) {
+        in->team[t] = (koth_hud_team_in_t){p[t], st[t] == 1, st[t] == 2, st[t] == 3};
+    }
+    return true;
+}
 #endif
 
-    void* bgImg = *(void* volatile*)((char*)view + 0x60);   // TimeView._bg (Image): template for the Image and Sprite classes
-    if (!alive(bgImg)) { fail("TimeView._bg"); return; }
-    void* bgSprite = FN(void*, 0x2491DB0u, void*, void*)(bgImg, NULL);
-    if (!bgSprite) { fail("TimeView._bg.sprite"); return; }
-    void* spriteKlass = klass_of(bgSprite);
+// ArchiveData.BattleInfo.MyPlayerBattleInfo.TeamType, with the null checks the managed getter lacks. Unknown = blue (the logic's rule).
+static int32_t local_team(void) {
+    void* archive = FN(void*, 0x31DC818u, void*)(NULL);                     // ColorfulManager.get_Archive()
+    void* info = archive ? FN(void*, 0x31F4DE8u, void*, void*)(archive, NULL) : NULL;   // ArchiveData.get_BattleInfo()
+    void* mine = info ? *(void**)((char*)info + 0x40) : NULL;               // <MyPlayerBattleInfo>
+    return mine ? *(int32_t*)((char*)mine + 0x58) : KOTH_HUD_TEAM_NONE;     // PlayerBattleInfo._teamType
+}
 
-    if (st == ST_IDLE) {
-        void* spr = kf_gc_get(h_sprite);
-        if (alive(spr)) { HLOG("sprite %p still loaded, reusing", spr); if (make_icon(view, bgImg, spr, OBJ_NAME, KF_KOTHHUD_Y, &h_go)) st = ST_DONE; }
-        else start_embedded(view, bgImg, spriteKlass);
-        return;
+// What koth_hud_logic needs, from the same view the victory decision uses (ms, not shown_ms). Stage 2 fills overtime_remaining_ms,
+// local_in_zone and native_slow_icon_visible here.
+__attribute__((unused)) static bool match_input(koth_hud_input_t* in) {
+    koth_view_t v;
+    if (!kf_koth_view(&v) && !kf_koth_final_view(&v)) return false;
+    *in = (koth_hud_input_t){
+        .now_ms = (int64_t)mono_ms(),
+        .local_team = local_team(),
+        .goal = v.cfg.capture_ms,
+        .winner = (int32_t)v.winner,
+        .zone_active = v.phase != KOTH_PHASE_DONE,
+        .overtime = v.phase == KOTH_PHASE_OVERTIME,
+    };
+    for (int t = 0; t < KOTH_HUD_TEAMS; t++) {
+        in->team[t] = (koth_hud_team_in_t){
+            .progress = v.ms[t],
+            .owner_inside = v.status[t] == KOTH_CAPTURING,
+            .enemy_inside = v.status[t] == KOTH_CONTESTED,
+            .captured = v.status[t] == KOTH_COMPLETE,
+        };
     }
-    void* req = kf_gc_get(h_request);
-    if (!req) { fail("fallback request handle"); return; }
-    if (!FN(int, 0x29A7024u, void*, void*)(req, NULL)) {
-        if (++waited > FILE_WAIT_TICKS) fail("fallback isDone timeout");
-        return;
+    return true;
+}
+
+// GameManager.UpdateState, KotH only (the caller checks): every frame.
+void kf_kothhud_frame(void) {
+#ifndef KF_KOTHHUD_OFF
+    void* view = kf_gc_get(h_time_view);
+    if (gave_up || !alive(view)) return;
+    if (built && !obj(O_ROOT)) { HLOG("HUD gone with its scene"); forget(); return; }
+    koth_hud_input_t in;
+#ifdef KF_KOTHHUD_DEMO
+    if (!demo_input(&in)) return;
+#else
+    if (!match_input(&in)) return;
+#endif
+    if (!built) {
+        if (!build(view)) { gave_up = true; return; }
+        built = true;
+        koth_hud_reset(&hud);
     }
-    void* ab = FN(void*, 0x319C654u, void*, void*)(req, NULL);
-    HLOG("request done after %d ticks, assetBundle=%p", waited, ab);
-    if (!ab) { fail("fallback assetBundle"); return; }
-    finish_with_bundle(view, bgImg, spriteKlass, ab);
+    uint32_t dirty = koth_hud_update(&hud, &in, &last);
+    if (dirty) apply(dirty, &last);
+    shine(&last, (uint64_t)in.now_ms);
 #endif
 }
