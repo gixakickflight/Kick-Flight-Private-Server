@@ -3156,7 +3156,7 @@ KF_UNITY_VHOST = 0xEFF890
 KF_UNITY_VSTRIDE = 24
 KF_UNITY_VHOST_EXPECTED = bytes.fromhex("ff431ed1fd7bb4a9fd030091f35303a9e827086db4430391ea2f096de20f02a9ec370a6de00701a9ee3f0b6df55b04a9")
 # King of the Hill phase 4 end rules (hooks_koth.c). Their veneers have their own block, 96 bytes
-# after the phase 2 one (slot 34 ends at 0x13CDBC0): 0x13CDBC0..0x13CDC20 is left free for phase 3.
+# after the phase 2 one (slot 34 ends at 0x13CDBC0): phase 3 (slots 9, 10) uses 0x13CDBC0..0x13CDBF0 of that gap.
 KF_KOTH_END_HOOKS = [
     (39, 0x15F2BBC, "f44fbea9"),  # FlagFlightRuleController.IsFinishedGame; I0 = stp x20,x19,[sp,#-0x20]!
     (40, 0x15F2D74, "ff8302d1"),  # FlagFlightRuleController.IsExtensionCheck; I0 = sub sp,sp,#0xa0
