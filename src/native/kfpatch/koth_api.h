@@ -32,6 +32,11 @@ int32_t kf_koth_player_index(void *character);
 bool kf_koth_player_alive(void *player);
 void kf_koth_foot_position(void *player, float *x, float *z);
 
+#ifdef KF_KOTH_DIAG
+int32_t kf_koth_player_count(void);
+void *kf_koth_player_at(int32_t index);  // NULL if not fully built
+#endif
+
 // True while this client is the authority (it publishes the room state).
 bool kf_koth_is_authority(void);
 

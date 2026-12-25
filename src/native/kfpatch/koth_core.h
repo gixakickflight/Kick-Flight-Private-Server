@@ -132,8 +132,9 @@ bool koth_in_any_zone(const koth_point_t centre[KOTH_TEAMS], int32_t radius_cm, 
 float koth_speed_factor(int32_t speed_permille);
 
 // Goal halo (the two halo effects, not the goal model): horizontal scale = zone radius / the prefab's own radius.
-// PROVISIONAL: 3.7 m is a static guess, not yet measured on screen.
-#define KOTH_HALO_R0_CM 370
+// PROVISIONAL: hand fit on screen, 3.3 +/- 0.3 m. The ring mesh rim is 3.7 m (verified in ef_cm_026), but where its texture
+// stops being visible is not known.
+#define KOTH_HALO_R0_CM 330
 #define KOTH_HALO_MATCH_M 0.01f  // position tolerance against a zone centre, per axis
 
 typedef struct {

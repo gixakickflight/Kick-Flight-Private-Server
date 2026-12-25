@@ -7,6 +7,7 @@
 
 #include "kfpatch.h"
 #include "koth_api.h"
+#include "koth_diag.h"
 
 typedef int64_t i64;
 typedef struct { float x, y, z; } v3_t;  // HFA: returned in s0, s1, s2
@@ -261,6 +262,20 @@ void kf_koth_foot_position(void* p, float* x, float* z) {
     *z = pos.z;
 }
 
+#ifdef KF_KOTH_DIAG
+int32_t kf_koth_player_count(void) {
+    void** elements = NULL;
+    int32_t size = player_list(&elements);
+    return size < MAX_PLAYERS ? size : MAX_PLAYERS;
+}
+
+void* kf_koth_player_at(int32_t index) {
+    void** elements = NULL;
+    int32_t size = player_list(&elements);
+    return index >= 0 && index < size && player_ready(elements[index]) ? elements[index] : NULL;
+}
+#endif
+
 // ---- presence ----
 
 // Calls only what is safe for this object: see the null hazards in docs/re-notes/koth-phase2.md.
@@ -451,6 +466,9 @@ bool kf_koth_zones(koth_zones_t* out) {
     out->radius_cm = s.core.cfg.radius_cm;
     out->speed_permille = s.core.cfg.speed_permille;
     out->from_room = s.cfg_in_room;
+#ifdef KF_KOTH_DIAG
+    out->speed_permille = kf_kdiag_permille(out->speed_permille);
+#endif
     return true;
 }
 
@@ -490,6 +508,7 @@ i64 hook_koth_goal(ARGS) {
     s.have_centre = true;
 #ifdef KF_KOTH_DIAG
     memset(&d, 0, sizeof d);
+    kf_kdiag_battle_start(s.centre, data);
 #endif
     KDIAG("v=12000 rule=%d blue_cm=%d,%d red_cm=%d,%d", rule, (int)(s.centre[0].x * 100), (int)(s.centre[0].z * 100),
           (int)(s.centre[1].x * 100), (int)(s.centre[1].z * 100));
@@ -505,6 +524,9 @@ i64 hook_koth_update(ARGS) {
 #endif
         step((void*)a);
         kf_koth_halo_update();
+#ifdef KF_KOTH_DIAG
+        kf_kdiag_update();
+#endif
     }
     return r;
 }

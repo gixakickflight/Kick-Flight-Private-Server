@@ -5,10 +5,9 @@
 // non-cached entries that are new after the call and sit exactly on a zone centre, one per team, else nothing is changed.
 // The room radius may not be known yet (it never is on a new battle): then they are found again by position from the KotH
 // update. No Unity pointer is kept between calls. Main thread only.
-#include <string.h>
-
 #include "kfpatch.h"
 #include "koth_api.h"
+#include "koth_diag.h"
 
 typedef int64_t i64;
 extern uintptr_t g_base;
@@ -63,9 +62,8 @@ static int32_t pooled_effects(void** out, bool* overflow) {
 
 static void scale_one(void* transform, float k, int team) {
     float m[3] = {k, 1.0f, k};
-#if defined(KF_KOTH_DIAG) && defined(KF_KOTH_HALO_FORCE)
-    static const float force[3] = {KF_KOTH_HALO_FORCE};  // measurement: multipliers of the prefab scale
-    memcpy(m, force, sizeof m);
+#ifdef KF_KOTH_DIAG
+    kf_kdiag_halo_force(m);  // measurement: multipliers of the prefab scale
 #endif
     koth_vec3_t prefab = FN(koth_vec3_t, RVA_GET_LOCAL_SCALE, void*, void*)(transform, NULL);
     koth_vec3_t scaled = {prefab.x * m[0], prefab.y * m[1], prefab.z * m[2]};
@@ -77,7 +75,8 @@ static void scale_one(void* transform, float k, int team) {
 }
 
 // Matches `effects` to the centres; with `zones` set and exactly one per team, scales the two. False: nothing was changed.
-static bool match_and_scale(void* const* effects, int32_t count, bool overflow, const koth_zones_t* zones) {
+static bool match_and_scale(void* const* effects, int32_t count, bool overflow, const koth_zones_t* zones,
+                            bool late) {
     void* transform[MAX_EFFECTS];
     koth_vec3_t position[MAX_EFFECTS];
     int32_t n = 0;
@@ -91,12 +90,15 @@ static bool match_and_scale(void* const* effects, int32_t count, bool overflow, 
     bool ok = koth_halo_match(position, n, h.centre, overflow, &m);
     HDIAG("v=12301 candidates=%d matches=%d,%d overflow=%d ok=%d apply=%d", n, m.matches[0], m.matches[1], overflow, ok,
           zones != NULL);
+    (void)late;
 #ifdef KF_KOTH_DIAG
     for (int t = 0; t < KOTH_TEAMS; t++)
         if (m.pick[t] >= 0)
             HDIAG("v=12303 team=%d pos_cm=%d,%d,%d", t, (int)(position[m.pick[t]].x * 100),
                   (int)(position[m.pick[t]].y * 100), (int)(position[m.pick[t]].z * 100));
 #endif
+    if (m.matches[KOTH_BLUE] > 1 || m.matches[KOTH_RED] > 1)  // e.g. old halos surviving a reconnect
+        HDIAG("v=12305 duplicate halos blue=%d red=%d late=%d", m.matches[KOTH_BLUE], m.matches[KOTH_RED], late);
     if (!ok || !zones) return ok;
     float k = koth_halo_scale(zones->radius_cm);
     for (int t = 0; t < KOTH_TEAMS; t++) scale_one(transform[m.pick[t]], k, t);
@@ -115,7 +117,7 @@ void kf_koth_halo_update(void) {
         HDIAG("v=%d effect pool unreadable", 12304);
         return;
     }
-    match_and_scale(effects, count, overflow, &zones);
+    match_and_scale(effects, count, overflow, &zones, true);
 }
 
 static bool field_centres(void* field_manager) {
@@ -152,6 +154,6 @@ i64 hook_koth_halo(i64 a, i64 b, i64 c, i64 e, i64 f, i64 g, i64 x, i64 i) {
     koth_zones_t zones;  // already known from the room: a reconnect, the CreateGoalObject hook did not reset it
     bool now = kf_koth_zones(&zones) && zones.from_room;
     HDIAG("v=12300 halo created pool_before=%d pool_after=%d new=%d", old, count, added);
-    if (match_and_scale(effects, added, overflow, now ? &zones : NULL) && !now) h.pending = true;
+    if (match_and_scale(effects, added, overflow, now ? &zones : NULL, false) && !now) h.pending = true;
     return r;
 }

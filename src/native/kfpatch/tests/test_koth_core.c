@@ -1,4 +1,5 @@
 // Host tests for koth_core (simulated clock). Run: scripts/test-kfpatch-core.sh
+#include "../koth_diag.h"
 #include "../koth_core.h"
 
 #include <math.h>
@@ -603,10 +604,10 @@ static void test_speed_factor(void) {
 }
 
 static void test_halo_scale(void) {
-    CHECK(KOTH_HALO_R0_CM == 370);
-    CHECK(fabsf(koth_halo_scale(300) - 0.810811f) < 1e-5f);
-    CHECK(fabsf(koth_halo_scale(600) - 1.621622f) < 1e-5f);
-    CHECK(fabsf(koth_halo_scale(1500) - 4.054054f) < 1e-5f);
+    CHECK(KOTH_HALO_R0_CM == 330);
+    CHECK(fabsf(koth_halo_scale(300) - 0.909091f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(600) - 1.818182f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(1500) - 4.545455f) < 1e-5f);
 }
 
 static void test_halo_match(void) {
@@ -621,6 +622,17 @@ static void test_halo_match(void) {
     CHECK(!koth_halo_match(both, 3, c, true, &m));  // overflow: nothing is changed
     const koth_vec3_t high[] = {c[1], {-10.0f, 1.5f, 0.0f}};
     CHECK(!koth_halo_match(high, 2, c, false, &m) && m.matches[0] == 0);  // height counts
+}
+
+static void test_override_lines(void) {
+    koth_override_t o = {0};
+    CHECK(koth_override_line(&o, "force=1.5,1,1.5") && o.has_force && o.force[0] == 1.5f && o.force[1] == 1.0f);
+    CHECK(koth_override_line(&o, "centre=1.5,-2") && o.centres == 1 && o.centre[0].z == -2.0f);
+    CHECK(koth_override_line(&o, "centre=1,2,3,4") && o.centres == 2 && o.centre[1].x == 3.0f);
+    CHECK(koth_override_line(&o, "permille=300") && o.has_permille && o.permille == 300);
+    CHECK(!koth_override_line(&o, "force=1,2") && !koth_override_line(&o, "centre=1,2,3") && o.centres == 2);
+    CHECK(!koth_override_line(&o, "permille=0") && !koth_override_line(&o, "permille=2000") && o.permille == 300);
+    CHECK(!koth_override_line(&o, "centre=nan,0") && !koth_override_line(&o, "radius=3"));
 }
 
 static void test_rule_ids(void) {
@@ -659,6 +671,7 @@ int main(void) {
     RUN(test_speed_factor);
     RUN(test_halo_scale);
     RUN(test_halo_match);
+    RUN(test_override_lines);
     RUN(test_rule_ids);
     printf("koth_core: %d tests, %d checks, %d failures\n", g_tests, g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
