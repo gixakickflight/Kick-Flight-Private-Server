@@ -53,6 +53,7 @@ typedef struct { float r, g, b, a; } col_t;
 #define PERCENT_FONT 22.0f
 #define SHINE_PERIOD_MS 1200
 #define BANNER_Y 520.0f                 // centre of the announcement: below the minimap and the native skill banner
+#define BANNER_Y_OVERTIME 640.0f        // the game's own overtime notice sits at BANNER_Y
 #define BANNER_W 440.0f                 // koth_banner is 4:1
 #define BANNER_H 110.0f
 #define BANNER_FONT 40.0f
@@ -429,11 +430,16 @@ static void* translated(const char* key, const char* fallback);
 // Without that field the digits are shown again. TimeView is per battle; the original text is also put back on reset.
 static uint32_t h_ot_text;   // the field written to
 
-// _extensionText is a legacy UnityEngine.UI.Text, not a TextMeshPro one (writing it as TMP corrupts it and crashes).
+// _extensionText is a Colorful.LocalizeText, a subclass of the legacy UnityEngine.UI.Text, not of TextMeshPro (writing it as TMP
+// corrupts it and crashes). Returned only if UI.Text is among its classes.
 static void* ext_text(void* view) {
     void* text = *(void* volatile*)((char*)view + 0x48);
-    void* klass = find_class("UnityEngine.UI", "Text");
-    return klass && alive(text) && klass_of(text) == klass ? text : NULL;
+    void* want = find_class("UnityEngine.UI", "Text");
+    if (!want || !alive(text)) return NULL;
+    void* klass = klass_of(text);
+    for (int i = 0; klass && i < 8; i++, klass = *(void**)((char*)klass + 0x58))   // Il2CppClass.parent
+        if (klass == want) return text;
+    return NULL;
 }
 static void set_ui_text(void* text, void* str) { FN(void, 0x266BC94u, void*, void*, void*)(text, str, NULL); }
 
@@ -617,6 +623,8 @@ static void apply_announce(const koth_hud_view_t* v) {
     const char* key = koth_hud_announce_key(v->announce);
     void* text = obj(O_BANNER_TEXT);
     if (key && text) FN(void, 0x19ABA80u, void*, void*, void*)(text, translated(key, announce_english(v->announce)), NULL);
+    void* tr = transform_of(banner);
+    if (tr && key) set_pos(tr, 0.0f, v->announce == KOTH_HUD_ANNOUNCE_OVERTIME ? -BANNER_Y_OVERTIME : -BANNER_Y);
     set_active(banner, key != NULL);
 #ifdef KF_KOTH_DIAG
     HLOG("banner %s team=%d serial=%u", key ? key : "off", v->announce_team, v->announce_serial);
