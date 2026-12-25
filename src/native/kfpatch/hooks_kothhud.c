@@ -304,7 +304,7 @@ static void log_canvas(void* canvas, void* under) {
 // KotH runs on the Flag Flight rule, so the battle HUD still builds its flag widgets. Their objects are switched off (views and
 // presenters stay alive and are still called). `field`: 0 = the view's own object, else the field holding the flag part.
 // The zone halos are world objects, not under the Canvas: nothing here can touch them.
-enum { FK_SCORE, FK_CIRCLE, FK_GOAL, FK_FLAG_ICON, FK_MEMBER, FK_N };
+enum { FK_SCORE, FK_CIRCLE, FK_GOAL, FK_FLAG_ICON, FK_MEMBER, FK_N, FK_LOOK = FK_N };   // FK_LOOK is found by name
 static const struct { const char* cls; const char* what; uint32_t field; bool field_is_object; } kFlagKind[FK_N] = {
     {"FlagBattleTeamScoreView", "score root", 0x38, true},        // _scoreRoot: score flags, goal distance line and its G ends
     {"MiniMapFlagCircleIconView", "minimap circle", 0, true},
@@ -313,6 +313,20 @@ static const struct { const char* cls; const char* what; uint32_t field; bool fi
     {"MemberIconView", "portrait flag", 0x78, false},             // Image that SetFlagSprite fills
 };
 static uint8_t flag_kind[FLAG_MAX];
+static const char* flag_what(int k) { return k == FK_LOOK ? "teammate indicator flag" : kFlagKind[k].what; }
+
+// The flag on the off-screen teammate / enemy indicators: PlayerLookIcon(Clone)/Icon/Flag.
+static bool look_icon_flag(void* tr, void* go) {
+    char name[24];
+    name_of(go, name, (int)sizeof name);
+    if (strcmp(name, "Flag") != 0) return false;
+    void* up = FN(void*, 0x277944Cu, void*, void*)(tr, NULL);
+    name_of(up, name, (int)sizeof name);
+    if (strcmp(name, "Icon") != 0) return false;
+    up = FN(void*, 0x277944Cu, void*, void*)(up, NULL);
+    name_of(up, name, (int)sizeof name);
+    return strncmp(name, "PlayerLookIcon", 14) == 0;
+}
 static int flag_stable;
 static uint64_t flag_next;
 
@@ -327,6 +341,10 @@ static void walk_flags(void* tr, void* const types[FK_N], int depth, int* nodes)
         if (!alive(target)) continue;
         flag_kind[flag_count] = (uint8_t)k;
         h_flag[flag_count++] = kf_gc_new(target);
+    }
+    if (go && flag_count < FLAG_MAX && look_icon_flag(tr, go)) {
+        flag_kind[flag_count] = FK_LOOK;
+        h_flag[flag_count++] = kf_gc_new(go);
     }
 #ifdef KF_KOTH_DIAG
     if (go && flag_stable == 2) {   // once: every object named after a flag, to find owners still on screen
@@ -358,7 +376,7 @@ static void hide_flags(void) {
         if (FN(int, 0x23DEDE8u, void*, void*)(go, NULL) & 1) {   // GameObject.activeSelf
             FN(void, 0x23DED74u, void*, int, void*)(go, 0, NULL);
 #ifdef KF_KOTH_DIAG
-            HLOG("switched off: %s", kFlagKind[flag_kind[i]].what);
+            HLOG("switched off: %s", flag_what(flag_kind[i]));
 #endif
         }
     }
