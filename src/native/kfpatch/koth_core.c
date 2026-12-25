@@ -47,7 +47,7 @@ typedef struct {
 static range_t range_of(koth_key_t key) {
     switch (key) {
     case KOTH_KEY_CAPTURE_MS: return (range_t){90000, 10000, 150000};
-    case KOTH_KEY_RADIUS_CM: return (range_t){600, 300, 1500};
+    case KOTH_KEY_RADIUS_CM: return (range_t){600, 500, 1000};
     case KOTH_KEY_SPEED_PERMILLE: return (range_t){700, 300, 1000};
     case KOTH_KEY_LEAD_PERCENT: return (range_t){1, 1, 10};
     case KOTH_KEY_OVERTIME_MAX_MS: return (range_t){60000, 0, 120000};

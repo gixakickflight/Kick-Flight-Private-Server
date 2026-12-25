@@ -146,8 +146,8 @@ def test_save_and_reload(panel):
 
 
 @pytest.mark.parametrize("radius,speed,cm,permille", [
-    ("3.00", "30.0", 300, 300), ("15.00", "100.0", 1500, 1000), ("6.35", "70.5", 635, 705),
-    ("3", "100", 300, 1000), ("6.3500", "70.50", 635, 705), ("8.2", "57.3", 820, 573)])
+    ("5.00", "30.0", 500, 300), ("10.00", "100.0", 1000, 1000), ("6.35", "70.5", 635, 705),
+    ("5", "100", 500, 1000), ("6.3500", "70.50", 635, 705), ("8.2", "57.3", 820, 573)])
 def test_exact_conversion(panel, radius, speed, cm, permille):
     assert panel.save(radius, speed)[0] == 200
     stored = json.loads(panel.file.read_text())
@@ -157,8 +157,8 @@ def test_exact_conversion(panel, radius, speed, cm, permille):
 
 INVALID = [
     '{"radius_m": %s, "speed_percent": 70}' % value
-    for value in ("2.99", "15.01", "0", "-6", "6.355", "6.3500000000000000000000000000000000001",
-                  "14.999999999999999999999999999999999999", "NaN", "Infinity", "-Infinity", "1e999999999",
+    for value in ("4.99", "10.01", "0", "-6", "6.355", "6.3500000000000000000000000000000000001",
+                  "9.999999999999999999999999999999999999", "NaN", "Infinity", "-Infinity", "1e999999999",
                   "1e99999999999999999999", "true", "false", "null", '"6"', "[6]", "{}")
 ] + [
     '{"radius_m": 6, "speed_percent": %s}' % value
@@ -208,6 +208,27 @@ def test_malformed_seed_is_not_copied_into_override(panel):
     assert panel.call(URL)[0] == 500
     assert panel.save()[0] == 409
     assert not panel.file.exists()
+
+
+@pytest.mark.parametrize("stored,shown", [
+    (b"499", 5.0), (b"500", 5.0), (b"600", 6.0), (b"1000", 10.0), (b"1001", 10.0),
+    (b"1500", 10.0), (b"300", 5.0),  # saved under the old 3-15 m range
+    (b'"800"', 6.0), (b"800.5", 6.0), (b"null", 6.0), (None, 6.0)])
+def test_stored_radius_is_read_clamped_or_defaulted(panel, stored, shown):
+    content = (SEED.replace(b' "radius_cm": 600,', b"") if stored is None
+               else SEED.replace(b'"radius_cm": 600', b'"radius_cm": ' + stored))
+    panel.file.write_bytes(content)
+    status, body = panel.call(URL)[:2]
+    assert (status, body["radius_m"]) == (200, shown)
+    assert panel.file.read_bytes() == content  # reading never rewrites the file
+    assert panel.save("7.00", "70.0")[0] == 200
+    assert json.loads(panel.file.read_text())["radius_cm"] == 700
+
+
+def test_submitted_out_of_range_radius_is_rejected_with_the_new_limits(panel):
+    for radius in ("4.99", "10.01", "3.00", "15.00"):
+        status, reply = panel.save(radius)
+        assert status == 400 and reply["error"].endswith("radius_m must be between 5.00 and 10.00"), reply
 
 
 def test_revert(panel):

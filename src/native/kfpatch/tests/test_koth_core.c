@@ -571,7 +571,11 @@ static void test_config(void) {
     CHECK(parse_key(KOTH_KEY_CAPTURE_MS, "-99999999999999999999999999") == 10000);
     CHECK(parse_key(KOTH_KEY_CAPTURE_MS, "18446744073709551617") == 150000);
     CHECK(parse_key(KOTH_KEY_CAPTURE_MS, "000000000000000000000000050000") == 50000);
-    CHECK(parse_key(KOTH_KEY_RADIUS_CM, "1") == 300 && parse_key(KOTH_KEY_RADIUS_CM, "9999") == 1500);
+    CHECK(parse_key(KOTH_KEY_RADIUS_CM, "1") == 500 && parse_key(KOTH_KEY_RADIUS_CM, "9999") == 1000);
+    CHECK(parse_key(KOTH_KEY_RADIUS_CM, "499") == 500 && parse_key(KOTH_KEY_RADIUS_CM, "500") == 500);
+    CHECK(parse_key(KOTH_KEY_RADIUS_CM, "600") == 600 && parse_key(KOTH_KEY_RADIUS_CM, "1000") == 1000);
+    CHECK(parse_key(KOTH_KEY_RADIUS_CM, "1001") == 1000 && parse_key(KOTH_KEY_RADIUS_CM, "1500") == 1000);  // old max
+    CHECK(parse_key(KOTH_KEY_RADIUS_CM, NULL) == 600 && parse_key(KOTH_KEY_RADIUS_CM, "-=") == 600);  // missing
     CHECK(parse_key(KOTH_KEY_SPEED_PERMILLE, "0") == 300 && parse_key(KOTH_KEY_SPEED_PERMILLE, "2000") == 1000);
     CHECK(parse_key(KOTH_KEY_LEAD_PERCENT, "0") == 1 && parse_key(KOTH_KEY_LEAD_PERCENT, "11") == 10);
     CHECK(parse_key(KOTH_KEY_OVERTIME_MAX_MS, "0") == 0);
@@ -588,10 +592,17 @@ static void test_config(void) {
     koth_config_t wild = {0, 99999, -1, 50, -1};
     koth_t k;
     koth_init(&k, &wild, CENTRES);
-    CHECK(k.cfg.capture_ms == 10000 && k.cfg.radius_cm == 1500 && k.cfg.speed_permille == 300);
+    CHECK(k.cfg.capture_ms == 10000 && k.cfg.radius_cm == 1000 && k.cfg.speed_permille == 300);
     CHECK(k.cfg.lead_percent == 10 && k.cfg.overtime_max_ms == 0);
     koth_view_t v = view(&k, 0);
-    CHECK(!v.valid && v.cfg.radius_cm == 1500 && v.centre[1].x == 10.0f && v.status[0] == KOTH_IDLE);
+    const int32_t stored[][2] = {{499, 500}, {500, 500}, {600, 600}, {1000, 1000}, {1001, 1000}, {300, 500}};
+    for (size_t i = 0; i < sizeof stored / sizeof stored[0]; i++) {  // the room copy goes through the same clamp
+        koth_config_t room = koth_config_default();
+        room.radius_cm = stored[i][0];
+        koth_config_clamp(&room);
+        CHECK(room.radius_cm == stored[i][1]);
+    }
+    CHECK(!v.valid && v.cfg.radius_cm == 1000 && v.centre[1].x == 10.0f && v.status[0] == KOTH_IDLE);
 }
 
 static void test_zone_helper(void) {
@@ -615,9 +626,9 @@ static void test_speed_factor(void) {
 
 static void test_halo_scale(void) {
     CHECK(KOTH_HALO_R0_CM == 333);
-    CHECK(fabsf(koth_halo_scale(300) - 0.900901f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(500) - 1.501502f) < 1e-5f);
     CHECK(fabsf(koth_halo_scale(600) - 1.801802f) < 1e-5f);
-    CHECK(fabsf(koth_halo_scale(1500) - 4.504505f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(1000) - 3.003003f) < 1e-5f);
 }
 
 static void test_halo_match(void) {

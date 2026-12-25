@@ -32,7 +32,7 @@ public static class KothMasterOverlay
     private static readonly (string Key, long Default, long Min, long Max)[] Settings =
     [
         ("capture_ms", 90_000, 10_000, 150_000),
-        ("radius_cm", 600, 300, 1_500),
+        ("radius_cm", 600, 500, 1_000),
         ("speed_permille", 700, 300, 1_000),
         ("lead_percent", 1, 1, 10),
         ("overtime_max_ms", 60_000, 0, 120_000),
