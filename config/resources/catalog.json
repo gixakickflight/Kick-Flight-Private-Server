@@ -37281,6 +37281,17 @@
       "sourcePath": "content/resources/fenix-localize/416C534C646879_0c38ae2d35a8b8076763855c76c48cdf.bundle",
       "contentType": "application/octet-stream",
       "sha256": "f63bb2bf0a4c013f608a31c4393264f7b6d088b3abc7bbdd89c0302adf2c483b"
+    },
+    {
+      "id": "koth-ui-sprites",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wgMQYB",
+      "logicalName": "Unity AssetBundle ui/koth/koth_ui.unity3d",
+      "description": "King-of-the-Hill HUD sprites; built by scripts/build-koth-ui-bundle.py",
+      "sourcePath": "content/resources/ui-koth/4177674D515942_5199e48f29c6f9392e03d4a7f21a2e94.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "c4e9a68b8999af9140b3078f4d07fe63d2cce112183e7fdfcb851c6d352a6421"
     }
   ]
 }

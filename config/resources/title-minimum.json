@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 46,
+  "revision": 47,
   "fromRevisions": [
     0,
     1,
@@ -49,7 +49,8 @@
     43,
     44,
     45,
-    46
+    46,
+    47
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [
@@ -40274,6 +40275,18 @@
       "sourcePath": "content/resources/fenix-localize/416C534C646879_0c38ae2d35a8b8076763855c76c48cdf.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/title/title_logo.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+    },
+    {
+      "id": "koth-ui-sprites",
+      "kind": "assetBundle",
+      "octoId": 5399,
+      "names": [
+        "ui/koth/koth_ui.unity3d"
+      ],
+      "objectName": "wgMQYB",
+      "sourcePath": "content/resources/ui-koth/4177674D515942_5199e48f29c6f9392e03d4a7f21a2e94.bundle",
+      "logicalName": "Unity AssetBundle ui/koth/koth_ui.unity3d",
+      "description": "King-of-the-Hill HUD sprites; built by scripts/build-koth-ui-bundle.py"
     }
   ]
 }
