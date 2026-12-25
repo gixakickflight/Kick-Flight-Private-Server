@@ -37,6 +37,7 @@ import urllib.request
 import zipfile
 from http.cookies import SimpleCookie
 from datetime import datetime
+from decimal import Decimal
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
@@ -95,6 +96,20 @@ BOT_AI_SCHEMA_FILE = _env_path(
 def get_bot_ai_files() -> tuple[Path, Path]:
     """Return (durable_override_path, seed_fallback_path)."""
     return BOT_AI_PROFILES_FILE, BOT_AI_SEED_FILE
+
+# KotH settings: one flat non-master object.  The game server reads the override (same directory as the
+# master overrides) at startup and falls back to the tracked seed, which the panel never writes.
+KOTH_SEED_FILE = (MASTERS_DIR / "koth_settings.json") if (MASTERS_DIR / "koth_settings.json").is_file() \
+    else (CONFIG_DIR / "koth_settings.json")
+KOTH_SETTINGS_FILE = OVERRIDE_DIR / "koth_settings.json"
+# Touched by a revert: the override is gone, but the running API still holds its values until it restarts.
+KOTH_REVERT_MARKER = OVERRIDE_DIR / "koth_settings.reverted"
+KOTH_KEYS = ("capture_ms", "radius_cm", "speed_permille", "lead_percent", "overtime_max_ms")
+# POST field -> (stored key, minimum, maximum, step, stored units per POST unit)
+KOTH_EDITABLE = {
+    "radius_m": ("radius_cm", Decimal("3.00"), Decimal("15.00"), Decimal("0.01"), 100),
+    "speed_percent": ("speed_permille", Decimal("30.0"), Decimal("100.0"), Decimal("0.1"), 10),
+}
 
 # Authentication is mandatory. The local DB is never committed, and an empty user table denies
 # every login until an operator inserts an account manually.
@@ -809,7 +824,7 @@ def write_bot_ai_profiles(payload: dict, target_path: Path | None = None) -> str
         except OSError:
             pass
 
-    fd, tmp_path_str = tempfile.mkstemp(dir=target_dir, prefix="bot_ai_profiles_", suffix=".tmp")
+    fd, tmp_path_str = tempfile.mkstemp(dir=target_dir, prefix=target_path.stem + "_", suffix=".tmp")
     tmp_path = Path(tmp_path_str)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as handle:
@@ -1250,6 +1265,50 @@ def validate_bot_ai_profiles(payload):
     return True, [], normalized_payload
 
 
+def read_koth_settings(path: Path) -> tuple[bytes, dict]:
+    """(raw bytes, object) of a stored KotH file; ValueError/OSError if it is not the complete flat object."""
+    raw = path.read_bytes()
+    data = json.loads(raw.decode("utf-8"), parse_constant=_reject_json_constant,
+                      object_pairs_hook=_reject_json_duplicates)
+    if not isinstance(data, dict) or set(data) != set(KOTH_KEYS):
+        raise ValueError("expected an object with exactly the keys %s" % ", ".join(KOTH_KEYS))
+    for key in KOTH_KEYS:
+        if type(data[key]) is not int:
+            raise ValueError("%s must be an integer" % key)
+    return raw, data
+
+
+def effective_koth_file() -> tuple[Path, str]:
+    """The override if anything sits at its path (even a broken one), else the seed."""
+    if os.path.lexists(KOTH_SETTINGS_FILE):
+        return KOTH_SETTINGS_FILE, "override"
+    return KOTH_SEED_FILE, "seed"
+
+
+def convert_koth_payload(payload: dict) -> tuple[dict, list[str]]:
+    """Exact POST-units -> stored-integers conversion (numbers are int or Decimal, never float)."""
+    converted, errors = {}, []
+    for field in payload:
+        if field not in KOTH_EDITABLE and field != "expectedHash":
+            errors.append("unknown or read-only field %r" % field)
+    for field, (key, low, high, step, scale) in KOTH_EDITABLE.items():
+        value = payload.get(field)
+        if type(value) not in (int, Decimal):
+            errors.append("%s is required and must be a JSON number" % field)
+            continue
+        value = Decimal(value)
+        if not value.is_finite() or not low <= value <= high:
+            errors.append("%s must be between %s and %s" % (field, low, high))
+            continue
+        # quantize() may round, but the comparison is exact: any extra decimal is rejected.
+        exact = value.quantize(step)
+        if exact != value:
+            errors.append("%s must be a multiple of %s" % (field, step))
+            continue
+        converted[key] = int(exact * scale)
+    return converted, errors
+
+
 def export_overrides_zip():
     """In-memory zip of every override file, so the tuned values can be committed to git later."""
     buffer = io.BytesIO()
@@ -1561,7 +1620,10 @@ def api_started_at():
 
 
 def pending_overrides():
-    """Override files newer than the running API container's start time."""
+    """Override changes newer than the running API container's start time.
+
+    ``pending`` also carries ``koth_settings`` (saved or reverted); ``overrides`` stays the exportable master tables.
+    """
     names = []
     if OVERRIDE_DIR.is_dir():
         for path in sorted(OVERRIDE_DIR.glob("masters_*.json")):
@@ -1570,6 +1632,9 @@ def pending_overrides():
                 names.append((name, path.stat().st_mtime))
     started = api_started_at()
     pending = [name for name, mtime in names if started is not None and mtime > started]
+    koth_changes = [path.stat().st_mtime for path in (KOTH_SETTINGS_FILE, KOTH_REVERT_MARKER) if path.is_file()]
+    if started is not None and any(mtime > started for mtime in koth_changes):
+        pending.append("koth_settings")
     result = {
         "apiStartedAt": started,
         "apiStartedAtIso": (datetime.fromtimestamp(started).isoformat() if started is not None else None),
@@ -1903,6 +1968,9 @@ class BalanceHandler(BaseHTTPRequestHandler):
         if path == "/api/bot-ai/profiles":
             self.handle_get_bot_ai_profiles()
             return
+        if path == "/api/koth/settings":
+            self.handle_get_koth_settings()
+            return
         if path == "/api/tables":
             self.send_json(200, list_tables())
             return
@@ -1987,6 +2055,12 @@ class BalanceHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/bot-ai/profiles/revert":
             self.handle_revert_bot_ai_profiles()
+            return
+        if path == "/api/koth/settings":
+            self.handle_post_koth_settings()
+            return
+        if path == "/api/koth/settings/revert":
+            self.handle_revert_koth_settings()
             return
         if path == "/api/apply":
             self.handle_apply()
@@ -2660,6 +2734,81 @@ class BalanceHandler(BaseHTTPRequestHandler):
             "reverted": "bot_ai_profiles",
             "source": "seed" if seed_path.is_file() else None,
         })
+
+    def handle_get_koth_settings(self):
+        with WRITE_LOCK:
+            path, source = effective_koth_file()
+            try:
+                raw, data = read_koth_settings(path)
+            except (OSError, ValueError, RecursionError) as error:
+                self.send_error_json(500, "stored KotH settings are unreadable or malformed (%s): %s" % (path, error))
+                return
+        body = {field: data[spec[0]] / spec[4] for field, spec in KOTH_EDITABLE.items()}
+        body.update({"ok": True, "hash": hashlib.sha256(raw).hexdigest(), "source": source})
+        self.send_json(200, body)
+
+    def handle_post_koth_settings(self):
+        body, error = self.read_body(max_bytes=4096)
+        if error is not None:
+            self.send_error_json(error[0], error[1])
+            return
+        try:
+            payload = json.loads(body.decode("utf-8"), parse_float=Decimal, parse_constant=_reject_json_constant,
+                                 object_pairs_hook=_reject_json_duplicates)
+        except (ValueError, ArithmeticError, RecursionError) as parse_error:
+            self.send_error_json(400, "body is not valid JSON: %s" % parse_error)
+            return
+        if not isinstance(payload, dict):
+            self.send_error_json(400, "body must be a JSON object")
+            return
+        converted, errors = convert_koth_payload(payload)
+        if errors:
+            self.send_error_json(400, "; ".join(errors))
+            return
+
+        with WRITE_LOCK:
+            if KOTH_SETTINGS_FILE.is_symlink():
+                self.send_error_json(409, "refusing to write over a symlinked %s" % KOTH_SETTINGS_FILE)
+                return
+            path, source = effective_koth_file()
+            try:
+                raw, data = read_koth_settings(path)
+            except (OSError, ValueError, RecursionError) as stored_error:
+                self.send_error_json(409, "stored KotH settings are unreadable or malformed, nothing was "
+                                          "written (%s): %s" % (path, stored_error))
+                return
+            expected = payload.get("expectedHash")
+            if expected and expected != hashlib.sha256(raw).hexdigest():
+                self.send_error_json(409, "the KotH settings changed on disk; reload before saving")
+                return
+            data.update(converted)  # the other keys keep their stored values and order
+            try:
+                backup_table("koth_settings", raw.decode("utf-8"))
+                written = write_bot_ai_profiles(data, target_path=KOTH_SETTINGS_FILE)  # generic atomic writer
+            except OSError as write_error:
+                self.send_error_json(500, "could not write KotH settings: %s" % write_error)
+                return
+        self.send_json(200, {"ok": True, "source": "override",
+                             "hash": hashlib.sha256(written.encode("utf-8")).hexdigest()})
+
+    def handle_revert_koth_settings(self):
+        with WRITE_LOCK:
+            if KOTH_SETTINGS_FILE.is_symlink():
+                self.send_error_json(409, "cannot revert a symlinked configuration file")
+                return
+            if not KOTH_SETTINGS_FILE.is_file():
+                self.send_error_json(404, "koth_settings.json has no override to revert")
+                return
+            try:
+                # A malformed override may be reverted: the backup keeps its exact text.
+                text = KOTH_SETTINGS_FILE.read_bytes().decode("utf-8")
+                backup_table("koth_settings", text)
+                KOTH_REVERT_MARKER.touch()
+                KOTH_SETTINGS_FILE.unlink()
+            except (OSError, ValueError) as revert_error:
+                self.send_error_json(500, "could not revert KotH settings: %s" % revert_error)
+                return
+        self.send_json(200, {"ok": True, "reverted": "koth_settings", "source": "seed"})
 
     def handle_diff(self, name):
         if table_path(name) is None:

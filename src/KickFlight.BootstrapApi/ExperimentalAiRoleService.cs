@@ -100,7 +100,7 @@ public static class ExperimentalAiRoleService
     public static int GetModeIndex(int battleRuleId) => battleRuleId switch
     {
         1 or 5 or 6 or 7 => 0, // Crystal Scramble
-        2 or 8 => 1,          // Flag Flight
+        2 or 8 or KothRules.CasualRuleId or KothRules.RankedRuleId => 1, // Flag Flight (and KotH)
         3 or 4 => 2,          // Rapid Ball
         _ => -1
     };

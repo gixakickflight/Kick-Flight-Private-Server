@@ -106,6 +106,7 @@ services:
       KF_EXPERIMENTAL_AI_ROLES: ${KF_EXPERIMENTAL_AI_ROLES:-1}
       # The deploy script latches this to true after the iOS test profile is first served; it cannot be switched off
       # later. Identity (asset version, revision) comes from the latch/pin via scripts/deploy-vps-ci.sh.
+      Harness__EnableKoth: ${KF_KOTH_ENABLED:-false}
       Harness__EnableIosTestProfile: ${KF_IOS_PROFILE_ENABLED:-false}
       Harness__IosTestProfileAssetVersion: ${KF_IOS_PROFILE_ASSET_VERSION:-0}
       Harness__IosTestProfileRevision: ${KF_IOS_PROFILE_REVISION:-0}
