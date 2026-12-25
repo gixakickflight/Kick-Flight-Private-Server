@@ -50,13 +50,17 @@ typedef struct { float r, g, b, a; } col_t;
 #define CONTEST_SIZE 36.0f              // icon_contested, centred on the outer end of its bar
 #define PERCENT_FONT 22.0f
 #define SHINE_PERIOD_MS 1200
+#define BANNER_Y 460.0f                 // centre of the announcement: under the minimap (ends ~390), above the fight
+#define BANNER_W 440.0f                 // koth_banner is 4:1
+#define BANNER_H 110.0f
+#define BANNER_FONT 40.0f
 
 enum { SP_FRAME, SP_FILL, SP_EDGE, SP_CONTESTED, SP_BANNER, SP_ICON_ZONE, SP_ICON_ZONE_BOLD, SP_ICON_CONTESTED, SP_ICON_SLOW, SP_N };
 static const char* const kSpriteName[SP_N] = {"koth_bar_frame", "koth_bar_fill", "koth_bar_edge", "koth_bar_contested",
     "koth_banner", "koth_icon_zone", "koth_icon_zone_bold", "koth_icon_contested", "koth_icon_slow"};
 
 // Every object of the HUD that is touched after creation. All are children (at any depth) of O_ROOT.
-enum { O_ROOT, O_ZONE, O_SIDE };
+enum { O_ROOT, O_ZONE, O_BANNER, O_BANNER_TEXT, O_SIDE };
 enum { P_MASK, P_FILL, P_STRIPES, P_GLOW, P_FRAME, P_ICON, P_TEXT, P_N };   // per side, P_MASK is also the dim track
 #define O_OF(side, piece) (O_SIDE + (side) * P_N + (piece))
 #define O_N (O_SIDE + KOTH_HUD_TEAMS * P_N)
@@ -231,13 +235,14 @@ static void* new_image(const ctx_t* c, void* parent, int slot, const char* name,
 }
 
 // Percentage label: a clone of the timer's TextMeshProUGUI (font and material come with it).
-static void new_label(void* seconds, void* parent, int slot) {
+static void new_label(void* seconds, void* parent, int slot, float w, float h, float font) {
     void* t = alive(seconds) ? FN(void*, 0x23EF774u, void*, void*, int, void*)(seconds, parent, 0, NULL) : NULL;
     void* tr = transform_of(t);
     if (!tr) { warn_once(20, "percent label (TimeView._seconds)"); return; }
-    place(tr, parent, 0.5f, 0.0f, 0.0f, BAR_W, BAR_H);
+    place(tr, parent, 0.5f, 0.0f, 0.0f, w, h);
+    FN(void, 0x248A860u, void*, int, void*)(t, 0, NULL);                      // raycastTarget = false
     FN(void, 0x19AC8F4u, void*, int, void*)(t, 0, NULL);                      // enableAutoSizing
-    FN(void, 0x19AC638u, void*, float, void*)(t, PERCENT_FONT, NULL);         // fontSize
+    FN(void, 0x19AC638u, void*, float, void*)(t, font, NULL);         // fontSize
     FN(void, 0x19ACAA0u, void*, int, void*)(t, 514, NULL);                    // alignment: Center
     FN(void, 0x19ACA2Cu, void*, int, void*)(t, 1, NULL);                      // bold
     FN(void, 0x19AC45Cu, void*, uint32_t, void*)(t, 0xFF000000u, NULL);       // outline colour
@@ -419,12 +424,18 @@ static bool build(void* view) {
             new_image(&c, track, O_OF(s, P_GLOW), "KFKothGlow", SP_EDGE, 0.0f, 0.0f, EDGE_W, EDGE_H);
         }
         new_image(&c, art, O_OF(s, P_FRAME), "KFKothFrame", SP_FRAME, 0.0f, 0.0f, BAR_W, BAR_H);
-        new_label(seconds, side, O_OF(s, P_TEXT));
+        new_label(seconds, side, O_OF(s, P_TEXT), BAR_W, BAR_H, PERCENT_FONT);
         float outer = s == KOTH_HUD_LEFT ? -BAR_W / 2.0f : BAR_W / 2.0f;
         new_image(&c, side, O_OF(s, P_ICON), "KFKothContested", SP_ICON_CONTESTED, outer, 0.0f, CONTEST_SIZE, CONTEST_SIZE);
         set_active(obj(O_OF(s, P_STRIPES)), 0);
         set_active(obj(O_OF(s, P_GLOW)), 0);
         set_active(obj(O_OF(s, P_ICON)), 0);
+    }
+    // Announcement, above the bars in draw order; hidden until koth_hud_logic asks for one.
+    void* banner = new_image(&c, root, O_BANNER, "KFKothBanner", SP_BANNER, 0.0f, -BANNER_Y, BANNER_W, BANNER_H);
+    if (banner) {
+        new_label(seconds, banner, O_BANNER_TEXT, BANNER_W, BANNER_H, BANNER_FONT);
+        set_active(obj(O_BANNER), 0);
     }
     HLOG("HUD built under Canvas (timeView=%p mask=%d)", view, masked ? 1 : 0);
     return true;
@@ -444,6 +455,37 @@ static void apply_fill(int s, int32_t percent) {
         FN(void, 0x2777DB4u, void*, v2f_t, void*)(fill, size, NULL);
         set_pos(fill, -(FILL_W - size.x) / 2.0f, 0.0f);
     }
+}
+
+// The served Translation text of `key` as a managed string, or the English fallback. GetText answers "-=" style
+// placeholders (or the key) for a missing row.
+static void* translated(const char* key, const char* fallback) {
+    void* text = FN(void*, 0x17900A0u, void*, void*)(kf_il2cpp_str(key), NULL);   // LocalizeManager.GetText(string)
+    if (text) {
+        int len = *(int*)((char*)text + 0x10);
+        const uint16_t* c = (const uint16_t*)((char*)text + 0x14);
+        size_t k = strlen(key), i = 0;
+        while (i < k && (size_t)len == k && c[i] == (uint16_t)key[i]) i++;
+        if (len > 0 && i != k && c[0] != '-') return text;
+    }
+    warn_once(24, key);
+    return kf_il2cpp_str(fallback);
+}
+
+static const char* announce_english(koth_hud_announce_t a) {
+    return a == KOTH_HUD_ANNOUNCE_CONTESTED ? "CONTESTED" : a == KOTH_HUD_ANNOUNCE_OVERTIME ? "OVERTIME" : "ZONE CAPTURED";
+}
+
+static void apply_announce(const koth_hud_view_t* v) {
+    void* banner = obj(O_BANNER);
+    if (!banner) return;
+    const char* key = koth_hud_announce_key(v->announce);
+    void* text = obj(O_BANNER_TEXT);
+    if (key && text) FN(void, 0x19ABA80u, void*, void*, void*)(text, translated(key, announce_english(v->announce)), NULL);
+    set_active(banner, key != NULL);
+#ifdef KF_KOTH_DIAG
+    HLOG("banner %s team=%d serial=%u", key ? key : "off", v->announce_team, v->announce_serial);
+#endif
 }
 
 static void apply(uint32_t dirty, const koth_hud_view_t* v) {
@@ -479,6 +521,7 @@ static void apply(uint32_t dirty, const koth_hud_view_t* v) {
             FN(void, 0x19ABF70u, void*, col_t, void*)(text, tc, NULL);
         }
     }
+    if (dirty & KOTH_HUD_DIRTY_ANNOUNCE) apply_announce(v);
 }
 
 // The only animation: the glow sweeping across a completed bar.
