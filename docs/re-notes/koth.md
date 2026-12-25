@@ -527,6 +527,14 @@ hooked match ends and in the surviving non-crashing phase 2 match ends that were
 cause:** the guard is in every `KF_NATIVE` build, and it suggests (inferred) an overwritten slot or stale element. There is
 no no-hook data to compare.
 
+**Mid-battle abort, integration build** (2026-12-25, one x86_64 emulator under ndk_translation): 2 of the 6 KotH matches
+started aborted about 29 s after `koth start`. Each had `unity release guard: rejected old block=0xbf80000000000000` lines
+(capped at 8) 60 ms or less before the abort; the guest frames were in libunity, none in libkfpatch or libil2cpp. Nobody had
+entered a zone and no speed rate had been written. The halo had been scaled once in both, as in the 4 matches that
+completed. No KotH write stores -1.0f (read of the code). The one Flag Flight match on the same APK did not abort.
+**Cause unknown; too few runs to tie it to KotH or to clear KotH.** Evidence:
+`.local/run/koth-int/logs/match1-crash*`, `match1b*`, `match1-tombstone.txt`.
+
 Phase 2 record (two crashes, repetitions too few to compare): `koth-phase2.md`.
 
 ## 16. In-game results
@@ -548,6 +556,22 @@ Phase 2 record (two crashes, repetitions too few to compare): `koth-phase2.md`.
 | Win at 180 s by higher percent (two clients) | **PASS**, one run: one request body decoded, the other not |
 | Normal APK as master | **PASS**, one run, two clients |
 | Draw at 240 s | **Partial**, one client: DRAW screen, body 0-0, server `Tie` |
+
+**Integration build** (2026-12-25, one x86_64 emulator, one human and seven bots, local server, `KF_KOTH_DIAG=1` APK of
+branch `claude/koth-integration`; logs and screenshots in `.local/run/koth-int/`)
+
+| Match (log) | Room, field | Setup | Result and observations |
+|---|---|---|---|
+| `match1`, `match1b` | `battle-798212637`/`638` | 6 m, 700 | Aborted mid-battle (15.3); not completed |
+| `flag1` | `639` | Flag Flight | Played to the end; flags and scoring shown; no `koth ` or 12xxx lines. Two `NullReferenceException` lines, origin not examined |
+| `match1c` | `640`, 301 | 6 m, 700 | DRAW at 240 s through overtime, 0-0 progress; one halo per team (x1.801), no 12305 |
+| `match2` (same app session as `match1c`) | `641`, 101 | 6 m, 700 | Started at 0, no old winner, no `reset match end` at start; rate 1000 at start; DRAW at 240 s |
+| `match3koth` | `battle-798215592`, 101 | 10 m, 500, diag `centre=` on the spawn | Own team (red) won at 180 s with 69021 ms against 72 ms, character inside at the end; rate halved inside (1000 to 500, 1200 to 600, 400 to 200), unchanged while dead, back after respawn; halo x3.003 |
+| `match4koth` (same app session) | `battle-798215593`, 101 | 10 m, 500, no override | After a battle with progress: started at 0, no old winner, rate 1000 outside; DRAW at 240 s |
+
+Every battle got a new room name, so the reused-room handling was **not** exercised. `match3koth` zones were moved by the
+diag override, so halo and zone did not coincide there. Test setup note: the client only reached the game server when
+Photon advertised its default ports; a second local stack needed those `external_address` values and a guest DNAT.
 
 ## 17. Product decisions
 
@@ -594,12 +618,14 @@ For each, keep every phone's logcat. Nothing here may be treated as working.
 
 | Case | Steps | Look for |
 |---|---|---|
-| Two battles in one Photon room | Play two in a row with different `koth.*` values (host test only so far) | second starts at 0 with the new radius and speed; no old winner; 12002 and halo scale |
+| Mid-battle abort about 29 s into a KotH match (15.3) | Repeat KotH and Flag Flight matches in equal numbers, with a KotH build without diag, on an arm64 device | abort counts per mode; release guard lines; tombstone |
+| Slowdown edge and remote halo agreement | Fly slowly across the ring of a zone, on master and non-master | 12200 changes at the ring edge |
+| Two battles in one Photon room | Play two in a row with different `koth.*` values (host test only so far) | second starts at 0 with the new radius and speed; no old winner; 12002 and halo scale. 2026-12-25: every battle got a new room |
 | Reused room `RoomState` | Same | the second battle must not log `reset match end` at its start (a leftover `RoomState` >= 7 would end it) |
-| Whether any path reuses a room | Custom-battle rematch; log the room name | two battles with one room name |
-| Speed restored at the end | Stand inside a zone as the match finishes, on master and non-master | normal speed, no further slow lines |
+| Whether any path reuses a room | Custom-battle rematch; log the room name | two battles with one room name. Custom battles are never KotH, so a KotH rematch there is not possible |
+| Speed restored at the end | Stand inside a zone as the match finishes, on master and non-master | normal speed, no further slow lines. 2026-12-25 (master): last slowed line 1 s before the finish and none after; the probe only logs while the speed hook runs, so restoration was not observed |
 | Slowdown and halo after a master handover | Force-close the master, then enter a zone | same radius and speed on the new master |
-| Halo and zone at 5 m and 10 m | Set `radius_cm` 500 and 1000 (measured only at 3, 6, 15 m, field 901) | ring edge matches the slowdown edge, all fields |
+| Halo and zone at 5 m and 10 m | Set `radius_cm` 500 and 1000 (measured only at 3, 6, 15 m, field 901) | ring edge matches the slowdown edge, all fields. At 10 m the halo scale (x3.003) and `r=1000` were logged; edges not compared |
 | Overtime win by lead | Keep both percents equal until 180 s (nobody in a zone is enough), then only one team fills | `published overtime` near 180000, then `published done` with that winner before 240000; `finished`; both screens agree |
 | Master lost while filling | Fill, then the `role=authority` player force-closes the game; wait about 35 s | on one other phone `role=authority`, `takeover gap=... credit=` about equal to the time filled during the gap; percent does not drop |
 | Master lost across 180 s | Force-close the master at about 160 s with one team ahead; let the other team overtake after 180 s | after `takeover`, `published done winner=` the team ahead **at 180 s** |
@@ -609,22 +635,21 @@ For each, keep every phone's logcat. Nothing here may be treated as working.
 | Ranked points and streak | Play ranked (rule 10) to a win, a loss and a draw | decoded `/battle/result` body (`teamScoreList` 1-0, 0-1, 0-0); points and streak before and after |
 | MVP and replay | Finish a win, open the MVP screen, then play the replay | MVP shown on the winning team; replay shows the same result and does not crash |
 | Dead player in the zone | (a) die inside your own zone while filling; (b) an enemy dies inside it | (a) filling stops; (b) filling resumes |
-| Flag regression and overtime | Play Flag Flight to a goal win, and a tie into its native overtime; kill the master in overtime once | no `koth ` lines; flags visible; score and timer as before |
+| Flag regression and overtime | Play Flag Flight to a goal win, and a tie into its native overtime; kill the master in overtime once | no `koth ` lines; flags visible; score and timer as before. One normal Flag Flight end with no `koth ` lines; goal win, native overtime and master kill not done |
 | HUD score 0 to 1 | Watch the score bar at the moment of the KotH finish | whether a goal animation plays when the winner's score becomes 1 |
-| Overtime HUD | Reach overtime on a release client | "Sudden Death" with no countdown (expected, 13); note whether frozen digits show |
+| Overtime HUD | Reach overtime on a release client | "Sudden Death" with no countdown (expected, 13); note whether frozen digits show. Seen on the diag build only: "Sudden Death", no countdown |
 | Reconnect, and duplicate halos after it (**FAILED** before reaching the battle) | Run the same cut on a flag battle, on the PR #101 build and on this build; log the cached key count, `ItemCountMax` and `_itemInfos` count at the throw. After a rejoin that works, look for KFDIAG 12305 and take a screenshot | As described |
 | Steady speed for team 2 | Run the 15 m speed route on the other team and read it with `koth_speed_read.py` | As described |
 | Bots' actual slowed speed | On the master, keep a bot inside a zone while it flies and read its 12500 `who=B` samples | As described |
-| Death while inside a zone | Die inside; check 12200 shows `after` = `before` while dead and the zone rate returns on respawn | As described |
 | `NPCGuardian` not slowed, no crash | Summon the guardian inside a zone and watch its speed and the log | As described |
-| `SpeedRate` in a flag battle | Flag battle on a diagnostic build: no 12200 lines, speeds as before | As described |
+| `SpeedRate` in a flag battle | Flag battle on a diagnostic build: no 12200 lines, speeds as before | As described. No 12200 lines in one flag match; speeds not compared |
 | Remote view (only one pass each way at 1 Hz, no jump seen) | Record the other client through several entries and exits and compare positions at 10 Hz | As described |
 | 10 m on fields other than 901 | Start each field at `radius_cm` 1000 and take top and edge views | As described |
 | Progress value from a normal-APK master | Enter first with the normal APK, join with a diag APK, take the normal client into its zone | `v=12100 ... ms=` on the diag client |
 | Rejoin after an app restart, goal objects and effects then | Kill and rejoin mid-match | rejoin offered; zones and halos present; `ms` and `seq` |
 | Flag pickup and scoring by a human | Play Flag Flight on the final APK, carry the flag to your goal | scores as before |
 | `GetPlayers` / `GetFootPosition` on torn-down objects | End and leave matches repeatedly | no crash; `dead native pointer` line |
-| Stability against a build without KotH hooks | 10 + 10 cold starts and match ends per build | crash counts (title load `0x78`, match end abort) |
+| Stability against a build without KotH hooks | 10 + 10 cold starts and match ends per build | crash counts (title load `0x78`, match end abort). 2026-12-25: 2 aborts in 6 KotH matches (15.3), 0 in 1 flag match |
 | Initial flag spawn; `CanGettingItem` consumers | Probe at match start | no flag interaction |
 | Photon ordering of one sender's property writes | Two clients | winner arrives before `RoomState` 7 |
 | `_isPause` meaning and `UpdateState` while paused | Pause or background the master | no filling while paused |
