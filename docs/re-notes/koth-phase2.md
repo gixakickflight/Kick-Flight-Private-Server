@@ -1,5 +1,7 @@
 # KotH phase 2: hooks, room keys, hazards
 
+Phase 4 added slots 39-43 and changed slot 29 (the step now runs before the original, on every client): `koth.md` section 13.
+
 Code: `src/native/kfpatch/hooks_koth.c` (hooks), `koth_core.c` (pure logic), `koth_api.h` (interface for later phases).
 Binary: pristine `libil2cpp.so` 2.11.0, SHA-256 `c92a03cc...`. Design background: `koth.md` sections 4-6.
 
@@ -64,7 +66,8 @@ Two x86_64 API 35 emulators (arm64 translated), local API and Luxon, mostly gym 
 - Two clients: at equal `seq` the reader's ms is at most 484 ms behind the master's live value (publish interval 500 ms).
   Samples (master / reader): seq 5 2098 / 1633, seq 56 27976 / 27839, seq 60 30069 / 29893. `KothTs` is not logged, so
   values were matched by `seq`, not by `KothTs`.
-- Master force-stop: the other client took over after 34.5 s with the 2000 ms cap only. Short network cut (in-process
+- Master force-stop: the other client took over after 34.5 s. The phase 2 build lost almost all of that gap; phase 4
+  replaces the takeover rule (`koth.md` section 13). Short network cut (in-process
   reconnect), both reader and master: progress kept.
 - Hooks 32-34 hide the 3D flag, minimap icon and marker (checked on the normal APK).
 - Flag Flight with the final diag APK: flag, icons and markers shown, AI players pick up and score, no `v=12xxx` lines, no
