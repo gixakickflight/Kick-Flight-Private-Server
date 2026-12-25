@@ -313,7 +313,7 @@ static const struct { const char* cls; const char* what; uint32_t field; bool fi
     {"MemberIconView", "portrait flag", 0x78, false},             // Image that SetFlagSprite fills
 };
 static uint8_t flag_kind[FLAG_MAX];
-static const char* flag_what(int k) { return k == FK_LOOK ? "teammate indicator flag" : kFlagKind[k].what; }
+__attribute__((unused)) static const char* flag_what(int k) {   // diag logs only return k == FK_LOOK ? "teammate indicator flag" : kFlagKind[k].what; }
 
 // The flag on the off-screen teammate / enemy indicators: PlayerLookIcon(Clone)/Icon/Flag.
 static bool look_icon_flag(void* tr, void* go) {
