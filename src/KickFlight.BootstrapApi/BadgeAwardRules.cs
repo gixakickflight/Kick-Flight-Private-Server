@@ -150,7 +150,7 @@ public sealed class BadgeAwardRules
                     if (requirements.TryGetProperty("rule", out var ruleElement)
                         && ruleElement.TryGetInt32(out var battleRuleType)
                         && battleRuleType is >= 1 and <= 3)
-                        rankRules.TryAdd(id, new RankRule(id, battleRuleType, target));
+                        rankRules.TryAdd(id, new RankRule(id, (ProgressionKey)battleRuleType, target));
                     break;
                 default:
                     if (TryParseStatRule(id, kindElement.GetString(), entry, requirements, target) is { } statRule)
@@ -164,7 +164,7 @@ public sealed class BadgeAwardRules
             discRules.Values.OrderBy(rule => rule.Target).ThenBy(rule => rule.HonorId).ToArray(),
             loginRules.Values.OrderBy(rule => rule.Target).ThenBy(rule => rule.HonorId).ToArray(),
             registrationRules.Values.OrderBy(rule => rule.HonorId).ToArray(),
-            rankRules.Values.OrderBy(rule => rule.BattleRuleType).ThenBy(rule => rule.Target).ThenBy(rule => rule.HonorId).ToArray(),
+            rankRules.Values.OrderBy(rule => rule.Key).ThenBy(rule => rule.Target).ThenBy(rule => rule.HonorId).ToArray(),
             statRules.Values.OrderBy(rule => rule.HonorId).ToArray());
     }
 
@@ -246,7 +246,7 @@ public sealed class BadgeAwardRules
     /// per-player lock (JSON store); a retry returns the awards of the first application.
     /// </summary>
     public IReadOnlyList<int> RecordVerifiedBattle(
-        SessionState state, IPlayerStore store, string battleEntryId, int? rankedBattleRuleType = null, int? rankAfter = null,
+        SessionState state, IPlayerStore store, string battleEntryId, ProgressionKey? rankedKey = null, int? rankAfter = null,
         BadgeBattleStatReport? stats = null, DateTimeOffset? now = null)
     {
         if (state.PlayerId <= 0 || string.IsNullOrWhiteSpace(battleEntryId) || battleEntryId.Length > 256)
@@ -255,7 +255,7 @@ public sealed class BadgeAwardRules
         var at = now ?? DateTimeOffset.UtcNow;
         var result = store.MutateBadges(state.PlayerId, state,
             new BadgeLedgerKey(BadgeLedgerKinds.Battle, battleEntryId, at.ToUnixTimeSeconds()),
-            current => TryApplyVerifiedBattle(current, battleEntryId, out var awarded, rankedBattleRuleType, rankAfter, stats, at)
+            current => TryApplyVerifiedBattle(current, battleEntryId, out var awarded, rankedKey, rankAfter, stats, at)
                 ? awarded
                 : null);
         if (result.Snapshot is not null) CopyProgress(result.Snapshot, state);
@@ -266,7 +266,7 @@ public sealed class BadgeAwardRules
         SessionState state,
         string battleEntryId,
         out IReadOnlyList<int> newlyAwarded,
-        int? rankedBattleRuleType = null,
+        ProgressionKey? rankedKey = null,
         int? rankAfter = null,
         BadgeBattleStatReport? stats = null,
         DateTimeOffset? now = null)
@@ -288,9 +288,10 @@ public sealed class BadgeAwardRules
                 awarded.Add(rule.HonorId);
             }
         }
-        if (rankedBattleRuleType is >= 1 and <= 3 && rankAfter is >= 0)
+        // Rank rules exist only for the three client types, so King of the Hill matches none.
+        if (rankedKey is not null && rankAfter is >= 0)
         {
-            foreach (var rule in _rankRules.Where(rule => rule.BattleRuleType == rankedBattleRuleType.Value))
+            foreach (var rule in _rankRules.Where(rule => rule.Key == rankedKey.Value))
             {
                 if (rankAfter.Value >= rule.Target && !state.UserHonorIds.Contains(rule.HonorId))
                 {
@@ -313,7 +314,15 @@ public sealed class BadgeAwardRules
     /// </summary>
     private static void ApplyBattleStats(SessionState state, string battleEntryId, BadgeBattleStatReport stats, DateTimeOffset now)
     {
-        if (!stats.CreditStats) return;
+        if (!stats.CreditStats)
+        {
+            // King of the Hill only: a draw or loss the rank update trusts still cuts the streak. Nothing is credited.
+            // The caller's processed-entry gate makes this happen at most once per entry.
+            if (stats.Key == ProgressionKey.KingOfTheHill && !stats.CallerFlagged
+                && stats.Outcome is BadgeBattleOutcome.Tie or BadgeBattleOutcome.Loss)
+                state.BadgeStats.RecordStreak(stats.Key, won: false);
+            return;
+        }
         var counters = state.BadgeStats;
         // Entries are only accepted inside MaxEntryAgeSeconds, so a record older than that can never be replayed.
         if (!BadgeStatState.TryRecord(counters.CreditedBattles, battleEntryId,
@@ -326,10 +335,10 @@ public sealed class BadgeAwardRules
 
         foreach (var (stat, amount) in stats.Stats) counters.AddTotal(stat, amount);
         if (stats.Won is not { } won) return;
-        counters.RecordStreak(stats.BattleRuleType, won);
+        counters.RecordStreak(stats.Key, won);
         if (!won) return;
         counters.WinsTotal++;
-        BadgeStatState.Increment(counters.ModeWins, stats.BattleRuleType);
+        counters.RecordModeWin(stats.Key);
         BadgeStatState.Increment(counters.KickerWins, stats.KickerId);
         BadgeStatState.Increment(counters.QueueWins, stats.QueuedAsParty ? "team" : "solo");
     }
@@ -501,7 +510,7 @@ public sealed class BadgeAwardRules
     private sealed record DiscUpgradeRule(int HonorId, int Target);
     private sealed record LoginDayRule(int HonorId, int Target);
     private sealed record RegistrationRule(int HonorId);
-    private sealed record RankRule(int HonorId, int BattleRuleType, int Target);
+    private sealed record RankRule(int HonorId, ProgressionKey Key, int Target);
 
     private enum StatRuleKind { WinsTotal, KickerWins, ModeWins, QueueWins, WinStreak, StatTotal }
 

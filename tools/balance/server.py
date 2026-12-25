@@ -105,6 +105,10 @@ KOTH_SETTINGS_FILE = OVERRIDE_DIR / "koth_settings.json"
 # Touched by a revert: the override is gone, but the running API still holds its values until it restarts.
 KOTH_REVERT_MARKER = OVERRIDE_DIR / "koth_settings.reverted"
 KOTH_KEYS = ("capture_ms", "radius_cm", "speed_permille", "lead_percent", "overtime_max_ms")
+# Not editable here. A stored value outside this range (up to 180000 was once valid) is read clamped into it, as the
+# game server does, and the next save stores the clamped value. 180 s of battle plus at most 120 s of overtime; keep
+# in step with KothMasterOverlay.Settings.
+KOTH_OVERTIME_MAX_MS_RANGE = (0, 120_000)
 # POST field -> (stored key, minimum, maximum, step, stored units per POST unit)
 KOTH_EDITABLE = {
     "radius_m": ("radius_cm", Decimal("3.00"), Decimal("15.00"), Decimal("0.01"), 100),
@@ -1275,6 +1279,8 @@ def read_koth_settings(path: Path) -> tuple[bytes, dict]:
     for key in KOTH_KEYS:
         if type(data[key]) is not int:
             raise ValueError("%s must be an integer" % key)
+    low, high = KOTH_OVERTIME_MAX_MS_RANGE
+    data["overtime_max_ms"] = min(max(data["overtime_max_ms"], low), high)
     return raw, data
 
 

@@ -48,12 +48,16 @@ public sealed partial class DemoSessionApi : IDisposable
 
     // The three rule types have separate ranked standings. Casual results continue using the existing regular ladder.
     public const int RegularBattleRuleType = 1;
+    // Exactly the client's three types: it takes the best rank over every entry, so King of the Hill is not listed.
     private static readonly int[] RankedBattleRuleTypes = [1, 2, 3];
+
+    private ProgressionKey KeyFor(int battleRuleId, int battleRuleType) =>
+        ProgressionKeys.Resolve(battleRuleId, battleRuleType, _kothEnabled);
 
     private object[] BuildBattleRankList(SessionState state) =>
         RankedBattleRuleTypes.Select(ruleType =>
         {
-            var rank = _playerStore.LoadRank(state.PlayerId, ruleType);
+            var rank = _playerStore.LoadRank(state.PlayerId, (ProgressionKey)ruleType);
             return (object)new { battleRuleType = ruleType, battlePoint = rank.BattlePoint, rank = rank.Rank };
         }).ToArray();
 
@@ -2433,7 +2437,7 @@ public sealed partial class DemoSessionApi : IDisposable
         // GuardianParameterMaster is looked up by the id returned here (CallbackBattleStartSuccess), so a rule
         // whose guardian is the revivable ball-goal variant (battleRuleType 3) gets the weaker row 2.
         // Gym: row 3 = same HP, attack 0, so the guardian's eye laser cannot hurt anyone.
-        var guardianRank = GuardianRoomRank(state, battleRuleType, battleId);
+        var guardianRank = GuardianRoomRank(state, KeyFor(battleRuleId, battleRuleType), battleId);
         var guardianId = GuardianBalance.RowId(battleRuleId, guardianRank);
         // The arena: the room's draw (same for every human in it) or a fresh draw when the room is unknown.
         var fieldId = _matchmaking.GetRoomFieldId(battleId) ?? BattleMatchmakingService.PickRandomField();
@@ -2461,7 +2465,7 @@ public sealed partial class DemoSessionApi : IDisposable
     // the old constants (rank 13 / default honor). Display only - pairing never reads either value.
     private void SetRosterProfile(SessionState state, string battleEntryId) =>
         _matchmaking.SetEntryProfile(battleEntryId,
-            ruleType => _playerStore.LoadRank(state.PlayerId, ruleType ?? RegularBattleRuleType).Rank,
+            (ruleId, ruleType) => _playerStore.LoadRank(state.PlayerId, KeyFor(ruleId, ruleType ?? RegularBattleRuleType)).Rank,
             EquippedHonorId(state));
 
     // guardianParameter.rank: the plain ladder rank (0..16) of the ROOM, the lowest stored rank among its humans (see
@@ -2469,9 +2473,9 @@ public sealed partial class DemoSessionApi : IDisposable
     // battle-start "Guardian Rank" league icon (thumbnail_league_<n>), so it must stay a real rank, never a composite
     // key; the mode is told apart by the row's matchType = battle rule id. An unknown room (restart, no roster) falls
     // back to the requester's own rank. Custom battles have no matchmaking roster and are unranked: rank C.
-    private int GuardianRoomRank(SessionState state, int battleRuleType, string? battleId)
+    private int GuardianRoomRank(SessionState state, ProgressionKey key, string? battleId)
     {
-        int Load(long playerId) => _playerStore.LoadRank(playerId, battleRuleType).Rank;
+        int Load(long playerId) => _playerStore.LoadRank(playerId, key).Rank;
         var rank = GuardianBalance.RankC;
         try
         {
@@ -2515,7 +2519,8 @@ public sealed partial class DemoSessionApi : IDisposable
             }
 
             guardianId = GuardianBalance.ProfileFor(false, battleRuleType);
-            guardianRank = GuardianRoomRank(state, battleRuleType, null);
+            // Custom battles carry no battle rule id, only a type, so they can never be KotH.
+            guardianRank = GuardianRoomRank(state, (ProgressionKey)battleRuleType, null);
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or InvalidOperationException
                                    or KeyNotFoundException or FormatException)
@@ -2594,7 +2599,9 @@ public sealed partial class DemoSessionApi : IDisposable
         // results, which have no normal entry) fail closed. matchType 2 is the ranked mode in BattleRule master.
         var entry = string.IsNullOrEmpty(battleEntryId) ? null : _matchmaking.GetBattleResultEntry(battleEntryId);
         var ownedEntry = entry is { } candidate && candidate.UserId == state.UserId ? candidate : null;
+        // The wire always carries the client's battleRuleType; storage is addressed by the progression key.
         var battleRuleType = ownedEntry?.BattleRuleType ?? RegularBattleRuleType;
+        var progressionKey = KeyFor(ownedEntry?.BattleRuleId ?? 0, battleRuleType);
         var applyProgression = ownedEntry is { MatchType: 2, BattleRuleType: >= 1 and <= 3 };
         if (!string.IsNullOrEmpty(battleEntryId) && entry is null)
         {
@@ -2619,7 +2626,7 @@ public sealed partial class DemoSessionApi : IDisposable
         if (ownedEntry is not null)
         {
             statReport = BadgeBattleStatEvaluator.Evaluate(
-                resultBodyJson, _matchmaking.GetBadgeBattleContext(battleEntryId), _timeProvider.GetUtcNow());
+                resultBodyJson, _matchmaking.GetBadgeBattleContext(battleEntryId), _timeProvider.GetUtcNow(), _kothEnabled);
             if (!statReport.CreditStats)
                 _logger.LogInformation("Battle result stats for {UserId} entry {BattleEntryId} not credited: {Reason}",
                     state.UserId, battleEntryId, statReport.Reason);
@@ -2637,7 +2644,7 @@ public sealed partial class DemoSessionApi : IDisposable
         // rank untouched (no relief rule exists in the masters, so a flagged caller is not punished either).
         // The persistence callback runs at most once per entry; a null return applies and caches nothing.
         var processedRankedResult = applyProgression
-            ? _matchmaking.ProcessRankedResultOnce(battleEntryId, state.UserId, ruleType =>
+            ? _matchmaking.ProcessRankedResultOnce(battleEntryId, state.UserId, ranked =>
             {
                 var rankWon = RankWinFor(statReport, out var skipReason);
                 if (rankWon is null)
@@ -2646,14 +2653,15 @@ public sealed partial class DemoSessionApi : IDisposable
                         state.UserId, battleEntryId, skipReason);
                     return null;
                 }
-                var beforeRank = _playerStore.LoadRank(state.PlayerId, ruleType);
+                var rankedKey = KeyFor(ranked.BattleRuleId, ranked.BattleRuleType!.Value);
+                var beforeRank = _playerStore.LoadRank(state.PlayerId, rankedKey);
                 var afterRank = RankProgression.Apply(beforeRank, won: rankWon.Value);
-                _playerStore.SaveRank(state.PlayerId, ruleType, afterRank);
-                return new BattleMatchmakingService.RankedResultSnapshot(ruleType, beforeRank, afterRank);
+                _playerStore.SaveRank(state.PlayerId, rankedKey, afterRank);
+                return new BattleMatchmakingService.RankedResultSnapshot(rankedKey, beforeRank, afterRank);
             })
             : null;
         var rankSnapshot = processedRankedResult?.RankedResult;
-        var before = rankSnapshot?.Before ?? _playerStore.LoadRank(state.PlayerId, battleRuleType);
+        var before = rankSnapshot?.Before ?? _playerStore.LoadRank(state.PlayerId, progressionKey);
         var after = rankSnapshot?.After ?? before;
         var receivedHonors = ownedEntry is null
             ? Array.Empty<int>()
@@ -2661,7 +2669,7 @@ public sealed partial class DemoSessionApi : IDisposable
                 state,
                 _playerStore,
                 battleEntryId,
-                applyProgression ? battleRuleType : null,
+                applyProgression ? progressionKey : null,
                 applyProgression ? after.Rank : null,
                 statReport,
                 _timeProvider.GetUtcNow()).ToArray();

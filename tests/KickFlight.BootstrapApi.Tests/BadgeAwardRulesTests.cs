@@ -26,9 +26,9 @@ public sealed class BadgeAwardRulesTests
             """);
         var state = new SessionState { UserId = "1000042" };
 
-        Assert.True(rules.TryApplyVerifiedBattle(state, "battle-1", out var firstAwards, rankedBattleRuleType: 1, rankAfter: 6));
+        Assert.True(rules.TryApplyVerifiedBattle(state, "battle-1", out var firstAwards, rankedKey: (ProgressionKey)1, rankAfter: 6));
         Assert.Empty(firstAwards);
-        Assert.True(rules.TryApplyVerifiedBattle(state, "battle-2", out var secondAwards, rankedBattleRuleType: 1, rankAfter: 7));
+        Assert.True(rules.TryApplyVerifiedBattle(state, "battle-2", out var secondAwards, rankedKey: (ProgressionKey)1, rankAfter: 7));
         Assert.Equal(new[] { 6010002, 6010401 }, secondAwards);
 
         // The account document is the persistence boundary used by both JSON and PostgreSQL stores.
@@ -98,10 +98,10 @@ public sealed class BadgeAwardRulesTests
         Assert.True(rules.TryApplyVerifiedLoginDay(state, new DateTimeOffset(2026, 1, 30, 12, 0, 0, TimeSpan.Zero), out var loginAwards));
         Assert.Contains(6010101, loginAwards);
 
-        Assert.True(rules.TryApplyVerifiedBattle(state, "scramble-s", out var scrambleSAwards, rankedBattleRuleType: 1, rankAfter: 7));
+        Assert.True(rules.TryApplyVerifiedBattle(state, "scramble-s", out var scrambleSAwards, rankedKey: (ProgressionKey)1, rankAfter: 7));
         Assert.Contains(6010401, scrambleSAwards);
         Assert.DoesNotContain(6010402, scrambleSAwards);
-        Assert.True(rules.TryApplyVerifiedBattle(state, "flag-flight-s-plus-six", out var flagAwards, rankedBattleRuleType: 2, rankAfter: 13));
+        Assert.True(rules.TryApplyVerifiedBattle(state, "flag-flight-s-plus-six", out var flagAwards, rankedKey: (ProgressionKey)2, rankAfter: 13));
         Assert.Contains(6010701, flagAwards);
         Assert.DoesNotContain(6011101, flagAwards);
 

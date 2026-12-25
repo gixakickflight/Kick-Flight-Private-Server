@@ -20,7 +20,7 @@ using Xunit;
 namespace KickFlight.BootstrapApi.Tests;
 
 [Collection("Matchmaking static state")]
-public sealed class KothTests : IDisposable
+public sealed partial class KothTests : IDisposable
 {
     private const string Host = "kickflight-api.grenge.jp";
     private const string SessionKey = "0123456789abcdef0123456789abcdef";
@@ -316,6 +316,10 @@ public sealed class KothTests : IDisposable
         "10000,1500,700,1,60000")]
     [InlineData("""{"capture_ms":999999999999,"radius_cm":300,"speed_permille":1001,"lead_percent":0,"overtime_max_ms":-5}""",
         null, "150000,300,1000,1,0")]
+    // overtime ceiling: 180 s of battle plus at most 120 s
+    [InlineData("""{"overtime_max_ms":120000}""", null, "90000,600,700,1,120000")]
+    [InlineData("""{"overtime_max_ms":120001}""", null, "90000,600,700,1,120000")]
+    [InlineData("""{"overtime_max_ms":180000}""", null, "90000,600,700,1,120000")]
     // broken files
     [InlineData("{not json", null, "90000,600,700,1,60000")]
     [InlineData("""{"capture_ms":30000}""", "[1,2]", "90000,600,700,1,60000")]
@@ -352,7 +356,7 @@ public sealed class KothTests : IDisposable
         var first = await AuthAsync(client);
         var second = await AuthAsync(client);
 
-        int Streak(Session player) => store.TryLoad(player.PlayerId)!.BadgeStats.WinStreaks[KothRules.BattleRuleType].Current;
+        int Streak(Session player) => store.TryLoad(player.PlayerId)!.BadgeStats.WinStreaks[(int)ProgressionKey.KingOfTheHill].Current;
 
         // scores are (first player's team, second player's team)
         async Task Battle(int firstScore, int secondScore)
@@ -393,7 +397,7 @@ public sealed class KothTests : IDisposable
                 var (player, entryId) = (entries[i].Player, entries[i].EntryId);
                 var team = contexts[i].OwnTeamType!.Value;
                 var (own, other) = i == 0 ? (firstScore, secondScore) : (secondScore, firstScore);
-                var before = store.LoadRank(player.PlayerId, KothRules.BattleRuleType);
+                var before = store.LoadRank(player.PlayerId, ProgressionKey.KingOfTheHill);
                 using var result = await PostAsync(client, player, "/battle/result", new
                 {
                     battleEntryId = entryId,
@@ -407,7 +411,7 @@ public sealed class KothTests : IDisposable
                         new { userId = player.PlayerId, score = 1, mvpFlag = false, aiFlag = false, breakawayFlag = false, badConnectionFlag = false }
                     }
                 });
-                var after = store.LoadRank(player.PlayerId, KothRules.BattleRuleType);
+                var after = store.LoadRank(player.PlayerId, ProgressionKey.KingOfTheHill);
                 Assert.Equal(KothRules.BattleRuleType,
                     result.RootElement.GetProperty("userBattleRank").GetProperty("battleRuleType").GetInt32());
                 if (own > other) Assert.Equal(before.BattlePoint + 50, after.BattlePoint);
@@ -434,6 +438,12 @@ public sealed class KothTests : IDisposable
         Assert.Equal((1, 0), (Streak(first), Streak(second)));
         await Battle(0, 0);
         Assert.Equal((0, 0), (Streak(first), Streak(second)));
+        // Nothing of this reached Flag Flight.
+        foreach (var player in new[] { first, second })
+        {
+            Assert.Equal(RankProgression.Starting, store.LoadRank(player.PlayerId, ProgressionKey.Flag));
+            Assert.False(store.TryLoad(player.PlayerId)!.BadgeStats.WinStreaks.ContainsKey((int)ProgressionKey.Flag));
+        }
     }
 
     private sealed class Writer : IServerStreamWriter<GetAssignmentsResponse>

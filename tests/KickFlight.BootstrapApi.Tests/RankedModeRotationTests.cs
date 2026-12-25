@@ -202,10 +202,10 @@ public sealed class RankedModeRotationTests
             service.ProcessRankedResultOnce(entryId, "player-1", _ => throw new InvalidOperationException("store failed")));
         var appliedCount = 0;
         var responses = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => Task.Run(() =>
-            service.ProcessRankedResultOnce(entryId, "player-1", ruleType =>
+            service.ProcessRankedResultOnce(entryId, "player-1", ranked =>
             {
                 Interlocked.Increment(ref appliedCount);
-                return new BattleMatchmakingService.RankedResultSnapshot(ruleType,
+                return new BattleMatchmakingService.RankedResultSnapshot((ProgressionKey)ranked.BattleRuleType!.Value,
                     new RankState(2900, 7), new RankState(2950, 7));
             })!)));
 
@@ -277,10 +277,10 @@ public sealed class RankedModeRotationTests
         using (var missing = await PostJsonAsync(client, player, "/battle/result", new { }))
             AssertUnchanged(missing);
         var store = factory.Services.GetRequiredService<IPlayerStore>();
-        var rankBeforeCustom = store.LoadRank(player.PlayerId, 1);
+        var rankBeforeCustom = store.LoadRank(player.PlayerId, ProgressionKey.Crystal);
         using (var custom = await PostJsonAsync(client, player, "/customBattle/result", new { customBattleId = "custom-test" }))
             Assert.Empty(custom.RootElement.EnumerateObject());
-        Assert.Equal(rankBeforeCustom, store.LoadRank(player.PlayerId, 1));
+        Assert.Equal(rankBeforeCustom, store.LoadRank(player.PlayerId, ProgressionKey.Crystal));
         using (var unknown = await PostJsonAsync(client, player, "/battle/result", new { battleEntryId = "be-not-issued" }))
             AssertUnchanged(unknown);
 
@@ -307,7 +307,7 @@ public sealed class RankedModeRotationTests
         {
             Assert.Equal(ranked.RootElement.GetRawText(), replay.RootElement.GetRawText());
             Assert.Equal(afterRank.GetProperty("battlePoint").GetInt32(),
-                factory.Services.GetRequiredService<IPlayerStore>().LoadRank(player.PlayerId, 1).BattlePoint);
+                factory.Services.GetRequiredService<IPlayerStore>().LoadRank(player.PlayerId, ProgressionKey.Crystal).BattlePoint);
         }
 
         var flagRankedEntryId = await Enter(player, RankedModeRotation.FlagRuleId);
