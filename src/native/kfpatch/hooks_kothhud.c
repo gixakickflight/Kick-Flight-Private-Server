@@ -32,7 +32,7 @@ typedef struct { float x, y; } v2f_t;
 #define KF_KOTHHUD_X 0.0f               // local position relative to the TimeView (GameTime) pivot
 #endif
 #ifndef KF_KOTHHUD_Y
-#define KF_KOTHHUD_Y -300.0f            // clear of the minimap, which is drawn over the timer's children
+#define KF_KOTHHUD_Y -300.0f            // TimeView "Time" sits near the screen centre: -300 = ~150 px below it on 320x640, clear of HUD
 #endif
 #define FILE_PATH "/data/data/world.global.fenix/files/kf_kothhud.bundle"
 #define FILE_WAIT_TICKS 10
@@ -45,7 +45,8 @@ typedef struct { float x, y; } v2f_t;
 
 enum { ST_IDLE, ST_WAIT_FILE, ST_DONE, ST_FAILED };
 static int st, waited;
-static uint32_t h_view, h_sprite, h_request, h_go;
+static uint32_t h_view, h_sprite, h_request, h_go, h_icon_tr;
+static int geom_ticks;
 
 static int alive(void* o) {
     return o && *(void* volatile*)((char*)o + 0x10) != NULL && FN(int, 0x23E1338u, void*, void*)(o, NULL) != 0;
@@ -101,6 +102,9 @@ static int make_icon(void* view, void* bgImg, void* sprite, const char* name, fl
     FN(void, 0x278B1F4u, void*, void*)(tr, NULL);
     kf_gc_free(*h_out);
     *h_out = kf_gc_new(go);
+    kf_gc_free(h_icon_tr);
+    h_icon_tr = kf_gc_new(tr);
+    geom_ticks = 0;
 
     int n = FN(int, 0x278B11Cu, void*, void*)(viewTr, NULL), icons = 0;   // evidence: exactly one icon under this TimeView
     for (int i = 0; i < n && i < 64; i++) {
@@ -269,15 +273,39 @@ static void served_tick(void* view, void* bgImg, void* spriteKlass) {
 }
 #endif
 
+// Geometry evidence for the icon, logged on the two ticks after creation (after any layout pass): the transform and its parent chain with
+// local/world position, size and activeInHierarchy.
+static void log_geometry(void* tr) {
+    for (int i = 0; tr && i < 8; i++, tr = FN(void*, 0x277944Cu, void*, void*)(tr, NULL)) {
+        void* nm = FN(void*, 0x23EB894u, void*, void*)(tr, NULL);
+        char name[40];
+        int len = nm ? *(int*)((char*)nm + 0x10) : 0, k = 0;
+        for (; k < len && k < (int)sizeof name - 1; k++) name[k] = (char)((const uint16_t*)((char*)nm + 0x14))[k];
+        name[k] = 0;
+        v3_t l = FN(v3_t, 0x27896C4u, void*, void*)(tr, NULL), w = FN(v3_t, 0x2789584u, void*, void*)(tr, NULL);
+        v2f_t sz = FN(v2f_t, 0x2777D18u, void*, void*)(tr, NULL);
+        void* go = FN(void*, 0x29ADEF0u, void*, void*)(tr, NULL);
+        HLOG("geom[%d] %s lpos(%.0f,%.0f) world(%.2f,%.2f) size(%.0f,%.0f) active=%d siblings_below=%d", i, name, l.x, l.y, w.x, w.y,
+             sz.x, sz.y, FN(int, 0x23DEE54u, void*, void*)(go, NULL) & 0xff, FN(int, 0x278B11Cu, void*, void*)(tr, NULL));
+    }
+}
+
 void kf_kothhud_tick(void* view) {
 #ifdef KF_KOTHHUD_OFF
     (void)view;
 #else
+    if (h_icon_tr && view == kf_gc_get(h_view) && geom_ticks < 2) {
+        geom_ticks++;
+        void* tr = kf_gc_get(h_icon_tr);
+        if (alive(tr)) log_geometry(tr);
+    }
     if (view != kf_gc_get(h_view)) {   // new match: forget the previous one (its objects die with its scene)
         kf_gc_free(h_view); kf_gc_free(h_request); kf_gc_free(h_go);
         h_request = h_go = 0;
         h_view = kf_gc_new(view);
         st = ST_IDLE;
+        kf_gc_free(h_icon_tr);
+        h_icon_tr = 0;
 #ifdef KF_KOTHHUD_SERVED
         kf_gc_free(h_go_served);
         h_go_served = 0;
