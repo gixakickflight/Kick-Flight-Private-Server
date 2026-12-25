@@ -1,5 +1,5 @@
 // koth_core: pure King of the Hill capture, end rules and room-sync logic. No hooks, il2cpp,
-// Android, allocation, globals or logging. See docs/koth-contract.md and docs/re-notes/koth.md 4-5.
+// Android, allocation, globals or logging. See docs/koth-contract.md and docs/re-notes/koth.md 6-8.
 //
 // Time: every `now` / `ts` is the room server timestamp in ms (int32, may wrap). `elapsed_ms` is time since
 // battle start on the same clock (negative: unknown, no end decision is taken).
@@ -31,6 +31,7 @@
 #define KOTH_NO_ELAPSED (-1)
 #define KOTH_RESYNC_MS 3000        // older seq accepted if its ts is this much newer (strictly more)
 #define KOTH_EXTRAPOLATE_MS 2000   // display only
+#define KOTH_STALE_SLACK_MS 2000   // a room snapshot this much older than the battle start still belongs to it
 
 // Packed room state.
 #define KOTH_ST_OWNER(team) (1u << (2 * (team)))  // living owner inside zone `team`
@@ -172,6 +173,32 @@ int32_t koth_parse_int(const uint16_t *text, int32_t len, int32_t def, int32_t l
 // Parses one value into cfg (default if unreadable, clamped if out of range).
 void koth_config_parse(koth_config_t *cfg, koth_key_t key, const uint16_t *text, int32_t len);
 
+// Zone test shared by capture and slowdown: XZ distance to the centre against the radius, the boundary is inside.
+bool koth_zone_contains(const koth_point_t *centre, int32_t radius_cm, float x, float z);
+bool koth_in_any_zone(const koth_point_t centre[KOTH_TEAMS], int32_t radius_cm, float x, float z);
+// SpeedRate multiplier for a character inside a zone (cfg.speed_permille / 1000).
+float koth_speed_factor(int32_t speed_permille);
+
+// Goal halo (the two halo effects, not the goal model): horizontal scale = zone radius / the prefab's own radius.
+// Measured on the emulator (field 901): outer edge of the visible ring, 3.33 m (sd 0.05 m over 8 views, forced scales 1 and 2).
+// The ring mesh rim is 3.7 m (ef_cm_026), but its texture stops being visible inside that.
+#define KOTH_HALO_R0_CM 333
+#define KOTH_HALO_MATCH_M 0.01f  // position tolerance against a zone centre, per axis
+
+typedef struct {
+    float x, y, z;
+} koth_vec3_t;
+
+typedef struct {
+    int32_t matches[KOTH_TEAMS];  // candidates found at each centre
+    int32_t pick[KOTH_TEAMS];     // index of the candidate, -1 if none
+} koth_halo_match_t;
+
+float koth_halo_scale(int32_t radius_cm);
+// True only with exactly one candidate at each centre and a complete candidate list (no overflow).
+bool koth_halo_match(const koth_vec3_t *position, int32_t count, const koth_vec3_t centre[KOTH_TEAMS], bool overflow,
+                     koth_halo_match_t *out);
+
 void koth_presence_compute(const koth_sample_t *samples, int32_t count, const koth_point_t centre[KOTH_TEAMS],
                            int32_t radius_cm, koth_presence_t *out);
 
@@ -205,5 +232,11 @@ koth_decision_t koth_published(const koth_t *k);
 bool koth_decision_published(const koth_t *k);
 koth_rx_t koth_on_snapshot(koth_t *k, const koth_snapshot_t *snap);
 int32_t koth_percent(int32_t ms, int32_t capture_ms);
+// Room properties outlive a battle. All of them (snapshot and config) belong to the battle that started at server time
+// `start` only if the snapshot's ts does. Otherwise a client uses none of them, and the authority's first publish
+// (snapshot and its own config in one write) replaces them all.
+bool koth_room_current(int32_t snap_ts, int32_t start);
+// False once this client's state is DONE: the zones stop slowing.
+bool koth_zones_live(const koth_t *k);
 // Updates the monotonic display values for `now`, then fills `out`.
 void koth_view(koth_t *k, int32_t now, koth_view_t *out);

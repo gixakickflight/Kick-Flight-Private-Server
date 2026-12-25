@@ -32,5 +32,5 @@ else
     echo "test-kfpatch-core: $cc without sanitizers (ASan+UBSan unavailable)"
 fi
 
-"$cc" "${flags[@]}" "$src/koth_core.c" "$src/tests/test_koth_core.c" -o "$out/test_koth_core"
+"$cc" "${flags[@]}" -DKF_KOTH_DIAG=1 "$src/koth_core.c" "$src/koth_diag_parse.c" "$src/tests/test_koth_core.c" -o "$out/test_koth_core"
 "$out/test_koth_core"

@@ -307,15 +307,24 @@ public sealed partial class KothTests : IDisposable
     // no file
     [InlineData(null, null, "90000,600,700,1,60000")]
     // config file only
-    [InlineData("""{"capture_ms":30000,"radius_cm":400,"speed_permille":500,"lead_percent":2,"overtime_max_ms":0}""", null,
-        "30000,400,500,2,0")]
+    [InlineData("""{"capture_ms":30000,"radius_cm":700,"speed_permille":500,"lead_percent":2,"overtime_max_ms":0}""", null,
+        "30000,700,500,2,0")]
     // the override replaces the whole file
-    [InlineData("""{"capture_ms":30000,"radius_cm":400}""", """{"capture_ms":40000}""", "40000,600,700,1,60000")]
+    [InlineData("""{"capture_ms":30000,"radius_cm":700}""", """{"capture_ms":40000}""", "40000,600,700,1,60000")]
     // clamped, non-integer and missing values
     [InlineData("""{"capture_ms":1,"radius_cm":99999,"speed_permille":"500","lead_percent":2.5}""", null,
-        "10000,1500,700,1,60000")]
+        "10000,1000,700,1,60000")]
     [InlineData("""{"capture_ms":999999999999,"radius_cm":300,"speed_permille":1001,"lead_percent":0,"overtime_max_ms":-5}""",
-        null, "150000,300,1000,1,0")]
+        null, "150000,500,1000,1,0")]
+    // radius limits, a stored value from the old 3-15 m range, and a missing or unparsable one
+    [InlineData("""{"radius_cm":499}""", null, "90000,500,700,1,60000")]
+    [InlineData("""{"radius_cm":500}""", null, "90000,500,700,1,60000")]
+    [InlineData("""{"radius_cm":600}""", null, "90000,600,700,1,60000")]
+    [InlineData("""{"radius_cm":1000}""", null, "90000,1000,700,1,60000")]
+    [InlineData("""{"radius_cm":1001}""", null, "90000,1000,700,1,60000")]
+    [InlineData("""{"radius_cm":1500}""", null, "90000,1000,700,1,60000")]
+    [InlineData("""{"capture_ms":30000}""", null, "30000,600,700,1,60000")]
+    [InlineData("""{"radius_cm":"800"}""", null, "90000,600,700,1,60000")]
     // overtime ceiling: 180 s of battle plus at most 120 s
     [InlineData("""{"overtime_max_ms":120000}""", null, "90000,600,700,1,120000")]
     [InlineData("""{"overtime_max_ms":120001}""", null, "90000,600,700,1,120000")]

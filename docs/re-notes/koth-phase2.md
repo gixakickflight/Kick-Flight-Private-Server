@@ -1,9 +1,9 @@
 # KotH phase 2: hooks, room keys, hazards
 
-Phase 4 added slots 39-43 and changed slot 29 (the step now runs before the original, on every client): `koth.md` section 13.
+Phase 4 added slots 39-43 and changed slot 29 (the step now runs before the original, on every client): `koth.md` sections 8 and 9.
 
 Code: `src/native/kfpatch/hooks_koth.c` (hooks), `koth_core.c` (pure logic), `koth_api.h` (interface for later phases).
-Binary: pristine `libil2cpp.so` 2.11.0, SHA-256 `c92a03cc...`. Design background: `koth.md` sections 4-6.
+Binary: pristine `libil2cpp.so` 2.11.0, SHA-256 `c92a03cc...`. Design background: `koth.md` sections 6-9.
 
 ## Hooks (one `b` + fail-safe veneer, veneers from 0x13CDB18, 24 B each)
 
@@ -67,7 +67,7 @@ Two x86_64 API 35 emulators (arm64 translated), local API and Luxon, mostly gym 
   Samples (master / reader): seq 5 2098 / 1633, seq 56 27976 / 27839, seq 60 30069 / 29893. `KothTs` is not logged, so
   values were matched by `seq`, not by `KothTs`.
 - Master force-stop: the other client took over after 34.5 s. The phase 2 build lost almost all of that gap; phase 4
-  replaces the takeover rule (`koth.md` section 13). Short network cut (in-process
+  replaces the takeover rule (`koth.md` section 8.2). Short network cut (in-process
   reconnect), both reader and master: progress kept.
 - Hooks 32-34 hide the 3D flag, minimap icon and marker (checked on the normal APK).
 - Flag Flight with the final diag APK: flag, icons and markers shown, AI players pick up and score, no `v=12xxx` lines, no
@@ -76,17 +76,9 @@ Two x86_64 API 35 emulators (arm64 translated), local API and Luxon, mostly gym 
 The capture, contest, two-client and config tests ran on the build before hooks 32-34 changed; those hooks do not touch
 that logic.
 
-## Not verified (with steps)
+## Not verified
 
-- **Progress value from a normal-APK master.** Enter first with the normal APK, then join with a diag APK; take the normal
-  client into its own zone; read `v=12100 ... ms=` on the diag client. (Only indirect evidence: `KothSeq` writes every
-  500 ms for 66 s in the Photon log while the player stood at the goal.)
-- **Dead ally does not fill** (core test only). Two clients on one team; one dies inside the zone; `ms` must not move.
-- **Dead enemy does not block** (core test only). Same, with the dead player from the other team while the owner stays in.
-- **Rejoin after an app restart.** Force-stopping offered no rejoin (the app went to home). Look for the rejoin prompt
-  after a crash or a shorter stop; compare `ms` and `seq` after rejoining.
-- **Flag pickup and scoring by a human** with the final APK: play Flag Flight, carry the enemy flag to your goal.
-- `GetPlayers` / `GetFootPosition` on torn-down objects; a second battle in the same Photon room.
+Listed once, in `koth.md` section 19.
 
 ## Crashes observed (open, cause unknown)
 

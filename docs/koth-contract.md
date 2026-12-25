@@ -11,7 +11,6 @@ analysis of the Android client, not runtime evidence.
 - Contract: the client treats a battle as KotH if and only if its battle rule id is 9 or 10. `battleRuleType`
   cannot be used for this.
 - VERIFIED: two ids are needed because rank points are applied only when `matchType` is 2.
-- This differs from the single-id wording in `docs/re-notes/koth.md` (phase 0 notes, PR #98).
 
 ## Switch
 
@@ -44,7 +43,7 @@ Served as `Translation` rows `koth.<key>` with a decimal integer as text.
 | Key | Default | Range | Unit |
 | --- | --- | --- | --- |
 | `capture_ms` | 90000 | 10000..150000 | ms |
-| `radius_cm` | 600 | 300..1500 | cm |
+| `radius_cm` | 600 | 500..1000 | cm |
 | `speed_permille` | 700 | 300..1000 | 1/1000 of normal speed (1000 = no slowdown) |
 | `lead_percent` | 1 | 1..10 | percent |
 | `overtime_max_ms` | 60000 | 0..120000 | ms |
@@ -52,7 +51,7 @@ Served as `Translation` rows `koth.<key>` with a decimal integer as text.
 - VERIFIED: source is `config/koth_settings.json`; `<override dir>/koth_settings.json`
   (`.local/masters-overrides`) replaces the whole file. Out-of-range integers are clamped by the server; missing
   or non-integer values and unreadable files fall back to the defaults.
-- VERIFIED: the `/balance` KotH tab edits only `radius_cm` (metres, 3.00..15.00) and `speed_permille`
+- VERIFIED: the `/balance` KotH tab edits only `radius_cm` (metres, 5.00..10.00) and `speed_permille`
   (percent, 30.0..100.0) and lists a save or revert as pending until the API restarts.
 - Client contract: missing or non-numeric -> default; out of range -> clamp. The master client copies the values
   into the room.

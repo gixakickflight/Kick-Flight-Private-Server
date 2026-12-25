@@ -109,9 +109,12 @@ KOTH_KEYS = ("capture_ms", "radius_cm", "speed_permille", "lead_percent", "overt
 # game server does, and the next save stores the clamped value. 180 s of battle plus at most 120 s of overtime; keep
 # in step with KothMasterOverlay.Settings.
 KOTH_OVERTIME_MAX_MS_RANGE = (0, 120_000)
+# The stored radius is read the same way: clamped into the range, the default if it is missing or not an integer.
+KOTH_RADIUS_CM_RANGE = (500, 1000)
+KOTH_RADIUS_CM_DEFAULT = 600
 # POST field -> (stored key, minimum, maximum, step, stored units per POST unit)
 KOTH_EDITABLE = {
-    "radius_m": ("radius_cm", Decimal("3.00"), Decimal("15.00"), Decimal("0.01"), 100),
+    "radius_m": ("radius_cm", Decimal("5.00"), Decimal("10.00"), Decimal("0.01"), 100),
     "speed_percent": ("speed_permille", Decimal("30.0"), Decimal("100.0"), Decimal("0.1"), 10),
 }
 
@@ -1274,8 +1277,12 @@ def read_koth_settings(path: Path) -> tuple[bytes, dict]:
     raw = path.read_bytes()
     data = json.loads(raw.decode("utf-8"), parse_constant=_reject_json_constant,
                       object_pairs_hook=_reject_json_duplicates)
-    if not isinstance(data, dict) or set(data) != set(KOTH_KEYS):
+    if not isinstance(data, dict) or set(data) - {"radius_cm"} != set(KOTH_KEYS) - {"radius_cm"}:
         raise ValueError("expected an object with exactly the keys %s" % ", ".join(KOTH_KEYS))
+    if type(data.get("radius_cm")) is not int:
+        data["radius_cm"] = KOTH_RADIUS_CM_DEFAULT
+    low, high = KOTH_RADIUS_CM_RANGE
+    data["radius_cm"] = min(max(data["radius_cm"], low), high)
     for key in KOTH_KEYS:
         if type(data[key]) is not int:
             raise ValueError("%s must be an integer" % key)
