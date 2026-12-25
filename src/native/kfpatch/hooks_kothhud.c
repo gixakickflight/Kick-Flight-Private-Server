@@ -47,6 +47,8 @@ typedef struct { float r, g, b, a; } col_t;
 #define ZONE_X 376.5f                   // centre of the zone icon
 #define ZONE_Y 60.0f
 #define ZONE_SIZE 56.0f
+#define SLOW_X (ZONE_X + 46.0f)        // beside the zone icon, above the right bar
+#define SLOW_SIZE 32.0f
 #define CONTEST_SIZE 36.0f              // icon_contested, centred on the outer end of its bar
 #define PERCENT_FONT 22.0f
 #define SHINE_PERIOD_MS 1200
@@ -60,7 +62,7 @@ static const char* const kSpriteName[SP_N] = {"koth_bar_frame", "koth_bar_fill",
     "koth_banner", "koth_icon_zone", "koth_icon_zone_bold", "koth_icon_contested", "koth_icon_slow"};
 
 // Every object of the HUD that is touched after creation. All are children (at any depth) of O_ROOT.
-enum { O_ROOT, O_ZONE, O_BANNER, O_BANNER_TEXT, O_SIDE };
+enum { O_ROOT, O_ZONE, O_SLOW, O_BANNER, O_BANNER_TEXT, O_SIDE };
 enum { P_MASK, P_FILL, P_STRIPES, P_GLOW, P_FRAME, P_ICON, P_TEXT, P_N };   // per side, P_MASK is also the dim track
 #define O_OF(side, piece) (O_SIDE + (side) * P_N + (piece))
 #define O_N (O_SIDE + KOTH_HUD_TEAMS * P_N)
@@ -350,15 +352,13 @@ static void* translated(const char* key, const char* fallback);
 // During overtime the game hides the timer digits and shows a fixed text (TimeView._extensionText, +0x48). This writes the
 // remaining whole seconds there on every SetTime (~1 Hz); the argument is GetExtensionRemainingTime, hooked by slot 41.
 // Without that field the digits are shown again. TimeView is per battle; the original text is also put back on reset.
-static uint32_t h_ot_text, h_ot_saved;   // the field written to and what it held
+static uint32_t h_ot_text;   // the field written to
 
 static void ot_restore(void) {
     void* text = kf_gc_get(h_ot_text);
-    void* saved = kf_gc_get(h_ot_saved);
-    if (alive(text) && saved) FN(void, 0x19ABA80u, void*, void*, void*)(text, saved, NULL);
+    if (alive(text)) FN(void, 0x19ABA80u, void*, void*, void*)(text, translated("common.suddenDeath", "SUDDEN DEATH"), NULL);
     kf_gc_free(h_ot_text);
-    kf_gc_free(h_ot_saved);
-    h_ot_text = h_ot_saved = 0;
+    h_ot_text = 0;
 }
 
 static void overtime_tick(void* view, int32_t seconds) {
@@ -367,11 +367,7 @@ static void overtime_tick(void* view, int32_t seconds) {
     void* text = *(void* volatile*)((char*)view + 0x48);
     char buf[96];
     if (alive(text)) {
-        if (!h_ot_text) {
-            void* saved = FN(void*, 0x19ABA70u, void*, void*)(text, NULL);   // TMP_Text.get_text
-            h_ot_text = kf_gc_new(text);
-            if (saved) h_ot_saved = kf_gc_new(saved);
-        }
+        if (!h_ot_text) h_ot_text = kf_gc_new(text);
         void* word = translated("koth.overtime", "OVERTIME");
         int n = *(int*)((char*)word + 0x10), k = 0;
         char name[40];
@@ -461,6 +457,8 @@ static bool build(void* view) {
 
     // The root is a zero-size point at the Canvas top centre; children are placed from it.
     new_image(&c, root, O_ZONE, "KFKothZone", SP_ICON_ZONE_BOLD, ZONE_X - REF_HALF_W, -ZONE_Y, ZONE_SIZE, ZONE_SIZE);
+    new_image(&c, root, O_SLOW, "KFKothSlow", SP_ICON_SLOW, SLOW_X - REF_HALF_W, -ZONE_Y, SLOW_SIZE, SLOW_SIZE);
+    set_active(obj(O_SLOW), 0);
     masked = true;
     for (int s = 0; s < KOTH_HUD_TEAMS; s++) {
         float cx = (s == KOTH_HUD_LEFT ? BAR_X_LEFT : BAR_X_RIGHT) + BAR_W / 2.0f - REF_HALF_W;
@@ -577,6 +575,12 @@ static void apply(uint32_t dirty, const koth_hud_view_t* v) {
         }
     }
     if (dirty & KOTH_HUD_DIRTY_ANNOUNCE) apply_announce(v);
+    if (dirty & KOTH_HUD_DIRTY_SLOW_ICON) {
+        set_active(obj(O_SLOW), v->slow_icon);
+#ifdef KF_KOTH_DIAG
+        HLOG("slow icon %d", v->slow_icon);
+#endif
+    }
 }
 
 // The only animation: the glow sweeping across a completed bar.
@@ -634,6 +638,34 @@ static int32_t overtime_left_ms(const koth_view_t* v) {
     return v->phase == KOTH_PHASE_OVERTIME && left > 0.0 && left < 1e9 ? (int32_t)left : 0;
 }
 
+// local_in_zone: the local player is alive inside a zone that is slowing. native_slow_icon_visible: the game's own slow icon
+// is up, which MemberIconView decides from the SpeedRate aggregate without abilities (+0x18, shown when below 1). The zone
+// slowdown writes the other aggregate (+0x10), so it never counts here, and a net speed buff does not hide our icon.
+static void slow_input(koth_hud_input_t* in) {
+    void* p = kf_koth_local_player();
+    if (!p || !kf_koth_player_alive(p)) return;
+    void* controller = *(void**)((char*)p + 0x68);          // CharacterBase.ConditionActionCtr
+    void* aggregate = controller ? *(void**)((char*)controller + 0x18) : NULL;
+    float rate = aggregate ? *(float*)((char*)aggregate + 0x18) : 1.0f;
+    in->native_slow_icon_visible = rate < 0.999f;
+    koth_zones_t z;
+    if (kf_koth_zones(&z) && z.speed_permille < 1000) {
+        float x, pz;
+        kf_koth_foot_position(p, &x, &pz);
+        in->local_in_zone = koth_in_any_zone(z.centre, z.radius_cm, x, pz);
+    }
+#ifdef KF_KOTH_DIAG
+    static int seen = -1;
+    void* applied = controller ? *(void**)((char*)controller + 0x10) : NULL;
+    int now = in->local_in_zone * 2 + in->native_slow_icon_visible;
+    if (now != seen) {
+        seen = now;
+        HLOG("slow in_zone=%d native=%d rate_native=%d rate_applied=%d", in->local_in_zone, in->native_slow_icon_visible,
+             (int)(rate * 1000), applied ? (int)(*(float*)((char*)applied + 0x18) * 1000) : -1);
+    }
+#endif
+}
+
 __attribute__((unused)) static bool match_input(koth_hud_input_t* in) {
     koth_view_t v;
     if (!kf_koth_view(&v) && !kf_koth_final_view(&v)) return false;
@@ -654,6 +686,7 @@ __attribute__((unused)) static bool match_input(koth_hud_input_t* in) {
             .captured = v.status[t] == KOTH_COMPLETE,
         };
     }
+    slow_input(in);
     return true;
 }
 

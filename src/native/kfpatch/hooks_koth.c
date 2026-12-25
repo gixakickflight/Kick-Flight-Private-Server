@@ -311,6 +311,16 @@ void kf_koth_foot_position(void* p, float* x, float* z) {
     *z = pos.z;
 }
 
+void* kf_koth_local_player(void) {
+    void** elements = NULL;
+    int32_t size = player_list(&elements);
+    for (int32_t i = 0; i < size && i < MAX_PLAYERS; i++) {
+        void* p = elements[i];
+        if (player_ready(p) && AT(int32_t, p, 0x188) == 1 && !FN(bool, 0x16B6A94u, void*, void*)(p, NULL)) return p;
+    }
+    return NULL;
+}
+
 #ifdef KF_KOTH_DIAG
 int32_t kf_koth_player_count(void) {
     void** elements = NULL;
@@ -332,18 +342,15 @@ void* kf_koth_player_at(int32_t index) {
 static bool centred_on_me;   // cleared by hook_koth_goal
 static void centre_on_me(void) {
     if (centred_on_me) return;
-    for (int32_t i = 0; i < kf_koth_player_count(); i++) {
-        void* p = kf_koth_player_at(i);
-        if (!p || AT(int32_t, p, 0x188) != 1 || FN(bool, 0x16B6A94u, void*, void*)(p, NULL) || !kf_koth_player_alive(p)) continue;
-        int32_t team = FN(int32_t, RVA_TEAM_TYPE, void*, void*)(p, NULL);
-        if (team != KOTH_BLUE && team != KOTH_RED) continue;
-        koth_point_t at;
-        kf_koth_foot_position(p, &at.x, &at.z);
-        s.centre[team] = s.core.centre[team] = at;
-        centred_on_me = true;
-        KDIAG("v=12603 *** ZONE CENTRE ON LOCAL PLAYER *** team=%d x_cm=%d z_cm=%d", team, (int)(at.x * 100), (int)(at.z * 100));
-        return;
-    }
+    void* p = kf_koth_local_player();
+    if (!p || !kf_koth_player_alive(p)) return;
+    int32_t team = FN(int32_t, RVA_TEAM_TYPE, void*, void*)(p, NULL);
+    if (team != KOTH_BLUE && team != KOTH_RED) return;
+    koth_point_t at;
+    kf_koth_foot_position(p, &at.x, &at.z);
+    s.centre[team] = s.core.centre[team] = at;
+    centred_on_me = true;
+    KDIAG("v=12603 *** ZONE CENTRE ON LOCAL PLAYER *** team=%d x_cm=%d z_cm=%d", team, (int)(at.x * 100), (int)(at.z * 100));
 }
 #endif
 

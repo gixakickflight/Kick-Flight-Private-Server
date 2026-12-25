@@ -43,6 +43,8 @@ void kf_koth_halo_update(void);
 int32_t kf_koth_player_index(void *character);
 bool kf_koth_player_alive(void *player);
 void kf_koth_foot_position(void *player, float *x, float *z);
+// The user-controlled player this client simulates, or NULL. Fully built (the two calls above are safe on it).
+void *kf_koth_local_player(void);
 
 #ifdef KF_KOTH_DIAG
 int32_t kf_koth_player_count(void);
