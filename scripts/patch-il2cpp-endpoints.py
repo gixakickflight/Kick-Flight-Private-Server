@@ -3117,6 +3117,20 @@ KF_NATIVE_HOOKS1 = [
 if os.environ.get("KF_PINGHUD_OPTION") == "1":
     # Ping HUD stage 2 (hooks_pinghud_opt.c): SettingBattleCategoryView.Initialize adds an Options ON/OFF row; I0 = str x27,[sp,#-0x60]!
     KF_NATIVE_HOOKS1.append((27, 0x15E393C, "fb0f1af8"))
+# King of the Hill phase 2 (hooks_koth.c, docs/re-notes/koth-phase2.md): every hook passes through unless the battle is KotH
+# (rule type 2, id 9/10). (slot, function RVA, I0 hex). Their veneers have a fixed home of their own (KF_KOTH_VHOST) so they do not
+# move with KF_PINGHUD_OPTION.
+KF_KOTH_HOOKS = [
+    (28, 0x17B6BD8, "ea0f1cfc"),  # FieldManager.CreateGoalObject; I0 = str d10,[sp,#-0x40]!
+    (29, 0x156E8E0, "ff0301d1"),  # GameManager.UpdateState; I0 = sub sp,sp,#0x40
+    (30, 0x15F49BC, "fc6fbaa9"),  # FlagFlightRuleController.OnChangeMasterClient; I0 = stp x28,x27,[sp,#-0x60]!
+    (31, 0x15F5588, "f44fbea9"),  # FlagFlightRuleController.CanGettingItem; I0 = stp x20,x19,[sp,#-0x20]!
+    (32, 0x15FAC18, "f44fbea9"),  # FlagModelController.SetVisible; I0 = stp x20,x19,[sp,#-0x20]!
+    (33, 0x15F9928, "f50f1df8"),  # flag minimap icon: BindMiniMapFlagModel b__1(bool); I0 = str x21,[sp,#-0x30]!
+    (34, 0x15FD68C, "f657bda9"),  # FlagPositionIconView.SetVisible(bool, team); I0 = stp x22,x21,[sp,#-0x30]!
+]
+KF_KOTH_VHOST = 0x13CDB18  # still inside the dead PlayerCharacter.UpdateLookTarget body, after the CRI/ping veneers (guard covers 7 x 24 B)
+KF_KOTH_VHOST_EXPECTED = bytes.fromhex("29815ff83f0108eb00150054e0031faab119f997f4031faaf6030032e00314aae1031faa0c901094800b00b476000034e0031faaa819f997e00314aae1031faa05901094f50300aa550000b5a219f997e00315aae1031faabf430194e00900b476000034e0031faa9b19f997e00314aae1031faaf88f1094f50300aa550000b59519f997e00315aae1031faab2430194f50300aa550000b58f19f997e00315aae1031faa3ed31194")
 # Crash families 4/5 (hooks_unity.c): hooks in libunity.so itself (Unity 2018.4.11f1, arm64), slot table in the libunity .bss tail
 # (RVA 0x1466C00; PT_LOAD #2 memsz ends 0x1466B48, the anonymous .bss mapping is page-rounded to 0x1467000 - verified in /proc/pid/maps;
 # code only addresses the page below 0x1466B48, so 0x1466C00..0x1467000 is zero and never referenced). Entries: (slot, function RVA
@@ -3275,11 +3289,35 @@ if os.environ.get("KF_NATIVE") == "1":
             "description": f"kfpatch hook site slot {_slot} @ RVA 0x{_rva:x}: b -> fail-safe veneer 0x{_va:x} (libkfpatch.so hook, original code while slot is empty)",
             "offset": _rva, "expected": bytes.fromhex(_i0h), "replacement": struct.pack("<I", kfv.branch(_rva, _va)),
         })
-    _vend = _vhost + len(_vrep)
+    # KotH hooks: same fail-safe veneer, at their own fixed address.
+    _krep = bytearray()
+    for _k, (_slot, _rva, _i0h) in enumerate(KF_KOTH_HOOKS):
+        _i0 = struct.unpack("<I", bytes.fromhex(_i0h))[0]
+        assert kfv.is_pc_independent(_i0)
+        _va = KF_KOTH_VHOST + _VST1 * _k
+        _krep += kfv.veneer(_va, KF_NATIVE_SLOT_BASE + 8 * _slot, kfv.failsafe_resume(_i0, _va + 16, _rva + 4), _VST1)
+        _kept.append({
+            "description": f"kfpatch KotH hook site slot {_slot} @ RVA 0x{_rva:x}: b -> fail-safe veneer 0x{_va:x} (libkfpatch.so hook, original code while slot is empty)",
+            "offset": _rva, "expected": bytes.fromhex(_i0h), "replacement": struct.pack("<I", kfv.branch(_rva, _va)),
+        })
+    assert len(_vrep) <= len(KF_VHOST_EXPECTED) and len(_krep) <= len(KF_KOTH_VHOST_EXPECTED)
+    # No two users of a slot, no overlapping veneers, no hook site overlapping another patch or a veneer.
+    _slots = [e["slot"] for e in _man["entries"]] + [h[0] for h in KF_NATIVE_HOOKS + KF_NATIVE_HOOKS1 + KF_KOTH_HOOKS]
+    _dup = sorted({x for x in _slots if _slots.count(x) > 1})
+    if _dup:
+        raise SystemExit(f"kfpatch: slot(s) used twice: {_dup}")
+    _hosts = [(_vhost, _vhost + len(_vrep)), (KF_KOTH_VHOST, KF_KOTH_VHOST + len(_krep))]
+    if _hosts[0][1] > _hosts[1][0] and _hosts[1][1] > _hosts[0][0]:
+        raise SystemExit(f"kfpatch: veneer blocks overlap: {[(hex(a), hex(b)) for a, b in _hosts]}")
     for _p in _kept:
         _o = int(_p["offset"]); _e = _o + len(_p["expected"])
-        if _o < _vend and _e > _vhost:
-            raise SystemExit(f"patch at 0x{_o:x} overlaps the kfpatch veneer host 0x{_vhost:x}..0x{_vend:x}")
+        for _lo, _hi in _hosts:
+            if _o < _hi and _e > _lo:
+                raise SystemExit(f"patch at 0x{_o:x} overlaps the kfpatch veneer host 0x{_lo:x}..0x{_hi:x}")
+    for _slot, _rva, _i0h in KF_NATIVE_HOOKS1 + KF_KOTH_HOOKS:
+        _n = [_p for _p in _kept if int(_p["offset"]) < _rva + 4 and int(_p["offset"]) + len(_p["expected"]) > _rva]
+        if len(_n) != 1:
+            raise SystemExit(f"kfpatch: hook site 0x{_rva:x} (slot {_slot}) overlaps another patch or hook")
     NATIVE_PATCHES["arm64-v8a"] = _kept
     # Ping HUD: hide the WiFi/radiowave alert icon (RadiowaveAlertView.SetVisible 0x16C41FC: `and w1,w20,#1` -> `movz w1,#0`, so the Image is
     # never enabled). The ping is shown as text under the timer instead (hooks_pinghud.c). Tiny in-place immediate change.
@@ -3290,6 +3328,10 @@ if os.environ.get("KF_NATIVE") == "1":
     NATIVE_PATCHES["arm64-v8a"].append({
         "description": f"kfpatch fail-safe veneers (cave slots 16+ and CRI slot 8) in the dead body of PlayerCharacter.UpdateLookTarget @0x{_vhost:x}",
         "offset": _vhost, "expected": KF_VHOST_EXPECTED[:len(_vrep)], "replacement": _vrep,
+    })
+    NATIVE_PATCHES["arm64-v8a"].append({
+        "description": f"kfpatch fail-safe veneers (KotH slots 28+) in the dead body of PlayerCharacter.UpdateLookTarget @0x{KF_KOTH_VHOST:x}",
+        "offset": KF_KOTH_VHOST, "expected": KF_KOTH_VHOST_EXPECTED[:len(_krep)], "replacement": bytes(_krep),
     })
 
 
