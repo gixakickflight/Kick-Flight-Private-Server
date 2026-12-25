@@ -343,6 +343,59 @@ static void find_flags(void* view) {
     hide_flags();
 }
 
+// ---- overtime timer ----
+
+static void* translated(const char* key, const char* fallback);
+
+// During overtime the game hides the timer digits and shows a fixed text (TimeView._extensionText, +0x48). This writes the
+// remaining whole seconds there on every SetTime (~1 Hz); the argument is GetExtensionRemainingTime, hooked by slot 41.
+// Without that field the digits are shown again. TimeView is per battle; the original text is also put back on reset.
+static uint32_t h_ot_text, h_ot_saved;   // the field written to and what it held
+
+static void ot_restore(void) {
+    void* text = kf_gc_get(h_ot_text);
+    void* saved = kf_gc_get(h_ot_saved);
+    if (alive(text) && saved) FN(void, 0x19ABA80u, void*, void*, void*)(text, saved, NULL);
+    kf_gc_free(h_ot_text);
+    kf_gc_free(h_ot_saved);
+    h_ot_text = h_ot_saved = 0;
+}
+
+static void overtime_tick(void* view, int32_t seconds) {
+    koth_view_t v;
+    if (!kf_koth_view(&v) || v.phase != KOTH_PHASE_OVERTIME || seconds < 0) return;
+    void* text = *(void* volatile*)((char*)view + 0x48);
+    char buf[96];
+    if (alive(text)) {
+        if (!h_ot_text) {
+            void* saved = FN(void*, 0x19ABA70u, void*, void*)(text, NULL);   // TMP_Text.get_text
+            h_ot_text = kf_gc_new(text);
+            if (saved) h_ot_saved = kf_gc_new(saved);
+        }
+        void* word = translated("koth.overtime", "OVERTIME");
+        int n = *(int*)((char*)word + 0x10), k = 0;
+        char name[40];
+        for (; k < n && k < (int)sizeof name - 1; k++) {
+            uint16_t ch = ((const uint16_t*)((char*)word + 0x14))[k];
+            if (ch >= 128) break;
+            name[k] = (char)ch;
+        }
+        name[k] = 0;
+        snprintf(buf, sizeof buf, "<nobr>%s %d:%02d</nobr>", k == n ? name : "OVERTIME", seconds / 60, seconds % 60);
+        FN(void, 0x19ABA80u, void*, void*, void*)(text, kf_il2cpp_str(buf), NULL);
+    } else {
+        warn_once(25, "TimeView._extensionText (digits shown instead)");
+        void* digits = *(void* volatile*)((char*)view + 0x38);   // _seconds
+        if (!alive(digits)) return;
+        FN(void, 0x29A8408u, void*, int, void*)(digits, 1, NULL);   // Behaviour.enabled
+        snprintf(buf, sizeof buf, "<nobr>%d:%02d</nobr>", seconds / 60, seconds % 60);
+        FN(void, 0x19ABA80u, void*, void*, void*)(digits, kf_il2cpp_str(buf), NULL);
+    }
+#ifdef KF_KOTH_DIAG
+    HLOG("overtime text %d", seconds);
+#endif
+}
+
 // ---- lifetime ----
 
 static void forget(void) {   // handles only; the objects die with their scene or were destroyed by the caller
@@ -356,6 +409,7 @@ static void forget(void) {   // handles only; the objects die with their scene o
 }
 
 void kf_kothhud_reset(void) {
+    ot_restore();
     void* root = obj(O_ROOT);
     if (built) HLOG("reset: previous HUD %s", root ? "still alive, destroying" : "already gone with its scene");
     if (root) FN(void, 0x23EF9ACu, void*, void*)(go_of(root), NULL);   // Object.Destroy
@@ -365,13 +419,14 @@ void kf_kothhud_reset(void) {
 }
 
 // TimeView.SetTime (~1 Hz): remembers the HUD of the running battle. A different TimeView is a different battle.
-void kf_kothhud_tick(void* view) {
+void kf_kothhud_tick(void* view, int32_t seconds) {
     if (view != kf_gc_get(h_time_view)) {
         kf_kothhud_reset();
         h_time_view = kf_gc_new(view);
     }
 #ifndef KF_KOTHHUD_OFF
     if (!kf_koth_active()) return;
+    overtime_tick(view, seconds);
     // The score root and both circles are expected: keep looking until something beyond the root alone shows up.
     if (flag_count < 3) find_flags(view);
     else hide_flags();
@@ -574,6 +629,11 @@ static int32_t local_team(void) {
 
 // What koth_hud_logic needs, from the same view the victory decision uses (ms, not shown_ms). Stage 2 fills overtime_remaining_ms,
 // local_in_zone and native_slow_icon_visible here.
+static int32_t overtime_left_ms(const koth_view_t* v) {
+    double left = (double)KOTH_NORMAL_MS + v->cfg.overtime_max_ms - FN(double, 0x156DE78u, void*)(NULL) * 1000.0;
+    return v->phase == KOTH_PHASE_OVERTIME && left > 0.0 && left < 1e9 ? (int32_t)left : 0;
+}
+
 __attribute__((unused)) static bool match_input(koth_hud_input_t* in) {
     koth_view_t v;
     if (!kf_koth_view(&v) && !kf_koth_final_view(&v)) return false;
@@ -584,6 +644,7 @@ __attribute__((unused)) static bool match_input(koth_hud_input_t* in) {
         .winner = (int32_t)v.winner,
         .zone_active = v.phase != KOTH_PHASE_DONE,
         .overtime = v.phase == KOTH_PHASE_OVERTIME,
+        .overtime_remaining_ms = overtime_left_ms(&v),
     };
     for (int t = 0; t < KOTH_HUD_TEAMS; t++) {
         in->team[t] = (koth_hud_team_in_t){

@@ -258,7 +258,7 @@ static void make_clone(void* view) {
 void kf_opt_tick(void);
 void kf_opt_reset(void);
 #endif
-void kf_kothhud_tick(void* view);   // hooks_kothhud.c
+void kf_kothhud_tick(void* view, int32_t seconds);   // hooks_kothhud.c
 
 i64 hook_settime(i64 a, i64 b, i64 c, i64 d, i64 e, i64 f, i64 g, i64 h) {
     i64 r = settime_orig(a, b, c, d, e, f, g, h);
@@ -293,7 +293,7 @@ i64 hook_settime(i64 a, i64 b, i64 c, i64 d, i64 e, i64 f, i64 g, i64 h) {
                 FN(void, RVA_TMP_SETTEXT, void*, void*, void*)(g_clone, kf_il2cpp_str(buf), NULL);
             }
         }
-        kf_kothhud_tick(view);
+        kf_kothhud_tick(view, (int32_t)b);   // b: the seconds shown
     }
     return r;
 }
