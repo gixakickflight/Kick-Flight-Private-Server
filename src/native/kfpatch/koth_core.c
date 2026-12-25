@@ -640,6 +640,14 @@ koth_rx_t koth_on_snapshot(koth_t *k, const koth_snapshot_t *snap) {
     return result;
 }
 
+bool koth_room_current(int32_t snap_ts, int32_t start) {
+    return diff32(snap_ts, start) >= -KOTH_STALE_SLACK_MS;
+}
+
+bool koth_zones_live(const koth_t *k) {
+    return phase_of(k->state) != KOTH_PHASE_DONE;
+}
+
 // ---- view ----
 
 int32_t koth_percent(int32_t ms, int32_t capture_ms) {

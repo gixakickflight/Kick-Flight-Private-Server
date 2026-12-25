@@ -5,6 +5,8 @@
 // non-cached entries that are new after the call and sit exactly on a zone centre, one per team, else nothing is changed.
 // The room radius may not be known yet (it never is on a new battle): then they are found again by position from the KotH
 // update. No Unity pointer is kept between calls. Main thread only.
+#include <string.h>
+
 #include "kfpatch.h"
 #include "koth_api.h"
 #include "koth_diag.h"
@@ -104,6 +106,8 @@ static bool match_and_scale(void* const* effects, int32_t count, bool overflow, 
     for (int t = 0; t < KOTH_TEAMS; t++) scale_one(transform[m.pick[t]], k, t);
     return true;
 }
+
+void kf_koth_halo_reset(void) { memset(&h, 0, sizeof h); }
 
 void kf_koth_halo_update(void) {
     if (!h.pending) return;

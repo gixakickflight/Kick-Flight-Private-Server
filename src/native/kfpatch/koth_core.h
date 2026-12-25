@@ -31,6 +31,7 @@
 #define KOTH_NO_ELAPSED (-1)
 #define KOTH_RESYNC_MS 3000        // older seq accepted if its ts is this much newer (strictly more)
 #define KOTH_EXTRAPOLATE_MS 2000   // display only
+#define KOTH_STALE_SLACK_MS 2000   // a room snapshot this much older than the battle start still belongs to it
 
 // Packed room state.
 #define KOTH_ST_OWNER(team) (1u << (2 * (team)))  // living owner inside zone `team`
@@ -231,5 +232,11 @@ koth_decision_t koth_published(const koth_t *k);
 bool koth_decision_published(const koth_t *k);
 koth_rx_t koth_on_snapshot(koth_t *k, const koth_snapshot_t *snap);
 int32_t koth_percent(int32_t ms, int32_t capture_ms);
+// Room properties outlive a battle. All of them (snapshot and config) belong to the battle that started at server time
+// `start` only if the snapshot's ts does. Otherwise a client uses none of them, and the authority's first publish
+// (snapshot and its own config in one write) replaces them all.
+bool koth_room_current(int32_t snap_ts, int32_t start);
+// False once this client's state is DONE: the zones stop slowing.
+bool koth_zones_live(const koth_t *k);
 // Updates the monotonic display values for `now`, then fills `out`.
 void koth_view(koth_t *k, int32_t now, koth_view_t *out);

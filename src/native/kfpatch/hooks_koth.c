@@ -60,7 +60,6 @@ void* kf_gc_get(uint32_t h);
 
 #define TICK_MS 50
 #define POLL_MS 100
-#define STALE_SLACK_MS 2000
 #define MAX_PLAYERS 32
 #define MAX_ELAPSED_S 900.0  // above this GameStartTime is not set (-1) and elapsed is meaningless
 
@@ -379,29 +378,32 @@ static bool battle_start(int32_t now, int32_t* start) {
     return true;
 }
 
-// Reads the room copy of the config, then (once the battle started) the snapshot.
+// Reads the room snapshot and its config, only once the battle started and only if they are this battle's: the room may
+// still hold the previous one's (progress, winner, radius, speed). Until then the authority runs on the served config,
+// and its first publish overwrites every key.
 static void poll_room(void* room, bool started, int32_t start) {
     void* table = FN(void*, RVA_ROOM_PROPS, void*, void*)(room, NULL);
-    if (!table) return;
+    if (!table || !started) return;
+    koth_snapshot_t snap;
+    bool have = room_snapshot(table, &snap);
+    if (!have || !koth_room_current(snap.ts, start)) {
+#ifdef KF_KOTH_DIAG
+        d.rx_stale += have;
+#endif
+        s.cfg_in_room = false;
+        return;
+    }
     koth_config_t cfg;
     s.cfg_in_room = room_config(table, &cfg);
     if (s.cfg_in_room) {
         if (!s.core_ready) {
             init_core(&cfg, true);
-        } else if (!s.cfg_from_room || !started) {  // in place: observation and progress stay
+        } else if (!s.cfg_from_room) {  // in place: observation and progress stay
             s.core.cfg = cfg;
             s.cfg_from_room = true;
         }  // else: a config change after the start is ignored
     }
-    koth_snapshot_t snap;
-    if (!s.core_ready || !started || !room_snapshot(table, &snap)) return;
-    // A reused room may still hold the previous battle's progress.
-    if ((int32_t)((uint32_t)snap.ts - (uint32_t)start) < -STALE_SLACK_MS) {
-#ifdef KF_KOTH_DIAG
-        d.rx_stale++;
-#endif
-        return;
-    }
+    if (!s.core_ready) return;
     koth_rx_t rx = koth_on_snapshot(&s.core, &snap);
 #ifdef KF_KOTH_DIAG
     if (rx != KOTH_RX_IGNORED) d.rx_new++;
@@ -615,7 +617,7 @@ bool kf_koth_view(koth_view_t* out) {
 
 bool kf_koth_zones(koth_zones_t* out) {
     if (!s.have_centre || !s.core_ready) return false;
-    if (((s.core.state >> KOTH_ST_PHASE_SHIFT) & 3u) == KOTH_PHASE_DONE) return false;
+    if (!koth_zones_live(&s.core)) return false;
     out->centre = s.centre;
     out->radius_cm = s.core.cfg.radius_cm;
     out->speed_permille = s.core.cfg.speed_permille;
@@ -657,6 +659,7 @@ i64 hook_koth_goal(ARGS) {
     i64 r = koth_goal_orig(PASS);
     // Suspect S4, not a proven crash cause: every new battle starts clean, KotH or not. (Only flag rules build goals.)
     memset(&s, 0, sizeof s);
+    kf_koth_halo_reset();
     int32_t rule = koth_rule_id();
     if (!rule) return r;
     KFLOG("koth reset match start last_hook=%d", last_hook);

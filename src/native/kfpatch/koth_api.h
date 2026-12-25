@@ -19,10 +19,13 @@ typedef struct {
     const koth_point_t *centre;  // [KOTH_TEAMS]
     int32_t radius_cm;
     int32_t speed_permille;
-    bool from_room;  // the config is the room copy (the same on every client), not a local fallback
+    bool from_room;  // the config is the room copy (the same on every client), not a local fallback. The slowdown accepts
+                     // the authority's fallback (it is what it publishes); the halo, scaled only once, waits for the copy
 } koth_zones_t;
 bool kf_koth_zones(koth_zones_t *out);
 
+// hooks_koth_halo.c: forgets the previous battle's halo state. Call at battle creation, before the halos are made.
+void kf_koth_halo_reset(void);
 // hooks_koth_halo.c: scales halos that were created before the room config arrived. Call after the KotH update step.
 void kf_koth_halo_update(void);
 

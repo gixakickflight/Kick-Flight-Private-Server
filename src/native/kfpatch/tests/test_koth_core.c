@@ -1358,6 +1358,125 @@ static void test_random_matches(void) {
     CHECK(overtime > 20);
 }
 
+// ---- one Photon room, two consecutive battles ----
+
+typedef struct {
+    bool has;
+    koth_snapshot_t snap;
+    koth_config_t cfg;
+} room_t;
+
+// Mirrors poll_room in hooks_koth.c (not host-buildable): nothing from the room unless it is this battle's.
+static bool room_poll(const room_t *r, koth_t *k, int32_t start) {
+    if (!r->has || !koth_room_current(r->snap.ts, start))
+        return false;
+    k->cfg = r->cfg;
+    koth_on_snapshot(k, &r->snap);
+    return true;
+}
+
+// Mirrors the write: the config goes along only when the room holds none of this battle's.
+static void room_write(room_t *r, koth_t *k, int32_t now, bool cfg_in_room) {
+    koth_snapshot_t s;
+    if (!koth_publish_prepare(k, now, &s))
+        return;
+    r->has = true;
+    r->snap = s;
+    if (!cfg_in_room)
+        r->cfg = k->cfg;
+    koth_publish_commit(k, &s);
+}
+
+static void test_room_current(void) {
+    CHECK(koth_room_current(1000, 1000) && koth_room_current(1000000, 1000));
+    CHECK(koth_room_current(8000, 10000) && !koth_room_current(7999, 10000));
+    CHECK(koth_room_current(INT32_MIN + 10, INT32_MAX - 10));  // the server clock wraps
+}
+
+static void test_two_battles_one_room(void) {
+    room_t room = {0};
+    koth_config_t first = koth_config_default(), second = koth_config_default();
+    first.capture_ms = 10000;
+    first.radius_cm = 1000;
+    first.speed_permille = 300;
+
+    // Battle 1: blue wins and leaves a DONE snapshot and its config in the room.
+    koth_t a;
+    koth_init(&a, &first, CENTRES);
+    koth_takeover(&a, 1000);
+    for (int32_t now = 1000; now <= 13000; now += 500) {
+        const koth_input_t in = {now, now - 1000, true, true, &BLUE_CAP};
+        koth_step(&a, &in);
+        room_write(&room, &a, now, room.has);
+    }
+    CHECK(view(&a, 13000).winner == KOTH_WIN_BLUE && view(&a, 13000).published);
+    CHECK(!koth_zones_live(&a));
+
+    // Battle 2 starts a minute later in the same room.
+    const int32_t start = 70000;
+    koth_t reader, master;
+    koth_init(&reader, &second, CENTRES);
+    koth_init(&master, &second, CENTRES);
+    koth_t unguarded = reader;  // what reading the leftovers would have done
+    koth_on_snapshot(&unguarded, &room.snap);
+    CHECK(view(&unguarded, start).winner == KOTH_WIN_BLUE);
+    CHECK(!room_poll(&room, &reader, start) && !room_poll(&room, &master, start));
+    CHECK(view(&reader, start).winner == KOTH_WIN_NONE && !view(&reader, start).valid);
+    CHECK(koth_published(&reader).phase == KOTH_PHASE_NORMAL && koth_zones_live(&reader));
+
+    koth_takeover(&master, start);
+    const koth_input_t go = {start, 0, true, true, &NOBODY};
+    koth_step(&master, &go);
+    room_write(&room, &master, start, false);
+    CHECK(room.snap.ts == start && room.snap.state == 0 && room.snap.blue_ms == 0 && room.snap.red_ms == 0);
+    CHECK(room.cfg.radius_cm == 600 && room.cfg.speed_permille == 700 && room.cfg.capture_ms == 90000);
+    CHECK(room_poll(&room, &reader, start));
+    CHECK(view(&reader, start).winner == KOTH_WIN_NONE && view(&reader, start).cfg.radius_cm == 600);
+
+    // Mid-battle handover and a late joiner: the room is current, so nothing is reset.
+    int32_t now = start;
+    for (int i = 0; i < 20; i++) {
+        now += 500;
+        const koth_input_t in = {now, now - start, true, true, &BLUE_CAP};
+        koth_step(&master, &in);
+        koth_step(&reader, &in);
+        room_write(&room, &master, now, true);
+        CHECK(room_poll(&room, &reader, start));
+    }
+    const int32_t before = room.snap.blue_ms, seq = room.snap.seq;
+    CHECK(before > 0);
+    koth_step_down(&master);
+    koth_t late;
+    koth_init(&late, &second, CENTRES);
+    CHECK(room_poll(&room, &late, start) && view(&late, now).ms[0] == before);
+    now += 500;
+    CHECK(room_poll(&room, &reader, start));
+    koth_takeover(&reader, now);
+    const koth_input_t in = {now, now - start, true, true, &BLUE_CAP};
+    koth_step(&reader, &in);
+    room_write(&room, &reader, now, true);
+    CHECK(room.snap.blue_ms >= before && room.snap.blue_ms <= before + 500 && room.snap.seq == seq + 1);
+    CHECK(room.snap.state >> KOTH_ST_PHASE_SHIFT == 0 && koth_zones_live(&reader));
+}
+
+static void test_zones_stop_on_every_client_when_done(void) {
+    koth_config_t c = config(10000, 1, 60000);
+    koth_t master = seeded(c, 0, 0, 0, 0, NO, &BLUE_CAP);
+    koth_t reader;
+    koth_init(&reader, &c, CENTRES);
+    koth_snapshot_t s;
+    CHECK(koth_publish_prepare(&master, 0, &s));
+    koth_publish_commit(&master, &s);
+    koth_on_snapshot(&reader, &s);
+    CHECK(koth_zones_live(&master) && koth_zones_live(&reader));
+    for (int32_t now = 500; now <= 11000; now += 500) {
+        step_at(&master, now, now, &BLUE_CAP);
+        if (pump(&master, now, &s))
+            koth_on_snapshot(&reader, &s);
+    }
+    CHECK(!koth_zones_live(&master) && !koth_zones_live(&reader));
+}
+
 int main(void) {
     RUN(test_fill_time_independent_of_tick_rate);
     RUN(test_allies_do_not_stack);
@@ -1400,6 +1519,9 @@ int main(void) {
     RUN(test_unpublished_decision_step_down);
     RUN(test_no_elapsed_no_decision);
     RUN(test_history_overflow);
+    RUN(test_room_current);
+    RUN(test_two_battles_one_room);
+    RUN(test_zones_stop_on_every_client_when_done);
     RUN(test_migrations);
     RUN(test_gap_progress_exact_and_repeated);
     RUN(test_gap_progress_jittered);
