@@ -9,11 +9,11 @@ ndk="${ANDROID_NDK_ROOT:-$(ls -d "$sdk"/ndk/*/ 2>/dev/null | sort -V | tail -1)}
 [[ -n "$ndk" && -d "$ndk" ]] || { echo "NDK not found; run: $sdk/cmdline-tools/latest/bin/sdkmanager \"ndk;27.2.12479018\"" >&2; exit 1; }
 cc="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang"
 out="$repo/.local/artifacts/kfpatch"; mkdir -p "$out"
-srcs=("$repo"/src/native/kfpatch/*.c "$repo"/src/native/kfpatch/caves_gen.S)
+srcs=("$repo"/src/native/kfpatch/*.c "$repo"/src/native/kfpatch/caves_gen.S "$repo"/src/native/kfpatch/kothhud_bundle.S)
 koth_diag=()  # KotH KFDIAG lines (hooks_koth.c); independent of KF_DIAG
 [[ "${KF_KOTH_DIAG:-0}" == 1 ]] && koth_diag=(-DKF_KOTH_DIAG=1)
 SOURCE_DATE_EPOCH=0 "$cc" -shared -fPIC -O2 -fvisibility=hidden -fasynchronous-unwind-tables -Wall -Wextra \
   -Wl,--build-id=none -Wl,-z,max-page-size=16384 -ffile-prefix-map="$repo"=. \
-  ${koth_diag[@]+"${koth_diag[@]}"} ${KF_PROOF_RVA:+-DKF_PROOF_RVA=$KF_PROOF_RVA} ${KF_NATIVE_DIAG:+-DKF_NATIVE_DIAG=1} ${KF_PINGHUD_OPTION:+-DKF_PINGHUD_OPTION=1} ${KF_OPT_DUMP:+-DKF_OPT_DUMP=1} ${KF_PING_DUMP:+-DKF_PING_DUMP=1} ${KF_CRI_TEST:+-DKF_CRI_TEST=$KF_CRI_TEST} ${KF_UNITY_TEST:+-DKF_UNITY_TEST=$KF_UNITY_TEST} ${KF_FILL_DELAY_MS:+-DKF_FILL_DELAY_MS=$KF_FILL_DELAY_MS} \
+  ${koth_diag[@]+"${koth_diag[@]}"} -Wa,-I"$repo/content/resources/ui-koth" ${KF_KOTHHUD_OFF:+-DKF_KOTHHUD_OFF=1} ${KF_PROOF_RVA:+-DKF_PROOF_RVA=$KF_PROOF_RVA} ${KF_NATIVE_DIAG:+-DKF_NATIVE_DIAG=1} ${KF_PINGHUD_OPTION:+-DKF_PINGHUD_OPTION=1} ${KF_OPT_DUMP:+-DKF_OPT_DUMP=1} ${KF_PING_DUMP:+-DKF_PING_DUMP=1} ${KF_CRI_TEST:+-DKF_CRI_TEST=$KF_CRI_TEST} ${KF_UNITY_TEST:+-DKF_UNITY_TEST=$KF_UNITY_TEST} ${KF_FILL_DELAY_MS:+-DKF_FILL_DELAY_MS=$KF_FILL_DELAY_MS} \
   -o "$out/libkfpatch.so" "${srcs[@]}" -llog
 sha256sum "$out/libkfpatch.so"
