@@ -1,7 +1,8 @@
-// King of the Hill, phase 2 (docs/re-notes/koth.md, koth-phase2.md): glue between the pure core (koth_core.c) and the game.
-// Every hook is a `b` + fail-safe veneer wrapper (slots 28-34). Outside KotH (kotH_active() false) each one behaves exactly like
-// the original. All managed calls are method pointers (base + RVA, MethodInfo* = NULL) on the Unity main thread.
-// Static memory holds no managed pointer: only copied values and GC handles for the key strings.
+// King of the Hill, phases 2 and 4 (docs/re-notes/koth.md, koth-phase2.md): glue between the pure core
+// (koth_core.c) and the game. Every hook is a `b` + fail-safe veneer wrapper (slots 28-34 and 39-43). Outside KotH
+// (kf_koth_active() false) each one behaves exactly like the original. All managed calls are method pointers (base + RVA,
+// MethodInfo* = NULL) on the Unity main thread. Static memory holds no managed pointer: only copied values and GC handles
+// for the key strings.
 #include <string.h>
 #include <time.h>
 
@@ -39,13 +40,22 @@ void* kf_gc_get(uint32_t h);
 #define RVA_IS_MASTER 0x156EC24u      // GameManager.IsRoomLocalPlayerMaster
 #define RVA_IS_STARTED 0x156DA9Cu     // GameManager.IsGameStarted, static
 #define RVA_IS_FINISHED 0x156DB74u    // GameManager.IsFinishedGame, static; asks the rule controller
-#define RVA_ELAPSED 0x156DE78u        // GameManager.GameElapsedTime, static double, seconds (ServerTimestamp based)
+#define RVA_ELAPSED 0x156DE78u        // GameManager.GameElapsedTime, static double, seconds (NetworkTime - GameStartTime)
+#define RVA_CONNECTED_READY 0x236CB60u  // PhotonNetwork.IsConnectedAndReady, static
+#define RVA_OFFLINE_MODE 0x236CAF8u   // PhotonNetwork.OfflineMode, static
+#define RVA_ROOM_STATE 0x18E1700u     // PhotonUtil.GetRoomState(default), static int
+#define RVA_GET_EXTENSION 0x156CC48u  // GameManager.IsExtension, static
+#define RVA_SET_EXTENSION 0x156E264u  // GameManager.set_IsExtension(bool), static
+#define RVA_PLAYBACK 0x17738F0u       // ReplayManager.IsPlaybackSession, static
 #define RVA_GET_PLAYERS 0x1400348u    // ObjectManager.GetPlayers(), static
 #define RVA_FOOT_POS 0x13C6EF0u
 #define RVA_TEAM_TYPE 0x13C61F8u
 #define RVA_IS_DEAD 0x13C69E0u
 #define RVA_IS_STATE 0x13BDFF0u
 #define OFF_IS_PAUSE 0x61             // GameManager._isPause
+#define OFF_UNITY_PTR 0x10            // UnityEngine.Object.m_CachedPtr: 0 once destroyed
+#define ROOM_STATE_PLAY 6
+#define ROOM_STATE_END 7              // 7 time up, 8 result, 9 error
 
 #define TICK_MS 50
 #define POLL_MS 100
@@ -64,11 +74,35 @@ static struct {
     koth_point_t centre[KOTH_TEAMS];
     bool have_centre;
     bool core_ready;   // koth_init done
-    bool cfg_in_room;  // core.cfg is the complete room copy
+    bool cfg_in_room;  // the room holds a complete config (else the authority writes ours)
+    bool cfg_from_room;  // core.cfg came from the room
+    bool was_online;   // joined an online room in this match
+    bool over;         // battle finished (published DONE or RoomState 7+): no more stepping, only the published result
+    bool end_seen;     // RoomState 7+ seen since `over`
+    koth_decision_t result;  // the phase/winner in the room, kept as plain values for the end hooks
+    int32_t room_state;
+    int role;          // 0 unknown, 1 authority, 2 reader
+    uint32_t seen;     // diagnostics: bit per event already logged
     bool left_room;    // out of the room since the last step: reset the reader on return
     bool force;        // run the next step without waiting for the rate limit
     uint64_t last_step, last_poll;
 } s;
+static int last_hook;  // diagnostics: kept across the per-match reset
+
+#define SEEN_DECIDED 1u
+#define SEEN_PUBLISHED_OT 2u
+#define SEEN_PUBLISHED_DONE 4u
+#define SEEN_FINISHED 8u
+#define SEEN_STATE7 16u
+#define SEEN_STATE8 32u
+#define SEEN_DEAD_PLAYER 64u
+#define SEEN_END_HOOK 0x100u  // << (slot - 39)
+
+static bool once(uint32_t bit) {
+    if (s.seen & bit) return false;
+    s.seen |= bit;
+    return true;
+}
 
 #ifdef KF_KOTH_DIAG
 static struct {
@@ -143,8 +177,12 @@ static void* hashtable_class(void) {
 
 // NULL unless this client is joined to a room (an offline ex-master must not keep publishing). get_InRoom is
 // NetworkClientState == Joined, false after a drop; CurrentRoom alone stays set while disconnected.
+// Offline mode counts as master: after an online match it is a disconnect, never an authority.
 static void* connected_room(void) {
-    if (!FN(bool, RVA_IN_ROOM, void*)(NULL)) return NULL;
+    if (!FN(bool, RVA_IN_ROOM, void*)(NULL) || !FN(bool, RVA_CONNECTED_READY, void*)(NULL)) return NULL;
+    bool offline = FN(bool, RVA_OFFLINE_MODE, void*)(NULL);
+    if (offline && s.was_online) return NULL;
+    if (!offline) s.was_online = true;
     return FN(void*, RVA_CURRENT_ROOM, void*)(NULL);
 }
 
@@ -238,7 +276,18 @@ static void presence(koth_presence_t* out) {
         uint64_t capacity = AT(uint64_t, items, 0x18);
         for (int32_t i = 0; i < size && (uint64_t)i < capacity && count < MAX_PLAYERS; i++) {
             void* p = ((void**)((uint8_t*)items + 0x20))[i];
-            if (!p || !AT(void*, p, 0x168) || !AT(void*, p, 0x180)) continue;  // model, parameter
+            if (!p) continue;
+            // Suspect S2, not a proven crash cause: a destroyed Unity object keeps its managed fields. No managed call on it.
+            if (!AT(void*, p, OFF_UNITY_PTR)) {
+                if (once(SEEN_DEAD_PLAYER)) KFLOG("koth skipped player with dead native pointer");
+                continue;
+            }
+            void* model = AT(void*, p, 0x168);  // PlayerModelController, the other Unity object FOOT_POS reads
+            if (!model || !AT(void*, p, 0x180)) continue;
+            if (!AT(void*, model, OFF_UNITY_PTR)) {
+                if (once(SEEN_DEAD_PLAYER)) KFLOG("koth skipped player with dead native pointer");
+                continue;
+            }
             koth_sample_t* m = &samples[count++];
             m->team = FN(int32_t, RVA_TEAM_TYPE, void*, void*)(p, NULL);
             m->alive = AT(void*, p, 0x1C8) && !FN(bool, RVA_IS_STATE, void*, int, void*)(p, 9, NULL) &&
@@ -272,9 +321,9 @@ static void presence(koth_presence_t* out) {
 static void init_core(const koth_config_t* cfg, bool from_room) {
     koth_init(&s.core, cfg, s.centre);
     s.core_ready = true;
-    s.cfg_in_room = from_room;
-    KDIAG("v=12002 cfg cap=%d radius=%d speed=%d lead=%d ot=%d from_room=%d", s.core.cfg.capture_ms, s.core.cfg.radius_cm,
-          s.core.cfg.speed_permille, s.core.cfg.lead_percent, s.core.cfg.overtime_max_ms, from_room);
+    s.cfg_from_room = from_room;
+    KFLOG("koth start rule=%d C=%d O=%d L=%d from_room=%d", koth_rule_id(), s.core.cfg.capture_ms, s.core.cfg.overtime_max_ms,
+          s.core.cfg.lead_percent, from_room);
 }
 
 // Server timestamp at which this battle started. False until the game clock is usable.
@@ -291,11 +340,14 @@ static void poll_room(void* room, bool started, int32_t start) {
     void* table = FN(void*, RVA_ROOM_PROPS, void*, void*)(room, NULL);
     if (!table) return;
     koth_config_t cfg;
-    if (room_config(table, &cfg)) {
-        if (!s.core_ready || memcmp(&cfg, &s.core.cfg, sizeof cfg) != 0) init_core(&cfg, true);
-        s.cfg_in_room = true;
-    } else {
-        s.cfg_in_room = false;
+    s.cfg_in_room = room_config(table, &cfg);
+    if (s.cfg_in_room) {
+        if (!s.core_ready) {
+            init_core(&cfg, true);
+        } else if (!s.cfg_from_room || !started) {  // in place: observation and progress stay
+            s.core.cfg = cfg;
+            s.cfg_from_room = true;
+        }  // else: a config change after the start is ignored
     }
     koth_snapshot_t snap;
     if (!s.core_ready || !started || !room_snapshot(table, &snap)) return;
@@ -344,9 +396,68 @@ static void diag_status(uint64_t t) {
 }
 #endif
 
+// Keeps the published result in plain values: the end hooks read only these.
+static void latch_result(void) {
+    if (!s.core_ready) return;
+    koth_decision_t p = koth_published(&s.core);
+    if (p.phase > s.result.phase) s.result = p;
+    if (s.result.phase == KOTH_PHASE_OVERTIME && once(SEEN_PUBLISHED_OT))
+        KFLOG("koth published overtime elapsed=%d ms=%d,%d", (int)(FN(double, RVA_ELAPSED, void*)(NULL) * 1000.0),
+              s.core.ms[0], s.core.ms[1]);
+    if (s.result.phase == KOTH_PHASE_DONE && once(SEEN_PUBLISHED_DONE))
+        KFLOG("koth published done winner=%d elapsed=%d ms=%d,%d", s.result.winner,
+              (int)(FN(double, RVA_ELAPSED, void*)(NULL) * 1000.0), s.core.ms[0], s.core.ms[1]);
+}
+
+// Non-authority and rejoiners learn overtime from the room phase (the RoomIsExtension callback is not proven to reach a
+// rejoiner). The authority's IsExtension is set by the game after IsExtensionCheck.
+static void follow_extension(void) {
+    if (s.room_state != ROOM_STATE_PLAY || s.result.phase == KOTH_PHASE_DONE) return;
+    bool overtime = s.result.phase == KOTH_PHASE_OVERTIME;
+    if (FN(bool, RVA_GET_EXTENSION, void*)(NULL) != overtime) {
+        FN(void, RVA_SET_EXTENSION, bool, void*)(overtime, NULL);
+        KFLOG("koth extension set=%d", overtime);
+    }
+}
+
+// Suspects S1/S3, not proven crash causes: once the battle is over nothing may reach ObjectManager (its accessor may
+// re-create the singleton), players or fields, and no authority or view stays live. s.result stays for the end hooks.
+static void finish_battle(const char* why) {
+    if (s.core_ready) {
+        koth_step_down(&s.core);
+        koth_reset(&s.core);  // keeps the config (overtime length)
+    }
+    s.have_centre = false;
+    s.over = true;
+    KFLOG("koth reset match end (%s) phase=%d winner=%d last_hook=%d", why, s.result.phase, s.result.winner, last_hook);
+}
+
+// After the battle: only the room state, for the diagnostics and to notice that the room plays again.
+static void step_over(uint64_t t) {
+    if (t - s.last_step < TICK_MS) return;
+    s.last_step = t;
+    if (!connected_room()) return;
+    int32_t state = FN(int32_t, RVA_ROOM_STATE, int32_t, void*)(0, NULL);
+    s.room_state = state;
+    if (state >= ROOM_STATE_END) {
+        s.end_seen = true;
+        if (once(SEEN_STATE7)) KFLOG("koth room_state=%d last_hook=%d", state, last_hook);
+        if (state == 8 && once(SEEN_STATE8)) KFLOG("koth room_state=8 last_hook=%d", last_hook);
+    } else if (s.end_seen) {  // a new match that has not built its goals yet: forget the old result
+        s.over = s.end_seen = false;
+        s.result = (koth_decision_t){0};
+        s.seen = 0;
+    }
+}
+
 static void step(void* gm) {
-    if (!s.have_centre) return;
+    if (FN(bool, RVA_PLAYBACK, void*)(NULL)) return;  // a replay shows what was recorded
     uint64_t t = mono_ms();
+    if (s.over) {
+        step_over(t);
+        return;
+    }
+    if (!s.have_centre) return;
     if (!s.force && t - s.last_step < TICK_MS) return;
     s.last_step = t;
     bool force = s.force;
@@ -356,7 +467,11 @@ static void step(void* gm) {
     if (!room) {
         if (!s.left_room) KDIAG("v=12011 left room, master=%d", s.core.is_master);
         s.left_room = true;
-        if (s.core_ready) koth_step_down(&s.core);
+        if (s.core_ready) {
+            const koth_input_t off = {0, KOTH_NO_ELAPSED, false, false, NULL};
+            koth_step_down(&s.core);
+            koth_step(&s.core, &off);
+        }
         return;
     }
     if (s.left_room) {  // reconnected: forget what we had and reseed from the room
@@ -367,6 +482,10 @@ static void step(void* gm) {
         KDIAG("v=%d back in room", 12012);
     }
 
+    int32_t room_state = FN(int32_t, RVA_ROOM_STATE, int32_t, void*)(0, NULL);
+    if (room_state != s.room_state) force = true;
+    s.room_state = room_state;
+
     int32_t now = server_ts();
     int32_t start = 0;
     bool started = battle_start(now, &start);  // nothing is read back or written before this
@@ -376,28 +495,63 @@ static void step(void* gm) {
         s.last_poll = t;
         poll_room(room, started, start);
     }
+    latch_result();
 
-    if (!master) {
-        if (s.core_ready) koth_step_down(&s.core);
-    } else if (started) {
-        bool running = !FN(bool, RVA_IS_FINISHED, void*)(NULL) && !AT(uint8_t, gm, OFF_IS_PAUSE);
-        if (!s.core_ready && running) {
-            koth_config_t cfg = translation_config();  // once per battle, only when the room has none
-            init_core(&cfg, false);
-        }
-        if (s.core_ready && (s.core.is_master || s.core.have_room || running)) {
+    // A new master that finds DONE with the room still playing closes it through IsFinishedGame, without deciding.
+    if (s.result.phase == KOTH_PHASE_DONE) {
+        finish_battle("published");
+        return;
+    }
+    if (room_state >= ROOM_STATE_END) {
+        s.end_seen = true;
+        if (once(SEEN_STATE7)) KFLOG("koth room_state=%d last_hook=%d", room_state, last_hook);
+        finish_battle("room state");
+        return;
+    }
+
+    bool running = started && room_state == ROOM_STATE_PLAY && !AT(uint8_t, gm, OFF_IS_PAUSE);
+    if (master && !s.core_ready && running) {
+        koth_config_t cfg = translation_config();  // once per battle, only when the room has none
+        init_core(&cfg, false);
+    }
+    int role = master ? 1 : 2;
+    if (role != s.role) {
+        KFLOG("koth role=%s seq=%d", master ? "authority" : "reader", s.core.room.seq);
+        s.role = role;
+    }
+    if (s.core_ready) {
+        bool takeover = false;
+        if (!master) {
+            koth_step_down(&s.core);
+        } else if (started && !s.core.is_master && (s.core.have_room || running)) {
+            takeover = s.core.have_room;
             koth_takeover(&s.core, now);
+        }
+        if (started) {
+            koth_snapshot_t before = s.core.room;
             koth_presence_t p = {0};
             if (running) presence(&p);
-            koth_tick(&s.core, now, &p, running);
+            int32_t elapsed = (int32_t)(FN(double, RVA_ELAPSED, void*)(NULL) * 1000.0);
+            const koth_input_t in = {now, elapsed, true, running, &p};
+            koth_step(&s.core, &in);
+            if (takeover)
+                KFLOG("koth takeover gap=%d credit=%d,%d elapsed=%d", (int32_t)((uint32_t)now - (uint32_t)before.ts),
+                      s.core.ms[0] - before.blue_ms, s.core.ms[1] - before.red_ms, elapsed);
+            koth_view_t v;
+            koth_view(&s.core, now, &v);
+            if (s.core.is_master && v.phase != KOTH_PHASE_NORMAL && !v.published && once(SEEN_DECIDED))
+                KFLOG("koth decided phase=%d winner=%d elapsed=%d ms=%d,%d", v.phase, v.winner, elapsed, v.ms[0], v.ms[1]);
             koth_snapshot_t out;
-            if (koth_publish_prepare(&s.core, now, &out) && write_room(&out, s.cfg_in_room ? NULL : &s.core.cfg)) {
+            if (s.core.is_master && koth_publish_prepare(&s.core, now, &out) &&
+                write_room(&out, s.cfg_in_room ? NULL : &s.core.cfg)) {
                 koth_publish_commit(&s.core, &out);
 #ifdef KF_KOTH_DIAG
                 d.writes++;
 #endif
             }
         }
+        latch_result();
+        if (!master) follow_extension();
     }
 #ifdef KF_KOTH_DIAG
     diag_status(t);  // also without a config, to show why nothing happens
@@ -432,6 +586,11 @@ KF_ORIG_STUB1(koth_canget, 0xa9be4ff4)   // stp x20,x19,[sp,#-0x20]!
 KF_ORIG_STUB1(koth_visible, 0xa9be4ff4)  // stp x20,x19,[sp,#-0x20]!
 KF_ORIG_STUB1(koth_minimap, 0xf81d0ff5)  // str x21,[sp,#-0x30]!
 KF_ORIG_STUB1(koth_marker, 0xa9bd57f6)   // stp x22,x21,[sp,#-0x30]!
+KF_ORIG_STUB1(koth_finished, 0xa9be4ff4)  // stp x20,x19,[sp,#-0x20]!
+KF_ORIG_STUB1(koth_extcheck, 0xd10283ff)  // sub sp,sp,#0xa0
+KF_ORIG_STUB1(koth_exttime, 0xfc1e0fe8)   // str d8,[sp,#-0x20]!
+KF_ORIG_STUB1(koth_score, 0xf81b0ff9)     // str x25,[sp,#-0x50]!
+KF_ORIG_STUB1(koth_distance, 0xd101c3ff)  // sub sp,sp,#0x70
 
 #define ARGS i64 a, i64 b, i64 c, i64 e, i64 f, i64 g, i64 h, i64 i
 #define PASS a, b, c, e, f, g, h, i
@@ -439,10 +598,12 @@ KF_ORIG_STUB1(koth_marker, 0xa9bd57f6)   // stp x22,x21,[sp,#-0x30]!
 // FieldManager.CreateGoalObject: once per battle. Copies the two goal centres and resets the battle state.
 i64 hook_koth_goal(ARGS) {
     i64 r = koth_goal_orig(PASS);
-    s.have_centre = false;  // never carry another battle's state
+    // Suspect S4, not a proven crash cause: every new battle starts clean, KotH or not. (Only flag rules build goals.)
+    memset(&s, 0, sizeof s);
     int32_t rule = koth_rule_id();
     if (!rule) return r;
-    memset(&s, 0, sizeof s);
+    KFLOG("koth reset match start last_hook=%d", last_hook);
+    last_hook = 0;
     void* info = a ? AT(void*, (void*)a, 0x28) : NULL;  // FieldInfo
     void* data = info ? AT(void*, info, 0x10) : NULL;   // FieldData
     if (!data) return r;
@@ -457,25 +618,33 @@ i64 hook_koth_goal(ARGS) {
     return r;
 }
 
-// GameManager.UpdateState: tick (authority) or read (everyone else).
+// GameManager.UpdateState (every frame, every client; the native body is master only): observe, decide and publish BEFORE
+// the original, so the winner is in the room before IsFinishedGame can end the match. It also means nothing here uses gm
+// after the original, which may end the match (suspect S5, not a proven crash cause).
 i64 hook_koth_update(ARGS) {
-    i64 r = koth_update_orig(PASS);
-    if (a && kf_koth_active()) {
+    if (a && AT(void*, (void*)a, OFF_UNITY_PTR) && kf_koth_active()) {
 #ifdef KF_KOTH_DIAG
         d.calls++;
 #endif
         step((void*)a);
     }
-    return r;
+    return koth_update_orig(PASS);
 }
 
-// FlagFlightRuleController.OnChangeMasterClient: take over or step down on the next update.
+// FlagFlightRuleController.OnChangeMasterClient: take over or step down on the next update. In overtime the new master
+// would call SetExtensionInfo, which needs the flag objects and throws without them. Its base copies IsExtension into the
+// controller's flag (+0x11) that guards that call, so IsExtension is false for the duration of the original. The only other
+// caller of SetExtensionInfo is the native IsExtensionCheck, which KotH never runs.
+// Suspect S7: a Photon callback. The only managed calls here are static reads/writes on the thread that is already running
+// the original managed method; all other work is left to UpdateState through s.force.
 i64 hook_koth_master(ARGS) {
+    if (!kf_koth_active()) return koth_master_orig(PASS);
+    bool overtime = FN(bool, RVA_GET_EXTENSION, void*)(NULL);
+    if (overtime) FN(void, RVA_SET_EXTENSION, bool, void*)(false, NULL);
     i64 r = koth_master_orig(PASS);
-    if (kf_koth_active()) {
-        s.force = true;
-        KDIAG("v=%d master switched", 12013);
-    }
+    if (overtime) FN(void, RVA_SET_EXTENSION, bool, void*)(true, NULL);
+    s.force = true;
+    KFLOG("koth master switched overtime=%d", overtime);
     return r;
 }
 
@@ -496,7 +665,7 @@ i64 hook_koth_canget(ARGS) {
 // the controller directly, so a hook on Flag.SetVisible never sees it.
 i64 hook_koth_visible(ARGS) {
     if (kf_koth_active()) {
-        if (b) KDIAG("v=%d flag kept hidden", 12015);
+        if (b & 1) KDIAG("v=%d flag kept hidden", 12015);
         b = 0;
     }
     return koth_visible_orig(PASS);
@@ -518,4 +687,54 @@ i64 hook_koth_marker(ARGS) {
         b = 0;
     }
     return koth_marker_orig(PASS);
+}
+
+// ---- end rules (slots 39-43) ----
+// KotH positively established and not a replay (the recorded room and result are shown natively there). Without a config or
+// a published result these answer "not finished, no overtime, score 0": the native flag rules never run inside KotH.
+
+static bool end_rules(int slot) {
+    if (!kf_koth_active() || FN(bool, RVA_PLAYBACK, void*)(NULL)) return false;
+    last_hook = slot;
+    if (s.room_state >= ROOM_STATE_END && once(SEEN_END_HOOK << (slot - 39)))  // trail up to a crash at teardown
+        KFLOG("koth end hook=%d", slot);
+    return true;
+}
+
+// FlagFlightRuleController.IsFinishedGame
+i64 hook_koth_finished(ARGS) {
+    if (!end_rules(39)) return koth_finished_orig(PASS);
+    bool done = s.result.phase == KOTH_PHASE_DONE;
+    if (done && once(SEEN_FINISHED)) KFLOG("koth finished winner=%d", s.result.winner);
+    return done;
+}
+
+// FlagFlightRuleController.IsExtensionCheck: true only for the step into a published overtime. The latch and flag
+// (+0x10/+0x11) stay untouched and SetExtensionInfo is never reached.
+i64 hook_koth_extcheck(ARGS) {
+    if (!end_rules(40)) return koth_extcheck_orig(PASS);
+    return s.result.phase == KOTH_PHASE_OVERTIME && !FN(bool, RVA_GET_EXTENSION, void*)(NULL);
+}
+
+// FlagFlightRuleController.GetExtensionRemainingTime: whole seconds up to 180 s + the room's overtime.
+i64 hook_koth_exttime(ARGS) {
+    if (!end_rules(41)) return koth_exttime_orig(PASS);
+    if (!s.core_ready || s.over) return 0;  // the game timer may be gone after the battle
+    int64_t elapsed = (int64_t)(FN(double, RVA_ELAPSED, void*)(NULL) * 1000.0);
+    int64_t left = (int64_t)KOTH_NORMAL_MS + s.core.cfg.overtime_max_ms - elapsed;
+    return left > 0 ? (left + 999) / 1000 : 0;
+}
+
+// PhotonUtil.GetRoomTotalPlayerScore(team), static: 1-0 for the published winner, 0-0 otherwise.
+i64 hook_koth_score(ARGS) {
+    if (!end_rules(42)) return koth_score_orig(PASS);
+    int32_t team = (int32_t)a;
+    return s.result.phase == KOTH_PHASE_DONE &&
+           ((team == KOTH_BLUE && s.result.winner == KOTH_WIN_BLUE) || (team == KOTH_RED && s.result.winner == KOTH_WIN_RED));
+}
+
+// FlagFlightRuleController.GetTeamMinRemainingDistance: the same for both teams, so equal scores are a draw.
+i64 hook_koth_distance(ARGS) {
+    if (!end_rules(43)) return koth_distance_orig(PASS);
+    return 0;
 }

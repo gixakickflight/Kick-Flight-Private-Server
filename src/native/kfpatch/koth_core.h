@@ -199,6 +199,8 @@ koth_decision_t koth_decide(const koth_config_t *cfg, koth_phase_t phase, int32_
                             int32_t elapsed_ms);
 // This client's simulated progress: last room value plus what it observed since.
 int32_t koth_sim_ms(const koth_t *k, int32_t zone);
+// The phase and winner that are in the room (written by this client or read from it).
+koth_decision_t koth_published(const koth_t *k);
 // True once the DONE state is in the room.
 bool koth_decision_published(const koth_t *k);
 koth_rx_t koth_on_snapshot(koth_t *k, const koth_snapshot_t *snap);

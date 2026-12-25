@@ -464,6 +464,10 @@ bool koth_set_phase(koth_t *k, koth_phase_t phase, koth_winner_t winner) {
     return true;
 }
 
+koth_decision_t koth_published(const koth_t *k) {
+    return (koth_decision_t){phase_of(k->room_result), winner_of(k->room_result)};
+}
+
 bool koth_decision_published(const koth_t *k) {
     return phase_of(k->room_result) == KOTH_PHASE_DONE;
 }

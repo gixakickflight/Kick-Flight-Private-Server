@@ -3150,6 +3150,17 @@ KF_UNITY_HOOKS = [
 KF_UNITY_VHOST = 0xEFF890
 KF_UNITY_VSTRIDE = 24
 KF_UNITY_VHOST_EXPECTED = bytes.fromhex("ff431ed1fd7bb4a9fd030091f35303a9e827086db4430391ea2f096de20f02a9ec370a6de00701a9ee3f0b6df55b04a9")
+# King of the Hill phase 4 end rules (hooks_koth.c). Their veneers have their own block, 96 bytes
+# after the phase 2 one (slot 34 ends at 0x13CDBC0): 0x13CDBC0..0x13CDC20 is left free for phase 3.
+KF_KOTH_END_HOOKS = [
+    (39, 0x15F2BBC, "f44fbea9"),  # FlagFlightRuleController.IsFinishedGame; I0 = stp x20,x19,[sp,#-0x20]!
+    (40, 0x15F2D74, "ff8302d1"),  # FlagFlightRuleController.IsExtensionCheck; I0 = sub sp,sp,#0xa0
+    (41, 0x15F3794, "e80f1efc"),  # FlagFlightRuleController.GetExtensionRemainingTime; I0 = str d8,[sp,#-0x20]!
+    (42, 0x18E2930, "f90f1bf8"),  # PhotonUtil.GetRoomTotalPlayerScore (static); I0 = str x25,[sp,#-0x50]!
+    (43, 0x15F41B8, "ffc301d1"),  # FlagFlightRuleController.GetTeamMinRemainingDistance; I0 = sub sp,sp,#0x70
+]
+KF_KOTH_END_VHOST = 0x13CDC20  # same dead body as KF_KOTH_VHOST (guard covers 5 x 24 B)
+KF_KOTH_END_VHOST_EXPECTED = bytes.fromhex("e1031faae2031faa5a88409420040036680240f9e00313aa090541f9010941f920013fd6f503002a740000b5e0031faa6719f997880240f9e00314aa090541f9010941f920013fd6e103002ae003152ae2031faa6a0d0994c001003673a240f9460000145a19f997e0031faae1031faa1b6410941f140071")
 if os.environ.get("KF_PROOF_RVA"):  # proof hook (slot 0) OFF by default; libkfpatch must be built with the same -DKF_PROOF_RVA
     KF_NATIVE_HOOKS = KF_NATIVE_HOOKS + [
         (0, 0x1552CDC, "f657bda9f44f01a9fd7b02a9"),  # OutGameModelController.CreateSummonModel (proof only)
@@ -3300,21 +3311,33 @@ if os.environ.get("KF_NATIVE") == "1":
             "description": f"kfpatch KotH hook site slot {_slot} @ RVA 0x{_rva:x}: b -> fail-safe veneer 0x{_va:x} (libkfpatch.so hook, original code while slot is empty)",
             "offset": _rva, "expected": bytes.fromhex(_i0h), "replacement": struct.pack("<I", kfv.branch(_rva, _va)),
         })
+    _erep = bytearray()
+    for _k, (_slot, _rva, _i0h) in enumerate(KF_KOTH_END_HOOKS):
+        _i0 = struct.unpack("<I", bytes.fromhex(_i0h))[0]
+        assert kfv.is_pc_independent(_i0)
+        _va = KF_KOTH_END_VHOST + _VST1 * _k
+        _erep += kfv.veneer(_va, KF_NATIVE_SLOT_BASE + 8 * _slot, kfv.failsafe_resume(_i0, _va + 16, _rva + 4), _VST1)
+        _kept.append({
+            "description": f"kfpatch KotH end-rule hook site slot {_slot} @ RVA 0x{_rva:x}: b -> fail-safe veneer 0x{_va:x} (libkfpatch.so hook, original code while slot is empty)",
+            "offset": _rva, "expected": bytes.fromhex(_i0h), "replacement": struct.pack("<I", kfv.branch(_rva, _va)),
+        })
     assert len(_vrep) <= len(KF_VHOST_EXPECTED) and len(_krep) <= len(KF_KOTH_VHOST_EXPECTED)
+    assert len(_erep) == len(KF_KOTH_END_VHOST_EXPECTED)
     # No two users of a slot, no overlapping veneers, no hook site overlapping another patch or a veneer.
-    _slots = [e["slot"] for e in _man["entries"]] + [h[0] for h in KF_NATIVE_HOOKS + KF_NATIVE_HOOKS1 + KF_KOTH_HOOKS]
+    _slots = [e["slot"] for e in _man["entries"]] + [h[0] for h in KF_NATIVE_HOOKS + KF_NATIVE_HOOKS1 + KF_KOTH_HOOKS + KF_KOTH_END_HOOKS]
     _dup = sorted({x for x in _slots if _slots.count(x) > 1})
     if _dup:
         raise SystemExit(f"kfpatch: slot(s) used twice: {_dup}")
     _hosts = [(_vhost, _vhost + len(_vrep)), (KF_KOTH_VHOST, KF_KOTH_VHOST + len(_krep))]
-    if _hosts[0][1] > _hosts[1][0] and _hosts[1][1] > _hosts[0][0]:
+    _hosts.append((KF_KOTH_END_VHOST, KF_KOTH_END_VHOST + len(_erep)))
+    if any(a[0] < b[1] and b[0] < a[1] for i, a in enumerate(_hosts) for b in _hosts[i + 1:]):
         raise SystemExit(f"kfpatch: veneer blocks overlap: {[(hex(a), hex(b)) for a, b in _hosts]}")
     for _p in _kept:
         _o = int(_p["offset"]); _e = _o + len(_p["expected"])
         for _lo, _hi in _hosts:
             if _o < _hi and _e > _lo:
                 raise SystemExit(f"patch at 0x{_o:x} overlaps the kfpatch veneer host 0x{_lo:x}..0x{_hi:x}")
-    for _slot, _rva, _i0h in KF_NATIVE_HOOKS1 + KF_KOTH_HOOKS:
+    for _slot, _rva, _i0h in KF_NATIVE_HOOKS1 + KF_KOTH_HOOKS + KF_KOTH_END_HOOKS:
         _n = [_p for _p in _kept if int(_p["offset"]) < _rva + 4 and int(_p["offset"]) + len(_p["expected"]) > _rva]
         if len(_n) != 1:
             raise SystemExit(f"kfpatch: hook site 0x{_rva:x} (slot {_slot}) overlaps another patch or hook")
@@ -3332,6 +3355,10 @@ if os.environ.get("KF_NATIVE") == "1":
     NATIVE_PATCHES["arm64-v8a"].append({
         "description": f"kfpatch fail-safe veneers (KotH slots 28+) in the dead body of PlayerCharacter.UpdateLookTarget @0x{KF_KOTH_VHOST:x}",
         "offset": KF_KOTH_VHOST, "expected": KF_KOTH_VHOST_EXPECTED[:len(_krep)], "replacement": bytes(_krep),
+    })
+    NATIVE_PATCHES["arm64-v8a"].append({
+        "description": f"kfpatch fail-safe veneers (KotH end-rule slots 39-43) in the dead body of PlayerCharacter.UpdateLookTarget @0x{KF_KOTH_END_VHOST:x}",
+        "offset": KF_KOTH_END_VHOST, "expected": KF_KOTH_END_VHOST_EXPECTED, "replacement": bytes(_erep),
     })
 
 

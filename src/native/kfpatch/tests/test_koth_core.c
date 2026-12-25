@@ -759,6 +759,7 @@ static void test_done_is_final(void) {
     koth_snapshot_t s;
     CHECK(pump(&k, 100, &s));
     CHECK(koth_decision_published(&k) && view(&k, 100).published);
+    CHECK(koth_published(&k).phase == DN && koth_published(&k).winner == KOTH_WIN_BLUE);
     for (int32_t t = 200; t <= 10000; t += 100) {
         step_at(&k, t, 5000 + t, &RED_CAP);
         koth_snapshot_t later;  // occupancy may still be written; result and progress may not change
