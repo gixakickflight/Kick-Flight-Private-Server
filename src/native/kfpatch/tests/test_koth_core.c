@@ -602,6 +602,27 @@ static void test_speed_factor(void) {
     CHECK(koth_speed_factor(1000) == 1.0f);
 }
 
+static void test_halo_scale(void) {
+    CHECK(KOTH_HALO_R0_CM == 370);
+    CHECK(fabsf(koth_halo_scale(300) - 0.810811f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(600) - 1.621622f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(1500) - 4.054054f) < 1e-5f);
+}
+
+static void test_halo_match(void) {
+    const koth_vec3_t c[KOTH_TEAMS] = {{-10.0f, 1.0f, 0.0f}, {10.0f, 1.0f, 2.0f}};
+    const koth_vec3_t both[] = {{0.0f, 0.0f, 0.0f}, c[1], c[0]};
+    koth_halo_match_t m;
+    CHECK(!koth_halo_match(both, 0, c, false, &m) && m.matches[0] == 0 && m.matches[1] == 0 && m.pick[0] == -1);
+    CHECK(!koth_halo_match(both, 2, c, false, &m) && m.matches[0] == 0 && m.matches[1] == 1);  // one match only
+    CHECK(koth_halo_match(both, 3, c, false, &m) && m.pick[0] == 2 && m.pick[1] == 1);        // one per team
+    const koth_vec3_t three[] = {c[0], c[1], c[0]};
+    CHECK(!koth_halo_match(three, 3, c, false, &m) && m.matches[0] == 2 && m.matches[1] == 1);
+    CHECK(!koth_halo_match(both, 3, c, true, &m));  // overflow: nothing is changed
+    const koth_vec3_t high[] = {c[1], {-10.0f, 1.5f, 0.0f}};
+    CHECK(!koth_halo_match(high, 2, c, false, &m) && m.matches[0] == 0);  // height counts
+}
+
 static void test_rule_ids(void) {
     CHECK(!koth_is_koth(0) && !koth_is_koth(2) && !koth_is_koth(8) && !koth_is_koth(11));
     CHECK(koth_is_koth(9) && koth_is_koth(10));
@@ -636,6 +657,8 @@ int main(void) {
     RUN(test_config);
     RUN(test_zone_helper);
     RUN(test_speed_factor);
+    RUN(test_halo_scale);
+    RUN(test_halo_match);
     RUN(test_rule_ids);
     printf("koth_core: %d tests, %d checks, %d failures\n", g_tests, g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;

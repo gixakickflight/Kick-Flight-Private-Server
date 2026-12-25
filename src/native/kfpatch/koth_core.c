@@ -141,6 +141,22 @@ bool koth_in_any_zone(const koth_point_t centre[KOTH_TEAMS], int32_t radius_cm, 
 
 float koth_speed_factor(int32_t speed_permille) { return (float)speed_permille / 1000.0f; }
 
+float koth_halo_scale(int32_t radius_cm) { return (float)radius_cm / (float)KOTH_HALO_R0_CM; }
+
+static bool near_f(float a, float b) { return a - b <= KOTH_HALO_MATCH_M && b - a <= KOTH_HALO_MATCH_M; }
+
+bool koth_halo_match(const koth_vec3_t *position, int32_t count, const koth_vec3_t centre[KOTH_TEAMS], bool overflow,
+                     koth_halo_match_t *out) {
+    *out = (koth_halo_match_t){{0, 0}, {-1, -1}};
+    for (int32_t i = 0; i < count; i++)
+        for (int t = 0; t < KOTH_TEAMS; t++)
+            if (near_f(position[i].x, centre[t].x) && near_f(position[i].y, centre[t].y) && near_f(position[i].z, centre[t].z)) {
+                out->matches[t]++;
+                out->pick[t] = i;
+            }
+    return !overflow && out->matches[KOTH_BLUE] == 1 && out->matches[KOTH_RED] == 1;
+}
+
 void koth_presence_compute(const koth_sample_t *samples, int32_t count, const koth_point_t centre[KOTH_TEAMS],
                            int32_t radius_cm, koth_presence_t *out) {
     *out = (koth_presence_t){0};

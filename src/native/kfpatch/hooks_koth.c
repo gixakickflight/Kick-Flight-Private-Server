@@ -1,5 +1,5 @@
 // King of the Hill, phase 2 (docs/re-notes/koth.md, koth-phase2.md): glue between the pure core (koth_core.c) and the game.
-// Every hook is a `b` + fail-safe veneer wrapper (slots 28-34; hooks_koth_speed.c: 9). Outside KotH (kotH_active() false) each one behaves exactly like
+// Every hook is a `b` + fail-safe veneer wrapper (slots 28-34; hooks_koth_speed.c: 9, hooks_koth_halo.c: 10). Outside KotH (kotH_active() false) each one behaves exactly like
 // the original. All managed calls are method pointers (base + RVA, MethodInfo* = NULL) on the Unity main thread.
 // Static memory holds no managed pointer: only copied values and GC handles for the key strings.
 #include <string.h>
@@ -450,6 +450,7 @@ bool kf_koth_zones(koth_zones_t* out) {
     out->centre = s.centre;
     out->radius_cm = s.core.cfg.radius_cm;
     out->speed_permille = s.core.cfg.speed_permille;
+    out->from_room = s.cfg_in_room;
     return true;
 }
 
@@ -503,6 +504,7 @@ i64 hook_koth_update(ARGS) {
         d.calls++;
 #endif
         step((void*)a);
+        kf_koth_halo_update();
     }
     return r;
 }

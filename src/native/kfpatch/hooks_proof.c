@@ -25,6 +25,7 @@ KOTH_HOOK_DECL(koth_visible)
 KOTH_HOOK_DECL(koth_minimap)
 KOTH_HOOK_DECL(koth_marker)
 KOTH_HOOK_DECL(koth_speed)  // hooks_koth_speed.c (slot 9)
+KOTH_HOOK_DECL(koth_halo)   // hooks_koth_halo.c (slot 10)
 #ifdef KF_PINGHUD_OPTION
 extern i64 hook_sbcv_init(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t sbcv_ret;
@@ -39,6 +40,7 @@ const kf_hook_t kf_hooks[] = {
     {0, KF_PROOF_RVA, (void*)hook_proof, &proof_ret, 0},
 #endif
     {9, 0x17BF820, (void*)hook_koth_speed, &koth_speed_ret, 4},    // ConditionActionController.UpdateConditionParameter
+    {10, 0x17B71EC, (void*)hook_koth_halo, &koth_halo_ret, 4},     // FieldManager.CreateGoalEffect
     {28, 0x17B6BD8, (void*)hook_koth_goal, &koth_goal_ret, 4},       // FieldManager.CreateGoalObject
     {29, 0x156E8E0, (void*)hook_koth_update, &koth_update_ret, 4},   // GameManager.UpdateState
     {30, 0x15F49BC, (void*)hook_koth_master, &koth_master_ret, 4},   // FlagFlightRuleController.OnChangeMasterClient

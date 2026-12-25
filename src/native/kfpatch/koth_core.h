@@ -131,6 +131,25 @@ bool koth_in_any_zone(const koth_point_t centre[KOTH_TEAMS], int32_t radius_cm, 
 // SpeedRate multiplier for a character inside a zone (cfg.speed_permille / 1000).
 float koth_speed_factor(int32_t speed_permille);
 
+// Goal halo (the two halo effects, not the goal model): horizontal scale = zone radius / the prefab's own radius.
+// PROVISIONAL: 3.7 m is a static guess, not yet measured on screen.
+#define KOTH_HALO_R0_CM 370
+#define KOTH_HALO_MATCH_M 0.01f  // position tolerance against a zone centre, per axis
+
+typedef struct {
+    float x, y, z;
+} koth_vec3_t;
+
+typedef struct {
+    int32_t matches[KOTH_TEAMS];  // candidates found at each centre
+    int32_t pick[KOTH_TEAMS];     // index of the candidate, -1 if none
+} koth_halo_match_t;
+
+float koth_halo_scale(int32_t radius_cm);
+// True only with exactly one candidate at each centre and a complete candidate list (no overflow).
+bool koth_halo_match(const koth_vec3_t *position, int32_t count, const koth_vec3_t centre[KOTH_TEAMS], bool overflow,
+                     koth_halo_match_t *out);
+
 void koth_presence_compute(const koth_sample_t *samples, int32_t count, const koth_point_t centre[KOTH_TEAMS],
                            int32_t radius_cm, koth_presence_t *out);
 

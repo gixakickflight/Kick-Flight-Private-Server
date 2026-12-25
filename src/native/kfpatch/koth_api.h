@@ -19,8 +19,12 @@ typedef struct {
     const koth_point_t *centre;  // [KOTH_TEAMS]
     int32_t radius_cm;
     int32_t speed_permille;
+    bool from_room;  // the config is the room copy (the same on every client), not a local fallback
 } koth_zones_t;
 bool kf_koth_zones(koth_zones_t *out);
+
+// hooks_koth_halo.c: scales halos that were created before the room config arrived. Call after the KotH update step.
+void kf_koth_halo_update(void);
 
 // Players. `character` is a CharacterBase*. kf_koth_player_index returns its index in ObjectManager.GetPlayers(), or -1 if
 // it is not a player (NPC) or not fully built. The two calls after it are only safe for an index >= 0.
