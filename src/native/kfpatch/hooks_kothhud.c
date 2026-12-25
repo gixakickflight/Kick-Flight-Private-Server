@@ -52,7 +52,7 @@ typedef struct { float r, g, b, a; } col_t;
 #define CONTEST_SIZE 36.0f              // icon_contested, centred on the outer end of its bar
 #define PERCENT_FONT 22.0f
 #define SHINE_PERIOD_MS 1200
-#define BANNER_Y 460.0f                 // centre of the announcement: under the minimap (ends ~390), above the fight
+#define BANNER_Y 520.0f                 // centre of the announcement: below the minimap and the native skill banner
 #define BANNER_W 440.0f                 // koth_banner is 4:1
 #define BANNER_H 110.0f
 #define BANNER_FONT 40.0f
@@ -72,7 +72,7 @@ static bool built, gave_up, masked;
 static koth_hud_t hud;
 static koth_hud_view_t last;            // what the widgets show
 static uint32_t warned;
-#define FLAG_MAX 16
+#define FLAG_MAX 48
 static uint32_t h_flag[FLAG_MAX];   // flag widgets switched off in KotH
 static int flag_count, flag_tries;
 
@@ -301,46 +301,103 @@ static void log_canvas(void* canvas, void* under) {
 
 // ---- flag leftovers ----
 
-// KotH runs on the Flag Flight rule, so the battle HUD still builds its flag widgets. Switched off (the views and presenters stay
-// alive, they are still called): FlagBattleTeamScoreView._scoreRoot (+0x38: score banner and the goal distance line, the timer is not
-// under it) and the MiniMapFlagCircleIconView objects (dashed circles on the minimap).
-static void walk_flags(void* tr, void* score_type, void* circle_type, int depth, int* nodes) {
+// KotH runs on the Flag Flight rule, so the battle HUD still builds its flag widgets. Their objects are switched off (views and
+// presenters stay alive and are still called). `field`: 0 = the view's own object, else the field holding the flag part.
+// The zone halos are world objects, not under the Canvas: nothing here can touch them.
+enum { FK_SCORE, FK_CIRCLE, FK_GOAL, FK_FLAG_ICON, FK_MEMBER, FK_N };
+static const struct { const char* cls; const char* what; uint32_t field; bool field_is_object; } kFlagKind[FK_N] = {
+    {"FlagBattleTeamScoreView", "score root", 0x38, true},        // _scoreRoot: score flags, goal distance line and its G ends
+    {"MiniMapFlagCircleIconView", "minimap circle", 0, true},
+    {"MiniMapGoalIconView", "minimap goal (G)", 0, true},
+    {"MiniMapFlagIconView", "minimap flag and lines", 0, true},
+    {"MemberIconView", "portrait flag", 0x78, false},             // Image that SetFlagSprite fills
+};
+static uint8_t flag_kind[FLAG_MAX];
+static int flag_stable;
+static uint64_t flag_next;
+
+static void walk_flags(void* tr, void* const types[FK_N], int depth, int* nodes) {
     if (!tr || depth > 14 || ++*nodes > 6000 || flag_count >= FLAG_MAX) return;
     void* go = go_of(tr);
-    void* score = go && score_type ? FN(void*, 0x23DE744u, void*, void*, void*)(go, score_type, NULL) : NULL;   // GetComponent(Type)
-    void* circle = go && circle_type ? FN(void*, 0x23DE744u, void*, void*, void*)(go, circle_type, NULL) : NULL;
-    void* target = score ? *(void**)((char*)score + 0x38) : circle ? go : NULL;
-    if (alive(target)) {
+    for (int k = 0; go && k < FK_N && flag_count < FLAG_MAX; k++) {
+        void* view = types[k] ? FN(void*, 0x23DE744u, void*, void*, void*)(go, types[k], NULL) : NULL;   // GetComponent(Type)
+        if (!view) continue;
+        void* target = kFlagKind[k].field ? *(void**)((char*)view + kFlagKind[k].field) : go;
+        if (!kFlagKind[k].field_is_object) target = alive(target) ? go_of(target) : NULL;
+        if (!alive(target)) continue;
+        flag_kind[flag_count] = (uint8_t)k;
         h_flag[flag_count++] = kf_gc_new(target);
-        HLOG("flag widget found: %s", score ? "score root" : "minimap circle");
     }
+#ifdef KF_KOTH_DIAG
+    if (go && flag_stable == 2) {   // once: every object named after a flag, to find owners still on screen
+        char name[64], parent[64];
+        name_of(go, name, (int)sizeof name);
+        if (strstr(name, "lag") || strstr(name, "Goal")) {
+            char top[2][64];
+            void* up = FN(void*, 0x277944Cu, void*, void*)(tr, NULL);
+            name_of(up, parent, (int)sizeof parent);
+            for (int i = 0; i < 2; i++) {
+                up = up ? FN(void*, 0x277944Cu, void*, void*)(up, NULL) : NULL;
+                top[i][0] = 0;
+                if (up) name_of(up, top[i], (int)sizeof top[i]);
+            }
+            HLOG("named node %s under %s < %s < %s active=%d", name, parent, top[0], top[1],
+                 FN(int, 0x23DEDE8u, void*, void*)(go, NULL) & 1);
+        }
+    }
+#endif
     int n = FN(int, 0x278B11Cu, void*, void*)(tr, NULL);
-    for (int i = 0; i < n; i++)
-        walk_flags(FN(void*, 0x278B6C0u, void*, int, void*)(tr, i, NULL), score_type, circle_type, depth + 1, nodes);
+    for (int i = 0; i < n; i++) walk_flags(FN(void*, 0x278B6C0u, void*, int, void*)(tr, i, NULL), types, depth + 1, nodes);
 }
 
+// Re-applied once per second: an object found switched on again is reported once.
 static void hide_flags(void) {
     for (int i = 0; i < flag_count; i++) {
         void* go = kf_gc_get(h_flag[i]);
-        if (alive(go)) FN(void, 0x23DED74u, void*, int, void*)(go, 0, NULL);
+        if (!alive(go)) continue;
+        if (FN(int, 0x23DEDE8u, void*, void*)(go, NULL) & 1) {   // GameObject.activeSelf
+            FN(void, 0x23DED74u, void*, int, void*)(go, 0, NULL);
+#ifdef KF_KOTH_DIAG
+            HLOG("switched off: %s", kFlagKind[flag_kind[i]].what);
+#endif
+        }
     }
 }
 
-// The widgets may appear a little after the timer: a few searches, 1 s apart (from TimeView.SetTime), then give up.
+#ifdef KF_KOTH_DIAG
+static void log_score_root(const char* when) {
+    for (int i = 0; i < flag_count; i++) {
+        void* go = kf_gc_get(h_flag[i]);
+        if (flag_kind[i] == FK_SCORE && alive(go))
+            HLOG("score root %s: activeSelf=%d", when, FN(int, 0x23DEDE8u, void*, void*)(go, NULL) & 1);
+    }
+}
+#endif
+
+// The widgets appear at different moments of the intro: search once per second until the count, score root included, has
+// not changed for three searches (30 searches at most).
 static void find_flags(void* view) {
-    if (flag_tries >= 5) return;
+    uint64_t now = mono_ms();
+    if (flag_stable >= 3 || flag_tries >= 30 || now < flag_next) return;
+    flag_next = now + 1000;
     flag_tries++;
     void* under = NULL;
     void* canvas = find_canvas(transform_of(view), &under);
     if (!canvas) return;
-    void* score = find_class("Colorful", "FlagBattleTeamScoreView");
-    void* circle = find_class("Colorful", "MiniMapFlagCircleIconView");
-    if (!score) warn_once(22, "class FlagBattleTeamScoreView");
-    if (!circle) warn_once(23, "class MiniMapFlagCircleIconView");
+    void* types[FK_N];
+    for (int k = 0; k < FK_N; k++) {
+        void* klass = find_class("Colorful", kFlagKind[k].cls);
+        if (!klass) warn_once(26 + (uint32_t)k, kFlagKind[k].cls);
+        types[k] = klass ? type_of_class(klass) : NULL;
+    }
+    int before = flag_count;
     for (int i = 0; i < flag_count; i++) { kf_gc_free(h_flag[i]); h_flag[i] = 0; }
     flag_count = 0;
     int nodes = 0;
-    walk_flags(canvas, score ? type_of_class(score) : NULL, circle ? type_of_class(circle) : NULL, 0, &nodes);
+    walk_flags(canvas, types, 0, &nodes);
+    bool score = false;
+    for (int i = 0; i < flag_count; i++) score |= flag_kind[i] == FK_SCORE;
+    flag_stable = score && flag_count == before ? flag_stable + 1 : 0;
     HLOG("flag search %d: %d widgets in %d nodes", flag_tries, flag_count, nodes);
     hide_flags();
 }
@@ -399,7 +456,8 @@ static void forget(void) {   // handles only; the objects die with their scene o
     for (int i = 0; i < SP_N; i++) { kf_gc_free(h_sprite[i]); h_sprite[i] = 0; }
     built = gave_up = masked = false;
     for (int i = 0; i < FLAG_MAX; i++) { kf_gc_free(h_flag[i]); h_flag[i] = 0; }
-    flag_count = flag_tries = 0;
+    flag_count = flag_tries = flag_stable = 0;
+    flag_next = 0;
     warned = 0;
     koth_hud_reset(&hud);
 }
@@ -423,10 +481,8 @@ void kf_kothhud_tick(void* view, int32_t seconds) {
 #ifndef KF_KOTHHUD_OFF
     if (!kf_koth_active()) return;
     overtime_tick(view, seconds);
-    // The score root and both circles are expected: keep looking until something beyond the root alone shows up.
-    if (flag_count < 3) find_flags(view);
-    else hide_flags();
-    if (flag_tries >= 5) hide_flags();
+    find_flags(view);
+    hide_flags();
 #endif
 }
 
@@ -696,6 +752,7 @@ void kf_kothhud_frame(void) {
     void* view = kf_gc_get(h_time_view);
     if (gave_up || !alive(view)) return;
     if (built && !obj(O_ROOT)) { HLOG("HUD gone with its scene"); forget(); return; }
+    find_flags(view);   // rate limited; SetTime does not run during the intro
     koth_hud_input_t in;
 #ifdef KF_KOTHHUD_DEMO
     if (!demo_input(&in)) return;
@@ -710,6 +767,11 @@ void kf_kothhud_frame(void) {
     uint32_t dirty = koth_hud_update(&hud, &in, &last);
     if (dirty) apply(dirty, &last);
 #ifdef KF_KOTH_DIAG
+    static int32_t winner_seen;
+    if (in.winner != winner_seen) {   // the internal score goes 0 -> 1 with the winner
+        winner_seen = in.winner;
+        if (in.winner) log_score_root("after the winner was decided");
+    }
     if (dirty)   // what is on screen next to the values the victory decision uses
         HLOG("show pct=%d,%d state=%d,%d ms=%d,%d goal=%d winner=%d final=%d", last.bar[0].percent, last.bar[1].percent,
              last.bar[0].state, last.bar[1].state, in.team[in.local_team == 1].progress, in.team[in.local_team != 1].progress,
