@@ -604,10 +604,10 @@ static void test_speed_factor(void) {
 }
 
 static void test_halo_scale(void) {
-    CHECK(KOTH_HALO_R0_CM == 330);
-    CHECK(fabsf(koth_halo_scale(300) - 0.909091f) < 1e-5f);
-    CHECK(fabsf(koth_halo_scale(600) - 1.818182f) < 1e-5f);
-    CHECK(fabsf(koth_halo_scale(1500) - 4.545455f) < 1e-5f);
+    CHECK(KOTH_HALO_R0_CM == 333);
+    CHECK(fabsf(koth_halo_scale(300) - 0.900901f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(600) - 1.801802f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(1500) - 4.504505f) < 1e-5f);
 }
 
 static void test_halo_match(void) {
