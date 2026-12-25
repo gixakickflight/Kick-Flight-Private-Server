@@ -1,4 +1,5 @@
 // Host tests for koth_core (simulated clock). Run: scripts/test-kfpatch-core.sh
+#include "../koth_diag.h"
 #include "../koth_core.h"
 
 #include <math.h>
@@ -591,6 +592,57 @@ static void test_config(void) {
     CHECK(k.cfg.lead_percent == 10 && k.cfg.overtime_max_ms == 0);
     koth_view_t v = view(&k, 0);
     CHECK(!v.valid && v.cfg.radius_cm == 1500 && v.centre[1].x == 10.0f && v.status[0] == KOTH_IDLE);
+}
+
+static void test_zone_helper(void) {
+    const koth_point_t c[KOTH_TEAMS] = {{-10.0f, 0.0f}, {10.0f, 2.0f}};
+    CHECK(koth_zone_contains(&c[0], 600, -10.0f, 0.0f));
+    CHECK(koth_zone_contains(&c[0], 600, -4.0f, 0.0f));    // exactly on the boundary
+    CHECK(!koth_zone_contains(&c[0], 600, -3.99f, 0.0f));
+    CHECK(koth_zone_contains(&c[1], 600, 10.0f, -4.0f));   // boundary along z
+    CHECK(!koth_zone_contains(&c[1], 600, 10.0f, -4.01f));
+    CHECK(!koth_zone_contains(&c[0], -1, -10.0f, 0.0f));
+    CHECK(!koth_zone_contains(&c[0], 600, NAN, 0.0f) && !koth_zone_contains(&c[0], 600, -10.0f, INFINITY));
+    CHECK(koth_in_any_zone(c, 600, -10.0f, 0.0f) && koth_in_any_zone(c, 600, 10.0f, 2.0f));
+    CHECK(!koth_in_any_zone(c, 600, 0.0f, 0.0f));
+}
+
+static void test_speed_factor(void) {
+    CHECK(koth_speed_factor(300) == 0.3f);
+    CHECK(koth_speed_factor(700) == 0.7f);
+    CHECK(koth_speed_factor(1000) == 1.0f);
+}
+
+static void test_halo_scale(void) {
+    CHECK(KOTH_HALO_R0_CM == 333);
+    CHECK(fabsf(koth_halo_scale(300) - 0.900901f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(600) - 1.801802f) < 1e-5f);
+    CHECK(fabsf(koth_halo_scale(1500) - 4.504505f) < 1e-5f);
+}
+
+static void test_halo_match(void) {
+    const koth_vec3_t c[KOTH_TEAMS] = {{-10.0f, 1.0f, 0.0f}, {10.0f, 1.0f, 2.0f}};
+    const koth_vec3_t both[] = {{0.0f, 0.0f, 0.0f}, c[1], c[0]};
+    koth_halo_match_t m;
+    CHECK(!koth_halo_match(both, 0, c, false, &m) && m.matches[0] == 0 && m.matches[1] == 0 && m.pick[0] == -1);
+    CHECK(!koth_halo_match(both, 2, c, false, &m) && m.matches[0] == 0 && m.matches[1] == 1);  // one match only
+    CHECK(koth_halo_match(both, 3, c, false, &m) && m.pick[0] == 2 && m.pick[1] == 1);        // one per team
+    const koth_vec3_t three[] = {c[0], c[1], c[0]};
+    CHECK(!koth_halo_match(three, 3, c, false, &m) && m.matches[0] == 2 && m.matches[1] == 1);
+    CHECK(!koth_halo_match(both, 3, c, true, &m));  // overflow: nothing is changed
+    const koth_vec3_t high[] = {c[1], {-10.0f, 1.5f, 0.0f}};
+    CHECK(!koth_halo_match(high, 2, c, false, &m) && m.matches[0] == 0);  // height counts
+}
+
+static void test_override_lines(void) {
+    koth_override_t o = {0};
+    CHECK(koth_override_line(&o, "force=1.5,1,1.5") && o.has_force && o.force[0] == 1.5f && o.force[1] == 1.0f);
+    CHECK(koth_override_line(&o, "centre=1.5,-2") && o.centres == 1 && o.centre[0].z == -2.0f);
+    CHECK(koth_override_line(&o, "centre=1,2,3,4") && o.centres == 2 && o.centre[1].x == 3.0f);
+    CHECK(koth_override_line(&o, "permille=300") && o.has_permille && o.permille == 300);
+    CHECK(!koth_override_line(&o, "force=1,2") && !koth_override_line(&o, "centre=1,2,3") && o.centres == 2);
+    CHECK(!koth_override_line(&o, "permille=0") && !koth_override_line(&o, "permille=2000") && o.permille == 300);
+    CHECK(!koth_override_line(&o, "centre=nan,0") && !koth_override_line(&o, "radius=3"));
 }
 
 static void test_rule_ids(void) {
@@ -1322,6 +1374,11 @@ int main(void) {
     RUN(test_unconfirmed_write);
     RUN(test_phase_winner_preserved);
     RUN(test_config);
+    RUN(test_zone_helper);
+    RUN(test_speed_factor);
+    RUN(test_halo_scale);
+    RUN(test_halo_match);
+    RUN(test_override_lines);
     RUN(test_rule_ids);
     RUN(test_decide_table);
     RUN(test_decide_no_overflow);

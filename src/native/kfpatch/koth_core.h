@@ -172,6 +172,32 @@ int32_t koth_parse_int(const uint16_t *text, int32_t len, int32_t def, int32_t l
 // Parses one value into cfg (default if unreadable, clamped if out of range).
 void koth_config_parse(koth_config_t *cfg, koth_key_t key, const uint16_t *text, int32_t len);
 
+// Zone test shared by capture and slowdown: XZ distance to the centre against the radius, the boundary is inside.
+bool koth_zone_contains(const koth_point_t *centre, int32_t radius_cm, float x, float z);
+bool koth_in_any_zone(const koth_point_t centre[KOTH_TEAMS], int32_t radius_cm, float x, float z);
+// SpeedRate multiplier for a character inside a zone (cfg.speed_permille / 1000).
+float koth_speed_factor(int32_t speed_permille);
+
+// Goal halo (the two halo effects, not the goal model): horizontal scale = zone radius / the prefab's own radius.
+// Measured on the emulator (field 901): outer edge of the visible ring, 3.33 m (sd 0.05 m over 8 views, forced scales 1 and 2).
+// The ring mesh rim is 3.7 m (ef_cm_026), but its texture stops being visible inside that.
+#define KOTH_HALO_R0_CM 333
+#define KOTH_HALO_MATCH_M 0.01f  // position tolerance against a zone centre, per axis
+
+typedef struct {
+    float x, y, z;
+} koth_vec3_t;
+
+typedef struct {
+    int32_t matches[KOTH_TEAMS];  // candidates found at each centre
+    int32_t pick[KOTH_TEAMS];     // index of the candidate, -1 if none
+} koth_halo_match_t;
+
+float koth_halo_scale(int32_t radius_cm);
+// True only with exactly one candidate at each centre and a complete candidate list (no overflow).
+bool koth_halo_match(const koth_vec3_t *position, int32_t count, const koth_vec3_t centre[KOTH_TEAMS], bool overflow,
+                     koth_halo_match_t *out);
+
 void koth_presence_compute(const koth_sample_t *samples, int32_t count, const koth_point_t centre[KOTH_TEAMS],
                            int32_t radius_cm, koth_presence_t *out);
 

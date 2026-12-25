@@ -1,13 +1,14 @@
-// King of the Hill, phases 2 and 4 (docs/re-notes/koth.md, koth-phase2.md): glue between the pure core
-// (koth_core.c) and the game. Every hook is a `b` + fail-safe veneer wrapper (slots 28-34 and 39-43). Outside KotH
-// (kf_koth_active() false) each one behaves exactly like the original. All managed calls are method pointers (base + RVA,
-// MethodInfo* = NULL) on the Unity main thread. Static memory holds no managed pointer: only copied values and GC handles
-// for the key strings.
+// King of the Hill, phases 2, 3 and 4 (docs/re-notes/koth.md, koth-phase2.md, koth-slots.md): glue between the pure
+// core (koth_core.c) and the game. Every hook is a `b` + fail-safe veneer wrapper (slots 28-34 and 39-43 here;
+// hooks_koth_speed.c: 9, hooks_koth_halo.c: 10). Outside KotH (kf_koth_active() false) each one behaves exactly like
+// the original. All managed calls are method pointers (base + RVA, MethodInfo* = NULL) on the Unity main thread.
+// Static memory holds no managed pointer: only copied values and GC handles for the key strings.
 #include <string.h>
 #include <time.h>
 
 #include "kfpatch.h"
 #include "koth_api.h"
+#include "koth_diag.h"
 
 typedef int64_t i64;
 typedef struct { float x, y, z; } v3_t;  // HFA: returned in s0, s1, s2
@@ -263,39 +264,82 @@ static bool write_room(const koth_snapshot_t* snap, const koth_config_t* cfg) {
     return true;
 }
 
+// ---- players ----
+
+// ObjectManager.GetPlayers(): number of readable elements, 0 if anything is missing.
+static int32_t player_list(void*** elements) {
+    void* list = FN(void*, RVA_GET_PLAYERS, void*)(NULL);
+    void* items = list ? AT(void*, list, 0x10) : NULL;
+    if (!items) return 0;
+    int32_t size = AT(int32_t, list, 0x18);
+    uint64_t capacity = AT(uint64_t, items, 0x18);
+    if (size < 0) return 0;
+    *elements = (void**)((uint8_t*)items + 0x20);
+    return (uint64_t)size < capacity ? size : (int32_t)capacity;
+}
+
+// Model and parameter present and both Unity objects alive: safe for the calls below (null hazards in
+// docs/re-notes/koth-phase2.md). Suspect S2, not a proven crash cause: a destroyed Unity object keeps its managed
+// fields, so no managed call is made on it.
+static bool player_ready(void* p) {
+    if (!p) return false;
+    if (AT(void*, p, OFF_UNITY_PTR)) {
+        void* model = AT(void*, p, 0x168);  // PlayerModelController, the other Unity object FOOT_POS reads
+        if (!model || !AT(void*, p, 0x180)) return false;
+        if (AT(void*, model, OFF_UNITY_PTR)) return true;
+    }
+    if (once(SEEN_DEAD_PLAYER)) KFLOG("koth skipped player with dead native pointer");
+    return false;
+}
+
+int32_t kf_koth_player_index(void* character) {
+    void** elements = NULL;
+    int32_t size = player_list(&elements);
+    for (int32_t i = 0; i < size && i < MAX_PLAYERS; i++)
+        if (elements[i] == character) return player_ready(character) ? i : -1;
+    return -1;
+}
+
+bool kf_koth_player_alive(void* p) {
+    return AT(void*, p, 0x1C8) && !FN(bool, RVA_IS_STATE, void*, int, void*)(p, 9, NULL) &&
+           !FN(bool, RVA_IS_STATE, void*, int, void*)(p, 10, NULL) && !FN(bool, RVA_IS_DEAD, void*, void*)(p, NULL);
+}
+
+void kf_koth_foot_position(void* p, float* x, float* z) {
+    v3_t pos = FN(v3_t, RVA_FOOT_POS, void*, void*)(p, NULL);
+    *x = pos.x;
+    *z = pos.z;
+}
+
+#ifdef KF_KOTH_DIAG
+int32_t kf_koth_player_count(void) {
+    void** elements = NULL;
+    int32_t size = player_list(&elements);
+    return size < MAX_PLAYERS ? size : MAX_PLAYERS;
+}
+
+void* kf_koth_player_at(int32_t index) {
+    void** elements = NULL;
+    int32_t size = player_list(&elements);
+    return index >= 0 && index < size && player_ready(elements[index]) ? elements[index] : NULL;
+}
+#endif
+
 // ---- presence ----
 
 // Calls only what is safe for this object: see the null hazards in docs/re-notes/koth-phase2.md.
 static void presence(koth_presence_t* out) {
     koth_sample_t samples[MAX_PLAYERS];
     int count = 0;
-    void* list = FN(void*, RVA_GET_PLAYERS, void*)(NULL);
-    void* items = list ? AT(void*, list, 0x10) : NULL;
-    if (items) {
-        int32_t size = AT(int32_t, list, 0x18);
-        uint64_t capacity = AT(uint64_t, items, 0x18);
-        for (int32_t i = 0; i < size && (uint64_t)i < capacity && count < MAX_PLAYERS; i++) {
-            void* p = ((void**)((uint8_t*)items + 0x20))[i];
-            if (!p) continue;
-            // Suspect S2, not a proven crash cause: a destroyed Unity object keeps its managed fields. No managed call on it.
-            if (!AT(void*, p, OFF_UNITY_PTR)) {
-                if (once(SEEN_DEAD_PLAYER)) KFLOG("koth skipped player with dead native pointer");
-                continue;
-            }
-            void* model = AT(void*, p, 0x168);  // PlayerModelController, the other Unity object FOOT_POS reads
-            if (!model || !AT(void*, p, 0x180)) continue;
-            if (!AT(void*, model, OFF_UNITY_PTR)) {
-                if (once(SEEN_DEAD_PLAYER)) KFLOG("koth skipped player with dead native pointer");
-                continue;
-            }
-            koth_sample_t* m = &samples[count++];
-            m->team = FN(int32_t, RVA_TEAM_TYPE, void*, void*)(p, NULL);
-            m->alive = AT(void*, p, 0x1C8) && !FN(bool, RVA_IS_STATE, void*, int, void*)(p, 9, NULL) &&
-                       !FN(bool, RVA_IS_STATE, void*, int, void*)(p, 10, NULL) && !FN(bool, RVA_IS_DEAD, void*, void*)(p, NULL);
-            v3_t pos = FN(v3_t, RVA_FOOT_POS, void*, void*)(p, NULL);
-            m->x = pos.x;
-            m->z = pos.z;
-        }
+    void** elements = NULL;
+    int32_t size = player_list(&elements);
+    for (int32_t i = 0; i < size && count < MAX_PLAYERS; i++) {
+        void* p = elements[i];
+        if (!player_ready(p)) continue;
+        koth_sample_t* m = &samples[count++];
+        m->team = FN(int32_t, RVA_TEAM_TYPE, void*, void*)(p, NULL);
+        m->alive = kf_koth_player_alive(p);
+        kf_koth_foot_position(p, &m->x, &m->z);
     }
 #ifdef KF_KOTH_DIAG
     d.players = count;
@@ -569,6 +613,19 @@ bool kf_koth_view(koth_view_t* out) {
     return out->valid;
 }
 
+bool kf_koth_zones(koth_zones_t* out) {
+    if (!s.have_centre || !s.core_ready) return false;
+    if (((s.core.state >> KOTH_ST_PHASE_SHIFT) & 3u) == KOTH_PHASE_DONE) return false;
+    out->centre = s.centre;
+    out->radius_cm = s.core.cfg.radius_cm;
+    out->speed_permille = s.core.cfg.speed_permille;
+    out->from_room = s.cfg_in_room;
+#ifdef KF_KOTH_DIAG
+    out->speed_permille = kf_kdiag_permille(out->speed_permille);
+#endif
+    return true;
+}
+
 bool kf_koth_is_authority(void) { return s.core_ready && s.core.is_master && kf_koth_active(); }
 
 bool kf_koth_set_phase(koth_phase_t phase, koth_winner_t winner) {
@@ -612,6 +669,7 @@ i64 hook_koth_goal(ARGS) {
     s.have_centre = true;
 #ifdef KF_KOTH_DIAG
     memset(&d, 0, sizeof d);
+    kf_kdiag_battle_start(s.centre, data);
 #endif
     KDIAG("v=12000 rule=%d blue_cm=%d,%d red_cm=%d,%d", rule, (int)(s.centre[0].x * 100), (int)(s.centre[0].z * 100),
           (int)(s.centre[1].x * 100), (int)(s.centre[1].z * 100));
@@ -627,6 +685,10 @@ i64 hook_koth_update(ARGS) {
         d.calls++;
 #endif
         step((void*)a);
+        kf_koth_halo_update();
+#ifdef KF_KOTH_DIAG
+        kf_kdiag_update();
+#endif
     }
     return koth_update_orig(PASS);
 }

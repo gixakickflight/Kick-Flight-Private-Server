@@ -13,6 +13,30 @@ bool kf_koth_active(void);
 // `out` zeroed) outside KotH, before the room holds a complete config, or before this client has progress.
 bool kf_koth_view(koth_view_t *out);
 
+// Cached zones for per-frame hooks: static reads only (no room access, no managed call). False until this client has the
+// centres and the config, and once the phase is Done. The cache survives the battle: also check kf_koth_active().
+typedef struct {
+    const koth_point_t *centre;  // [KOTH_TEAMS]
+    int32_t radius_cm;
+    int32_t speed_permille;
+    bool from_room;  // the config is the room copy (the same on every client), not a local fallback
+} koth_zones_t;
+bool kf_koth_zones(koth_zones_t *out);
+
+// hooks_koth_halo.c: scales halos that were created before the room config arrived. Call after the KotH update step.
+void kf_koth_halo_update(void);
+
+// Players. `character` is a CharacterBase*. kf_koth_player_index returns its index in ObjectManager.GetPlayers(), or -1 if
+// it is not a player (NPC) or not fully built. The two calls after it are only safe for an index >= 0.
+int32_t kf_koth_player_index(void *character);
+bool kf_koth_player_alive(void *player);
+void kf_koth_foot_position(void *player, float *x, float *z);
+
+#ifdef KF_KOTH_DIAG
+int32_t kf_koth_player_count(void);
+void *kf_koth_player_at(int32_t index);  // NULL if not fully built
+#endif
+
 // True while this client is the authority (it publishes the room state).
 bool kf_koth_is_authority(void);
 
