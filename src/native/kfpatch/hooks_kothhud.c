@@ -429,9 +429,17 @@ static void* translated(const char* key, const char* fallback);
 // Without that field the digits are shown again. TimeView is per battle; the original text is also put back on reset.
 static uint32_t h_ot_text;   // the field written to
 
+// _extensionText is a legacy UnityEngine.UI.Text, not a TextMeshPro one (writing it as TMP corrupts it and crashes).
+static void* ext_text(void* view) {
+    void* text = *(void* volatile*)((char*)view + 0x48);
+    void* klass = find_class("UnityEngine.UI", "Text");
+    return klass && alive(text) && klass_of(text) == klass ? text : NULL;
+}
+static void set_ui_text(void* text, void* str) { FN(void, 0x266BC94u, void*, void*, void*)(text, str, NULL); }
+
 static void ot_restore(void) {
     void* text = kf_gc_get(h_ot_text);
-    if (alive(text)) FN(void, 0x19ABA80u, void*, void*, void*)(text, translated("common.suddenDeath", "SUDDEN DEATH"), NULL);
+    if (alive(text)) set_ui_text(text, translated("common.suddenDeath", "SUDDEN DEATH"));
     kf_gc_free(h_ot_text);
     h_ot_text = 0;
 }
@@ -439,9 +447,9 @@ static void ot_restore(void) {
 static void overtime_tick(void* view, int32_t seconds) {
     koth_view_t v;
     if (!kf_koth_view(&v) || v.phase != KOTH_PHASE_OVERTIME || seconds < 0) return;
-    void* text = *(void* volatile*)((char*)view + 0x48);
+    void* text = ext_text(view);
     char buf[96];
-    if (alive(text)) {
+    if (text) {
         if (!h_ot_text) h_ot_text = kf_gc_new(text);
         void* word = translated("koth.overtime", "OVERTIME");
         int n = *(int*)((char*)word + 0x10), k = 0;
@@ -452,8 +460,8 @@ static void overtime_tick(void* view, int32_t seconds) {
             name[k] = (char)ch;
         }
         name[k] = 0;
-        snprintf(buf, sizeof buf, "<nobr>%s %d:%02d</nobr>", k == n ? name : "OVERTIME", seconds / 60, seconds % 60);
-        FN(void, 0x19ABA80u, void*, void*, void*)(text, kf_il2cpp_str(buf), NULL);
+        snprintf(buf, sizeof buf, "%s %d:%02d", k == n ? name : "OVERTIME", seconds / 60, seconds % 60);   // no rich text tags
+        set_ui_text(text, kf_il2cpp_str(buf));
     } else {
         warn_once(25, "TimeView._extensionText (digits shown instead)");
         void* digits = *(void* volatile*)((char*)view + 0x38);   // _seconds
