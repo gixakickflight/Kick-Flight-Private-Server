@@ -11,7 +11,6 @@ analysis of the Android client, not runtime evidence.
 - Contract: the client treats a battle as KotH if and only if its battle rule id is 9 or 10. `battleRuleType`
   cannot be used for this.
 - VERIFIED: two ids are needed because rank points are applied only when `matchType` is 2.
-- This differs from the single-id wording in `docs/re-notes/koth.md` (phase 0 notes, PR #98).
 
 ## Switch
 
