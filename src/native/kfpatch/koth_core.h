@@ -1,13 +1,17 @@
-// koth_core: pure King of the Hill capture and room-sync logic (phase 2). No hooks, il2cpp,
+// koth_core: pure King of the Hill capture, end rules and room-sync logic. No hooks, il2cpp,
 // Android, allocation, globals or logging. See docs/koth-contract.md and docs/re-notes/koth.md 4-5.
 //
-// Time: every `now` / `ts` is the room server timestamp in ms (int32, may wrap).
+// Time: every `now` / `ts` is the room server timestamp in ms (int32, may wrap). `elapsed_ms` is time since
+// battle start on the same clock (negative: unknown, no end decision is taken).
 // Distances: world units are metres on XZ; the configured radius is in centimetres.
 //
-// Use: koth_init once per battle. Every client feeds room snapshots to koth_on_snapshot.
-// The master calls koth_takeover (first start and migration), then per update
-// koth_tick -> koth_publish_prepare -> room write -> koth_publish_commit (same `now`).
-// A client that stops being master calls koth_step_down.
+// Use: koth_init once per battle, koth_reset at match start and end and on rejoin.
+// Every client feeds room snapshots to koth_on_snapshot and calls koth_step each update: it observes the zones
+// and accumulates its own fill, so a new authority continues from room value + what it observed since.
+// The authority calls koth_takeover (first start and migration), then per update
+// koth_step -> koth_publish_prepare -> room write -> koth_publish_commit (same `now`).
+// A client that is not the authority calls koth_step_down (no-op if it never was). Its own end decision stays a
+// hidden candidate, published only if it takes over and the room has nothing that contradicts it.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -19,8 +23,12 @@
 #define KOTH_RULE_CASUAL 9
 #define KOTH_RULE_RANKED 10
 
-#define KOTH_MAX_STEP_MS 2000      // most one tick or takeover gap can credit
+#define KOTH_MAX_OBSERVE_MS 1000   // a longer interval was not observed: it adds nothing
 #define KOTH_PUBLISH_MS 500        // heartbeat while progress moves
+#define KOTH_HEARTBEAT_MS 2000     // heartbeat while idle and not done: keeps readers' anchors fresh
+#define KOTH_NORMAL_MS 180000      // regular time
+#define KOTH_HISTORY 64            // change points of the observed fill
+#define KOTH_NO_ELAPSED (-1)
 #define KOTH_RESYNC_MS 3000        // older seq accepted if its ts is this much newer (strictly more)
 #define KOTH_EXTRAPOLATE_MS 2000   // display only
 
@@ -84,12 +92,32 @@ typedef enum {
     KOTH_RX_REPAIR = 3     // master only: the room was overwritten, own state will be republished
 } koth_rx_t;
 
+typedef struct {
+    koth_phase_t phase;
+    koth_winner_t winner;
+} koth_decision_t;
+
+// Everything a client supplies each update.
+typedef struct {
+    int32_t now;         // room server timestamp
+    int32_t elapsed_ms;  // since battle start at `now`, or KOTH_NO_ELAPSED
+    bool connected;      // connected and in the room
+    bool running;        // battle running: not countdown, paused or finished
+    const koth_presence_t *presence;  // from this client's own player list; NULL = nobody
+} koth_input_t;
+
+// Observed fill L at one server time.
+typedef struct {
+    int32_t ts;
+    int64_t fill[KOTH_TEAMS];
+} koth_point_fill_t;
+
 // Opaque by convention: read it through koth_view.
 typedef struct {
     koth_config_t cfg;
     koth_point_t centre[KOTH_TEAMS];  // zone centres, blue then red
     koth_snapshot_t room;             // last accepted or committed snapshot
-    int32_t ms[KOTH_TEAMS];           // authoritative progress
+    int32_t ms[KOTH_TEAMS];           // authority: own progress; readers: last accepted sample
     int32_t shown_ms[KOTH_TEAMS];     // monotonic display progress
     uint32_t state;                   // current packed state
     uint32_t pending_bits;            // occupancy at the previous tick
@@ -97,9 +125,27 @@ typedef struct {
     int32_t last_publish;
     bool have_room;
     bool is_master;
+    bool observing;                   // last_tick ends an interval this client saw
     bool pending;                     // an interval since last_tick can be credited
     bool must_publish;                // takeover or first start
     bool repair;                      // republish after a foreign overwrite
+    // Observation.
+    int64_t fill[KOTH_TEAMS];         // observed fill L, never decreases
+    koth_point_fill_t history[KOTH_HISTORY];
+    int32_t history_len;
+    int32_t observe_start;
+    // Simulation = base + fill - anchor, where (base, anchor_ts) is the last room value.
+    int32_t base[KOTH_TEAMS];
+    int64_t anchor[KOTH_TEAMS];
+    int32_t anchor_ts;
+    bool anchor_open;                 // anchor_ts is ahead of the observation
+    // End rules.
+    uint32_t room_result;             // highest phase/winner bits read from or written to the room
+    int32_t decided_ts;               // authority: when its phase last advanced
+    koth_decision_t cand;             // non-authority candidate; phase NORMAL = none
+    koth_phase_t cand_from;
+    int32_t cand_ts;
+    int32_t cand_ms[KOTH_TEAMS];
 } koth_t;
 
 typedef struct {
@@ -114,6 +160,7 @@ typedef struct {
     koth_phase_t phase;
     koth_winner_t winner;
     int32_t seq;  // last accepted or committed
+    bool published;  // the DONE state has been written to the room by this client or read from it
 } koth_view_t;
 
 bool koth_is_koth(int32_t rule_id);
@@ -129,14 +176,16 @@ void koth_presence_compute(const koth_sample_t *samples, int32_t count, const ko
                            int32_t radius_cm, koth_presence_t *out);
 
 void koth_init(koth_t *k, const koth_config_t *cfg, const koth_point_t centre[KOTH_TEAMS]);
-// New battle or rejoin: forgets snapshots, progress and role; keeps config and centres.
+// Match start and end, or rejoin: forgets snapshots, observation, progress, candidate and role; keeps config and
+// centres.
 void koth_reset(koth_t *k);
 
 // Master.
 void koth_takeover(koth_t *k, int32_t now);  // no-op if already master
 void koth_step_down(koth_t *k);
+// koth_step with connected = true and no elapsed time (no end decision).
 void koth_tick(koth_t *k, int32_t now, const koth_presence_t *presence, bool running);
-// Phase 4. False if not master or out of range.
+// False if not master, out of range, going back, or changing a DONE result.
 bool koth_set_phase(koth_t *k, koth_phase_t phase, koth_winner_t winner);
 // True if a write is due; `out` is what to write. Changes nothing.
 bool koth_publish_prepare(const koth_t *k, int32_t now, koth_snapshot_t *out);
@@ -144,6 +193,16 @@ bool koth_publish_prepare(const koth_t *k, int32_t now, koth_snapshot_t *out);
 void koth_publish_commit(koth_t *k, const koth_snapshot_t *written);
 
 // Any client.
+void koth_step(koth_t *k, const koth_input_t *in);
+// The end rules. Returns `phase` with winner NONE if nothing changes; A DONE input never changes.
+koth_decision_t koth_decide(const koth_config_t *cfg, koth_phase_t phase, int32_t blue_ms, int32_t red_ms,
+                            int32_t elapsed_ms);
+// This client's simulated progress: last room value plus what it observed since.
+int32_t koth_sim_ms(const koth_t *k, int32_t zone);
+// The phase and winner that are in the room (written by this client or read from it).
+koth_decision_t koth_published(const koth_t *k);
+// True once the DONE state is in the room.
+bool koth_decision_published(const koth_t *k);
 koth_rx_t koth_on_snapshot(koth_t *k, const koth_snapshot_t *snap);
 int32_t koth_percent(int32_t ms, int32_t capture_ms);
 // Updates the monotonic display values for `now`, then fills `out`.

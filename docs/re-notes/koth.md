@@ -3,7 +3,8 @@
 **Scope:** feasibility of a KotH mode on top of the flag rule (`BattleRuleType` 2), client 2.11.807 plus libkfpatch.
 
 **Sections 1-11 are static analysis (disassembly, IL2CPP dump, asset typetrees, repo source). What phase 2 later proved
-or disproved on emulators is in section 12, which wins where they differ.**
+or disproved on emulators is in section 12, and the phase 4 implementation is in section 13; the later section wins where
+they differ. Sections 3, 6 and 9 carry the corrections found by the phase 4 static pass.**
 
 Tags: **VERIFIED** (checked at an RVA, path or value), **INFERRED** (reasoned, not observed), **UNKNOWN** (not established). RVAs are for arm64 `libil2cpp.so` 2.11.0. Names come from the IL2CPP dump, which has no recorded source hash (call targets agree with the binary at the sites checked). Call-site lists come from direct `b`/`bl` scans, so `blr`/delegate callers can be missing.
 
@@ -88,13 +89,14 @@ Goal positions (flag variant `fld<id>_2`, VERIFIED from typetrees, radius 4.0):
 
 ### Q3. Battle end, overtime, winner
 
-- VERIFIED: the master runs `GameManager.UpdateState` 0x156E8E0 -> `CheckRemainTime` 0x156EC74, which calls `IsExtensionCheck` (when remaining <= 0), then `IsFinishedGame`, then writes `RoomEndTime` and `RoomState` 7.
-- VERIFIED: base time is a code immediate, 180 s (`get_GameRemainingTime` 0x156DF10); the master column `battleTimeSecond` is not read there. Native flag overtime ends at elapsed 270 s (0x15F3794), so **native overtime is 90 s**. The literal 270.0 has other users; hook the function, do not patch the constant.
+- VERIFIED: `GameManager.UpdateState` 0x156E8E0 is called every frame on **every** client, but its body is master-only. In `RoomState` 6 it runs `CheckRemainTime` 0x156EC74 every frame: `IsExtensionCheck` (when remaining <= 0), then `IsFinishedGame` (every frame), then `RoomEndTime` and `RoomState` 7. In state 7 the master calls `BattleEnd`, which writes the result and `RoomState` 8. Non-masters react in `CallbackRoomPropertiesUpdate` 0x1574BA4: 7 -> `Timeup` (reads no score), 8 -> `ChangeResultScene`, 9 -> network error.
+- VERIFIED: base time is a code immediate, 180 s (`get_GameRemainingTime` 0x156DF10); the master column `battleTimeSecond` is not read there. Native flag overtime ends at elapsed 270 s (0x15F3794), so **native overtime is 90 s**. The only other rule user of the literal 270.0 is `BallShoot.IsFinishedExtension`; hook the function, do not patch the constant.
 - VERIFIED: `common.suddenDeath` is only a localisation key (label text), not a setting.
-- VERIFIED: `IsFinishedGame` for flag ends on score > 2; `CalcResult` 0x15F3840 passes the team score as an index into an `int[4]`, so **a team score of 4 or more throws**. Percent must not be stored as the team score.
-- VERIFIED: with equal score 0-0, `CalcResult` falls back to goal distance, so it is not a draw unless `GetTeamMinRemainingDistance` 0x15F41B8 returns a constant.
+- VERIFIED: `IsFinishedGame` for flag, with `+0x11 == 0`, ends on time up **or** score > 2; with `+0x11 != 0` it tests `IsExtension` time up or `IsFinishedExtension`. `CalcResult` 0x15F3840 passes the team score as an index into an `int[4]`, so **a team score of 4 or more throws**. Percent must not be stored as the team score.
+- VERIFIED: in `CalcResult` unequal scores decide. Equal scores compare the integer `GetTeamMinRemainingDistance` 0x15F41B8 (less wins); only equal distances give the client `Draw` (the server calls it `Tie`).
 - VERIFIED: the winner is client-reported to the server (`teamScoreList`); equal scores give `Tie`.
-- UNKNOWN: call frequency of `CheckRemainTime`; meaning of `GameManager+0x61` (`_isPause` in the dump), which blocks the master path; result-screen `TeamScore`/`UserScore`/MVP sources.
+- VERIFIED: `GameManager+0x61` is written only by `ApplicationPause` and blocks the master path.
+- UNKNOWN: result-screen `TeamScore`/`UserScore`/MVP sources.
 - Design in sections 4 and 5. Test: tie at 180 s, lead in overtime, master leaving at about 179 s and during overtime.
 
 ### Q4. Slowdown in the zone
@@ -119,7 +121,7 @@ Goal positions (flag variant `fld<id>_2`, VERIFIED from typetrees, radius 4.0):
 - VERIFIED: `PhotonUtil.SetRoomProperties` 0x18E16BC writes with no expected values (no CAS) and merges into the local cache immediately; the server stores then broadcasts; late joiners get all room properties; unknown keys are ignored by the 13 game handlers traced.
 - VERIFIED: the client supports CAS, but with expected values it does not merge locally and the server broadcasts to others by default, so CAS is not used in v1.
 - VERIFIED: master switch is `GameManager.CallbackMasterClientSwitched` 0x1574414, which calls the rule's `OnChangeMasterClient` (flag: 0x15F49BC). No server check stops a non-master write.
-- VERIFIED: room properties are filled before the game resumes on the join/rejoin paths checked.
+- VERIFIED: room properties are filled before the game resumes on the join/rejoin paths checked. The end states are handled by `CallbackRoomPropertiesUpdate` (7, 8, 9; see Q3).
 - UNKNOWN: whether battle start (`BeginAsync`, which creates the goal objects) runs again after an app-restart rejoin. The in-process reconnect path does not run it; in 807 the other reconnect branch inside `BeginAsync` is skipped by our patch and unreachable.
 - Design in section 5.
 
@@ -197,7 +199,7 @@ Both teams reaching `ms >= C` in the same tick is a **draw** (0-0 result).
 
 - **Cadence:** write at once on every transition (zone occupancy, overtime, finish) plus a heartbeat every 500-1000 ms while progress moves. Far below the server limit of 1500 messages/s.
 - **Readers:** extrapolate `progress = sample + rate * max(0, now - ts)` with `int32` subtraction, clamp to the cap; never declare a winner from extrapolation. The shown percent is kept monotonic (never lower than already displayed), since the rule is that it never decreases.
-- **Takeover:** the new master seeds from the cached values and continues with `seq + 1`. Whether the gap is extrapolated or frozen is a design choice (freeze proposed). A new master that finds phase Done must still move the room to state 7.
+- **Takeover:** superseded by section 13: the new master continues from its own observed simulation with `seq + 1`. A new master that finds phase Done must still move the room to state 7.
 - **Rejoin:** values come back with the room properties; the client reads them on each use. The zone visuals depend on the UNKNOWN in Q6 (app restart).
 - **Remaining risk:** there is no CAS and no server-side master check, so a late write from the old master can overwrite the server's copy. Readers reject it by `seq`, but a player joining afterwards would receive the stale copy until the next heartbeat.
 
@@ -228,14 +230,14 @@ All through libkfpatch (one `b` at the site). **Entry** = the C hook replaces th
 | 0x17B6BD8 | `FieldManager.CreateGoalObject` | wrapper | Capture `FieldManager` (zone centres); the goal models are left unchanged | same | Do not cache `this` across battles |
 | 0x1612BA8 | `TeamScorePresenter.Initialize` | wrapper | View = `*(*(this+0x28)+0x20)`; hide `_scoreRoot`, add the HUD | same | Shared by all rules; filter |
 | 0x156E8E0 | `GameManager.UpdateState` | wrapper | Progress tick (master only), HUD update (all clients) | same | Runs on every client; check master in the hook |
-| 0x15F2BBC | `FlagFlightRuleController.IsFinishedGame` | entry | KotH end rule | same | Also called outside the master gate: non-masters only read |
-| 0x15F2D74 | `FlagFlightRuleController.IsExtensionCheck` | entry | Overtime on tie | same | `GameUpdate` gating on `+0x11` only INFERRED |
+| 0x15F2BBC | `FlagFlightRuleController.IsFinishedGame` | entry | KotH end rule | same | Replaces base time-up and the `+0x11` branch for KotH (intended); other rules call the original |
+| 0x15F2D74 | `FlagFlightRuleController.IsExtensionCheck` | entry | Overtime on tie | same | VERIFIED: `GameUpdate` 0x15F2924 returns if `+0x11 == 0` or `+0x18`/`+0x20` is null |
 | 0x15F3794 | `FlagFlightRuleController.GetExtensionRemainingTime` | entry | `ceil(180 + O/1000 - elapsed)` | same | none found |
-| 0x18E2930 | `PhotonUtil.GetRoomTotalPlayerScore` (static) | entry | Return winner bit 0/1 | same | About 30 call sites; HUD shows 0-0 until decided |
+| 0x18E2930 | `PhotonUtil.GetRoomTotalPlayerScore` (static) | entry | Return winner bit 0/1 | same | 31 `bl` sites, pure read; HUD shows 0-0 until decided |
 | 0x15F41B8 | `FlagFlightRuleController.GetTeamMinRemainingDistance` | entry | Constant, so 0-0 is a draw | same | `remainingDistance` sent and replayed becomes constant |
 | 0x15F5588 | `FlagFlightRuleController.CanGettingItem` | entry | Flags unpickable | same | Consumer of the ownership list UNKNOWN |
-| 0x15EBC94 | `Flag.SetVisible` | entry | Force `false` | same | Other visuals (arrows, minimap) not checked |
-| 0x15F49BC | `FlagFlightRuleController.OnChangeMasterClient` | wrapper | Authority takeover | same | Untested |
+| 0x15EBC94 | `Flag.SetVisible` | entry | Force `false` | same | **Superseded**: the hook is `FlagModelController.SetVisible` 0x15FAC18 (slot 32, section 12) |
+| 0x15F49BC | `FlagFlightRuleController.OnChangeMasterClient` | wrapper | Authority takeover | same | The original sets `+0x11` and calls `SetExtensionInfo` by itself in overtime, which hooking after it does not block (section 13) |
 | 0x1801654 | `AIFlagBattleGameHelper.CollectTargets` | wrapper | Bot zone objective (candidate) | same | Effect on bots UNKNOWN; extra scope |
 | 0x161DE68 | `TimeView.SetTime` | merge | Timer-related HUD work, inside `hook_settime` | **patched** (our ping HUD, slot 26) | A second trampoline on this site is not possible; about 1 Hz |
 
@@ -304,7 +306,6 @@ Units are battle canvas units, origin top-left, y down.
 | New bundle through `LoadSprite`; behaviour on a missing entry | Spike S4 |
 | Wrapper hook stability; `UpdateConditionParameter` call rate | Spike S5 with a counter probe |
 | Bots in the player list; bot movement slowed; bot objective | Spike S6, then a bot match |
-| Call rate of `UpdateState`; `_isPause` meaning | Probe in a full match |
 | Result screen, MVP and `TeamScore`/`UserScore` with 0/1 scores | Finish a win and a draw |
 | Master leaves before, during and after overtime | Force-leave the master in each phase |
 | Goal objects and effects after an app-restart rejoin | Kill and rejoin mid-match |
@@ -362,7 +363,8 @@ Units are battle canvas units, origin top-left, y down.
 - `GameManager.UpdateState` runs once per frame (about 60-63 calls/s on a 60 fps emulator).
 - Fill 0 to 100% takes 90.0 s at the default 90000 ms; the value never decreases.
 - Master switch and short network drop keep progress. A force-stopped master left **34.5 s** without authority
-  (Luxon peer timeout); the takeover credited the 2000 ms cap only.
+  (Luxon peer timeout). The phase 2 takeover lost almost all of that gap; phase 4 credits what the new master observed
+  (section 13).
 
 **Corrected**
 - `Flag.SetVisible` 0x15EBC94 does not control the flag at spawn: `Flag.Initialize` 0x15EC018 shows the model by calling
@@ -399,3 +401,198 @@ Words are in stored byte order. Slot table: `.bss` RVA 0x4982C00.
 | 5 HUD | monotonic percent, status per zone, phase, winner | `kf_koth_view` (`shown_percent[]`, `status[]`, `phase`, `winner`). The flag HUD bar and counters are still shown |
 
 **Not verified:** see `koth-phase2.md`.
+
+## 13. Phase 4: end rules, takeover, lifecycle
+
+Code: `koth_core.c` (pure logic, host tests `scripts/test-kfpatch-core.sh`), `hooks_koth.c` (glue). Binary facts from
+static analysis of the pristine `libil2cpp.so` (SHA-256 `c92a03cc...`).
+
+### 13.1 Hooks added
+
+One `b` each, 24-byte fail-safe veneers from 0x13CDC20 in the dead `PlayerCharacter.UpdateLookTarget` body (ends at
+0x13CE3DC). 0x13CDBC0..0x13CDC20 is left free for phase 3. Slots 35-38 are unused.
+
+| Slot | RVA | Method | Veneer | Original word | In KotH |
+|---|---|---|---|---|---|
+| 39 | 0x15F2BBC | `FlagFlightRuleController.IsFinishedGame` | 0x13CDC20 | `f44fbea9` | true once DONE is published |
+| 40 | 0x15F2D74 | `FlagFlightRuleController.IsExtensionCheck` | 0x13CDC38 | `ff8302d1` | true only for published Overtime while `IsExtension` is false |
+| 41 | 0x15F3794 | `FlagFlightRuleController.GetExtensionRemainingTime` | 0x13CDC50 | `e80f1efc` | `ceil((180000 + O - elapsed_ms) / 1000)`, 0 after the battle |
+| 42 | 0x18E2930 | `PhotonUtil.GetRoomTotalPlayerScore` (static) | 0x13CDC68 | `f90f1bf8` | 1 for the published winner, else 0 |
+| 43 | 0x15F41B8 | `FlagFlightRuleController.GetTeamMinRemainingDistance` | 0x13CDC80 | `ffc301d1` | 0 for both teams |
+
+Outside KotH, and in replay playback, all five call the original. Inside KotH the native flag end rules never run: with
+no configuration or published result the answer is "not finished, no overtime, score 0".
+
+### 13.2 Simulation and takeover
+
+- Every client runs the core each `UpdateState` call (rate limited to 50 ms), before the original: observes the zones from
+  its own player list and accumulates the fill it saw.
+- An interval counts only if the client was connected at both ends, the battle was running at both ends and it is at most
+  1000 ms long. A suspend, stall or reconnect adds nothing. A rejoined client has exactly the room values.
+- Each room sample `(ms, ts)` re-anchors the simulation: `sim = ms + fill seen since ts`, capped at `C`.
+- A new authority publishes its simulation with `seq + 1`, so it credits the gap it observed. This replaces the earlier
+  fixed cap on the takeover gap.
+- **Idle heartbeat:** while not DONE the authority writes at least every 2000 ms, so readers do not drift from an old
+  sample. While progress moves it writes every 500 ms.
+- Host tests: after a 34.5 s gap the progress equals an uninterrupted reference (0 ms when clients tick on the same grid,
+  within 250 ms with offset ticks and unequal delays). Not measured in game.
+
+### 13.3 Decision rules
+
+`koth_decide` is the only decision function; `C`, `L`, `O` are the room-copied values (section 4).
+
+| Phase | Condition, in this order | Result |
+|---|---|---|
+| Any | a team reached `C` (both in the same tick: draw) | DONE, that team |
+| Normal, elapsed >= 180 s | `floor(ms*100/C)` differs | DONE, higher |
+| Normal, elapsed >= 180 s | equal percent | Overtime |
+| Overtime | `\|a-b\|*100 >= C*L` | DONE, leader |
+| Overtime | elapsed >= 180 s + `O` | DONE, draw |
+
+A tick that crosses 180 s or 180 s + `O` is split, so progress after the limit does not affect the decision at it.
+
+### 13.4 Single decision
+
+- Phases only go forward; a DONE result is never rewritten, and a new authority that finds DONE keeps it.
+- A non-authority latches its own result as a hidden candidate (never shown). It is published only if that client takes
+  over and nothing newer in the room contradicts it. A time-limit candidate needs observation that started before the limit.
+- "Published" means this client wrote the room property (the call returned) or read it. It is not a server acknowledgement:
+  a write lost in a disconnect is decided again by the others.
+- The end hooks read only the published result, kept as plain values until the next battle's goals are created.
+
+### 13.5 Overtime and master switch
+
+- In overtime the native `OnChangeMasterClient` would call `SetExtensionInfo`, which needs the flag objects. Its base
+  copies `IsExtension` into `+0x10`/`+0x11`, so the slot 30 wrapper sets `IsExtension` false around the original. The only
+  other caller of `SetExtensionInfo` is the native `IsExtensionCheck`, which KotH never runs.
+- Non-masters also set `IsExtension` from the published phase (state 6 only), because it is not established that
+  `RoomIsExtension` reaches a rejoiner.
+
+### 13.6 Lifecycle
+
+- Start: `CreateGoalObject` clears the per-battle state (before the rule check).
+- End: once DONE is published or `RoomState` >= 7, the core is reset and no player, field or `ObjectManager` call is made.
+- Players whose native pointer (`m_CachedPtr`, +0x10) is 0, or whose model controller's is, are skipped.
+- These guards address review suspects. **They are not proven causes of any observed crash.**
+
+### 13.7 Diagnostic lines
+
+Always on, not per frame, logcat tag `KFPATCH` (no personal data): `adb logcat -d -v time -s KFPATCH`.
+
+| Line (starts with `koth `) | Meaning |
+|---|---|
+| `reset match start last_hook=N` | new battle's goals created |
+| `start rule= C= O= L= from_room=` | configuration (9 casual, 10 ranked; `from_room=0` = from Translation) |
+| `role=authority/reader seq=` | role at start and at every change |
+| `master switched overtime=` | Photon master-switch callback |
+| `takeover gap= credit=b,r elapsed=` | ms since the last room sample and ms added per zone |
+| `decided phase= winner= elapsed= ms=b,r` | authority decided, not yet written |
+| `published overtime ...` / `published done winner= ...` | read from or written to the room |
+| `extension set=` | non-master set `IsExtension` |
+| `finished winner=` | first true from `IsFinishedGame` |
+| `room_state=7/8 ... last_hook=` | time up / result seen |
+| `reset match end (published or room state) phase= winner= last_hook=` | core reset |
+| `end hook=N` | first call of end hook N after state >= 7 |
+| `skipped player with dead native pointer` | once per battle |
+
+`phase` 0 normal, 1 overtime, 2 done. `winner` 0 none, 1 blue, 2 red, 3 draw. `last_hook` is 39-43 (0 = none yet).
+
+**After a crash:** save the whole buffer (`adb logcat -d -v time`, and `adb logcat -b crash -d`) before reopening the game.
+Read the last `koth ` line before `Fatal signal`: no `reset match end` means the battle was still live; a trailing
+`end hook=N` names the last end hook entered; `dead native pointer` means teardown was already under way. A missing line
+proves nothing: state 7/8 lines appear only if `UpdateState` still runs then.
+
+### 13.8 In-game results
+
+| Case | Result |
+|---|---|
+| Win at 100% (two clients) | **PASS**, one run: winner, screens, server. Request bodies not decoded |
+| Win at 180 s by higher percent (two clients) | **PASS**, one run: one request body decoded, the other not |
+| Normal APK as master | **PASS**, one run, two clients |
+| Draw at 240 s | **Partial**, one client: DRAW screen, body 0-0, server `Tie` |
+
+**NOT VERIFIED in game.** For each, run in a live session with real players and keep every phone's logcat.
+
+| Case | Steps | Look for |
+|---|---|---|
+| Overtime win by lead | Keep both percents equal until 180 s (nobody in a zone is enough), then only one team fills | `published overtime` near 180000, then `published done` with that winner before 240000; `finished`; both screens agree |
+| Master lost while filling | Fill, then the `role=authority` player force-closes the game; wait about 35 s | on one other phone `role=authority`, `takeover gap=... credit=` about equal to the time filled during the gap; percent does not drop |
+| Master lost across 180 s | Force-close the master at about 160 s with one team ahead; let the other team overtake after 180 s | after `takeover`, `published done winner=` the team ahead **at 180 s** |
+| Master lost in overtime | Reach overtime, force-close the master | `master switched overtime=1`, `takeover`, no crash; match ends at the lead or at 240 s |
+| Master lost after DONE | Force-close the master as soon as the finish shows | one `published done` winner on all phones; the new master reaches `room_state=7/8`; no second winner |
+| Rejoin | Force-close a non-master mid-match and reopen; repeat in overtime, and once in Flag Flight as a control | whether a rejoin is offered; if so `start ... from_room=1`, same percent as the others, `extension set=1` in overtime |
+| Ranked points and streak | Play ranked (rule 10) to a win, a loss and a draw | decoded `/battle/result` body (`teamScoreList` 1-0, 0-1, 0-0); points and streak before and after |
+| MVP and replay | Finish a win, open the MVP screen, then play the replay | MVP shown on the winning team; replay shows the same result and does not crash |
+| Dead player in the zone | (a) die inside your own zone while filling; (b) an enemy dies inside it | (a) filling stops; (b) filling resumes |
+| Flag regression and overtime | Play Flag Flight to a goal win, and a tie into its native overtime; kill the master in overtime once | no `koth ` lines; flags visible; score and timer as before |
+| HUD score 0 to 1 | Watch the score bar at the moment of the KotH finish | whether a goal animation plays when the winner's score becomes 1 |
+| Overtime HUD | Reach overtime on a release client | "Sudden Death" with no countdown (expected, 13.9); note whether frozen digits show |
+
+### 13.9 Overtime countdown and rejoin offer (static)
+
+**Overtime shows "Sudden Death" without a countdown: native behaviour, left as is.**
+- VERIFIED: `TimePresenter.Update` 0x161DB30 passes `get_GameRemainingTime` to the time model every frame, but
+  `TimeView.SetTime` 0x161DE68 reads static `GameManager.IsExtension` at 0x161DED8 and returns at once when it is true
+  (branch at 0x161DEDC). The digits are not updated in any flag overtime, so the value of `GetExtensionRemainingTime`
+  never reaches the text.
+- VERIFIED: the HUD path reads only that static, not the controller's `+0x10`/`+0x11` or `GameUpdate`. Our hooks do not
+  suppress the countdown; the ping HUD hook on `SetTime` runs the original first.
+- UNKNOWN: whether `ShowExtension` 0x161E310 hides the digits or leaves them frozen. In game (diag client) no countdown
+  was visible.
+
+**No rejoin offer after a force-stop: cause NOT established. Nothing changed.**
+- VERIFIED: the rejoin calls found are `NormalMatchingNoneState.Begin` 0x13F1A2C -> `RejoinTeamDirect` 0x13EA558 and the
+  result screen's `RejoinBattleAsync` 0x18A3F44; both send `/battle/teamRejoin` (`battleEntryId`), which re-attaches to a
+  team lobby, not to a running battle. The condition that makes `Begin` offer it was not decoded.
+- VERIFIED: the in-battle reconnect (`IsReconnectEnable` 0x1576E34, `RECONNECT_MAX_TIME` 20 s) works inside a live
+  process. No 180 s rejoin limit was found; 180 s is the match length. Which room states `IsReconnectEnable` accepts is
+  not re-verified (repository diag notes say only 8).
+- Server: no battle-session or reconnect-info response for a relaunched client, and no KotH or overtime handling. Room
+  `PlayerTTL` / `EmptyRoomTTL` come from the client's create-game request; their values are unknown.
+- The same "app went to home" was seen with the phase 2 build outside overtime, so it is not caused by the phase 4 end
+  rules (INFERRED).
+- Proposal: run the same force-stop in a stock Flag Flight match as a control; if it also offers nothing, decode
+  `NormalMatchingNoneState.Begin` and what the client persists across restarts before changing anything.
+
+### 13.10 Open observations
+
+**After a crash in a live session, look first for** `KFPATCH unity release guard: rejected old block` lines just before it
+(the log caps them at 8 per process, so 8 means 8 or more), then the `koth ` trail and `end hook=N` of 13.7.
+
+**Stability counts**
+
+- With the **phase 2** hooks (643eb7b): 5 cold starts OK of 5, 5 match ends OK of 5.
+- Without KotH hooks: 0 runs, because the emulator lock was held by another session. The 10+10 target per build was
+  **NOT** reached.
+- No repeated stability batch was run on the **phase 4** build; its only runs are the 4 functional matches, with no crash.
+- **This shows nothing about whether the crashes are fixed.**
+- Rerun: `scripts/README.txt` in `.local/run/koth-phase4/stability/` of the main checkout (local, untracked):
+  `batch.sh koth-phase4 1 5` and `batch.sh nokoth 1 5`.
+
+**Crash A** (title load, fault address 0x78, pc RVA 0x2D3C724): an unhooked invoke stub called from Octo
+`BaseDownloadRequest.<Finish>` with a delegate object pointer of 0x10. No static link to KotH; earlier memory corruption is
+not excluded. **Cause unknown.**
+
+**Crash B** (match end): the original fault address is lost. 8 `KFPATCH unity release guard: rejected old block` lines (so
+8 or more) appear in the same millisecond as the abort, 2.07 s after `ResultScene`. There are zero such lines in the 5 new
+hooked match ends and in the surviving non-crashing phase 2 match ends that were examined. **This is a correlation, not a
+cause:** the guard is in every `KF_NATIVE` build, and it suggests (inferred) an overwritten slot or stale element. There is
+no no-hook data to compare.
+
+**34.5 s without authority** (34.769 s measured): detection by Luxon, not hand-off. The 30 s timeout and the 7 resends are
+checked only when a doubling retransmit timer expires; which branch fired is unknown. A force-stop sends no disconnect.
+Proposals only: check the timeout every tick; cap the retransmit interval; lower the timeout; log the retransmit values
+first.
+
+### 13.11 What the next phases need
+
+- **4B:** not defined in this repository; its requirements are not established.
+- **5 (HUD):** `kf_koth_view` (`shown_percent[]`, `status[]`, `phase`, `winner`, `published`, `centre[]`, `cfg`). Still to
+  do: hide the native flag bar and counters, own bar left and enemy right, four bar states, an overtime indication if the
+  native one is not enough (13.9).
+
+### 13.12 Release gate
+
+**Do not publish a client with these changes before the gate in `AGENTS.md` is met:** the exact signed APK intended for
+publication completes startup, login, matchmaking and an actual battle against the live VPS, with its SHA-256, signing
+certificate and build flags recorded. Emulator results against a local server do not satisfy it.

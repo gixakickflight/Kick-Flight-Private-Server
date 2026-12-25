@@ -15,7 +15,7 @@ extern i64 hook_csobj(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t csobj_ret;
 extern i64 hook_settime(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t settime_ret;
-// hooks_koth.c: King of the Hill phase 2 (slots 28+, pass-through outside KotH).
+// hooks_koth.c: King of the Hill (slots 28-34 and 39-43, pass-through outside KotH; 35-38 are left for phase 3).
 #define KOTH_HOOK_DECL(n) extern i64 hook_##n(i64, i64, i64, i64, i64, i64, i64, i64); extern uint64_t n##_ret;
 KOTH_HOOK_DECL(koth_goal)
 KOTH_HOOK_DECL(koth_update)
@@ -24,6 +24,11 @@ KOTH_HOOK_DECL(koth_canget)
 KOTH_HOOK_DECL(koth_visible)
 KOTH_HOOK_DECL(koth_minimap)
 KOTH_HOOK_DECL(koth_marker)
+KOTH_HOOK_DECL(koth_finished)
+KOTH_HOOK_DECL(koth_extcheck)
+KOTH_HOOK_DECL(koth_exttime)
+KOTH_HOOK_DECL(koth_score)
+KOTH_HOOK_DECL(koth_distance)
 #ifdef KF_PINGHUD_OPTION
 extern i64 hook_sbcv_init(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t sbcv_ret;
@@ -44,6 +49,11 @@ const kf_hook_t kf_hooks[] = {
     {32, 0x15FAC18, (void*)hook_koth_visible, &koth_visible_ret, 4}, // FlagModelController.SetVisible
     {33, 0x15F9928, (void*)hook_koth_minimap, &koth_minimap_ret, 4}, // flag minimap icon (BindMiniMapFlagModel b__1)
     {34, 0x15FD68C, (void*)hook_koth_marker, &koth_marker_ret, 4},   // FlagPositionIconView.SetVisible
+    {39, 0x15F2BBC, (void*)hook_koth_finished, &koth_finished_ret, 4}, // FlagFlightRuleController.IsFinishedGame
+    {40, 0x15F2D74, (void*)hook_koth_extcheck, &koth_extcheck_ret, 4}, // FlagFlightRuleController.IsExtensionCheck
+    {41, 0x15F3794, (void*)hook_koth_exttime, &koth_exttime_ret, 4},   // FlagFlightRuleController.GetExtensionRemainingTime
+    {42, 0x18E2930, (void*)hook_koth_score, &koth_score_ret, 4},       // PhotonUtil.GetRoomTotalPlayerScore (static)
+    {43, 0x15F41B8, (void*)hook_koth_distance, &koth_distance_ret, 4}, // FlagFlightRuleController.GetTeamMinRemainingDistance
     {0, 0, 0, 0},
 };
 const int kf_hook_count = sizeof kf_hooks / sizeof kf_hooks[0] - 1;  // without the terminator
