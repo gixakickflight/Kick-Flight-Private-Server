@@ -19,6 +19,11 @@ if [[ -n "${KF_KOTH_CENTRE:-}" ]]; then
     [[ "${KF_KOTH_DIAG:-0}" == 1 ]] || { echo "KF_KOTH_CENTRE needs KF_KOTH_DIAG=1" >&2; exit 1; }
     koth_diag+=("-DKF_KOTH_CENTRE=\"$KF_KOTH_CENTRE\"")
 fi
+# Capture test: the local team's zone moves to the local player after match start; refused without KF_KOTH_DIAG=1
+if [[ "${KF_KOTH_CENTRE_ON_ME:-0}" == 1 ]]; then
+    [[ "${KF_KOTH_DIAG:-0}" == 1 ]] || { echo "KF_KOTH_CENTRE_ON_ME needs KF_KOTH_DIAG=1" >&2; exit 1; }
+    koth_diag+=(-DKF_KOTH_CENTRE_ON_ME=1)
+fi
 if [[ "${KF_KOTH_DIAG:-0}" != 1 ]]; then  # the measuring aids are not even compiled into a release
     kept=()
     for f in "${srcs[@]}"; do

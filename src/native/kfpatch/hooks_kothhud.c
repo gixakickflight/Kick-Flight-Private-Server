@@ -572,6 +572,12 @@ void kf_kothhud_frame(void) {
     }
     uint32_t dirty = koth_hud_update(&hud, &in, &last);
     if (dirty) apply(dirty, &last);
+#ifdef KF_KOTH_DIAG
+    if (dirty)   // what is on screen next to the values the victory decision uses
+        HLOG("show pct=%d,%d state=%d,%d ms=%d,%d goal=%d winner=%d final=%d", last.bar[0].percent, last.bar[1].percent,
+             last.bar[0].state, last.bar[1].state, in.team[in.local_team == 1].progress, in.team[in.local_team != 1].progress,
+             in.goal, in.winner, !in.zone_active);
+#endif
     shine(&last, (uint64_t)in.now_ms);
 #endif
 }

@@ -325,6 +325,28 @@ void* kf_koth_player_at(int32_t index) {
 }
 #endif
 
+#ifdef KF_KOTH_CENTRE_ON_ME
+// Capture test aid (needs KF_KOTH_DIAG, never in a release): once per battle, moves the zone the local player's team fills to
+// where that player stands. Only the centre moves; presence, timing, decision and publishing are untouched. Meant for a local
+// match with one human client (the authority): the centre is not sent to the room.
+static bool centred_on_me;   // cleared by hook_koth_goal
+static void centre_on_me(void) {
+    if (centred_on_me) return;
+    for (int32_t i = 0; i < kf_koth_player_count(); i++) {
+        void* p = kf_koth_player_at(i);
+        if (!p || AT(int32_t, p, 0x188) != 1 || FN(bool, 0x16B6A94u, void*, void*)(p, NULL) || !kf_koth_player_alive(p)) continue;
+        int32_t team = FN(int32_t, RVA_TEAM_TYPE, void*, void*)(p, NULL);
+        if (team != KOTH_BLUE && team != KOTH_RED) continue;
+        koth_point_t at;
+        kf_koth_foot_position(p, &at.x, &at.z);
+        s.centre[team] = s.core.centre[team] = at;
+        centred_on_me = true;
+        KDIAG("v=12603 *** ZONE CENTRE ON LOCAL PLAYER *** team=%d x_cm=%d z_cm=%d", team, (int)(at.x * 100), (int)(at.z * 100));
+        return;
+    }
+}
+#endif
+
 // ---- presence ----
 
 // Calls only what is safe for this object: see the null hazards in docs/re-notes/koth-phase2.md.
@@ -586,6 +608,9 @@ static void step(void* gm) {
         if (started) {
             koth_snapshot_t before = s.core.room;
             koth_presence_t p = {0};
+#ifdef KF_KOTH_CENTRE_ON_ME
+            if (running) centre_on_me();
+#endif
             if (running) presence(&p);
             int32_t elapsed = (int32_t)(FN(double, RVA_ELAPSED, void*)(NULL) * 1000.0);
             const koth_input_t in = {now, elapsed, true, running, &p};
@@ -689,6 +714,9 @@ i64 hook_koth_goal(ARGS) {
 #ifdef KF_KOTH_DIAG
     memset(&d, 0, sizeof d);
     kf_kdiag_battle_start(s.centre, data);
+#ifdef KF_KOTH_CENTRE_ON_ME
+    centred_on_me = false;
+#endif
 #endif
     KDIAG("v=12000 rule=%d blue_cm=%d,%d red_cm=%d,%d", rule, (int)(s.centre[0].x * 100), (int)(s.centre[0].z * 100),
           (int)(s.centre[1].x * 100), (int)(s.centre[1].z * 100));
