@@ -377,7 +377,7 @@ Units are battle canvas units, origin top-left, y down.
 
 - Positions: left bar x 148.5..328.5, right bar x 424.5..604.5, both y 98..126; zone icon centred at (376.5, 60); percent text size 20 centred on each bar.
 - **Sides (DECIDED, user):** the **own** team's bar is on the left and the enemy's on the right, each in its **real** team colour (blue or red). Side is keyed to the local team; colour is keyed to the raw team number.
-- Follow the same rule as the member list: `MemberPresenter.Initialize` 0x170CC1C puts the own team on the left, and with `fixedLocation` swaps so that blue is on the left (VERIFIED). `TeamScorePresenter.Initialize` receives the same `fixedLocation` flag.
+- CORRECTED (phase 5): the KotH bars do **not** follow the member list under `fixedLocation`. `MemberPresenter.Initialize` 0x170CC1C puts the own team on the left, but with `fixedLocation` swaps so that blue is on the left (VERIFIED); `TeamScorePresenter.Initialize` receives the same flag. The KotH HUD ignores it: the own team is always on the left (`koth_hud_logic`).
 - Both colour variants of the fill are needed on both sides; the measures above do not change.
 - UNKNOWN: which side a spectator or replay viewer sees.
 - **Existing score view:** deactivate or move off-screen only its `_scoreRoot` (+0x38); keep view and presenter alive, because `OnScoreRefresh` dereferences the view. Never null the stored reference.
