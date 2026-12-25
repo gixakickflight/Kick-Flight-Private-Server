@@ -1,5 +1,5 @@
 // koth_core: pure King of the Hill capture, end rules and room-sync logic. No hooks, il2cpp,
-// Android, allocation, globals or logging. See docs/koth-contract.md and docs/re-notes/koth.md 4-5.
+// Android, allocation, globals or logging. See docs/koth-contract.md and docs/re-notes/koth.md 6-8.
 //
 // Time: every `now` / `ts` is the room server timestamp in ms (int32, may wrap). `elapsed_ms` is time since
 // battle start on the same clock (negative: unknown, no end decision is taken).
