@@ -85,6 +85,25 @@ that logic.
 - **Flag pickup and scoring by a human** with the final APK: play Flag Flight, carry the enemy flag to your goal.
 - `GetPlayers` / `GetFootPosition` on torn-down objects; a second battle in the same Photon room.
 
+## Crashes observed (open, cause unknown)
+
+Both on `emulator-5556` (x86_64, arm64 translated), diag build with hooks 28-32 (`koth2b-diag`), one occurrence each.
+
+1. `SIGSEGV`, fault address 0x78, `UnityMain`, while the title scene loaded, before any battle (15:20:47).
+2. `SIGABRT` "Cannot process signal 11", `UnityMain`, at the end of a KotH battle (15:35:41). No `libil2cpp`,
+   `libkfpatch` or veneer frame was seen; the guest block is `libc writev` <- `libunity+0x2b9c9c`. The `libunity` release
+   guard logged 8 rejections in the same millisecond; a link is NOT proven.
+
+Repetitions with the final diag build and with the same build without the KotH hook sites (battle ends, none crashed):
+
+| Build | KotH battles | Flag battles |
+|---|---|---|
+| With hooks (`koth2d-diag`) | 3 | 5 |
+| Without KotH hook sites | 1 | 4 |
+
+Too few to compare. To repeat: play battles to the result screen on each build, with KotH selected again before every
+battle (the lobby can fall back to Flag), and count process restarts and `Fatal signal` lines.
+
 ## Phase 1 UI observation
 
 With King of the Hill selected, the rule selector highlights "Flag Flight" (same rule type); King of the Hill is further
