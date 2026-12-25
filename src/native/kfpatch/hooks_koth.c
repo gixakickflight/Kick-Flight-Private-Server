@@ -1,5 +1,5 @@
 // King of the Hill, phase 2 (docs/re-notes/koth.md, koth-phase2.md): glue between the pure core (koth_core.c) and the game.
-// Every hook is a `b` + fail-safe veneer wrapper (slots 28-34). Outside KotH (kotH_active() false) each one behaves exactly like
+// Every hook is a `b` + fail-safe veneer wrapper (slots 28-34; hooks_koth_speed.c: 9). Outside KotH (kotH_active() false) each one behaves exactly like
 // the original. All managed calls are method pointers (base + RVA, MethodInfo* = NULL) on the Unity main thread.
 // Static memory holds no managed pointer: only copied values and GC handles for the key strings.
 #include <string.h>
@@ -225,28 +225,57 @@ static bool write_room(const koth_snapshot_t* snap, const koth_config_t* cfg) {
     return true;
 }
 
+// ---- players ----
+
+// ObjectManager.GetPlayers(): number of readable elements, 0 if anything is missing.
+static int32_t player_list(void*** elements) {
+    void* list = FN(void*, RVA_GET_PLAYERS, void*)(NULL);
+    void* items = list ? AT(void*, list, 0x10) : NULL;
+    if (!items) return 0;
+    int32_t size = AT(int32_t, list, 0x18);
+    uint64_t capacity = AT(uint64_t, items, 0x18);
+    if (size < 0) return 0;
+    *elements = (void**)((uint8_t*)items + 0x20);
+    return (uint64_t)size < capacity ? size : (int32_t)capacity;
+}
+
+// Model and parameter present: safe for the calls below (null hazards in docs/re-notes/koth-phase2.md).
+static bool player_ready(void* p) { return p && AT(void*, p, 0x168) && AT(void*, p, 0x180); }
+
+int32_t kf_koth_player_index(void* character) {
+    void** elements = NULL;
+    int32_t size = player_list(&elements);
+    for (int32_t i = 0; i < size && i < MAX_PLAYERS; i++)
+        if (elements[i] == character) return player_ready(character) ? i : -1;
+    return -1;
+}
+
+bool kf_koth_player_alive(void* p) {
+    return AT(void*, p, 0x1C8) && !FN(bool, RVA_IS_STATE, void*, int, void*)(p, 9, NULL) &&
+           !FN(bool, RVA_IS_STATE, void*, int, void*)(p, 10, NULL) && !FN(bool, RVA_IS_DEAD, void*, void*)(p, NULL);
+}
+
+void kf_koth_foot_position(void* p, float* x, float* z) {
+    v3_t pos = FN(v3_t, RVA_FOOT_POS, void*, void*)(p, NULL);
+    *x = pos.x;
+    *z = pos.z;
+}
+
 // ---- presence ----
 
 // Calls only what is safe for this object: see the null hazards in docs/re-notes/koth-phase2.md.
 static void presence(koth_presence_t* out) {
     koth_sample_t samples[MAX_PLAYERS];
     int count = 0;
-    void* list = FN(void*, RVA_GET_PLAYERS, void*)(NULL);
-    void* items = list ? AT(void*, list, 0x10) : NULL;
-    if (items) {
-        int32_t size = AT(int32_t, list, 0x18);
-        uint64_t capacity = AT(uint64_t, items, 0x18);
-        for (int32_t i = 0; i < size && (uint64_t)i < capacity && count < MAX_PLAYERS; i++) {
-            void* p = ((void**)((uint8_t*)items + 0x20))[i];
-            if (!p || !AT(void*, p, 0x168) || !AT(void*, p, 0x180)) continue;  // model, parameter
-            koth_sample_t* m = &samples[count++];
-            m->team = FN(int32_t, RVA_TEAM_TYPE, void*, void*)(p, NULL);
-            m->alive = AT(void*, p, 0x1C8) && !FN(bool, RVA_IS_STATE, void*, int, void*)(p, 9, NULL) &&
-                       !FN(bool, RVA_IS_STATE, void*, int, void*)(p, 10, NULL) && !FN(bool, RVA_IS_DEAD, void*, void*)(p, NULL);
-            v3_t pos = FN(v3_t, RVA_FOOT_POS, void*, void*)(p, NULL);
-            m->x = pos.x;
-            m->z = pos.z;
-        }
+    void** elements = NULL;
+    int32_t size = player_list(&elements);
+    for (int32_t i = 0; i < size && count < MAX_PLAYERS; i++) {
+        void* p = elements[i];
+        if (!player_ready(p)) continue;
+        koth_sample_t* m = &samples[count++];
+        m->team = FN(int32_t, RVA_TEAM_TYPE, void*, void*)(p, NULL);
+        m->alive = kf_koth_player_alive(p);
+        kf_koth_foot_position(p, &m->x, &m->z);
     }
 #ifdef KF_KOTH_DIAG
     d.players = count;
@@ -413,6 +442,15 @@ bool kf_koth_view(koth_view_t* out) {
     koth_view(&s.core, now != 0 ? now : s.core.room.ts, out);
     if (!out->valid) *out = (koth_view_t){0};
     return out->valid;
+}
+
+bool kf_koth_zones(koth_zones_t* out) {
+    if (!s.have_centre || !s.core_ready) return false;
+    if (((s.core.state >> KOTH_ST_PHASE_SHIFT) & 3u) == KOTH_PHASE_DONE) return false;
+    out->centre = s.centre;
+    out->radius_cm = s.core.cfg.radius_cm;
+    out->speed_permille = s.core.cfg.speed_permille;
+    return true;
 }
 
 bool kf_koth_is_authority(void) { return s.core_ready && s.core.is_master && kf_koth_active(); }

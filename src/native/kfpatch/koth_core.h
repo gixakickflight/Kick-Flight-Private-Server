@@ -125,6 +125,12 @@ int32_t koth_parse_int(const uint16_t *text, int32_t len, int32_t def, int32_t l
 // Parses one value into cfg (default if unreadable, clamped if out of range).
 void koth_config_parse(koth_config_t *cfg, koth_key_t key, const uint16_t *text, int32_t len);
 
+// Zone test shared by capture and slowdown: XZ distance to the centre against the radius, the boundary is inside.
+bool koth_zone_contains(const koth_point_t *centre, int32_t radius_cm, float x, float z);
+bool koth_in_any_zone(const koth_point_t centre[KOTH_TEAMS], int32_t radius_cm, float x, float z);
+// SpeedRate multiplier for a character inside a zone (cfg.speed_permille / 1000).
+float koth_speed_factor(int32_t speed_permille);
+
 void koth_presence_compute(const koth_sample_t *samples, int32_t count, const koth_point_t centre[KOTH_TEAMS],
                            int32_t radius_cm, koth_presence_t *out);
 

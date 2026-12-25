@@ -123,20 +123,35 @@ static bool finite_f(float v) {
     return v - v == 0.0f;  // false for NaN and infinities
 }
 
+bool koth_zone_contains(const koth_point_t *centre, int32_t radius_cm, float x, float z) {
+    if (radius_cm < 0 || !finite_f(x) || !finite_f(z))
+        return false;
+    const float r = (float)radius_cm;
+    float dx = (x - centre->x) * 100.0f;
+    float dz = (z - centre->z) * 100.0f;
+    return dx * dx + dz * dz <= r * r;
+}
+
+bool koth_in_any_zone(const koth_point_t centre[KOTH_TEAMS], int32_t radius_cm, float x, float z) {
+    for (int i = 0; i < KOTH_TEAMS; i++)
+        if (koth_zone_contains(&centre[i], radius_cm, x, z))
+            return true;
+    return false;
+}
+
+float koth_speed_factor(int32_t speed_permille) { return (float)speed_permille / 1000.0f; }
+
 void koth_presence_compute(const koth_sample_t *samples, int32_t count, const koth_point_t centre[KOTH_TEAMS],
                            int32_t radius_cm, koth_presence_t *out) {
     *out = (koth_presence_t){0};
     if (samples == NULL || radius_cm < 0)
         return;
-    const float r = (float)radius_cm;
     for (int32_t i = 0; i < count; i++) {
         const koth_sample_t *s = &samples[i];
-        if (!s->alive || s->team < 0 || s->team >= KOTH_TEAMS || !finite_f(s->x) || !finite_f(s->z))
+        if (!s->alive || s->team < 0 || s->team >= KOTH_TEAMS)
             continue;
         for (int z = 0; z < KOTH_TEAMS; z++) {
-            float dx = (s->x - centre[z].x) * 100.0f;
-            float dz = (s->z - centre[z].z) * 100.0f;
-            if (!(dx * dx + dz * dz <= r * r))
+            if (!koth_zone_contains(&centre[z], radius_cm, s->x, s->z))
                 continue;
             if (s->team == z)
                 out->owner_inside[z] = true;

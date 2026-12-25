@@ -583,6 +583,25 @@ static void test_config(void) {
     CHECK(!v.valid && v.cfg.radius_cm == 1500 && v.centre[1].x == 10.0f && v.status[0] == KOTH_IDLE);
 }
 
+static void test_zone_helper(void) {
+    const koth_point_t c[KOTH_TEAMS] = {{-10.0f, 0.0f}, {10.0f, 2.0f}};
+    CHECK(koth_zone_contains(&c[0], 600, -10.0f, 0.0f));
+    CHECK(koth_zone_contains(&c[0], 600, -4.0f, 0.0f));    // exactly on the boundary
+    CHECK(!koth_zone_contains(&c[0], 600, -3.99f, 0.0f));
+    CHECK(koth_zone_contains(&c[1], 600, 10.0f, -4.0f));   // boundary along z
+    CHECK(!koth_zone_contains(&c[1], 600, 10.0f, -4.01f));
+    CHECK(!koth_zone_contains(&c[0], -1, -10.0f, 0.0f));
+    CHECK(!koth_zone_contains(&c[0], 600, NAN, 0.0f) && !koth_zone_contains(&c[0], 600, -10.0f, INFINITY));
+    CHECK(koth_in_any_zone(c, 600, -10.0f, 0.0f) && koth_in_any_zone(c, 600, 10.0f, 2.0f));
+    CHECK(!koth_in_any_zone(c, 600, 0.0f, 0.0f));
+}
+
+static void test_speed_factor(void) {
+    CHECK(koth_speed_factor(300) == 0.3f);
+    CHECK(koth_speed_factor(700) == 0.7f);
+    CHECK(koth_speed_factor(1000) == 1.0f);
+}
+
 static void test_rule_ids(void) {
     CHECK(!koth_is_koth(0) && !koth_is_koth(2) && !koth_is_koth(8) && !koth_is_koth(11));
     CHECK(koth_is_koth(9) && koth_is_koth(10));
@@ -615,6 +634,8 @@ int main(void) {
     RUN(test_unconfirmed_write);
     RUN(test_phase_winner_preserved);
     RUN(test_config);
+    RUN(test_zone_helper);
+    RUN(test_speed_factor);
     RUN(test_rule_ids);
     printf("koth_core: %d tests, %d checks, %d failures\n", g_tests, g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
