@@ -79,17 +79,17 @@
       "sha256": "c0973c1afaeff3a715c724bebf333eb8f70cca099bb90f8e858bb19a570ce77b"
     },
     {
-      "id": "apk-remote-211807",
+      "id": "apk-remote-211808",
       "enabled": true,
       "host": "10.0.2.2",
-      "requestPath": "/apk/Fenix-2.11.807.apk",
-      "logicalName": "Fenix Android APK download (2.11.807)",
-      "description": "Android 2.11.807: removed the logo from the title, loading and home screens; app icon is now a single F. Updates Fenix 2.11.806 in place (account kept). Build gate: signed with the publication key (cert 81ca6334); live-VPS gate pending.",
-      "sourcePath": ".local/Fenix-2.11.807.apk",
+      "requestPath": "/apk/Fenix-2.11.808.apk",
+      "logicalName": "Fenix Android APK download (2.11.808)",
+      "description": "Android 2.11.808: King of the Hill client support (libkfpatch via KF_NATIVE=1). Updates Fenix 2.11.807 in place (account kept). Signed with the publication key (cert 81ca6334); live-VPS release gate passed on KickFlight_API35_release (rev 46 -> 47, full battle completed).",
+      "sourcePath": ".local/Fenix-2.11.808.apk",
       "contentType": "application/vnd.android.package-archive",
-      "sha256": "5d59d6ed328e12675792d9b2f88aea3cc31fa0e4b275f66d1aa07da51b883164",
-      "bytes": 149094037,
-      "releaseTag": "android-2.11.807"
+      "sha256": "bf40258e55bc6c930b6c458c2ea26a23ba4bf6b1611ad367f9f9fbace000cbea",
+      "bytes": 149409429,
+      "releaseTag": "android-2.11.808"
     },
     {
       "id": "kicker-skin-thumb-001-022-direct",
