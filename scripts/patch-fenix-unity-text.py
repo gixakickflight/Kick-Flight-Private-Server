@@ -26,20 +26,21 @@ def fix_raw(data: bytes):
     return bytes(out), n
 
 # Fenix logo branding. Loading wordmark = sprite "loading_logo" (368x92) in the "Common" atlas (Texture2D path_id 3,
-# 1024x2048 ASTC 6x6) at bottom-left rect (0,895); title intro wordmark = sprite "title_logo_animation" (2000x698) in the
-# "Title" atlas (path_id 4, 2048x1024 ASTC 4x4) at rect (0,0). Both rects are cleared and replaced with the Fenix title
-# wordmark aspect-fitted and centered (~4% padding). Standalone "Logo@2x" (360x36) is cleared to transparent.
+# 1024x2048 ASTC 6x6) at bottom-left rect (0,895), tinted solid black for contrast on the white loading bar; title
+# intro wordmark = sprite "title_logo_animation" (2000x698) in the "Title" atlas (path_id 4, 2048x1024 ASTC 4x4) at
+# rect (0,0), kept in its original yellow #FED600. Both rects are cleared and replaced with the Fenix title wordmark
+# aspect-fitted and centered (~4% padding). Standalone "Logo@2x" (360x36) is cleared to transparent.
 LOGO_PATH = Path(__file__).resolve().parent.parent / "assets/branding/fenix/fenix-title-logo.png"
-LOGO_RECTS = ((3, (1024, 2048), (0, 895, 368, 92), "loading_logo (Common atlas)", True),
-              (4, (2048, 1024), (0, 0, 2000, 698), "title_logo_animation (Title atlas)", True),
+LOGO_RECTS = ((3, (1024, 2048), (0, 895, 368, 92), "loading_logo (Common atlas)", "black"),
+              (4, (2048, 1024), (0, 0, 2000, 698), "title_logo_animation (Title atlas)", "color"),
               # standalone 360x36 RGBA "Logo@2x" texture (black Kick-Flight wordmark, sprite 526): whole texture
-              (117, (360, 36), (0, 0, 360, 36), "Logo@2x (standalone texture)", False))
+              (117, (360, 36), (0, 0, 360, 36), "Logo@2x (standalone texture)", None))
 def clear_logo_rects(env):
     from PIL import Image
     logo = Image.open(LOGO_PATH).convert("RGBA")
     lw, lh = logo.size
     done = 0
-    for path_id, size, (x, y, w, h), label, draw_logo in LOGO_RECTS:
+    for path_id, size, (x, y, w, h), label, mode in LOGO_RECTS:
         for o in env.objects:
             if o.type.name != "Texture2D" or o.path_id != path_id:
                 continue
@@ -48,14 +49,22 @@ def clear_logo_rects(env):
                 continue
             img = tex.image.convert("RGBA"); top = img.size[1] - y - h
             tile = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-            if draw_logo:
+            if mode:
                 scale = min((w * 0.96) / lw, (h * 0.96) / lh)
                 nw, nh = max(1, round(lw * scale)), max(1, round(lh * scale))
-                tile.alpha_composite(logo.resize((nw, nh), Image.LANCZOS), ((w - nw) // 2, (h - nh) // 2))
+                resized = logo.resize((nw, nh), Image.LANCZOS)
+                if mode == "black":
+                    black = Image.new("RGBA", (nw, nh), (0, 0, 0, 0))
+                    black.putalpha(resized.getchannel("A"))
+                    resized = black
+                tile.alpha_composite(resized, ((w - nw) // 2, (h - nh) // 2))
             img.paste(tile, (x, top))
             tex.set_image(img, target_format=tex.m_TextureFormat)
             tex.save()
-            print(label + (" replaced with fenix-title-logo" if draw_logo else " cleared (transparent)"))
+            desc = " replaced with fenix-title-logo (black)" if mode == "black" else (
+                " replaced with fenix-title-logo" if mode == "color" else " cleared (transparent)"
+            )
+            print(label + desc)
             done += 1
     return done
 
