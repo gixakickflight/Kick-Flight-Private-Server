@@ -40,7 +40,7 @@ window, `*x26` in the ranked-open window).
 
 ## Catalog
 
-Revision 51 adds the logo and the two table icons (`scripts/build-koth-identity-bundles.py`), additive over 46/47.
+Revision 47 adds the logo and the two table icons (`scripts/build-koth-identity-bundles.py`), alongside the HUD bundle (`ui/koth/koth_ui.unity3d`), additive over `origin/main` revision 46.
 
 ## Open
 

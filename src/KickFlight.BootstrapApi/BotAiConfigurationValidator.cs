@@ -26,37 +26,8 @@ public sealed record BotAiValidationResult(
         var policies = new List<AiRolePolicy>(42);
 
         var baseProfiles = Configuration.Profiles.Where(p => p.Mode != KothBotProfiles.ModeName).ToList();
-        var koth = new List<KothBotPolicy>(14);
-        foreach (var p in Configuration.Profiles.Where(p => p.Mode == KothBotProfiles.ModeName))
-        {
-            var (scramble, flag, rapid) = BotAiDefaults.GetKickerDescriptions(p.KickerId);
-            koth.Add(new KothBotPolicy(
-                new AiRolePolicy(
-                    Profile: p.Profile,
-                    ModeIndex: KothBotProfiles.ModeIndex,
-                    ParameterId: p.ParameterId,
-                    KickerId: p.KickerId,
-                    KickerCostumeId: p.KickerCostumeId,
-                    AttackMotivation: Math.Clamp(p.Motivations.Attack, 0, 100),
-                    DefenseMotivation: Math.Clamp(p.Motivations.Defense, 0, 100),
-                    ScoreMotivation: Math.Clamp(p.Motivations.Score, 0, 100),
-                    ScoreToDeposit: p.ScoreToDeposit,
-                    AttackDashInterval: p.DashIntervals.Attack,
-                    DefenseDashInterval: p.DashIntervals.Defense,
-                    ScoreDashInterval: p.DashIntervals.Score,
-                    AttackSkillInterval: p.SkillIntervals.Attack,
-                    HealSkillInterval: p.SkillIntervals.Heal,
-                    BuffSkillInterval: p.SkillIntervals.Buff,
-                    TrapSkillInterval: p.SkillIntervals.Trap,
-                    WarpSkillInterval: p.SkillIntervals.Warp,
-                    HealDamageRate: p.HealDamageRate,
-                    CanLockon: p.CanLockon,
-                    ScramblePolicy: scramble,
-                    FlagFlightPolicy: flag,
-                    RapidBallPolicy: rapid,
-                    LowHpDepositThreshold: p.LowHpDepositThreshold),
-                p.Koth!));
-        }
+        var koth = BotAiConfigurationValidator.BuildKothPolicies(
+            Configuration.Profiles.Where(p => p.Mode == KothBotProfiles.ModeName));
 
         if (baseProfiles.Count == 42)
         {
@@ -233,7 +204,49 @@ public static class BotAiConfigurationValidator
         ["Sid"] = (12, 14)
     };
 
-    public static BotAiValidationResult Validate(string json)
+    public static List<KothBotPolicy> BuildKothPolicies(IEnumerable<BotAiProfileConfig> profiles)
+    {
+        var koth = new List<KothBotPolicy>(14);
+        foreach (var p in profiles)
+        {
+            var (scramble, flag, rapid) = BotAiDefaults.GetKickerDescriptions(p.KickerId);
+            koth.Add(new KothBotPolicy(
+                new AiRolePolicy(
+                    Profile: p.Profile,
+                    ModeIndex: KothBotProfiles.ModeIndex,
+                    ParameterId: p.ParameterId,
+                    KickerId: p.KickerId,
+                    KickerCostumeId: p.KickerCostumeId,
+                    AttackMotivation: Math.Clamp(p.Motivations.Attack, 0, 100),
+                    DefenseMotivation: Math.Clamp(p.Motivations.Defense, 0, 100),
+                    ScoreMotivation: Math.Clamp(p.Motivations.Score, 0, 100),
+                    ScoreToDeposit: p.ScoreToDeposit,
+                    AttackDashInterval: p.DashIntervals.Attack,
+                    DefenseDashInterval: p.DashIntervals.Defense,
+                    ScoreDashInterval: p.DashIntervals.Score,
+                    AttackSkillInterval: p.SkillIntervals.Attack,
+                    HealSkillInterval: p.SkillIntervals.Heal,
+                    BuffSkillInterval: p.SkillIntervals.Buff,
+                    TrapSkillInterval: p.SkillIntervals.Trap,
+                    WarpSkillInterval: p.SkillIntervals.Warp,
+                    HealDamageRate: p.HealDamageRate,
+                    CanLockon: p.CanLockon,
+                    ScramblePolicy: scramble,
+                    FlagFlightPolicy: flag,
+                    RapidBallPolicy: rapid,
+                    LowHpDepositThreshold: p.LowHpDepositThreshold),
+                p.Koth!));
+        }
+        return koth;
+    }
+
+    public static BotAiValidationResult ValidateKothOnly(string json) =>
+        ValidateCore(json, kothOnly: true);
+
+    public static BotAiValidationResult Validate(string json) =>
+        ValidateCore(json, kothOnly: false);
+
+    private static BotAiValidationResult ValidateCore(string json, bool kothOnly)
     {
         if (string.IsNullOrWhiteSpace(json))
         {
@@ -343,10 +356,23 @@ public static class BotAiConfigurationValidator
 
         var kothCount = root.Profiles.Count(p => p?.Mode == KothBotProfiles.ModeName);
         var baseCount = root.Profiles.Count - kothCount;
-        bool isV2 = baseCount == 42;
-        bool isV1 = baseCount == 39;
+        bool isV2 = !kothOnly && baseCount == 42;
+        bool isV1 = !kothOnly && baseCount == 39;
 
-        if (!isV2 && !isV1)
+        if (kothOnly)
+        {
+            if (baseCount != 0)
+            {
+                errors.Add($"KotH bot profiles file must contain only '{KothBotProfiles.ModeName}' entries, but found {baseCount} other entries.");
+                return BotAiValidationResult.Failure(errors);
+            }
+            if (kothCount != 14)
+            {
+                errors.Add($"Expected exactly 14 '{KothBotProfiles.ModeName}' profiles, but found {kothCount}.");
+                return BotAiValidationResult.Failure(errors);
+            }
+        }
+        else if (!isV2 && !isV1)
         {
             errors.Add($"Expected exactly 42 profiles (3 modes x 14 kickers) or legacy 39 profiles, but found {baseCount}.");
             return BotAiValidationResult.Failure(errors);
@@ -564,7 +590,7 @@ public static class BotAiConfigurationValidator
                 }
             }
         }
-        else
+        else if (isV1)
         {
             foreach (var mode in ExpectedModeIndices.Keys)
             {

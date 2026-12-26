@@ -1,10 +1,14 @@
 # King of the Hill (KotH) mode
 
-**Scope:** the KotH mode on top of the flag rule (`BattleRuleType` 2), client 2.11.807 plus libkfpatch. This file holds one
-current state per topic. What has not been proven is listed once, in section 19.
+**Scope:** the KotH mode on top of the flag rule (`BattleRuleType` 2), client 2.11.807+ plus `libkfpatch`. This file is the **unified source of truth** for KotH status, Phase 6A state, activation/rollout order, and the single consolidated `NO VERIFICADO` list (section 19).
 
-Related: `koth-slots.md` (slot register), `koth-phase2.md` (phase 2 hooks, hazards and emulator record), `../koth-contract.md`
-(server contract).
+Phase-specific technical references (kept as-is for detailed hook/RVA/probe context):
+- `koth-slots.md` (slot register)
+- `koth-phase2.md` (phase 2 hooks, hazards, emulator record)
+- `koth-5.md` (phase 5 HUD bundle & stages 1–2)
+- `koth-identity.md` (identity #107: rank redirection, gained/blocked stats, result screen, rotation art)
+- `koth-bot-targeting.md` (bots #106: targeting analysis, hooks, probes, emulator findings)
+- `../koth-contract.md` (server/client contract)
 
 Tags: **VERIFIED** (checked at an RVA, path or value), **INFERRED** (reasoned, not observed), **UNKNOWN** (not established). RVAs are for arm64 `libil2cpp.so` 2.11.0. Names come from the IL2CPP dump, which has no recorded source hash (call targets agree with the binary at the sites checked). Call-site lists come from direct `b`/`bl` scans, so `blr`/delegate callers can be missing.
 
@@ -17,17 +21,41 @@ Tags: **VERIFIED** (checked at an RVA, path or value), **INFERRED** (reasoned, n
 - First to 100% wins, otherwise the higher percent at time-up. A tie goes to overtime until a 1% lead, at most 60 s, else draw.
 - Progress bars have the states **idle, capturing, contested, complete**.
 
-## 2. State of the components
+## 2. State of the components (Phase 6A merged)
 
 | Component | State | Where |
 |---|---|---|
-| Server, balance page, rule ids 9 (casual) and 10 (ranked) | Implemented; rule reaches the battle and lobby cards exist | `../koth-contract.md` |
-| Capture and room sync | Implemented; seen in game on emulators | sections 8, 16 |
-| Zone slowdown and halo | Implemented; seen in game on emulators | section 11 |
-| Victory, overtime, takeover | Implemented; only partly seen in game | sections 6, 8, 16 |
-| Own HUD (two bars) | Not implemented; the flag HUD bar and counters are still shown | section 12 |
-| Bot objective (goals, movement, balance-page weights) | Implemented (libkfpatch slots 35-37, requested phase); seen on one emulator, not with real players | section 4.6, `koth-bot-targeting.md` |
+| Server, balance page, rule ids 9 (casual) and 10 (ranked) | Implemented; off by default (`KF_KOTH_ENABLED=false`) | `../koth-contract.md` |
+| Capture, room sync, slowdown, halo | Implemented; seen in game on emulators | sections 8, 11, 16 |
+| Victory, overtime, takeover | Implemented; partly seen in game | sections 6, 8, 16 |
+| Battle HUD (UI #105, two bars, banners, slow icon, overtime text) | Implemented (`hooks_kothhud.c`, `ui/koth/koth_ui.unity3d`); stage 2 verified manually & on emulator | `koth-5.md`, section 12 |
+| Identity outside battle (#107, rank key 10, gained/blocked stats, result bars, rotation art) | Implemented (`hooks_koth_ui.c`, slots 44–62, 3 identity bundles) | `koth-identity.md` |
+| Bot objective (#106, goals, movement, balance-page weights) | Implemented (`libkfpatch` slots 35–37); seen on emulator with bots, not multi-human | section 4.6, `koth-bot-targeting.md` |
+| Phase 6A integration fixes | Complete (see 2.1) | below |
 | In-battle reconnect | Broken (game-wide, separate work) | sections 14, 18 |
+
+### 2.1 Phase 6A updates
+
+- **Single catalog revision `47`:** HUD bundle (`ui/koth/koth_ui.unity3d`) plus the 3 identity bundles (logo and two result table icons), additive over `origin/main` revision `46`.
+- **`S` rank letter fix:** `BattleRuleSelectCellView.SetData` no longer hides `_rankThumbnail`; all ranks `0..16` verified.
+- **Ranked opening popup fix:** `BattleRuleOpenWindow.SetData` now scales/clones for 3 rows (previously KotH `id=10` would be dropped; now Rapid Ball, Flag Flight, and KotH all show).
+- **Production build config:** `KF_NATIVE=1` is explicit in the production APK build config.
+- **Rollback-safe bot storage:** KotH bot profiles are stored in a separate `koth_bot_profiles.json` (isolated from `bot_ai_profiles.json` for safe rollback with `origin/main`).
+- **Bot save behavior & panel warning:** Saving bots during a battle bumps `x-app-master-hash` (same as existing bots when AI roles are enabled). `/battle/result` is saved server-side before returning `200`; the client returns to the title screen on the next HTTP request. A warning was added in the balance panel.
+- **Panel weight copy:** The balance panel explicitly explains bot weights as `0–100` with `50 = neutral`.
+
+### 2.2 Activation and rollout order
+
+> **Important:** `Harness__KothRankMinClientVersion` is **empty** by default. While it is empty, the server does **NOT** send the KotH rank entry (`battleRuleType 10`) in `/home/index`.
+
+Full rollout sequence:
+
+1. **Merge PR #104 to `main`:** Deploys the server with KotH disabled by default (`KF_KOTH_ENABLED=false`), `koth_bot_profiles.json` separated for safe rollback, and catalog revision `47` additive over `46`.
+2. **Build & publish the signed Android APK with `KF_NATIVE=1`:** Complete the mandatory `AGENTS.md` release gate against the live VPS (startup, login, matchmaking, and an actual battle), recording SHA-256, signing certificate identity/fingerprint, and effective build flags.
+3. **Raise Android minimum client version & set `Harness__KothRankMinClientVersion`:** After release-gate proof, raise the Android minimum client version and set `Harness__KothRankMinClientVersion` to the KotH APK version so clients receive KotH rank (`battleRuleType 10`) in `/home/index`.
+4. **Enable KotH and recreate `api`:** Set `KF_KOTH_ENABLED=true` in `/opt/kickflight/.env` and recreate the `api` container with `docker compose up -d --force-recreate` (required because `docker restart` does **not** re-read `.env`; full compose invocation in `../koth-contract.md`).
+
+Rollback: set `KF_KOTH_ENABLED=false` and recreate the `api` container the same way. Because `koth_bot_profiles.json` is separate and progression key `10` is isolated, rolling back to `origin/main` is safe.
 
 ## 3. Artifacts and hashes
 
@@ -612,48 +640,87 @@ Play each with the zones partly filled, on a master and on a non-master, in regu
 | Match ends while cut off | On return the client shows the published result and no slowdown remains |
 | `CreateGoalObject` on rejoin | Whether it runs again (`reset match start` in the log); state must reseed from the room |
 
-## 19. NOT VERIFIED
+## 19. NO VERIFICADO
 
-For each, keep every phone's logcat. Nothing here may be treated as working.
+Consolidated, deduplicated list of every unverified item from `koth.md`, `koth-5.md`, `koth-identity.md`, and `koth-bot-targeting.md`. Keep every phone's logcat when testing. Nothing here may be treated as working.
 
-| Case | Steps | Look for |
+### Release gate, server, and artifacts
+
+| Case | Details / steps | Look for |
 |---|---|---|
-| Mid-battle abort about 29 s into a KotH match (15.3) | Repeat KotH and Flag Flight matches in equal numbers, with a KotH build without diag, on an arm64 device | abort counts per mode; release guard lines; tombstone |
-| Slowdown edge and remote halo agreement | Fly slowly across the ring of a zone, on master and non-master | 12200 changes at the ring edge |
-| Two battles in one Photon room | Play two in a row with different `koth.*` values (host test only so far) | second starts at 0 with the new radius and speed; no old winner; 12002 and halo scale. 2026-12-25: every battle got a new room |
-| Reused room `RoomState` | Same | the second battle must not log `reset match end` at its start (a leftover `RoomState` >= 7 would end it) |
-| Whether any path reuses a room | Custom-battle rematch; log the room name | two battles with one room name. Custom battles are never KotH, so a KotH rematch there is not possible |
-| Speed restored at the end | Stand inside a zone as the match finishes, on master and non-master | normal speed, no further slow lines. 2026-12-25 (master): last slowed line 1 s before the finish and none after; the probe only logs while the speed hook runs, so restoration was not observed |
-| Slowdown and halo after a master handover | Force-close the master, then enter a zone | same radius and speed on the new master |
-| Halo and zone at 5 m and 10 m | Set `radius_cm` 500 and 1000 (measured only at 3, 6, 15 m, field 901) | ring edge matches the slowdown edge, all fields. At 10 m the halo scale (x3.003) and `r=1000` were logged; edges not compared |
-| Overtime win by lead | Keep both percents equal until 180 s (nobody in a zone is enough), then only one team fills | `published overtime` near 180000, then `published done` with that winner before 240000; `finished`; both screens agree |
-| Master lost while filling | Fill, then the `role=authority` player force-closes the game; wait about 35 s | on one other phone `role=authority`, `takeover gap=... credit=` about equal to the time filled during the gap; percent does not drop |
-| Master lost across 180 s | Force-close the master at about 160 s with one team ahead; let the other team overtake after 180 s | after `takeover`, `published done winner=` the team ahead **at 180 s** |
-| Master lost in overtime | Reach overtime, force-close the master | `master switched overtime=1`, `takeover`, no crash; match ends at the lead or at 240 s |
-| Master lost after DONE | Force-close the master as soon as the finish shows | one `published done` winner on all phones; the new master reaches `room_state=7/8`; no second winner |
-| Rejoin | Force-close a non-master mid-match and reopen; repeat in overtime, and once in Flag Flight as a control | whether a rejoin is offered; if so `start ... from_room=1`, same percent as the others, `extension set=1` in overtime |
-| Ranked points and streak | Play ranked (rule 10) to a win, a loss and a draw | decoded `/battle/result` body (`teamScoreList` 1-0, 0-1, 0-0); points and streak before and after |
-| MVP and replay | Finish a win, open the MVP screen, then play the replay | MVP shown on the winning team; replay shows the same result and does not crash |
-| Dead player in the zone | (a) die inside your own zone while filling; (b) an enemy dies inside it | (a) filling stops; (b) filling resumes |
-| Flag regression and overtime | Play Flag Flight to a goal win, and a tie into its native overtime; kill the master in overtime once | no `koth ` lines; flags visible; score and timer as before. One normal Flag Flight end with no `koth ` lines; goal win, native overtime and master kill not done |
-| HUD score 0 to 1 | Watch the score bar at the moment of the KotH finish | whether a goal animation plays when the winner's score becomes 1 |
-| Overtime HUD | Reach overtime on a release client | "Sudden Death" with no countdown (expected, 13); note whether frozen digits show. Seen on the diag build only: "Sudden Death", no countdown |
-| Reconnect, and duplicate halos after it (**FAILED** before reaching the battle) | Run the same cut on a flag battle, on the PR #101 build and on this build; log the cached key count, `ItemCountMax` and `_itemInfos` count at the throw. After a rejoin that works, look for KFDIAG 12305 and take a screenshot | As described |
-| Steady speed for team 2 | Run the 15 m speed route on the other team and read it with `koth_speed_read.py` | As described |
-| Bots' actual slowed speed | On the master, keep a bot inside a zone while it flies and read its 12500 `who=B` samples | As described |
-| `NPCGuardian` not slowed, no crash | Summon the guardian inside a zone and watch its speed and the log | As described |
-| `SpeedRate` in a flag battle | Flag battle on a diagnostic build: no 12200 lines, speeds as before | As described. No 12200 lines in one flag match; speeds not compared |
-| Remote view (only one pass each way at 1 Hz, no jump seen) | Record the other client through several entries and exits and compare positions at 10 Hz | As described |
-| 10 m on fields other than 901 | Start each field at `radius_cm` 1000 and take top and edge views | As described |
-| Progress value from a normal-APK master | Enter first with the normal APK, join with a diag APK, take the normal client into its zone | `v=12100 ... ms=` on the diag client |
-| Rejoin after an app restart, goal objects and effects then | Kill and rejoin mid-match | rejoin offered; zones and halos present; `ms` and `seq` |
-| Flag pickup and scoring by a human | Play Flag Flight on the final APK, carry the flag to your goal | scores as before |
-| `GetPlayers` / `GetFootPosition` on torn-down objects | End and leave matches repeatedly | no crash; `dead native pointer` line |
-| Stability against a build without KotH hooks | 10 + 10 cold starts and match ends per build | crash counts (title load `0x78`, match end abort). 2026-12-25: 2 aborts in 6 KotH matches (15.3), 0 in 1 flag match |
-| Initial flag spawn; `CanGettingItem` consumers | Probe at match start | no flag interaction |
-| Photon ordering of one sender's property writes | Two clients | winner arrives before `RoomState` 7 |
-| `_isPause` meaning and `UpdateState` while paused | Pause or background the master | no filling while paused |
-| HUD side for spectator and replay | Open both | which team is on the left |
-| New sprite bundle through `LoadSprite` | Ship one; request a missing path too; fresh cache | sprite non-null; CDN request |
-| Custom-match mapping and banner for the rule id | Open custom match and lobby | correct card and banner |
-| Halo shape; layers that grow | Screenshots from several angles | no unwanted layer growth |
+| Live-VPS release gate for the KotH APK | Before raising min client version or enabling `KF_KOTH_ENABLED`, run startup, login, matchmaking, and a real battle against the live VPS on the exact signed `KF_NATIVE=1` APK | SHA-256, signer cert, build flags recorded (`AGENTS.md`) |
+| Published artifact hash / stale catalog note | `config/resources/catalog.json` still carries a "live-VPS gate pending" note vs `release-gate-2.11.807.md`; published server APK not downloaded/re-hashed | Matching SHA-256 and updated note |
+| Real `/battle/result` body capture | Capture a live client `/battle/result` request for rule 9 and rule 10 | `teamScoreList` 1-0, 0-1, 0-0 (never percentages) |
+| Real 90 s capture timing end-to-end | If accelerated `capture_ms` values are used during testing, run a full match with the default `capture_ms=90000` on the release APK | Full 0→100% fill matches 90 s |
+| Ranked points and streak | Play ranked (rule 10) to a win, a loss, and a draw | Points and streak before/after; decoded `/battle/result` |
+| `Harness__KothRankMinClientVersion` end-to-end | Set env var to KotH APK version and check `/home/index` on both old and new clients | `battleRuleType 10` sent only to clients ≥ min version |
+| Manual `docker compose up -d --force-recreate` on VPS | Run the documented compose command from `../koth-contract.md` | API log shows `King of the Hill enabled` |
+| iOS port and catalog tests | Android-only (`BuildTarget 13` bundles + `libil2cpp.so` RVAs); 2 `IosResourceCatalogTests` fail locally if `.local/Fenix-2.11.807.apk` is missing | Not ported; no iOS players |
+
+### Crashes and stability
+
+| Case | Details / steps | Look for |
+|---|---|---|
+| Mid-battle abort (~29 s into KotH, 15.3) | Repeat KotH and Flag Flight matches in equal numbers, without diag, on an arm64 device | Abort counts per mode, `unity release guard` lines, tombstone |
+| Stage 2 HUD release crash (`libunity+0x2b9f24`) | `SIGABRT` in `UnityMain` ~3.5 s after 3rd consecutive KotH match (`Fenix-koth5-release.apk`); repeat 2+ processes of 4+ KotH matches with HUD vs `KF_KOTHHUD_OFF=1` | Crash and `rejected old block` counts |
+| Stability vs no-KotH-hooks baseline | 10 + 10 cold starts and match ends per build (crash A title load `0x78`, crash B match end abort; 2026-12-25: 2 aborts in 6 KotH, 0 in 1 Flag) | Comparable crash counts |
+| Stage 1 "Communication Error" (`gr_00702_03.unity3d`) | Did not reproduce in stage 2; never compared against a non-KotH APK/catalog | 200 vs repeated fetch |
+| `GetPlayers` / `GetFootPosition` on torn-down objects | Repeatedly end and leave matches | No crash; `dead native pointer` line |
+
+### Gameplay, sync, slowdown, and halo
+
+| Case | Details / steps | Look for |
+|---|---|---|
+| Slowdown edge and remote halo agreement | Fly slowly across the ring of a zone, on master and non-master | `12200` changes at ring edge |
+| Two battles in one Photon room & reused `RoomState` | Play two in a row with different `koth.*` values (2026-12-25: every battle got a new room) | Second starts at 0 with new radius/speed; no `reset match end` at start |
+| Whether any path reuses a room | Custom-battle rematch; log room name (custom battles are never KotH) | Two battles with one room name |
+| Speed restored at match end | Stand inside a zone as the match finishes, on master and non-master | Normal speed, no further slow lines (restoration not directly observed) |
+| Slowdown and halo after master handover | Force-close master, then enter a zone | Same radius and speed on new master |
+| Halo and zone at 5 m and 10 m on all fields | Set `radius_cm` 500 and 1000 (measured only at 3, 6, 15 m on field 901; at 10 m scale x3.003 logged, edges not compared) | Ring edge matches slowdown edge on all fields |
+| Halo shape and layers that grow | Screenshots from several angles | No unwanted layer growth |
+| Overtime win by lead | Keep both percents equal until 180 s, then only one team fills | `published overtime` near 180000, `published done` before 240000; both screens agree |
+| Master lost while filling | Force-close `role=authority`, wait ~35 s | `takeover gap=... credit=` matches gap; percent does not drop |
+| Master lost across 180 s | Force-close master at ~160 s with one team ahead; overtake after 180 s | Winner must be the team ahead **at 180 s** |
+| Master lost in overtime | Reach overtime, force-close master | `master switched overtime=1`, `takeover`, no crash |
+| Master lost after DONE | Force-close master as soon as finish shows | One `published done` winner; new master reaches `room_state=7/8`; no second winner |
+| Rejoin after app restart | Force-close non-master mid-match, in overtime, and in Flag Flight control | Rejoin offered? `start ... from_room=1`, zones/halos, `ms`/`seq`, `extension set=1` |
+| In-battle reconnect & duplicate halos (**FAILED**) | Reconnect throws `KeyNotFoundException` in `CreateItemAsync`; compare Flag / PR #101 / current build | Cache size, `ItemCountMax`, `_itemInfos` count; after working rejoin check `12305` |
+| Dead player in zone | (a) Ally dies while filling; (b) enemy dies inside zone | (a) Filling stops; (b) filling resumes |
+| Flag regression and overtime | Play Flag Flight to goal win, native overtime, master kill in overtime, and human pickup/scoring | No `koth ` lines; flags/score/timer unchanged |
+| Steady speed for team 2 | 15 m speed route on team 2 with `koth_speed_read.py` | Matches team 1 ratios |
+| `NPCGuardian` not slowed, no crash | Summon guardian inside a zone | Speed unchanged, no crash |
+| `SpeedRate` comparison in Flag battle | Flag battle on diag build (no `12200` seen in 1 match; speeds not compared) | Speeds unchanged |
+| Remote view smoothness | Record other client through entries/exits at 10 Hz (only 1 pass at 1 Hz seen) | No jumps or rubber-banding |
+| Progress value from normal-APK master | Enter first with normal APK, join with diag APK, enter zone | `v=12100 ... ms=` on diag client |
+| Initial flag spawn & `CanGettingItem` consumers | Probe at match start | No flag interaction |
+| Photon ordering of one sender's property writes | Two clients | Winner arrives before `RoomState` 7 |
+| `_isPause` meaning and `UpdateState` while paused | Pause/background master | No filling while paused |
+
+### HUD, identity, and UI (`koth-5.md`, `koth-identity.md`)
+
+| Case | Details / steps | Look for |
+|---|---|---|
+| Rev 47 bundles downloaded on fresh existing client | `koth_ui.unity3d` (115 KiB, tag `common`) + 3 identity bundles; not tested on fresh device/emulator cache | Bundles download cleanly; sprites non-null |
+| `LoadManager.LoadSprite` asset-name mapping | Unused by stage 1/2 (they load directly from the bundle); unconfirmed if `LoadSprite` resolves a path or missing sprite | Sprite resolution / CDN request |
+| HUD score 0 to 1 transition | Watch score bar at KotH finish | Whether any goal animation plays when winner score becomes 1 |
+| Overtime HUD on release client | Reach overtime on release client (only seen on diag build before) | "Sudden Death" / `OVERTIME m:ss`; note frozen digits |
+| HUD side for spectator and replay | Open both | Which team is on the left |
+| Disguise/confusion flag remnants | Trigger enemy confusion/disguise effect in KotH (not re-seen after stage 2 hiding pass) | No flag icons reappear |
+| `ResultFlagFlightScoreView` transition banner & result table flags | Out of battle HUD scope; not modified | Known visual remnant |
+| Invite window (`InviteListCellView.SetData`) | Hardcoded 3 fixed rank slots (types 1–3) | No KotH slot |
+| Profile and friend screens | Hardcoded 3 fixed rank cards | 4th card needs prefab/UI work |
+| Rank-up pending state in memory | Close app before returning to Home after a rank-up | Pending popup is lost |
+| `TeamType` and bot `UserId` assumptions | `TeamType` in `PlayerBattleInfo` vs battle team ids; bot `UserId`s identical on every client | Verify in multi-client battle |
+| Gained / blocked stat working definition | User confirmation pending on split definition (`koth-identity.md`) | Confirm formula |
+| MVP and replay | Finish a win, open MVP screen, play replay | Winning team MVP shown; replay matches without crash |
+| Custom-match mapping and banner for rule ids 9/10 | Open custom match and lobby | Correct card and banner |
+
+### Bots (`koth-bot-targeting.md`)
+
+| Case | Details / steps | Look for |
+|---|---|---|
+| Bots with real players (multi-human) | Tested on 1 emulator (1 human + 7 bots); not tested with multiple humans | Target selection, movement, stalls |
+| Outside-zone bot stalls | Two stalls (20 s fight, 9 s block) in first fixed match lacked state data | Cause unconfirmed |
+| Bots' actual slowed speed | Master keeps bot inside zone; check `12500 who=B` (`12709` `get_SpeedRate` returned `0` in all samples) | Actual slow applied to bots |
+| `GetKickerAIParameterMaster` RVA discrepancy | `0x13C34FC` in `koth-bot-targeting.md` vs `0x13C3260` in `ai-role-native-semantics.md` | Reconcile dump/binary RVAs |
+| Internal AI/goal unknowns | Goal `y` vs zone floor on all fields; `AutoMoveGoalDistance` hiding small moves; Attack engine scoring formula; AI state surviving master switch beyond re-adoption (`12705`); departed player character staying idle | Verify if stalls or mis-targeting recur |

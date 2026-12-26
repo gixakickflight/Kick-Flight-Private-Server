@@ -21,11 +21,14 @@ public sealed record KothBotWeights(
 public sealed record KothBotPolicy(AiRolePolicy Native, KothBotWeights Weights);
 
 /// <summary>
-/// The "KingOfTheHill" mode of bot_ai_profiles.json (battle rules 9 and 10). It is kept apart from the three
-/// V2 modes, so a file without it still loads and the gap is filled from its own FlagFlight entries.
+/// The "KingOfTheHill" bot profiles (battle rules 9 and 10), stored in a separate <c>koth_bot_profiles.json</c>
+/// file so <c>bot_ai_profiles.json</c> stays 100% compatible with rollbacks to older server builds.
+/// When absent, the gap is filled from the configuration's FlagFlight entries (or legacy embedded KotH entries).
 /// </summary>
 public static class KothBotProfiles
 {
+    public const string ConfigFileName = "koth_bot_profiles.json";
+    public const string ConfigPathEnvVar = "KF_KOTH_BOT_PROFILES_PATH";
     public const string ModeName = "KingOfTheHill";
     public const string TranslationKeyPrefix = "koth.bot.";
     public const int ModeIndex = 3;

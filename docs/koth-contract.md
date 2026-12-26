@@ -212,27 +212,36 @@ The ranked push text names no mode.
 ## Bots
 
 - VERIFIED: rules 9/10 use the Flag team composition and the Flag AI profile rows.
-- Objective weights: the balance page saves `KingOfTheHill` profiles (capture/defend/block/fight 0..100 and a decision
-  interval) in `bot_ai_profiles.json`; the server serves them as `Translation` rows `koth.bot.<kickerId>` and reloads
-  them without a restart. The client reads them once per kicker per battle.
-- Behaviour runs in libkfpatch (slots 35-37, `docs/re-notes/koth-bot-targeting.md`). After a save, a running client
-  shows "New data to download" at its next request and returns to the title.
+- Objective weights: the balance page saves `KingOfTheHill` profiles (capture/defend/block/fight `0–100`, where
+  `50 = neutral`, and a decision interval) in a separate `koth_bot_profiles.json` (isolated from
+  `bot_ai_profiles.json` for safe rollback with `origin/main`); the server serves them as `Translation` rows
+  `koth.bot.<kickerId>` and reloads them without a restart. The client reads them once per kicker per battle.
+- Behaviour runs in libkfpatch (slots 35-37, `docs/re-notes/koth-bot-targeting.md`). Saving bots during a battle bumps
+  `x-app-master-hash` (same as existing bots when AI roles are enabled). `/battle/result` is saved server-side before
+  returning 200; on its next HTTP request the running client returns to the title screen. A warning is shown in the
+  panel.
 - VERIFIED: with `KF_EXPERIMENTAL_AI_ROLES` off, panel profile rows are not used (the compose files default it on).
 
 ## Activation and rollback
 
-A KotH-unaware client would play plain Flag under the KotH name, so the order matters:
+A KotH-unaware client would play plain Flag under the KotH name, so the order matters. Note that
+`Harness__KothRankMinClientVersion` is **empty** by default: while empty, the server does **not** send the KotH rank
+entry (`battleRuleType 10`) in `/home/index`.
 
-1. Publish the APK with KotH (release gate in `AGENTS.md`).
-2. Raise the minimum client version.
-3. Set `KF_KOTH_ENABLED=true` in `/opt/kickflight/.env` and recreate the `api` container.
+1. Merge PR #104 to `main` (deploys server with KotH disabled by default, `koth_bot_profiles.json` separate for safe
+   rollback, and catalog revision `47` additive over `46`).
+2. Build & publish the signed Android APK with `KF_NATIVE=1` (passing the mandatory release gate in `AGENTS.md`
+   against the live VPS).
+3. Raise the Android minimum client version (after release-gate proof) and set `Harness__KothRankMinClientVersion` to
+   the KotH APK version (so clients receive KotH rank `battleRuleType 10` in `/home/index`).
+4. Set `KF_KOTH_ENABLED=true` in `/opt/kickflight/.env` and recreate the `api` container with `--force-recreate`.
 
 `docker restart` (the panel's Apply button) does **not** re-read `.env`. A normal deploy recreates the container
 with it (deploys keep `.env` and `.local`). The manual equivalent is
 
 ```bash
 docker compose --env-file /opt/kickflight/.env --project-name deploy \
-  -f /opt/kickflight/deploy/docker-compose.vps.yml up -d --no-deps api
+  -f /opt/kickflight/deploy/docker-compose.vps.yml up -d --no-deps --force-recreate api
 ```
 
 with the same `KF_ASSETS_PATH` and `KF_RELEASE_SHA` exports that `scripts/deploy-vps-ci.sh` sets before calling

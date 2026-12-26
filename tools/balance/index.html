@@ -4010,7 +4010,7 @@ function renderBotAiPanel(panel) {
   if (isKoth) {
     const kothGroup = el("div", { class: "bot-ai-param-group" });
     kothGroup.appendChild(el("h4", { style: "margin:0 0 10px; font-size:13px; color:var(--accent);" },
-      isEs ? "👑 Rey de la Colina (50 = neutro)" : "👑 King of the Hill (50 = neutral)"));
+      isEs ? "👑 Rey de la Colina (pesos 0–100, 50 = neutro)" : "👑 King of the Hill (weights 0–100, 50 = neutral)"));
     for (const f of BOT_AI_KOTH_FIELDS) {
       const label = isEs ? f.es : f.en;
       const row = el("div", { class: "bot-ai-slider-row" });
@@ -4040,8 +4040,8 @@ function renderBotAiPanel(panel) {
       kothGroup.appendChild(row);
     }
     kothGroup.appendChild(el("p", { class: "note", style: "margin-top:8px;" },
-      isEs ? "Si un peso queda muy por encima del resto, todos los bots tienden a hacer lo mismo."
-           : "If one weight is far above the rest, all bots tend to do the same thing."));
+      isEs ? "Los cuatro pesos (capturar, defender, bloquear, pelear) van de 0 a 100 y 50 es neutro (por debajo baja esa prioridad, por encima la sube). Si un peso queda muy por encima del resto, todos los bots tienden a hacer lo mismo."
+           : "The four weights (capture, defend, block, fight) range from 0 to 100 and 50 is neutral (below lowers that priority, above raises it). If one weight is far above the rest, all bots tend to do the same thing."));
     container.appendChild(kothGroup);
   }
 

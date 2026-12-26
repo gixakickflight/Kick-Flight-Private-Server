@@ -31,8 +31,12 @@ if [[ "${KF_KOTH_DIAG:-0}" != 1 ]]; then  # the measuring aids are not even comp
     done
     srcs=("${kept[@]}")
 fi
+extra_flags=()
+for _flag in KF_KOTHHUD_OFF KF_KOTHHUD_DEMO KF_NATIVE_DIAG KF_PINGHUD_OPTION KF_OPT_DUMP KF_PING_DUMP; do
+    [[ "${!_flag:-0}" == 1 ]] && extra_flags+=("-D${_flag}=1")
+done
 SOURCE_DATE_EPOCH=0 "$cc" -shared -fPIC -O2 -fvisibility=hidden -fasynchronous-unwind-tables -Wall -Wextra \
   -Wl,--build-id=none -Wl,-z,max-page-size=16384 -ffile-prefix-map="$repo"=. \
-  ${koth_diag[@]+"${koth_diag[@]}"} -Wa,-I"$repo/content/resources/ui-koth" ${KF_KOTHHUD_OFF:+-DKF_KOTHHUD_OFF=1} ${KF_KOTHHUD_DEMO:+-DKF_KOTHHUD_DEMO=1} ${KF_PROOF_RVA:+-DKF_PROOF_RVA=$KF_PROOF_RVA} ${KF_NATIVE_DIAG:+-DKF_NATIVE_DIAG=1} ${KF_PINGHUD_OPTION:+-DKF_PINGHUD_OPTION=1} ${KF_OPT_DUMP:+-DKF_OPT_DUMP=1} ${KF_PING_DUMP:+-DKF_PING_DUMP=1} ${KF_CRI_TEST:+-DKF_CRI_TEST=$KF_CRI_TEST} ${KF_UNITY_TEST:+-DKF_UNITY_TEST=$KF_UNITY_TEST} ${KF_FILL_DELAY_MS:+-DKF_FILL_DELAY_MS=$KF_FILL_DELAY_MS} \
+  ${koth_diag[@]+"${koth_diag[@]}"} -Wa,-I"$repo/content/resources/ui-koth" ${extra_flags[@]+"${extra_flags[@]}"} ${KF_PROOF_RVA:+-DKF_PROOF_RVA=$KF_PROOF_RVA} ${KF_CRI_TEST:+-DKF_CRI_TEST=$KF_CRI_TEST} ${KF_UNITY_TEST:+-DKF_UNITY_TEST=$KF_UNITY_TEST} ${KF_FILL_DELAY_MS:+-DKF_FILL_DELAY_MS=$KF_FILL_DELAY_MS} \
   -o "$out/libkfpatch.so" "${srcs[@]}" -llog -lm -Wl,--no-undefined
 sha256sum "$out/libkfpatch.so"

@@ -20,8 +20,11 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
     private readonly ILogger<BotAiProfileProvider> _logger;
     private readonly string _resolvedDurablePath;
     private readonly string? _resolvedSeedPath;
+    private readonly string _resolvedKothDurablePath;
+    private readonly string? _resolvedKothSeedPath;
     private readonly string _targetDirectory;
     private readonly string _targetFileName;
+    private readonly string _kothTargetFileName;
     private readonly bool _targetDirectoryExistedAtStart;
     private readonly FileSystemWatcher? _watcher;
     private readonly Timer _debounceTimer;
@@ -69,6 +72,17 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
         _targetFileName = Path.GetFileName(_resolvedDurablePath);
         _targetDirectoryExistedAtStart = Directory.Exists(_targetDirectory);
 
+        var envKothPath = string.IsNullOrWhiteSpace(configPath)
+            ? Environment.GetEnvironmentVariable(KothBotProfiles.ConfigPathEnvVar)
+            : null;
+        _resolvedKothDurablePath = !string.IsNullOrWhiteSpace(envKothPath)
+            ? (Path.IsPathRooted(envKothPath) ? Path.GetFullPath(envKothPath) : Path.GetFullPath(Path.Combine(ResolveBaseRoot(effectiveContentRoot), envKothPath)))
+            : Path.GetFullPath(Path.Combine(_targetDirectory, KothBotProfiles.ConfigFileName));
+        _resolvedKothSeedPath = _resolvedSeedPath is not null
+            ? Path.GetFullPath(Path.Combine(Path.GetDirectoryName(_resolvedSeedPath)!, KothBotProfiles.ConfigFileName))
+            : null;
+        _kothTargetFileName = Path.GetFileName(_resolvedKothDurablePath);
+
         _currentSnapshot = null!;
         _debounceTimer = new Timer(OnDebounceElapsed, null, Timeout.Infinite, Timeout.Infinite);
 
@@ -77,9 +91,10 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
         // 2. Valid seed fallback (config/bot_ai_profiles.json)
         // 3. Builtin hardcoded defaults (BotAiDefaults)
         bool loaded = false;
+        bool loadedFromEmbeddedKoth = false;
         if (File.Exists(_resolvedDurablePath))
         {
-            loaded = TryLoadFromDisk(_resolvedDurablePath, isInitial: true, out var overrideSnapshot);
+            loaded = TryLoadFromDisk(_resolvedDurablePath, isInitial: true, out var overrideSnapshot, out loadedFromEmbeddedKoth);
             if (loaded && overrideSnapshot is not null)
             {
                 _currentSnapshot = overrideSnapshot;
@@ -92,7 +107,7 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
 
         if (!loaded && _resolvedSeedPath is not null && File.Exists(_resolvedSeedPath))
         {
-            loaded = TryLoadFromDisk(_resolvedSeedPath, isInitial: true, out var seedSnapshot);
+            loaded = TryLoadFromDisk(_resolvedSeedPath, isInitial: true, out var seedSnapshot, out loadedFromEmbeddedKoth);
             if (loaded && seedSnapshot is not null)
             {
                 _currentSnapshot = seedSnapshot;
@@ -112,6 +127,19 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
                 _resolvedDurablePath, _resolvedSeedPath ?? "(none)");
         }
 
+        // Overlay separate KotH bot profiles file (durable override > legacy embedded > seed > FromFlag fallback).
+        if (TryLoadKothFromDisk(_resolvedKothDurablePath, isInitial: true, out var kothOverride) && kothOverride is not null)
+        {
+            _currentSnapshot = MergeKoth(_currentSnapshot, kothOverride);
+            _logger.LogInformation("KotH bot profiles loaded on startup from durable override at '{Path}'.", _resolvedKothDurablePath);
+        }
+        else if (!loadedFromEmbeddedKoth && _resolvedKothSeedPath is not null
+                 && TryLoadKothFromDisk(_resolvedKothSeedPath, isInitial: true, out var kothSeed) && kothSeed is not null)
+        {
+            _currentSnapshot = MergeKoth(_currentSnapshot, kothSeed);
+            _logger.LogInformation("KotH bot profiles loaded on startup from seed fallback at '{Path}'.", _resolvedKothSeedPath);
+        }
+
         // Initialize file watcher targeting durable path (even if absent).
         // Never requires write access to create directories if missing (supports read-only mounts).
         if (enableWatcher)
@@ -126,7 +154,7 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
                 {
                     watchRoot = _targetDirectory;
                     includeSubdirs = false;
-                    filter = _targetFileName;
+                    filter = "*";
                 }
                 else
                 {
@@ -292,13 +320,15 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
         try
         {
             var fullNorm = Path.GetFullPath(fullPath);
-            if (string.Equals(fullNorm, _resolvedDurablePath, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(fullNorm, _resolvedDurablePath, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(fullNorm, _resolvedKothDurablePath, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
 
             var fileName = Path.GetFileName(fullPath);
-            if (string.Equals(fileName, _targetFileName, StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(fileName, _targetFileName, StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(fileName, _kothTargetFileName, StringComparison.OrdinalIgnoreCase))
             {
                 var dir = Path.GetDirectoryName(fullNorm);
                 if (string.Equals(dir, _targetDirectory, StringComparison.OrdinalIgnoreCase))
@@ -376,14 +406,42 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
         {
             if (_disposed) return false;
 
-            var loaded = TryLoadFromDisk(_resolvedDurablePath, isInitial: false, out var snapshot);
-            if (loaded && snapshot is not null)
+            var baseLoaded = TryLoadFromDisk(_resolvedDurablePath, isInitial: false, out var baseSnapshot, out var hasEmbeddedKoth);
+            var kothLoaded = File.Exists(_resolvedKothDurablePath)
+                && TryLoadKothFromDisk(_resolvedKothDurablePath, isInitial: false, out var kothOverride)
+                && kothOverride is not null;
+
+            BotAiProfileSnapshot? next = null;
+            if (baseLoaded && baseSnapshot is not null)
             {
-                Interlocked.Exchange(ref _currentSnapshot, snapshot);
+                next = baseSnapshot;
+                if (kothLoaded)
+                {
+                    next = MergeKoth(next, LoadKothPoliciesForReload()!);
+                }
+                else if (!hasEmbeddedKoth && _resolvedKothSeedPath is not null
+                         && TryLoadKothFromDisk(_resolvedKothSeedPath, isInitial: true, out var kothSeed)
+                         && kothSeed is not null)
+                {
+                    next = MergeKoth(next, kothSeed);
+                }
                 _isUsingHardcodedFallback = false;
+            }
+            else if (kothLoaded)
+            {
+                var kothPolicies = LoadKothPoliciesForReload();
+                if (kothPolicies is not null)
+                {
+                    next = MergeKoth(CurrentSnapshot, kothPolicies);
+                }
+            }
+
+            if (next is not null)
+            {
+                Interlocked.Exchange(ref _currentSnapshot, next);
                 _logger.LogInformation(
-                    "Bot AI profiles hot-reloaded successfully from durable override (version {Version}, {Count} policies) from '{Path}'.",
-                    snapshot.Version, snapshot.AllPolicies.Count, _resolvedDurablePath);
+                    "Bot AI profiles hot-reloaded successfully (version {Version}, {Count} base policies, {KothCount} KotH policies).",
+                    next.Version, next.AllPolicies.Count, next.Koth.Count);
 
                 if (ProfilesReloaded is not null)
                 {
@@ -391,7 +449,7 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
                     {
                         try
                         {
-                            handler(snapshot);
+                            handler(next);
                         }
                         catch (Exception ex)
                         {
@@ -411,9 +469,64 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
         }
     }
 
-    private bool TryLoadFromDisk(string path, bool isInitial, out BotAiProfileSnapshot? snapshot)
+    private IReadOnlyList<KothBotPolicy>? LoadKothPoliciesForReload() =>
+        TryLoadKothFromDisk(_resolvedKothDurablePath, isInitial: true, out var policies) ? policies : null;
+
+    private static BotAiProfileSnapshot MergeKoth(BotAiProfileSnapshot baseSnapshot, IReadOnlyList<KothBotPolicy> koth) =>
+        new(baseSnapshot.Version, baseSnapshot.SourcePath, DateTimeOffset.UtcNow, baseSnapshot.AllPolicies, koth);
+
+    private bool TryLoadKothFromDisk(string path, bool isInitial, out IReadOnlyList<KothBotPolicy>? policies)
+    {
+        policies = null;
+        if (!File.Exists(path)) return false;
+
+        string? content = ReadFileWithRetry(path);
+        if (string.IsNullOrWhiteSpace(content))
+        {
+            if (!isInitial) _logger.LogWarning("KotH bot profile file '{Path}' was empty.", path);
+            return false;
+        }
+
+        var result = BotAiConfigurationValidator.ValidateKothOnly(content);
+        if (!result.IsValid || result.Configuration is null)
+        {
+            _logger.LogError(
+                "KotH bot configuration validation failed for '{Path}'. Errors: {Errors}",
+                path, string.Join("; ", result.Errors));
+            return false;
+        }
+
+        policies = BotAiConfigurationValidator.BuildKothPolicies(result.Configuration.Profiles);
+        return true;
+    }
+
+    private string? ReadFileWithRetry(string path)
+    {
+        for (int attempt = 0; attempt < 3; attempt++)
+        {
+            try
+            {
+                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+                using var reader = new StreamReader(stream);
+                return reader.ReadToEnd();
+            }
+            catch (IOException) when (attempt < 2)
+            {
+                Thread.Sleep(20);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to read configuration file at '{Path}' (attempt {Attempt}).", path, attempt + 1);
+                return null;
+            }
+        }
+        return null;
+    }
+
+    private bool TryLoadFromDisk(string path, bool isInitial, out BotAiProfileSnapshot? snapshot, out bool hasEmbeddedKoth)
     {
         snapshot = null;
+        hasEmbeddedKoth = false;
 
         if (!File.Exists(path))
         {
@@ -424,27 +537,7 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
             return false;
         }
 
-        string? content = null;
-        for (int attempt = 0; attempt < 3; attempt++)
-        {
-            try
-            {
-                using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-                using var reader = new StreamReader(stream);
-                content = reader.ReadToEnd();
-                break;
-            }
-            catch (IOException) when (attempt < 2)
-            {
-                Thread.Sleep(20);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Failed to read configuration file at '{Path}' (attempt {Attempt}).", path, attempt + 1);
-                return false;
-            }
-        }
-
+        string? content = ReadFileWithRetry(path);
         if (string.IsNullOrWhiteSpace(content))
         {
             _logger.LogWarning("Configuration file at '{Path}' was empty.", path);
@@ -460,6 +553,7 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
             return false;
         }
 
+        hasEmbeddedKoth = validationResult.Configuration!.Profiles.Any(p => p.Mode == KothBotProfiles.ModeName);
         snapshot = validationResult.ToSnapshot(path);
         return true;
     }

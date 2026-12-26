@@ -3312,6 +3312,11 @@ if os.environ.get("KF_NATIVE") == "1":
     # from the byte-guarded original word of each hook-site patch; the one site inside a larger prod patch (0x1A2AC44) is spelled out.
     _entry_slot = {e["target"]: e["slot"] for e in _man["entries"]}
     _site_orig = {int(_p["offset"]): bytes(_p["expected"]) for _p in _kept if len(_p["expected"]) == 4}
+    _optional_sites = {
+        0x1807474: "KF_AI_ROLES",
+        0x18072D0: "KF_AI_ROLE_TARGETING",
+        0x1808D40: "KF_AI_ROLE_DEPOSIT",
+    }
     _vwords = {}
     for _h in _man["hook_sites"]:
         _site, _s = _h["site"], _entry_slot[_h["target"]]
@@ -3320,6 +3325,13 @@ if os.environ.get("KF_NATIVE") == "1":
             # rush push part 2 (get_eulerAngles): part 1 already pushed x29/x30 and stored s0 at [sp,#0x10]; with the cave unavailable skip the
             # call and return the way the cave does: ldr s0,[sp,#0x10]; ldp x29,x30,[sp],#0x20; mov x0,xzr; ret
             _w = [0xBD4013E0, 0xA8C27BFD, 0xAA1F03E0, kfv.RET]
+        elif _site not in _site_orig:
+            _flag = _optional_sites.get(_site)
+            if _flag and os.environ.get(_flag) != "1":
+                # Optional AI-role hook site is disabled: leave its veneer slot pristine (unreachable).
+                _vwords[_s] = (_va, None)
+                continue
+            raise SystemExit(f"KF_NATIVE: expected hook site patch missing at 0x{_site:x}")
         else:
             _i0 = struct.unpack("<I", _site_orig[_site])[0]
             if _h["kind"] == "bl":
@@ -3330,7 +3342,11 @@ if os.environ.get("KF_NATIVE") == "1":
                 _w = kfv.failsafe_resume(_i0, _va + 16, _site + 4)
         _vwords[_s] = (_va, _w)
     assert sorted(_vwords) == sorted(e["slot"] for e in _man["entries"])
-    _vrep = b"".join(kfv.veneer(_va, KF_NATIVE_SLOT_BASE + 8 * _s, _w, _VST) for _s, (_va, _w) in sorted(_vwords.items()))
+    _vrep = b"".join(
+        KF_VHOST_EXPECTED[_VST * (_s - 16):_VST * (_s - 16) + _VST] if _w is None
+        else kfv.veneer(_va, KF_NATIVE_SLOT_BASE + 8 * _s, _w, _VST)
+        for _s, (_va, _w) in sorted(_vwords.items())
+    )
     # CRI (slot 8) and any other production KF_NATIVE_HOOKS1 entry: 24-byte veneers right after the cave veneers.
     _VST1 = 24
     _v1base = _vhost + _VST * len(_man["entries"])

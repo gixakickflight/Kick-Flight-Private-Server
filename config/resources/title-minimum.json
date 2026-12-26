@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 51,
+  "revision": 47,
   "fromRevisions": [
     0,
     1,
@@ -50,11 +50,7 @@
     44,
     45,
     46,
-    47,
-    48,
-    49,
-    50,
-    51
+    47
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [

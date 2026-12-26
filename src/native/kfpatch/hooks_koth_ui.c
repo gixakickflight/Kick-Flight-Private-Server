@@ -232,14 +232,12 @@ static void* default_view_row(void* self) {
 SCREEN(koth_ui_default, 0xfc1b0fea, SC_DEFAULT, default_view_row(self), is_koth_row(row))
 KF_ORIG_STUB1(koth_ui_select, 0xf81c0ff7)  // str x23,[sp,#-0x40]!
 i64 hook_koth_ui_select(ARGS) {  // BattleRuleSelectCellView.SetData(this, info, onClick)
-    void* self = PTR(a);
     int koth = b && is_koth_row(AT(void*, PTR(b), 0x58));
     g_scope[SC_SELECT] = (uint8_t)koth;
     i64 result = koth_ui_select_orig(PASS);
     g_scope[SC_SELECT] = 0;
-    if (self) {
-        image_show(AT(void*, self, 0x58), koth);  // rank (league) icon of the ranked cell
-    }
+    // Leave _rankThumbnail (+0x58) enabled: BattleRuleViewInfo..ctor redirects FLAG_TYPE -> KOTH_RANK_KEY (10), so
+    // SetRegularView/SetRankerView load KotH's own ui/league/thumbnail_league_<rank> sprite for all ranks (0..16).
     return result;
 }
 SCREEN(koth_ui_header, 0xf81d0ff5, SC_HEADER, PTR(b), (g_matching_koth = (uint8_t)is_koth_row(row)))
@@ -364,7 +362,45 @@ i64 hook_koth_ui_resultcell(ARGS) {  // ResultTeamMemberListCellView.Initialize(
     return r;
 }
 
-// ---- ranked-open popup: the slots are filled from the row array, per row ----
+// ---- ranked-open popup: the prefab has 2 fixed slots (Rule1/Rule2); clone extra rows if needed ----
+
+#define RVA_THUMB_PATH      0x1875CB0u  // ResourceUtil.GetThumbnailBattleRulePath(int)
+#define RVA_OPENBANNER_PATH 0x1877100u  // ResourceUtil.GetBannerBattleRuleOpenPath(int)
+#define RVA_OPEN_DESC       0x1895924u  // BattleRuleOpenWindow.GetDescription(BattleRuleType)
+#define RVA_TR_PARENT       0x277944Cu  // Transform.get_parent
+#define RVA_TR_CHILD_COUNT  0x278B11Cu  // Transform.get_childCount
+#define RVA_TR_GET_CHILD    0x278B6C0u  // Transform.GetChild(int)
+#define RVA_RECT_GET_POS    0x2777BE4u  // RectTransform.get_anchoredPosition
+#define RVA_RECT_SET_POS    0x2777C80u  // RectTransform.set_anchoredPosition
+#define RVA_OBJ_INSTANTIATE 0x23EF774u  // Object.Instantiate(Object, Transform, bool)
+#define RVA_OBJ_GET_TYPE    0x24C79F4u  // System.Object.GetType
+#define RVA_GO_GET_COMP     0x23DE744u  // GameObject.GetComponent(Type)
+#define RVA_GO_GET_TR       0x23DEC28u  // GameObject.get_transform
+
+static int find_child_index(void* parent, void* target_comp) {
+    if (!parent || !target_comp) return -1;
+    void* target_tr = component_transform(target_comp);
+    if (!target_tr) return -1;
+    int32_t count = FN(int32_t, RVA_TR_CHILD_COUNT, void*, void*)(parent, NULL);
+    for (int32_t i = 0; i < count; i++) {
+        if (FN(void*, RVA_TR_GET_CHILD, void*, int32_t, void*)(parent, i, NULL) == target_tr) return i;
+    }
+    return -1;
+}
+
+static void* clone_child_comp(void* clone_tr, int idx, void* template_comp) {
+    if (!clone_tr || idx < 0 || !template_comp) return NULL;
+    void* child_tr = FN(void*, RVA_TR_GET_CHILD, void*, int32_t, void*)(clone_tr, idx, NULL);
+    void* child_go = child_tr ? FN(void*, RVA_GET_GAMEOBJECT, void*, void*)(child_tr, NULL) : NULL;
+    void* type = FN(void*, RVA_OBJ_GET_TYPE, void*, void*)(template_comp, NULL);
+    return (child_go && type) ? FN(void*, RVA_GO_GET_COMP, void*, void*, void*)(child_go, type, NULL) : NULL;
+}
+
+static void* open_view_root_tr(void* view) {
+    void* comp = view ? AT(void*, view, 0x10) : NULL;  // OpenRuleViewInfo._name
+    void* comp_tr = comp ? component_transform(comp) : NULL;
+    return comp_tr ? FN(void*, RVA_TR_PARENT, void*, void*)(comp_tr, NULL) : NULL;
+}
 
 KF_ORIG_STUB1(koth_ui_open, 0xa9bb67fa)  // stp x26,x25,[sp,#-0x50]!
 i64 hook_koth_ui_open(ARGS) {  // BattleRuleOpenWindow.SetData(this, BattleRuleMasterData[], onNext)
@@ -373,7 +409,9 @@ i64 hook_koth_ui_open(ARGS) {  // BattleRuleOpenWindow.SetData(this, BattleRuleM
     i64 result = koth_ui_open_orig(PASS);
     void* views = self ? AT(void*, self, 0x40) : NULL;
     if (!views || !rows) return result;
-    int32_t n = ARR_LEN(rows) < ARR_LEN(views) ? ARR_LEN(rows) : ARR_LEN(views);
+    int32_t rlen = ARR_LEN(rows);
+    int32_t vlen = ARR_LEN(views);
+    int32_t n = rlen < vlen ? rlen : vlen;
     for (int32_t i = 0; i < n; i++) {
         void* view = ARR_AT(views, i);
         if (!view) continue;
@@ -381,6 +419,78 @@ i64 hook_koth_ui_open(ARGS) {  // BattleRuleOpenWindow.SetData(this, BattleRuleM
         void* description = AT(void*, view, 0x20);
         if (koth && description)
             FN(void, RVA_SET_TEXT, void*, void*, void*)(description, loc_text("koth.openRule"), NULL);
+    }
+    if (rlen <= vlen || vlen < 2) return result;
+    if (rlen > 6) rlen = 6;
+    void* tr0 = open_view_root_tr(ARR_AT(views, 0));
+    void* tmpl_view = ARR_AT(views, vlen - 1);
+    void* tr1 = open_view_root_tr(tmpl_view);
+    void* win_tr = tr0 ? FN(void*, RVA_TR_PARENT, void*, void*)(tr0, NULL) : NULL;
+    void* tmpl_go = tr1 ? FN(void*, RVA_GET_GAMEOBJECT, void*, void*)(tr1, NULL) : NULL;
+    if (!tr0 || !tr1 || !win_tr || !tmpl_go) return result;
+
+    v2f_t pos0 = FN(v2f_t, RVA_RECT_GET_POS, void*, void*)(tr0, NULL);
+    v2f_t pos1 = FN(v2f_t, RVA_RECT_GET_POS, void*, void*)(tr1, NULL);
+    float orig_step = (pos0.y - pos1.y) / (float)(vlen - 1);
+    if (orig_step <= 0.0f) return result;
+    float mid = 0.5f * (pos0.y + pos1.y);
+    float scale = (float)vlen / (float)rlen;
+    if (scale < 0.45f) scale = 0.45f;
+    float step = orig_step * scale;
+    v3_t vscale = {scale, scale, 1.0f};
+
+    // Fit existing prefab rows into the scaled vertical band.
+    for (int32_t i = 0; i < vlen; i++) {
+        void* rtr = open_view_root_tr(ARR_AT(views, i));
+        if (!rtr) continue;
+        v2f_t p = {pos0.x, mid + (0.5f * (float)(rlen - 1) - (float)i) * step};
+        FN(void, RVA_RECT_SET_POS, void*, v2f_t, void*)(rtr, p, NULL);
+        FN(void, 0x278A05Cu, void*, v3_t, void*)(rtr, vscale, NULL);
+    }
+
+    // Resolve child indices dynamically from the template slot so layout order is never assumed.
+    void* t_name = AT(void*, tmpl_view, 0x10);
+    void* t_icon = AT(void*, tmpl_view, 0x18);
+    void* t_desc = AT(void*, tmpl_view, 0x20);
+    void* t_thumb = AT(void*, tmpl_view, 0x28);
+    int idx_name = find_child_index(tr1, t_name);
+    int idx_icon = find_child_index(tr1, t_icon);
+    int idx_desc = find_child_index(tr1, t_desc);
+    int idx_thumb = find_child_index(tr1, t_thumb);
+
+    for (int32_t i = vlen; i < rlen; i++) {
+        void* row = ARR_AT(rows, i);
+        if (!row) continue;
+        void* clone_go = FN(void*, RVA_OBJ_INSTANTIATE, void*, void*, int, void*)(tmpl_go, win_tr, 0, NULL);
+        void* clone_tr = clone_go ? FN(void*, RVA_GO_GET_TR, void*, void*)(clone_go, NULL) : NULL;
+        if (!clone_tr) continue;
+        v2f_t p = {pos0.x, mid + (0.5f * (float)(rlen - 1) - (float)i) * step};
+        FN(void, RVA_RECT_SET_POS, void*, v2f_t, void*)(clone_tr, p, NULL);
+        FN(void, 0x278A05Cu, void*, v3_t, void*)(clone_tr, vscale, NULL);
+
+        void* c_name = clone_child_comp(clone_tr, idx_name, t_name);
+        void* c_icon = clone_child_comp(clone_tr, idx_icon, t_icon);
+        void* c_desc = clone_child_comp(clone_tr, idx_desc, t_desc);
+        void* c_thumb = clone_child_comp(clone_tr, idx_thumb, t_thumb);
+
+        int koth = is_koth_row(row);
+        int32_t rule_type = AT(int32_t, row, 0x34);
+        int32_t art = koth ? ART_NUMBER : rule_type;
+
+        if (c_name) FN(void, RVA_SET_TEXT, void*, void*, void*)(c_name, AT(void*, row, 0x18), NULL);
+        if (c_desc) {
+            void* desc_str = koth ? loc_text("koth.openRule")
+                                  : FN(void*, RVA_OPEN_DESC, void*, int32_t, void*)(self, rule_type, NULL);
+            FN(void, RVA_SET_TEXT, void*, void*, void*)(c_desc, desc_str, NULL);
+        }
+        if (c_icon) {
+            void* icon_path = FN(void*, RVA_THUMB_PATH, int32_t, void*)(art, NULL);
+            FN(void, RVA_LOAD_SPRITE, void*, void*, void*, uint32_t, int, void*)(icon_path, c_icon, NULL, 0, 0, NULL);
+        }
+        if (c_thumb) {
+            void* thumb_path = FN(void*, RVA_OPENBANNER_PATH, int32_t, void*)(art, NULL);
+            FN(void, RVA_LOAD_SPRITE, void*, void*, void*, uint32_t, int, void*)(thumb_path, c_thumb, NULL, 0, 0, NULL);
+        }
     }
     return result;
 }

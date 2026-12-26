@@ -8,11 +8,23 @@ using Xunit;
 
 namespace KickFlight.BootstrapApi.Tests;
 
-// King of the Hill bot tuning: the "KingOfTheHill" mode of bot_ai_profiles.json.
+// King of the Hill bot tuning: stored in separate config/koth_bot_profiles.json so bot_ai_profiles.json stays rollback-safe.
 public sealed partial class KothTests
 {
-    private static string SeedJson() =>
+    private static string BaseSeedJson() =>
         File.ReadAllText(Path.Combine(RepositoryPaths.FindRoot(AppContext.BaseDirectory), "config", "bot_ai_profiles.json"));
+
+    private static string KothSeedJson() =>
+        File.ReadAllText(Path.Combine(RepositoryPaths.FindRoot(AppContext.BaseDirectory), "config", "koth_bot_profiles.json"));
+
+    private static string SeedJson()
+    {
+        var merged = JsonNode.Parse(BaseSeedJson())!;
+        var profiles = merged["profiles"]!.AsArray();
+        foreach (var entry in JsonNode.Parse(KothSeedJson())!["profiles"]!.AsArray())
+            profiles.Add(entry!.DeepClone());
+        return merged.ToJsonString();
+    }
 
     private static JsonObject BotEntry(JsonNode config, string mode, int kickerId) =>
         config["profiles"]!.AsArray().OfType<JsonObject>()
@@ -42,6 +54,20 @@ public sealed partial class KothTests
     {
         var packed = KothBotProfiles.Pack(new(1, 2, 3, 4, 2500));
         Assert.Equal(1u | 2u << 7 | 3u << 14 | 4u << 21 | 4u << 28, packed);
+    }
+
+    [Fact]
+    public void Koth_bot_seed_files_are_separate_and_base_stays_rollback_safe()
+    {
+        var baseDoc = JsonNode.Parse(BaseSeedJson())!;
+        var baseProfiles = baseDoc["profiles"]!.AsArray().OfType<JsonObject>().ToList();
+        Assert.Equal(42, baseProfiles.Count);
+        Assert.DoesNotContain(baseProfiles, p => p["mode"]!.GetValue<string>() == KothBotProfiles.ModeName);
+        Assert.DoesNotContain(baseProfiles, p => p.ContainsKey("koth"));
+
+        var kothResult = BotAiConfigurationValidator.ValidateKothOnly(KothSeedJson());
+        Assert.True(kothResult.IsValid, string.Join("; ", kothResult.Errors));
+        Assert.Equal(14, kothResult.Configuration!.Profiles.Count);
     }
 
     [Fact]
@@ -216,6 +242,45 @@ public sealed partial class KothTests
         {
             Environment.SetEnvironmentVariable(BotAiProfileProvider.ConfigPathEnvVar, null);
             Environment.SetEnvironmentVariable(ExperimentalAiRoleService.EnvFlagName, null);
+        }
+    }
+
+    [Fact]
+    public async Task Koth_bot_separate_file_hot_reloads_without_touching_base_file()
+    {
+        var basePath = Path.Combine(_root, "bot_ai_profiles.json");
+        var kothPath = Path.Combine(_root, KothBotProfiles.ConfigFileName);
+        var baseOriginal = BaseSeedJson();
+        File.WriteAllText(basePath, baseOriginal);
+        File.WriteAllText(kothPath, KothSeedJson());
+        Environment.SetEnvironmentVariable(BotAiProfileProvider.ConfigPathEnvVar, basePath);
+        try
+        {
+            var client = Server(koth: true).CreateClient();
+            var before = await BotMastersAsync(client);
+            var rowsBefore = BotRows(before.Translation);
+            Assert.Equal(KothBotProfiles.Pack(KothBotProfiles.DefaultWeights(5)).ToString(), rowsBefore["koth.bot.5"]);
+
+            var kothDoc = JsonNode.Parse(KothSeedJson())!;
+            BotEntry(kothDoc, KothBotProfiles.ModeName, 5)["koth"]!["defend"] = 88;
+            File.WriteAllText(kothPath, kothDoc.ToJsonString());
+
+            var after = before;
+            for (var i = 0; i < 100 && after.Version == before.Version; i++)
+            {
+                await Task.Delay(100);
+                after = await BotMastersAsync(client);
+            }
+
+            Assert.NotEqual(before.Version, after.Version);
+            Assert.Equal(baseOriginal, File.ReadAllText(basePath));
+            var rowsAfter = BotRows(after.Translation);
+            Assert.Equal(KothBotProfiles.Pack(KothBotProfiles.DefaultWeights(5) with { Defend = 88 }).ToString(),
+                rowsAfter["koth.bot.5"]);
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable(BotAiProfileProvider.ConfigPathEnvVar, null);
         }
     }
 

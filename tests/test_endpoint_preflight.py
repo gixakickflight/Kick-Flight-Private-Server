@@ -26,6 +26,7 @@ class EndpointPreflightTests(unittest.TestCase):
             config["patchFlags"],
             {
                 "KF_PHOTON": "1",
+                "KF_NATIVE": "1",
                 "KF_AI_ROLES": "1",
                 "KF_AI_ROLE_TARGETING": "1",
                 "KF_AI_ROLE_DEPOSIT": "1",

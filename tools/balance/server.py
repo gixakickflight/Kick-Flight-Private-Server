@@ -93,9 +93,43 @@ BOT_AI_SCHEMA_FILE = _env_path(
     (MASTERS_DIR / "bot_ai_profiles.schema.json") if (MASTERS_DIR / "bot_ai_profiles.schema.json").is_file() else (CONFIG_DIR / "bot_ai_profiles.schema.json")
 )
 
+KOTH_BOT_PROFILES_NAME = "koth_bot_profiles.json"
+
 def get_bot_ai_files() -> tuple[Path, Path]:
     """Return (durable_override_path, seed_fallback_path)."""
     return BOT_AI_PROFILES_FILE, BOT_AI_SEED_FILE
+
+def get_koth_bot_ai_files() -> tuple[Path, Path]:
+    """Return (durable_koth_override_path, seed_koth_fallback_path) alongside bot_ai_profiles.json."""
+    durable_path, seed_path = get_bot_ai_files()
+    env_koth = os.environ.get("KF_KOTH_BOT_PROFILES_PATH")
+    if env_koth:
+        p = Path(env_koth)
+        koth_durable = p if p.is_absolute() else (REPO_ROOT / p).resolve()
+    else:
+        koth_durable = durable_path.parent / KOTH_BOT_PROFILES_NAME
+    koth_seed = seed_path.parent / KOTH_BOT_PROFILES_NAME
+    return koth_durable, koth_seed
+
+def _bot_ai_combined_hash(base_raw: bytes, koth_durable_path: Path) -> str:
+    if koth_durable_path.is_file():
+        return hashlib.sha256(base_raw + b"\0" + koth_durable_path.read_bytes()).hexdigest()
+    return hashlib.sha256(base_raw).hexdigest()
+
+def _load_koth_bot_entries(path: Path) -> list[dict] | None:
+    if not path.is_file():
+        return None
+    try:
+        raw = path.read_bytes().decode("utf-8")
+        data = json.loads(raw, parse_constant=_reject_json_constant, object_pairs_hook=_reject_json_duplicates)
+        profiles = data.get("profiles") if isinstance(data, dict) else None
+        if not isinstance(profiles, list) or len(profiles) != 14:
+            return None
+        if not all(isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE for p in profiles):
+            return None
+        return profiles
+    except Exception:
+        return None
 
 # KotH settings: one flat non-master object.  The game server reads the override (same directory as the
 # master overrides) at startup and falls back to the tracked seed, which the panel never writes.
@@ -2643,6 +2677,7 @@ class BalanceHandler(BaseHTTPRequestHandler):
 
     def handle_get_bot_ai_profiles(self):
         durable_path, seed_path = get_bot_ai_files()
+        koth_durable_path, koth_seed_path = get_koth_bot_ai_files()
         target_path = durable_path if durable_path.is_file() else seed_path
         if not target_path.is_file():
             self.send_error_json(404, "bot_ai_profiles.json not found")
@@ -2656,16 +2691,29 @@ class BalanceHandler(BaseHTTPRequestHandler):
                 self.send_error_json(500, f"could not read or parse bot_ai_profiles.json: {err}")
                 return
 
-        file_hash = hashlib.sha256(raw_bytes).hexdigest()
+            file_hash = _bot_ai_combined_hash(raw_bytes, koth_durable_path)
+            koth_entries = _load_koth_bot_entries(koth_durable_path)
+            if koth_entries is None:
+                koth_entries = _load_koth_bot_entries(koth_seed_path)
+
         profiles_list = data.get("profiles", [])
         if isinstance(profiles_list, list):
+            has_embedded_koth = any(isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE for p in profiles_list)
             legacy = sum(1 for p in profiles_list
                          if isinstance(p, dict) and p.get("mode") != BOT_AI_KOTH_MODE) == 39
             if legacy:
                 valid, _, norm = validate_bot_ai_profiles(data)
                 if valid and norm:
                     profiles_list = norm["profiles"]
-            profiles_list = with_koth_profiles(profiles_list)
+            # Priority: durable koth_bot_profiles.json > legacy embedded KotH > seed koth_bot_profiles.json > Flag fallback.
+            base_only = [p for p in profiles_list if not (isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE)]
+            durable_koth = _load_koth_bot_entries(koth_durable_path)
+            if durable_koth is not None:
+                profiles_list = with_koth_profiles(base_only, durable_koth)
+            elif has_embedded_koth:
+                profiles_list = with_koth_profiles(profiles_list)
+            else:
+                profiles_list = with_koth_profiles(base_only, koth_entries)
 
         self.send_json_with_headers(200, {
             "ok": True,
@@ -2708,6 +2756,7 @@ class BalanceHandler(BaseHTTPRequestHandler):
                 expected_hash = if_match.strip('"')
 
         durable_path, seed_path = get_bot_ai_files()
+        koth_durable_path, koth_seed_path = get_koth_bot_ai_files()
 
         with WRITE_LOCK:
             if durable_path.is_symlink():
@@ -2718,6 +2767,18 @@ class BalanceHandler(BaseHTTPRequestHandler):
                 self.send_error_json(
                     409,
                     f"El archivo de configuración '{durable_path}' es un enlace simbólico que apunta a '{target_dest}'. "
+                    "Se rechaza la escritura (409) para preservar el enlace simbólico y su destino."
+                )
+                return
+
+            if koth_durable_path.is_symlink():
+                try:
+                    target_dest = os.readlink(koth_durable_path)
+                except OSError:
+                    target_dest = "(desconocido)"
+                self.send_error_json(
+                    409,
+                    f"El archivo de configuración '{koth_durable_path}' es un enlace simbólico que apunta a '{target_dest}'. "
                     "Se rechaza la escritura (409) para preservar el enlace simbólico y su destino."
                 )
                 return
@@ -2737,7 +2798,7 @@ class BalanceHandler(BaseHTTPRequestHandler):
                     )
                     return
 
-                current_hash = hashlib.sha256(existing_raw).hexdigest()
+                current_hash = _bot_ai_combined_hash(existing_raw, koth_durable_path)
                 if expected_hash and expected_hash != current_hash:
                     self.send_json(409, {
                         "ok": False,
@@ -2763,7 +2824,7 @@ class BalanceHandler(BaseHTTPRequestHandler):
                         )
                         return
 
-                    seed_hash = hashlib.sha256(seed_raw).hexdigest()
+                    seed_hash = _bot_ai_combined_hash(seed_raw, koth_durable_path)
                     if expected_hash and expected_hash != seed_hash:
                         self.send_json(409, {
                             "ok": False,
@@ -2780,33 +2841,54 @@ class BalanceHandler(BaseHTTPRequestHandler):
                 self.send_error_json(400, "; ".join(errors))
                 return
 
-            if not any(p["mode"] == BOT_AI_KOTH_MODE for p in normalized_payload["profiles"]):
-                stored = None
-                if existing_text is not None:
+            base_profiles = [p for p in normalized_payload["profiles"] if p["mode"] != BOT_AI_KOTH_MODE]
+            incoming_koth = [p for p in normalized_payload["profiles"] if p["mode"] == BOT_AI_KOTH_MODE]
+
+            koth_to_write = incoming_koth
+            if not koth_to_write:
+                # Preserve existing KotH entries from separate file or legacy embedded file.
+                koth_to_write = _load_koth_bot_entries(koth_durable_path)
+                if koth_to_write is None and existing_text is not None:
                     stored_data = json.loads(existing_text)
                     stored_valid, _, stored_norm = validate_bot_ai_profiles(stored_data)
                     if stored_valid:
-                        stored = stored_norm["profiles"]
-                normalized_payload["profiles"] = with_koth_profiles(normalized_payload["profiles"], stored)
+                        koth_to_write = [p for p in stored_norm["profiles"] if p["mode"] == BOT_AI_KOTH_MODE]
+                if not koth_to_write:
+                    koth_to_write = _load_koth_bot_entries(koth_seed_path) or []
+
+            # Keep bot_ai_profiles.json 100% compatible with origin/main (42 regular profiles only).
+            base_payload = {
+                "$schema": normalized_payload.get("$schema", "./bot_ai_profiles.schema.json"),
+                "version": normalized_payload.get("version", 1),
+                "profiles": base_profiles,
+            }
 
             try:
                 if existing_text is not None:
                     backup_bot_ai_profiles(existing_text)
+                if koth_durable_path.is_file():
+                    backup_bot_ai_profiles(koth_durable_path.read_text(encoding="utf-8"))
             except OSError as backup_error:
                 self.send_error_json(500, f"could not write backup: {backup_error}")
                 return
 
             try:
-                write_bot_ai_profiles(normalized_payload, target_path=durable_path)
+                write_bot_ai_profiles(base_payload, target_path=durable_path)
+                if koth_to_write:
+                    koth_payload = {
+                        "version": normalized_payload.get("version", 1),
+                        "profiles": koth_to_write,
+                    }
+                    write_bot_ai_profiles(koth_payload, target_path=koth_durable_path)
             except OSError as write_error:
                 self.send_error_json(500, f"could not write bot AI profiles: {write_error}")
                 return
 
-            new_hash = hashlib.sha256(durable_path.read_bytes()).hexdigest()
+            new_hash = _bot_ai_combined_hash(durable_path.read_bytes(), koth_durable_path)
 
         self.send_json_with_headers(200, {
             "ok": True,
-            "written": len(normalized_payload["profiles"]),
+            "written": len(base_profiles) + len(koth_to_write),
             "hash": new_hash,
             "revision": new_hash,
             "path": str(durable_path),
@@ -2815,27 +2897,23 @@ class BalanceHandler(BaseHTTPRequestHandler):
 
     def handle_revert_bot_ai_profiles(self):
         durable_path, seed_path = get_bot_ai_files()
+        koth_durable_path, _ = get_koth_bot_ai_files()
         with WRITE_LOCK:
-            if durable_path.is_symlink():
+            if durable_path.is_symlink() or koth_durable_path.is_symlink():
                 self.send_error_json(409, "Cannot revert symlinked configuration file.")
                 return
-            if not durable_path.is_file():
+            if not durable_path.is_file() and not koth_durable_path.is_file():
                 self.send_error_json(404, "bot_ai_profiles.json has no override to revert")
                 return
             try:
-                original_text = durable_path.read_text(encoding="utf-8")
-            except OSError as read_error:
-                self.send_error_json(500, f"could not read the override: {read_error}")
-                return
-            try:
-                backup_bot_ai_profiles(original_text)
-            except OSError as backup_error:
-                self.send_error_json(500, f"could not write backup: {backup_error}")
-                return
-            try:
-                durable_path.unlink()
-            except OSError as delete_error:
-                self.send_error_json(500, f"could not delete override: {delete_error}")
+                if durable_path.is_file():
+                    backup_bot_ai_profiles(durable_path.read_text(encoding="utf-8"))
+                    durable_path.unlink()
+                if koth_durable_path.is_file():
+                    backup_bot_ai_profiles(koth_durable_path.read_text(encoding="utf-8"))
+                    koth_durable_path.unlink()
+            except OSError as err:
+                self.send_error_json(500, f"could not revert bot AI profiles: {err}")
                 return
         self.send_json(200, {
             "ok": True,

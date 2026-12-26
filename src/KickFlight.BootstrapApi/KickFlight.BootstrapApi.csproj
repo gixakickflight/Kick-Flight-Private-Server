@@ -30,6 +30,11 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
+    <Content Include="..\..\config\koth_bot_profiles.json" Link="config\koth_bot_profiles.json"
+             Condition="Exists('..\..\config\koth_bot_profiles.json')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
     <Content Include="..\..\config\badge_rule_catalog.json" Link="config\badge_rule_catalog.json"
              Condition="Exists('..\..\config\badge_rule_catalog.json')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

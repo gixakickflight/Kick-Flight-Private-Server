@@ -21,7 +21,10 @@ KOTH = "KingOfTheHill"
 
 
 def seed():
-    return json.loads((REPO / "config" / "bot_ai_profiles.json").read_text(encoding="utf-8"))
+    base = json.loads((REPO / "config" / "bot_ai_profiles.json").read_text(encoding="utf-8"))
+    koth = json.loads((REPO / "config" / "koth_bot_profiles.json").read_text(encoding="utf-8"))
+    base["profiles"] = base["profiles"] + koth["profiles"]
+    return base
 
 
 def entry(config, mode, kicker):
@@ -111,6 +114,15 @@ def test_http_old_override_loads_saves_and_keeps_koth(tmp_path):
         entry(payload, KOTH, 4)["koth"]["capture"] = 77
         status, body = post(payload)
         assert status == 200, body
+        # Separate files: bot_ai_profiles.json must stay strictly 42 regular profiles (rollback-safe).
+        saved_base = json.loads(fixture.bot_ai_file.read_text(encoding="utf-8"))
+        assert len(saved_base["profiles"]) == 42
+        assert all(p["mode"] != KOTH and "koth" not in p for p in saved_base["profiles"])
+        koth_file = fixture.bot_ai_file.parent / "koth_bot_profiles.json"
+        assert koth_file.is_file()
+        saved_koth = json.loads(koth_file.read_text(encoding="utf-8"))
+        assert len(saved_koth["profiles"]) == 14
+        assert entry(saved_koth, KOTH, 4)["koth"]["capture"] == 77
         saved = get()
         assert entry(saved, KOTH, 4)["koth"]["capture"] == 77
         assert saved["hash"] == body["hash"]

@@ -49,7 +49,7 @@ def test_validator_pristine_config():
     valid, errors, normalized = balance_server.validate_bot_ai_profiles(data)
     assert valid, f"Expected pristine config to be valid, got errors: {errors}"
     assert normalized is not None
-    assert len(normalized["profiles"]) == 56  # 3 modes + KingOfTheHill
+    assert len(normalized["profiles"]) == 42  # 3 modes x 14 kickers (KotH lives in koth_bot_profiles.json)
     assert normalized["version"] == data["version"]
 
 
