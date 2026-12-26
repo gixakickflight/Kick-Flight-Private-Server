@@ -49,7 +49,7 @@ def test_validator_pristine_config():
     valid, errors, normalized = balance_server.validate_bot_ai_profiles(data)
     assert valid, f"Expected pristine config to be valid, got errors: {errors}"
     assert normalized is not None
-    assert len(normalized["profiles"]) == 42
+    assert len(normalized["profiles"]) == 56  # 3 modes + KingOfTheHill
     assert normalized["version"] == data["version"]
 
 
@@ -444,7 +444,7 @@ def test_http_full_flow(tmp_path):
             assert etag is not None
             data = json.loads(res.read().decode("utf-8"))
             assert data["ok"] is True
-            assert len(data["profiles"]) == 42
+            assert len(data["profiles"]) == 56
             initial_hash = data["hash"]
             assert f'"{initial_hash}"' == etag
 
@@ -495,7 +495,7 @@ def test_http_full_flow(tmp_path):
             assert res.status == 200
             resp_body = json.loads(res.read().decode("utf-8"))
             assert resp_body["ok"] is True
-            assert resp_body["written"] == 42
+            assert resp_body["written"] == 56
             new_hash = resp_body["hash"]
             assert new_hash != initial_hash
 
@@ -749,7 +749,7 @@ def test_default_durable_flow_and_simulated_deploy(tmp_path):
             data = json.loads(res.read().decode("utf-8"))
             assert data["ok"] is True
             assert data.get("source") == "seed"
-            assert len(data["profiles"]) == 42
+            assert len(data["profiles"]) == 56
             seed_hash = data["hash"]
             assert hashlib.sha256(fixture.seed_file.read_bytes()).hexdigest() == seed_hash
 

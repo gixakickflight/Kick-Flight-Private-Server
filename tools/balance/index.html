@@ -278,7 +278,7 @@
 
   /* Compact 3-column segmented control */
   .bot-ai-modes-segmented {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
     padding: 4px; margin-bottom: 12px;
   }
@@ -512,7 +512,7 @@
     body.tab-bot-ai .bot-ai-mobile-picker { display: block; margin-bottom: 8px; padding: 6px 10px; }
     .bot-ai-picker-label { font-size: 10px; margin-bottom: 4px; }
     .bot-ai-select { padding: 6px 8px; font-size: 12px; }
-    .bot-ai-modes-segmented { grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; margin-bottom: 8px; }
+    .bot-ai-modes-segmented { grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px; margin-bottom: 8px; }
     .bot-ai-mode-seg { padding: 6px 4px; font-size: 12px; }
     .bot-ai-profile-summary-header { padding: 8px 10px; margin-bottom: 8px; gap: 6px; }
     .bot-ai-profile-summary-header .bot-ai-profile-title { font-size: 13px; }
@@ -3007,7 +3007,27 @@ function renderHealthPanel(panel) {
 const BOT_AI_MODES = [
   { id: "CrystalScramble", name: "Cristales", icon: "💎", fullName: "Batalla Scramble", desc: "Recolección y depósito de cristales en el guardián." },
   { id: "FlagFlight", name: "Bandera", icon: "🚩", fullName: "Vuelo de Bandera", desc: "Captura y defensa de bandera. Sin guardianes ni depósitos." },
-  { id: "RapidBall", name: "Balón", icon: "⚽", fullName: "Balón Rápido", desc: "Control del balón y anotación en portería rival." }
+  { id: "RapidBall", name: "Balón", icon: "⚽", fullName: "Balón Rápido", desc: "Control del balón y anotación en portería rival." },
+  { id: "KingOfTheHill", name: "Colina", icon: "👑", fullName: "Rey de la Colina", desc: "Bots del Rey de la Colina. Separado del modo Bandera." }
+];
+
+/* Limits mirror KothBotProfiles.cs; the server rejects anything outside them. */
+const BOT_AI_KOTH_FIELDS = [
+  { key: "capture", min: 0, max: 100, step: 1,
+    es: "Capturar la colina", en: "Capture the hill",
+    hintEs: "Súbelo y el bot irá más a tomar la zona.", hintEn: "Raise it and the bot goes to take the zone more." },
+  { key: "defend", min: 0, max: 100, step: 1,
+    es: "Defender la colina", en: "Defend the hill",
+    hintEs: "Súbelo y el bot se quedará más cuidando la zona de su equipo.", hintEn: "Raise it and the bot stays to guard its team's zone more." },
+  { key: "block", min: 0, max: 100, step: 1,
+    es: "Bloquear al rival", en: "Block the rival",
+    hintEs: "Súbelo y el bot intentará más frenar la captura rival.", hintEn: "Raise it and the bot tries more to stop the rival capture." },
+  { key: "fight", min: 0, max: 100, step: 1,
+    es: "Pelear", en: "Fight",
+    hintEs: "Súbelo y el bot buscará más pelea con los rivales.", hintEn: "Raise it and the bot looks for fights more." },
+  { key: "decisionIntervalMs", min: 500, max: 8000, step: 500,
+    es: "Tiempo entre decisiones (ms)", en: "Time between decisions (ms)",
+    hintEs: "Súbelo y el bot cambiará de plan con menos frecuencia.", hintEn: "Raise it and the bot changes plan less often." }
 ];
 
 const BOT_AI_KICKERS = [
@@ -3440,6 +3460,8 @@ function deriveFriendlyBehaviors(draft, pristine, mode) {
     if (diff > 0) {
       if (mode === "RapidBall") {
         descriptions.push(isEs ? "Mayor agresividad para llevar el balón a la portería (+" + diff + ")" : "Greater drive to carry the ball to the goal (+" + diff + ")");
+      } else if (mode === "KingOfTheHill") {
+        descriptions.push(isEs ? "Mayor enfoque en el objetivo (+" + diff + ")" : "Greater focus on the objective (+" + diff + ")");
       } else if (mode === "FlagFlight") {
         descriptions.push(isEs ? "Mayor enfoque en capturar y asegurar la bandera (+" + diff + ")" : "Greater focus on capturing and securing the flag (+" + diff + ")");
       } else {
@@ -3504,7 +3526,7 @@ function deriveFriendlyBehaviors(draft, pristine, mode) {
   }
 
   // 6. Score to deposit
-  if (mode !== "FlagFlight" && draft.scoreToDeposit !== pristine.scoreToDeposit) {
+  if (mode !== "FlagFlight" && mode !== "KingOfTheHill" && draft.scoreToDeposit !== pristine.scoreToDeposit) {
     if (draft.scoreToDeposit > pristine.scoreToDeposit) {
       descriptions.push(isEs ? "Acumula más cristales antes de depositar" : "Hoards more crystals before depositing");
     } else {
@@ -3563,6 +3585,13 @@ function getBotAiDiff() {
 
     const kickerMeta = getBotAiKickerMeta(kickerId);
     const changes = [];
+    if (draft.koth && pristine.koth) {
+      for (const f of BOT_AI_KOTH_FIELDS) {
+        if (draft.koth[f.key] !== pristine.koth[f.key]) {
+          changes.push({ label: isEs ? f.es : f.en, oldVal: pristine.koth[f.key], newVal: draft.koth[f.key] });
+        }
+      }
+    }
     for (const prop of ["attack", "defense", "score"]) {
       if (draft.motivations[prop] !== pristine.motivations[prop]) {
         changes.push({
@@ -3977,13 +4006,52 @@ function renderBotAiPanel(panel) {
 
   container.appendChild(summaryHeader);
 
-  // 4. Intent Presets Section
+  const isKoth = curMode === "KingOfTheHill";
+  if (isKoth) {
+    const kothGroup = el("div", { class: "bot-ai-param-group" });
+    kothGroup.appendChild(el("h4", { style: "margin:0 0 10px; font-size:13px; color:var(--accent);" },
+      isEs ? "👑 Rey de la Colina (50 = neutro)" : "👑 King of the Hill (50 = neutral)"));
+    for (const f of BOT_AI_KOTH_FIELDS) {
+      const label = isEs ? f.es : f.en;
+      const row = el("div", { class: "bot-ai-slider-row" });
+      const lbl = el("div", { class: "bot-ai-param-label" });
+      lbl.appendChild(el("span", { class: "bot-ai-param-title" }, label));
+      lbl.appendChild(el("span", { class: "bot-ai-param-hint", style: "display:block; color:var(--fg2); font-size:12px;" },
+        isEs ? f.hintEs : f.hintEn));
+      row.appendChild(lbl);
+      const sliderVal = el("span", { class: "bot-ai-slider-val" }, String(profile.koth[f.key]));
+      const slider = el("input", {
+        type: "range",
+        class: "bot-ai-slider",
+        min: String(f.min),
+        max: String(f.max),
+        step: String(f.step),
+        value: String(profile.koth[f.key]),
+        "data-koth": f.key,
+        "aria-label": label
+      });
+      slider.addEventListener("input", function () {
+        const val = parseInt(slider.value, 10);
+        sliderVal.textContent = String(val);
+        setBotAiField(curMode, curKid, "koth", f.key, val);
+      });
+      row.appendChild(slider);
+      row.appendChild(sliderVal);
+      kothGroup.appendChild(row);
+    }
+    kothGroup.appendChild(el("p", { class: "note", style: "margin-top:8px;" },
+      isEs ? "Si un peso queda muy por encima del resto, todos los bots tienden a hacer lo mismo."
+           : "If one weight is far above the rest, all bots tend to do the same thing."));
+    container.appendChild(kothGroup);
+  }
+
+  // 4. Intent Presets Section (not for KotH: they are written for crystals, flags and ball)
   const headingBox = el("div", { class: "bot-ai-heading-box" });
   headingBox.appendChild(el("h3", { class: "bot-ai-heading" }, isEs ? "¿Qué quieres que haga?" : "What do you want it to do?"));
   headingBox.appendChild(el("p", { class: "bot-ai-subheading" },
     isEs ? "Selecciona un comportamiento táctico predefinido para aplicar valores optimizados a este kicker."
          : "Select a tactical preset to apply optimized settings to this kicker."));
-  container.appendChild(headingBox);
+  if (!isKoth) container.appendChild(headingBox);
 
   const activePresetId = detectActivePreset(profile, curMode, curKid);
 
@@ -4025,7 +4093,7 @@ function renderBotAiPanel(panel) {
     });
     grid.appendChild(card);
   }
-  container.appendChild(grid);
+  if (!isKoth) container.appendChild(grid);
 
   // 5. Advanced Behavior Sliders & Cooldowns
   const advDetails = el("details", { class: "bot-ai-advanced" });
@@ -4045,7 +4113,8 @@ function renderBotAiPanel(panel) {
   const motFields = [
     { key: "attack", label: isEs ? "⚔️ Agresividad en combate (Ataque)" : "⚔️ Combat Aggression (Attack)", hint: isEs ? "¿Cuánto prioriza buscar y combatir rivales?" : "How much does the bot prioritize seeking and fighting rivals?" },
     { key: "defense", label: isEs ? "🛡️ Instinto defensivo (Defensa)" : "🛡️ Defensive Instinct (Defense)", hint: isEs ? "¿Cuánto prioriza replegarse o vigilar áreas?" : "How much does the bot prioritize retreating or guarding areas?" },
-    { key: "score", label: isEs ? "💎 Enfoque en objetivo (Puntuación)" : "💎 Objective Focus (Score)", hint: isEs ? "¿Cuánto prioriza recolectar cristales o avanzar con el balón?" : "How much does the bot prioritize collecting crystals or moving with the ball?" }
+    { key: "score", label: isEs ? "💎 Enfoque en objetivo (Puntuación)" : "💎 Objective Focus (Score)", hint: isKoth ? (isEs ? "¿Cuánto prioriza el objetivo del modo?" : "How much does the bot prioritize the mode objective?")
+      : isEs ? "¿Cuánto prioriza recolectar cristales o avanzar con el balón?" : "How much does the bot prioritize collecting crystals or moving with the ball?" }
   ];
 
   for (const f of motFields) {
@@ -4085,7 +4154,8 @@ function renderBotAiPanel(panel) {
   const dashFields = [
     { key: "attack", label: isEs ? "En combate" : "In combat", hint: isEs ? "Segundos entre impulsos ofensivos (menor = más frecuente)." : "Seconds between offensive dashes (lower = more frequent)." },
     { key: "defense", label: isEs ? "En defensa" : "In defense", hint: isEs ? "Segundos entre impulsos defensivos." : "Seconds between defensive dashes." },
-    { key: "score", label: isEs ? "Hacia objetivo" : "Toward objective", hint: isEs ? "Segundos entre impulsos hacia cristales o balón." : "Seconds between dashes toward crystals or ball." }
+    { key: "score", label: isEs ? "Hacia objetivo" : "Toward objective", hint: isKoth ? (isEs ? "Segundos entre impulsos hacia el objetivo." : "Seconds between dashes toward the objective.")
+      : isEs ? "Segundos entre impulsos hacia cristales o balón." : "Seconds between dashes toward crystals or ball." }
   ];
 
   for (const f of dashFields) {
@@ -4162,7 +4232,7 @@ function renderBotAiPanel(panel) {
   miscGroup.appendChild(el("h4", { style: "margin:0 0 10px; font-size:13px; color:var(--accent);" },
     isEs ? "🎮 Reglas de Modo y Combate" : "🎮 Mode Rules & Combat"));
 
-  if (curMode !== "FlagFlight") {
+  if (curMode !== "FlagFlight" && !isKoth) {
     const rowDep = el("div", { class: "bot-ai-slider-row" });
     const lblDep = el("div", { class: "bot-ai-param-label" });
     lblDep.appendChild(el("span", { class: "bot-ai-param-title" }, isEs ? "Cristales para depositar" : "Crystals to deposit"));

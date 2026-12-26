@@ -19,7 +19,7 @@
     "profiles": {
       "type": "array",
       "minItems": 39,
-      "maxItems": 42,
+      "maxItems": 56,
       "items": {
         "$ref": "#/definitions/BotAiProfile"
       }
@@ -108,6 +108,19 @@
         }
       }
     },
+    "KothBotWeights": {
+      "type": "object",
+      "description": "Only in mode KingOfTheHill, where it is required.",
+      "additionalProperties": false,
+      "required": ["capture", "defend", "block", "fight", "decisionIntervalMs"],
+      "properties": {
+        "capture": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "defend": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "block": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "fight": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "decisionIntervalMs": { "type": "integer", "minimum": 500, "maximum": 8000, "multipleOf": 500 }
+      }
+    },
     "BotAiProfile": {
       "type": "object",
       "additionalProperties": false,
@@ -160,7 +173,8 @@
           "enum": [
             "CrystalScramble",
             "FlagFlight",
-            "RapidBall"
+            "RapidBall",
+            "KingOfTheHill"
           ]
         },
         "parameterId": {
@@ -205,6 +219,9 @@
         },
         "canLockon": {
           "type": "boolean"
+        },
+        "koth": {
+          "$ref": "#/definitions/KothBotWeights"
         }
       }
     }

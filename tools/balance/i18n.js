@@ -59,7 +59,7 @@
       header: {
         title: "Kick-Flight Balance",
         topHintMasters: "las modificaciones se guardan en <code>.local/masters-overrides</code> (nunca en <code>config/</code>) &mdash; reinicia la API para cargarlas",
-        topHintBotAi: "Se guardan en el servidor para nuevas partidas.",
+        topHintBotAi: "Se aplican cuando el jugador vuelve a la pantalla de título.",
         currentUser: "Usuario: {user}",
         logout: "Cerrar sesión",
         langLabel: "Idioma",
@@ -199,7 +199,7 @@
         saveDirect: "Guardar cambios",
         saveBtn: "Guardar cambios",
         reviewModalHead: "📋 Guardar cambios en el servidor",
-        reviewModalNotice: "Revisa los cambios. Al guardar quedarán en el servidor para las nuevas partidas.",
+        reviewModalNotice: "Revisa los cambios. Al guardar, cada jugador los recibe cuando vuelve a la pantalla de título.",
         reviewModalConfirm: "Guardar en servidor",
         reviewModalCancel: "Seguir editando",
         reviewModalDiffDetails: "Ver detalle de valores numéricos",
@@ -315,8 +315,8 @@
         lowHpVal: "35% (Fijo nativo)",
         lowHpHelp: "⚠️ Límite nativo: El ejecutable cliente de KickFlight tiene este valor compilado estrictamente al 35%. No es modificable desde el servidor porque el cliente ignora valores distintos.",
         applyDisclosureSummary: "ℹ️ ¿Cómo se aplican estos cambios?",
-        applyDisclosureP1: "Los cambios se guardan directamente en el servidor y se aplican a todas las nuevas partidas creadas a partir de ese momento.",
-        applyDisclosureP2: "El cliente del juego descarga automáticamente los parámetros de IA actualizados al iniciar partida. No es necesario reiniciar el servidor.",
+        applyDisclosureP1: "Los cambios se guardan directamente en el servidor y se aplican cuando el jugador vuelve a la pantalla de título.",
+        applyDisclosureP2: "El cliente del juego descarga los parámetros de IA actualizados al pasar por la pantalla de título. No es necesario reiniciar el servidor.",
         advSummary: "⚙️ Parámetros técnicos nativos",
         advParamId: "Identificador de parámetro: ",
         advKickerId: "Kicker ID: ",
@@ -528,7 +528,7 @@
       header: {
         title: "Kick-Flight Balance",
         topHintMasters: "saves write <code>.local/masters-overrides</code> (never <code>config/</code>) &mdash; restart the API to load them",
-        topHintBotAi: "Saved on the server for future matches.",
+        topHintBotAi: "Changes apply after the player returns to the title screen.",
         currentUser: "User: {user}",
         logout: "Log out",
         langLabel: "Language",
@@ -668,7 +668,7 @@
         saveDirect: "Save changes",
         saveBtn: "Save changes",
         reviewModalHead: "📋 Save changes to server",
-        reviewModalNotice: "Review changes. Once saved, they apply on the server for future matches.",
+        reviewModalNotice: "Review changes. Once saved, each player gets them after returning to the title screen.",
         reviewModalConfirm: "Save to server",
         reviewModalCancel: "Keep editing",
         reviewModalDiffDetails: "View numeric parameter details",
@@ -784,8 +784,8 @@
         lowHpVal: "35% (Native hardcoded)",
         lowHpHelp: "⚠️ Native limit: The KickFlight client binary has this value hardcoded to 35%. It cannot be altered by the server because the client ignores different values.",
         applyDisclosureSummary: "ℹ️ How do these changes apply?",
-        applyDisclosureP1: "Changes are saved directly to the server and apply to all newly created matches from that moment on.",
-        applyDisclosureP2: "The game client automatically downloads updated AI parameters at match startup. No server restart is required.",
+        applyDisclosureP1: "Changes are saved directly to the server and apply after the player returns to the title screen.",
+        applyDisclosureP2: "The game client downloads updated AI parameters when it goes through the title screen. No server restart is required.",
         advSummary: "⚙️ Native technical parameters",
         advParamId: "Parameter identifier: ",
         advKickerId: "Kicker ID: ",
@@ -978,6 +978,10 @@
       RapidBall: {
         es: { name: "Balón", icon: "⚽", fullName: "Balón Rápido", desc: "Control del balón y anotación en portería rival." },
         en: { name: "Ball", icon: "⚽", fullName: "Rapid Ball", desc: "Ball control and scoring into rival goal." }
+      },
+      KingOfTheHill: {
+        es: { name: "Colina", icon: "👑", fullName: "Rey de la Colina", desc: "Bots del Rey de la Colina. Separado del modo Bandera." },
+        en: { name: "Hill", icon: "👑", fullName: "King of the Hill", desc: "King of the Hill bots. Separate from Flag mode." }
       }
     },
     presets: {

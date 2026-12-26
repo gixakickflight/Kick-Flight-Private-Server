@@ -867,6 +867,58 @@ BOT_AI_EXPECTED_MODES = {
     "RapidBall": 2
 }
 
+# King of the Hill (battle rules 9/10). Optional as a whole in a file; gaps are filled from FlagFlight.
+# Mirrors src/KickFlight.BootstrapApi/KothBotProfiles.cs, which is the source of the limits.
+BOT_AI_KOTH_MODE = "KingOfTheHill"
+BOT_AI_KOTH_WEIGHT_KEYS = ("capture", "defend", "block", "fight")
+BOT_AI_KOTH_INTERVAL_KEY = "decisionIntervalMs"
+BOT_AI_KOTH_PARAM_OFFSET = 71  # parameterId = 71 + kickerId
+BOT_AI_KOTH_DEFAULT_WEIGHTS = {  # by kicker role: capture, defend, block, fight
+    1: (60, 45, 45, 40), 8: (60, 45, 45, 40), 9: (60, 45, 45, 40),
+    3: (50, 65, 60, 50), 11: (50, 65, 60, 50), 12: (50, 65, 60, 50),
+    4: (45, 45, 50, 65), 6: (45, 45, 50, 65), 13: (45, 45, 50, 65),
+    2: (50, 60, 45, 40), 5: (45, 60, 65, 45), 7: (60, 50, 45, 45),
+    10: (45, 45, 65, 55), 14: (45, 50, 50, 60),
+}
+
+
+def validate_koth_weights(weights, prefix):
+    if not isinstance(weights, dict):
+        return [f"{prefix}: mode '{BOT_AI_KOTH_MODE}' requires a 'koth' object"]
+    errors = [f"{prefix}: unknown koth property '{k}'" for k in weights
+              if k not in BOT_AI_KOTH_WEIGHT_KEYS and k != BOT_AI_KOTH_INTERVAL_KEY]
+    for k in BOT_AI_KOTH_WEIGHT_KEYS:
+        v = weights.get(k)
+        if type(v) is not int or not 0 <= v <= 100:
+            errors.append(f"{prefix}: koth.{k} must be a whole number from 0 to 100")
+    v = weights.get(BOT_AI_KOTH_INTERVAL_KEY)
+    if type(v) is not int or not 500 <= v <= 8000 or v % 500:
+        errors.append(f"{prefix}: koth.{BOT_AI_KOTH_INTERVAL_KEY} must be a multiple of 500 from 500 to 8000")
+    return errors
+
+
+def with_koth_profiles(profiles, source=None):
+    """Return profiles with a KotH mode: unchanged if present, else copied from source (or itself)."""
+    if any(isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE for p in profiles):
+        return profiles
+    source = profiles if source is None else source
+    koth = [p for p in source if isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE]
+    if not koth:
+        for flag in source:
+            if not isinstance(flag, dict) or flag.get("mode") != "FlagFlight":
+                continue
+            kid = flag.get("kickerId")
+            if kid not in BOT_AI_KOTH_DEFAULT_WEIGHTS:
+                continue
+            entry = json.loads(json.dumps(flag))
+            entry["mode"] = BOT_AI_KOTH_MODE
+            entry["parameterId"] = BOT_AI_KOTH_PARAM_OFFSET + kid
+            entry["koth"] = dict(zip(BOT_AI_KOTH_WEIGHT_KEYS, BOT_AI_KOTH_DEFAULT_WEIGHTS[kid]))
+            entry["koth"][BOT_AI_KOTH_INTERVAL_KEY] = 1500
+            koth.append(entry)
+    return list(profiles) + sorted(koth, key=lambda p: p["kickerId"])
+
+
 BOT_AI_EXPECTED_PROFILES = {
     "carrier": (0, 8),
     "tank_defender": (1, 3),
@@ -1015,18 +1067,21 @@ def validate_bot_ai_profiles(payload):
         errors.append("version must be an integer >= 1")
 
     profiles = payload.get("profiles")
-    if not isinstance(profiles, list) or len(profiles) not in (39, 42):
-        count_str = str(len(profiles)) if isinstance(profiles, list) else "non-array"
+    koth_count = sum(1 for p in profiles if isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE) \
+        if isinstance(profiles, list) else 0
+    if not isinstance(profiles, list) or len(profiles) - koth_count not in (39, 42):
+        count_str = str(len(profiles) - koth_count) if isinstance(profiles, list) else "non-array"
         errors.append(f"Expected exactly 42 profiles (3 modes x 14 kickers) or legacy 39 profiles, but found {count_str}.")
         return False, errors, None
 
-    is_v2 = len(profiles) == 42
-    is_v1 = len(profiles) == 39
+    is_v2 = len(profiles) - koth_count == 42
 
     covered_v2 = set()
     covered_v1 = set()
+    covered_koth = set()
     seen_param_ids = set()
     raw_validated_profiles = []
+    koth_profiles = []
 
     for i, p in enumerate(profiles):
         prefix = f"Profile [{i}]"
@@ -1034,15 +1089,19 @@ def validate_bot_ai_profiles(payload):
             errors.append(f"{prefix}: must be an object")
             continue
 
+        is_koth = p.get("mode") == BOT_AI_KOTH_MODE
         for k in p:
-            if k not in BOT_AI_VALID_PROFILE_KEYS:
+            if k not in BOT_AI_VALID_PROFILE_KEYS and not (is_koth and k == "koth"):
                 errors.append(f"{prefix}: unknown property '{k}'")
         for k in BOT_AI_VALID_PROFILE_KEYS:
             if k not in p:
                 errors.append(f"{prefix}: missing required property '{k}'")
 
         mode = p.get("mode")
-        if not isinstance(mode, str) or mode not in BOT_AI_EXPECTED_MODES:
+        if is_koth:
+            mode_idx = -1
+            errors.extend(validate_koth_weights(p.get("koth"), prefix))
+        elif not isinstance(mode, str) or mode not in BOT_AI_EXPECTED_MODES:
             errors.append(f"{prefix}: invalid mode '{mode}'")
             mode_idx = -1
         else:
@@ -1072,6 +1131,18 @@ def validate_bot_ai_profiles(payload):
         if not isinstance(prof, str):
             errors.append(f"{prefix}: invalid profile '{prof}'")
             prof_idx = -1
+        elif is_koth:
+            if kicker_id < 1 or kicker_id > 14:
+                errors.append(f"{prefix}: unknown kickerId {kicker_id}; kickerId is outside valid range [1..14]")
+            else:
+                if BOT_AI_NAME_TO_KICKER_ID.get(prof, kicker_id) != kicker_id:
+                    errors.append(f"{prefix} ({prof}): kickerId {kicker_id} does not match the profile name")
+                if kicker_id in covered_koth:
+                    errors.append(f"{prefix}: duplicate coverage for mode '{mode}' and kickerId {kicker_id}")
+                covered_koth.add(kicker_id)
+                expected_id = BOT_AI_KOTH_PARAM_OFFSET + kicker_id
+                if param_id is not None and param_id != expected_id:
+                    errors.append(f"{prefix} ({mode}/kicker {kicker_id}): parameterId {param_id} does not match canonical formula {expected_id}")
         else:
             if is_v2:
                 if kicker_id < 1 or kicker_id > 14:
@@ -1192,7 +1263,11 @@ def validate_bot_ai_profiles(payload):
         if errors:
             continue
 
-        raw_validated_profiles.append({
+        if is_koth:
+            raw_target = koth_profiles
+        else:
+            raw_target = raw_validated_profiles
+        raw_target.append({
             "profile": prof,
             "mode": mode,
             "parameterId": param_id,
@@ -1207,6 +1282,8 @@ def validate_bot_ai_profiles(payload):
             "healDamageRate": round(float(heal_rate), 4),
             "canLockon": can_lockon
         })
+        if is_koth:
+            koth_profiles[-1]["koth"] = dict(p["koth"])
 
     if is_v2:
         for m in BOT_AI_EXPECTED_MODES:
@@ -1218,6 +1295,11 @@ def validate_bot_ai_profiles(payload):
             for pr in BOT_AI_EXPECTED_PROFILES:
                 if (m, pr) not in covered_v1:
                     errors.append(f"Missing required profile entry for mode '{m}' and profile '{pr}'")
+
+    if koth_count:
+        for kid in range(1, 15):
+            if kid not in covered_koth:
+                errors.append(f"Missing required profile entry for mode '{BOT_AI_KOTH_MODE}' and kickerId {kid}")
 
     if errors:
         return False, errors, None
@@ -1267,7 +1349,7 @@ def validate_bot_ai_profiles(payload):
     normalized_payload = {
         "$schema": payload.get("$schema", "./bot_ai_profiles.schema.json"),
         "version": payload["version"],
-        "profiles": normalized_profiles
+        "profiles": normalized_profiles + sorted(koth_profiles, key=lambda item: item["kickerId"])
     }
     return True, [], normalized_payload
 
@@ -2576,10 +2658,14 @@ class BalanceHandler(BaseHTTPRequestHandler):
 
         file_hash = hashlib.sha256(raw_bytes).hexdigest()
         profiles_list = data.get("profiles", [])
-        if isinstance(profiles_list, list) and len(profiles_list) == 39:
-            valid, _, norm = validate_bot_ai_profiles(data)
-            if valid and norm:
-                profiles_list = norm["profiles"]
+        if isinstance(profiles_list, list):
+            legacy = sum(1 for p in profiles_list
+                         if isinstance(p, dict) and p.get("mode") != BOT_AI_KOTH_MODE) == 39
+            if legacy:
+                valid, _, norm = validate_bot_ai_profiles(data)
+                if valid and norm:
+                    profiles_list = norm["profiles"]
+            profiles_list = with_koth_profiles(profiles_list)
 
         self.send_json_with_headers(200, {
             "ok": True,
@@ -2693,6 +2779,15 @@ class BalanceHandler(BaseHTTPRequestHandler):
             if not is_valid:
                 self.send_error_json(400, "; ".join(errors))
                 return
+
+            if not any(p["mode"] == BOT_AI_KOTH_MODE for p in normalized_payload["profiles"]):
+                stored = None
+                if existing_text is not None:
+                    stored_data = json.loads(existing_text)
+                    stored_valid, _, stored_norm = validate_bot_ai_profiles(stored_data)
+                    if stored_valid:
+                        stored = stored_norm["profiles"]
+                normalized_payload["profiles"] = with_koth_profiles(normalized_payload["profiles"], stored)
 
             try:
                 if existing_text is not None:
