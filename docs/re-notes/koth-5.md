@@ -116,18 +116,18 @@ barras quedaban dentro del marcador de puntuación y sin tocar la línea de dist
   0/1/50/99/100 %. Capturas `demo916-*`.
 - APK sin demo: dos KotH seguidas y después una Flag Flight en el mismo proceso, sin cierres; en KotH sin
   marcador, línea de distancia ni círculos; en Flag Flight el HUD de siempre. Capturas `rel-*`.
-- **No probado:** una captura real de zona reflejada en las barras. En las partidas observadas las barras se
+- **No probado en la etapa 1** (resuelto en la etapa 2): una captura real de zona reflejada en las barras. En las partidas observadas las barras se
   quedaron en 0 %; la ruta `kf_koth_view` -> barras solo se ha visto en reposo, y
   `kf_koth_final_view` no se ha visto en pantalla. Se intentó con el centro de zona movido
   (`KF_KOTH_DIAG`), pero el mapa cambia en cada partida.
 
-### Restos de bandera todavía visibles en KotH
+### Restos de bandera todavía visibles en KotH (estado al cerrar la etapa 1)
 
 - Bajo el efecto de confusión de un Kicker enemigo aparecen banderas junto a los retratos, sobre el
   indicador de compañero y en el minimapa, con líneas a la meta (`rel-koth2-10.png`).
 - Los marcadores "G" del minimapa (se mantienen a propósito).
 
-### Sin resolver
+### Sin resolver (estado al cerrar la etapa 1)
 
 - En un segundo arranque de la app en el emulador local, el cliente vuelve a pedir
   `timeline/gameready/gr_00702_03.unity3d` (36,92 KB) y muestra "Communication Error". La entrada del
@@ -190,13 +190,42 @@ block", fallo ya anotado en `koth.md` 15.3). Proceso 2: KotH, Flag Flight (HUD y
 siguiente se interrumpió. **No se repitió con el HUD apagado** (`Fenix-koth5-hudoff.apk` quedó compilado, sin probar), así que el
 fallo no está atribuido ni descartado.
 
+#### Análisis estático del cierre
+- `libunity+0x2b9f24` es el `bl 0x2ba824` de la función que empieza en `0x2b9edc`; `0x2ba824` es el release de bloques con contador
+  que protege `hooks_unity.c`. El fallo ocurre en un `memset` llamado desde ese camino; no hay símbolos y no se sabe qué función
+  hace el `memset`, sobre qué objeto, ni qué corrompe `elem+0x200`.
+- El guard solo pone a 0 un slot con valor inválido y llama al original (fuga, no doble liberación). No explica el `memset`; no se
+  puede afirmar que lo cause ni descartarlo.
+- Misma clase que la "Family 5" de `exception-review-2.11.800.md` y que los cierres de `koth.md` 15.3 (anteriores al HUD), pero
+  con offsets y valores distintos: **no es una coincidencia exacta**.
+- Revisión de la limpieza de `hooks_kothhud.c`: sin doble liberación de handles ni llamadas sobre objetos destruidos (todo pasa
+  por `alive()`). Detalles menores, sin relación demostrada con el cierre: el texto de prórroga solo se repone al reiniciar (y se
+  repone la cadena `common.suddenDeath`, no una copia del original) y los sprites se vuelven a cargar en cada partida (no medido
+  si se acumulan).
+- **Veredicto: sin atribuir.** Falta repetir la serie con `KF_KOTHHUD_OFF=1`: al menos dos procesos de 4 o más KotH seguidas con
+  el HUD y otros dos sin él, comparando cierres y líneas "rejected old block".
+
+### Banner de transición a resultados
+Se dibuja después de FINISH, en el flujo de resultados (`ResultAnnounceDisplay.Initialize`, 0x18852B8; vista inferida
+`ResultFlagFlightScoreView`), así que **no es HUD de batalla** y queda fuera del alcance. Para ocultarlo sin hooks nuevos se
+podría desactivar el objeto de esa vista desde `GameManager.UpdateState` cuando la partida KotH entre en el estado de resultados,
+con la misma búsqueda por el `Canvas`; antes hay que confirmar la clase, el estado y que la secuencia no dependa de él. La tabla
+de resultados (contadores con bandera) no se toca.
+
+### Confirmación manual del usuario (2026-12-25)
+El usuario probó a mano y reporta que todo funciona, incluidas la captura y la detección de disputa en una partida normal (sin
+ayuda de prueba). El log de la sesión nueva (hasta las 18:16:09) muestra una partida KotH (regla 9, de 18:12:14 a
+18:15:14, ganador 2, pantalla de resultados), sin cierres, sin "unity release guard", sin avisos de KFHUD y sin errores de audio.
+Hay 6 `NullReferenceException` en `CharacterBase.UnzipDamageInfo` (RPC de Photon), sin frames de libkfpatch; `RELEASE_2.11.7_CHECKLIST.md` ya la da por conocida y no fatal. El log no muestra
+si hubo disputa: eso es lo que reporta el usuario.
+
 ### Arranque: "Communication Error"
 El fallo de la etapa 1 (`timeline/gameready/gr_00702_03.unity3d`) no se reprodujo en esta sesión: varios arranques seguidos sin
 error, con el archivo servido siempre con 200 (37806 bytes). No se comparó con un APK/catálogo sin nuestro bundle.
 
 ## iOS
 
-La etapa 2 es código de libkfpatch para Android (RVAs de `libil2cpp.so`); no hay nada portado a iOS.
+La etapa 2 es código de libkfpatch para Android (RVAs de `libil2cpp.so`); no hay nada portado a iOS y no hay jugadores de iOS.
 
 Este bundle es solo Android (BuildTarget 13) y no sirve para iOS. El catálogo iOS
 (`catalog-ios-12346.json`, revisión de cable 47, sin relación con la 47 de Android) no lee
