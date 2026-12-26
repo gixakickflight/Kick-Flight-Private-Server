@@ -7,7 +7,9 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-KEYS = ["koth.name", "koth.description", "koth.contested", "koth.overtime", "koth.captured"]
+KEYS = ["koth.name", "koth.description", "koth.contested", "koth.overtime", "koth.captured",
+        "koth.rule1Title", "koth.rule1", "koth.rule2Title", "koth.rule2", "koth.rule3Title", "koth.rule3",
+        "koth.openRule", "koth.gained", "koth.blocked"]
 
 
 def load_generator(root: Path):

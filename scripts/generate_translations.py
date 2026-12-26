@@ -170,6 +170,16 @@ KOTH_TEXTS = {
     "koth.contested": "CONTESTED",
     "koth.overtime": "OVERTIME",
     "koth.captured": "ZONE CAPTURED",
+    # Rules popup pages and ranked-open text (read by libkfpatch, hooks_koth_ui.c). The tunable values are not quoted.
+    "koth.rule1Title": "Hold your zone",
+    "koth.rule1": "Each team has its own zone. Stay inside yours to fill your percentage. It never goes down.",
+    "koth.rule2Title": "Block the enemy",
+    "koth.rule2": "A living enemy inside your zone stops your progress. Movement is slower inside the zones.",
+    "koth.rule3Title": "Win the match",
+    "koth.rule3": "First to 100% wins, or the higher percentage at time-up. A tie goes to overtime.",
+    "koth.openRule": "Hold your own zone and keep enemies out of it.",
+    "koth.gained": "Gained",
+    "koth.blocked": "Blocked",
 }
 
 # Historical hand-written values that should now be generated from TEXTS. Keep this list narrow so rerunning

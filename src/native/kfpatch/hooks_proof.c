@@ -17,6 +17,24 @@ extern i64 hook_settime(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t settime_ret;
 // hooks_koth.c: King of the Hill (slots 9, 10, 28-34 and 39-43, pass-through outside KotH; docs/re-notes/koth-slots.md).
 #define KOTH_HOOK_DECL(n) extern i64 hook_##n(i64, i64, i64, i64, i64, i64, i64, i64); extern uint64_t n##_ret;
+KOTH_HOOK_DECL(koth_ui_thumb)
+KOTH_HOOK_DECL(koth_ui_rank)
+KOTH_HOOK_DECL(koth_ui_score)
+KOTH_HOOK_DECL(koth_ui_myrank)
+KOTH_HOOK_DECL(koth_ui_best)
+KOTH_HOOK_DECL(koth_ui_rankup)
+KOTH_HOOK_DECL(koth_ui_saferank)
+KOTH_HOOK_DECL(koth_ui_viewinfo)
+KOTH_HOOK_DECL(koth_ui_default)
+KOTH_HOOK_DECL(koth_ui_select)
+KOTH_HOOK_DECL(koth_ui_header)
+KOTH_HOOK_DECL(koth_ui_replay)
+KOTH_HOOK_DECL(koth_ui_invite)
+KOTH_HOOK_DECL(koth_ui_open)
+KOTH_HOOK_DECL(koth_ui_rules)
+KOTH_HOOK_DECL(koth_ui_schedule)
+KOTH_HOOK_DECL(koth_ui_card)
+KOTH_HOOK_DECL(koth_ui_resultcell)
 KOTH_HOOK_DECL(koth_goal)
 KOTH_HOOK_DECL(koth_update)
 KOTH_HOOK_DECL(koth_master)
@@ -58,6 +76,24 @@ const kf_hook_t kf_hooks[] = {
     {41, 0x15F3794, (void*)hook_koth_exttime, &koth_exttime_ret, 4},   // FlagFlightRuleController.GetExtensionRemainingTime
     {42, 0x18E2930, (void*)hook_koth_score, &koth_score_ret, 4},       // PhotonUtil.GetRoomTotalPlayerScore (static)
     {43, 0x15F41B8, (void*)hook_koth_distance, &koth_distance_ret, 4}, // FlagFlightRuleController.GetTeamMinRemainingDistance
+    {44, 0x1875CB0, (void*)hook_koth_ui_thumb, &koth_ui_thumb_ret, 4},  // ResourceUtil.GetThumbnailBattleRulePath
+    {45, 0x18F0514, (void*)hook_koth_ui_rank, &koth_ui_rank_ret, 4},  // UserBattleRankListInfo.GetRankInfo
+    {46, 0x18852B8, (void*)hook_koth_ui_score, &koth_ui_score_ret, 4},  // ResultFlagFlightScoreView.Initialize
+    {47, 0x1890B7C, (void*)hook_koth_ui_default, &koth_ui_default_ret, 4},  // BattleRuleDefaultView.SetView
+    {48, 0x1897654, (void*)hook_koth_ui_select, &koth_ui_select_ret, 4},  // BattleRuleSelectCellView.SetData
+    {49, 0x14DD178, (void*)hook_koth_ui_header, &koth_ui_header_ret, 4},  // MatchingHeaderView.SetBattleRule
+    {50, 0x178611C, (void*)hook_koth_ui_replay, &koth_ui_replay_ret, 4},  // ReplaySelectCellView.SetRule
+    {51, 0x158B27C, (void*)hook_koth_ui_invite, &koth_ui_invite_ret, 4},  // InvitationMatchCellView.SetData
+    {52, 0x1898EA8, (void*)hook_koth_ui_viewinfo, &koth_ui_viewinfo_ret, 4},  // BattleRuleViewInfo..ctor
+    {53, 0x1895638, (void*)hook_koth_ui_open, &koth_ui_open_ret, 4},  // BattleRuleOpenWindow.SetData
+    {54, 0x1899F8C, (void*)hook_koth_ui_rules, &koth_ui_rules_ret, 4},  // BattleRuleWindow.GetRuleDescription
+    {55, 0x16C714C, (void*)hook_koth_ui_schedule, &koth_ui_schedule_ret, 4},  // RankerMatchScheduleWindow.SetData
+    {56, 0x1896290, (void*)hook_koth_ui_card, &koth_ui_card_ret, 4},  // BattleRuleRotationScrollCellView.RefreshView
+    {58, 0x18B49F8, (void*)hook_koth_ui_resultcell, &koth_ui_resultcell_ret, 4},  // ResultTeamMemberListCellView.Initialize
+    {57, 0x18A93E8, (void*)hook_koth_ui_myrank, &koth_ui_myrank_ret, 4},  // ResultMyRankView.Initialize
+    {59, 0x18F0B60, (void*)hook_koth_ui_best, &koth_ui_best_ret, 4},  // UserBattleRankListInfo.IsBestRank
+    {60, 0x16C534C, (void*)hook_koth_ui_rankup, &koth_ui_rankup_ret, 4},  // RankUpWindow.SetInfo
+    {61, 0x15B7428, (void*)hook_koth_ui_saferank, &koth_ui_saferank_ret, 4},  // BattleUtil.GetSafeMyRank
     {0, 0, 0, 0},
 };
 const int kf_hook_count = sizeof kf_hooks / sizeof kf_hooks[0] - 1;  // without the terminator
