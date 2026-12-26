@@ -12,6 +12,10 @@ import UnityPy
 from PIL import Image
 from UnityPy.enums import TextureFormat
 
+# Shared normalized placement box used identically by patch-fenix-unity-text.py for title_logo_animation (2000x698)
+# so the Title -> Home transition mask aligns pixel-for-pixel and the bottom 16% stays clear above "TAP START".
+NX0, NY0, NX1, NY1 = 0.1572, 0.0200, 0.8428, 0.8400
+
 ROOT = Path(__file__).resolve().parent.parent
 LANGS = ["en", "es", "ja", "pt", "ko", "fr", "de"]
 NAME = "ui/localize/zh/title/title_logo.unity3d"
@@ -39,10 +43,10 @@ obj = tex_objs[0]; tex = obj.read()
 W, H = tex.m_Width, tex.m_Height
 canvas = Image.new("RGBA", (W, H), (0, 0, 0, 0))
 logo = Image.open(ROOT / "assets/branding/fenix/fenix-title-logo.png").convert("RGBA")
-lw, lh = logo.size
-scale = min((W * 0.96) / lw, (H * 0.96) / lh)  # ~4% vertical padding -> ~536x230 centered on 671x240
-nw, nh = max(1, round(lw * scale)), max(1, round(lh * scale))
-canvas.alpha_composite(logo.resize((nw, nh), Image.LANCZOS), ((W - nw) // 2, (H - nh) // 2))
+bx0, by0 = round(NX0 * W), round(NY0 * H)
+bx1, by1 = round(NX1 * W), round(NY1 * H)
+bw, bh = max(1, bx1 - bx0), max(1, by1 - by0)
+canvas.alpha_composite(logo.resize((bw, bh), Image.LANCZOS), (bx0, by0))
 fmt = tex.m_TextureFormat
 tex.set_image(canvas, target_format=TextureFormat(fmt))
 tex.save()

@@ -33576,9 +33576,10 @@
         "ui/localize/de/title/title_logo.unity3d"
       ],
       "objectName": "lnl8I1",
-      "sourcePath": "content/resources/fenix-localize/416C6E6C384931_da36a9163d3ca88c5973c420b364112c.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C6E6C384931_3f44272639e2b6ff1cf0c87324a830de.bundle",
       "logicalName": "Unity AssetBundle ui/localize/de/title/title_logo.unity3d",
-      "description": "Physically independent de localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent de localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "1f34c7d8a76fd892ac78db662c2b93b14ea4179b9f24af24de325b9ba9650075"
     },
     {
       "id": "localize-en-unity-bundle-1685",
@@ -34692,9 +34693,10 @@
         "ui/localize/en/title/title_logo.unity3d"
       ],
       "objectName": "l1X500",
-      "sourcePath": "content/resources/fenix-localize/416C3158353030_02dfe02b45d300bd3ac8879ddf4fea98.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C3158353030_6aa2c80ce15d3922a3e97975084947e5.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/title/title_logo.unity3d",
-      "description": "Physically independent en localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent en localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "8eca0f5134d84f6dae7b88841f5cae0a23134afefa2aaa97c78508b5064c1e65"
     },
     {
       "id": "localize-es-unity-bundle-1685",
@@ -35808,9 +35810,10 @@
         "ui/localize/es/title/title_logo.unity3d"
       ],
       "objectName": "lhPql9",
-      "sourcePath": "content/resources/fenix-localize/416C6850716C39_78a58e5b8e3c2e72a0e1b860773ef13c.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C6850716C39_38e690d4e5d6a2ea126594d69e48c770.bundle",
       "logicalName": "Unity AssetBundle ui/localize/es/title/title_logo.unity3d",
-      "description": "Physically independent es localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent es localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "9ce736d52aee296373448e6dab1fdbd94b08f1fa884c504789c6e764586185c0"
     },
     {
       "id": "localize-fr-unity-bundle-1685",
@@ -36924,9 +36927,10 @@
         "ui/localize/fr/title/title_logo.unity3d"
       ],
       "objectName": "l7kbvz",
-      "sourcePath": "content/resources/fenix-localize/416C376B62767A_91f6bc913608ba26b5eeb69b981f564d.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C376B62767A_101b528d599a17158163c9b8dc05efa3.bundle",
       "logicalName": "Unity AssetBundle ui/localize/fr/title/title_logo.unity3d",
-      "description": "Physically independent fr localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent fr localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "80a908f5fe1bfb1d0f441e488fed47eaffde3ab7544d3a60956c037df4855b7c"
     },
     {
       "id": "localize-ja-unity-bundle-1685",
@@ -38040,9 +38044,10 @@
         "ui/localize/ja/title/title_logo.unity3d"
       ],
       "objectName": "lG0j6k",
-      "sourcePath": "content/resources/fenix-localize/416C47306A366B_93c268eafa8b7427e3cceb49ff320d7c.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C47306A366B_bc38db00cbbcfd1715c0be3fa77da2d9.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ja/title/title_logo.unity3d",
-      "description": "Physically independent ja localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent ja localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "52246206940f6b9d9a63d766b86289610d3acad32d3119522931279f8569bb17"
     },
     {
       "id": "localize-ko-unity-bundle-1685",
@@ -39156,9 +39161,10 @@
         "ui/localize/ko/title/title_logo.unity3d"
       ],
       "objectName": "lQL7ap",
-      "sourcePath": "content/resources/fenix-localize/416C514C376170_76b7909937ba808b29ac28167ba28e54.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C514C376170_202757c4bdf03931e7f7f0261c78b670.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ko/title/title_logo.unity3d",
-      "description": "Physically independent ko localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent ko localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "5af9d2c115d66839d3e23dd1c5523866831685aecafc692dedc984d52fabd1cc"
     },
     {
       "id": "localize-pt-unity-bundle-1685",
@@ -40272,9 +40278,10 @@
         "ui/localize/pt/title/title_logo.unity3d"
       ],
       "objectName": "lSLdhy",
-      "sourcePath": "content/resources/fenix-localize/416C534C646879_a884cb04481b6423f1837911ef9e71c1.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C534C646879_92fb6f838360dbeb0716d471473d7258.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/title/title_logo.unity3d",
-      "description": "Physically independent pt localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent pt localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "79284730dc43de602fe4fba40b12069761011e57734b39600c9dbab53eba4af2"
     },
     {
       "id": "koth-ui-sprites",
