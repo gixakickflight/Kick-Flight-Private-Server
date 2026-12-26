@@ -73,6 +73,7 @@ static bool built, gave_up, masked;
 static koth_hud_t hud;
 static int32_t shown_percent[KOTH_HUD_TEAMS];  // last numbers drawn, kept for the result screen
 static int32_t shown_team;                     // the local team, likewise
+static bool result_shown;
 int32_t kf_kothhud_local_team(void) { return shown_team == 1; }
 int32_t kf_kothhud_percent(int32_t team) { return team >= 0 && team < KOTH_HUD_TEAMS ? shown_percent[team] : 0; }
 static koth_hud_view_t last;            // what the widgets show
@@ -500,6 +501,7 @@ static void forget(void) {   // handles only; the objects die with their scene o
 
 void kf_kothhud_reset(void) {
     ot_restore();
+    result_shown = false;
     shown_percent[0] = shown_percent[1] = 0;
     void* root = obj(O_ROOT);
     if (built) HLOG("reset: previous HUD %s", root ? "still alive, destroying" : "already gone with its scene");
@@ -525,6 +527,34 @@ void kf_kothhud_tick(void* view, int32_t seconds) {
 
 // The network was lost and recovered: the logic state restarts and every widget is written again.
 void kf_kothhud_rejoin(void) { koth_hud_reset(&hud); }
+
+// One team's bar with its number: shared by the battle HUD and the result screen. `side_out` and `art_out` (optional)
+// receive the transforms of the whole side and of the mirrored art alone.
+static void build_side(const ctx_t* c, void* root, int s, float cx, float y, void* seconds, void** side_out, void** art_out) {
+    void* side = new_rect(c, root, "KFKothSide", 0.5f, cx, y, BAR_W, BAR_H);
+    void* art = side ? new_rect(c, side, "KFKothArt", 0.5f, 0.0f, 0.0f, BAR_W, BAR_H) : NULL;
+    if (side_out) *side_out = side;
+    if (art_out) *art_out = art;
+    if (!art) return;
+    if (s == KOTH_HUD_RIGHT) {   // only the art is mirrored, never the text
+        v3_t mirror = {-1.0f, 1.0f, 1.0f};
+        FN(void, 0x278A05Cu, void*, v3_t, void*)(art, mirror, NULL);
+    }
+    void* track = new_image(c, art, O_OF(s, P_MASK), "KFKothTrack", SP_FILL, 0.0f, 0.0f, FILL_W, FILL_H);
+    if (track) {
+        if (!add_mask(obj(O_OF(s, P_MASK)))) masked = false;
+        new_image(c, track, O_OF(s, P_FILL), "KFKothFill", SP_FILL, -FILL_TRAVEL, 0.0f, FILL_W, FILL_H);
+        new_image(c, track, O_OF(s, P_STRIPES), "KFKothStripes", SP_CONTESTED, 0.0f, 0.0f, FILL_W, FILL_H);
+        new_image(c, track, O_OF(s, P_GLOW), "KFKothGlow", SP_EDGE, 0.0f, 0.0f, EDGE_W, EDGE_H);
+    }
+    new_image(c, art, O_OF(s, P_FRAME), "KFKothFrame", SP_FRAME, 0.0f, 0.0f, BAR_W, BAR_H);
+    new_label(seconds, side, O_OF(s, P_TEXT), BAR_W, BAR_H, PERCENT_FONT);
+    float outer = s == KOTH_HUD_LEFT ? -BAR_W / 2.0f : BAR_W / 2.0f;
+    new_image(c, side, O_OF(s, P_ICON), "KFKothContested", SP_ICON_CONTESTED, outer, 0.0f, CONTEST_SIZE, CONTEST_SIZE);
+    set_active(obj(O_OF(s, P_STRIPES)), 0);
+    set_active(obj(O_OF(s, P_GLOW)), 0);
+    set_active(obj(O_OF(s, P_ICON)), 0);
+}
 
 static bool build(void* view) {
     void* bgImg = *(void* volatile*)((char*)view + 0x60);      // TimeView._bg (Image): template for the Image and Sprite classes
@@ -555,27 +585,7 @@ static bool build(void* view) {
     masked = true;
     for (int s = 0; s < KOTH_HUD_TEAMS; s++) {
         float cx = (s == KOTH_HUD_LEFT ? BAR_X_LEFT : BAR_X_RIGHT) + BAR_W / 2.0f - REF_HALF_W;
-        void* side = new_rect(&c, root, "KFKothSide", 0.5f, cx, -(BAR_Y + BAR_H / 2.0f), BAR_W, BAR_H);
-        void* art = side ? new_rect(&c, side, "KFKothArt", 0.5f, 0.0f, 0.0f, BAR_W, BAR_H) : NULL;
-        if (!art) continue;
-        if (s == KOTH_HUD_RIGHT) {   // only the art is mirrored, never the text
-            v3_t mirror = {-1.0f, 1.0f, 1.0f};
-            FN(void, 0x278A05Cu, void*, v3_t, void*)(art, mirror, NULL);
-        }
-        void* track = new_image(&c, art, O_OF(s, P_MASK), "KFKothTrack", SP_FILL, 0.0f, 0.0f, FILL_W, FILL_H);
-        if (track) {
-            if (!add_mask(obj(O_OF(s, P_MASK)))) masked = false;
-            new_image(&c, track, O_OF(s, P_FILL), "KFKothFill", SP_FILL, -FILL_TRAVEL, 0.0f, FILL_W, FILL_H);
-            new_image(&c, track, O_OF(s, P_STRIPES), "KFKothStripes", SP_CONTESTED, 0.0f, 0.0f, FILL_W, FILL_H);
-            new_image(&c, track, O_OF(s, P_GLOW), "KFKothGlow", SP_EDGE, 0.0f, 0.0f, EDGE_W, EDGE_H);
-        }
-        new_image(&c, art, O_OF(s, P_FRAME), "KFKothFrame", SP_FRAME, 0.0f, 0.0f, BAR_W, BAR_H);
-        new_label(seconds, side, O_OF(s, P_TEXT), BAR_W, BAR_H, PERCENT_FONT);
-        float outer = s == KOTH_HUD_LEFT ? -BAR_W / 2.0f : BAR_W / 2.0f;
-        new_image(&c, side, O_OF(s, P_ICON), "KFKothContested", SP_ICON_CONTESTED, outer, 0.0f, CONTEST_SIZE, CONTEST_SIZE);
-        set_active(obj(O_OF(s, P_STRIPES)), 0);
-        set_active(obj(O_OF(s, P_GLOW)), 0);
-        set_active(obj(O_OF(s, P_ICON)), 0);
+        build_side(&c, root, s, cx, -(BAR_Y + BAR_H / 2.0f), seconds, NULL, NULL);
     }
     // Announcement, above the bars in draw order; hidden until koth_hud_logic asks for one.
     void* banner = new_image(&c, root, O_BANNER, "KFKothBanner", SP_BANNER, 0.0f, -BANNER_Y, BANNER_W, BANNER_H);
@@ -787,11 +797,83 @@ __attribute__((unused)) static bool match_input(koth_hud_input_t* in) {
     return true;
 }
 
+// ---- result screen: the same bars, then the winner's grows over the loser's ----
+
+#define RVA_DO_SEQUENCE     0x27997ECu   // DOTween.Sequence()
+#define RVA_DO_INSERT       0x316E6A4u   // TweenSettingsExtensions.Insert(Sequence, float, Tween)
+#define RVA_DO_SCALE_X      0x2648840u   // ShortcutExtensions.DOScaleX(Transform, float, float)
+#define RVA_DO_LOCAL_MOVE_X 0x2647AECu   // ShortcutExtensions.DOLocalMoveX(Transform, float, float, bool)
+
+#define RVA_DO_SAFE_PLAY    0x147C2A4u   // Colorful.TweenExtensions.SafePlay(Tween): autoplay is off in this game
+
+#define RESULT_HOLD_S 1.6f     // both final values can be read
+#define RESULT_SCALE 2.0f      // HUD bars are small on a screen of their own
+#define RESULT_GROW_S 0.8f
+#define BARS_W (BAR_X_RIGHT + BAR_W - BAR_X_LEFT)
+#define BARS_MID ((BAR_X_LEFT + BAR_X_RIGHT + BAR_W) / 2.0f - REF_HALF_W)
+
+static void insert_at(void* sequence, float at, void* tween) {
+    if (sequence && tween) FN(void*, RVA_DO_INSERT, void*, float, void*, void*)(sequence, at, tween, NULL);
+}
+static void* do_scale_x(void* tr, float to) {
+    return tr ? FN(void*, RVA_DO_SCALE_X, void*, float, float, void*)(tr, to, RESULT_GROW_S, NULL) : NULL;
+}
+static void* do_move_x(void* tr, float to) {
+    return tr ? FN(void*, RVA_DO_LOCAL_MOVE_X, void*, float, float, int, void*)(tr, to, RESULT_GROW_S, 0, NULL) : NULL;
+}
+
+// `percent` is indexed by side (0 left = local team, `team`); `winner` is the winning side, -1 for a draw. The widgets are
+// children of `parent` (a RectTransform) and die with the result scene; a later call or battle drops them first.
+bool kf_kothhud_result(void* parent, void* image_template, void* label_template, int32_t team, const int32_t percent[2],
+                       int32_t winner) {
+    void* old = obj(O_ROOT);
+    if (old) FN(void, 0x23EF9ACu, void*, void*)(go_of(old), NULL);   // Object.Destroy
+    forget();
+    result_shown = true;
+    void* sprite = alive(image_template) ? FN(void*, 0x2491DB0u, void*, void*)(image_template, NULL) : NULL;
+    void* viewGo = go_of(parent);
+    if (!sprite || !viewGo || !alive(label_template)) { HLOG("result bars: templates missing"); return false; }
+    load_sprites(klass_of(sprite));
+    ctx_t c = {viewGo, klass_of(parent), klass_of(image_template)};
+    void* root = new_rect(&c, parent, "KFKothResult", 0.5f, 0.0f, 0.0f, 0.0f, 0.0f);
+    if (!root) return false;
+    h_obj[O_ROOT] = kf_gc_new(root);
+    v3_t scale = {RESULT_SCALE, RESULT_SCALE, 1.0f};
+    FN(void, 0x278A05Cu, void*, v3_t, void*)(transform_of(root), scale, NULL);
+
+    koth_hud_view_t v = {0};
+    void* side[2] = {0}, * art[2] = {0};
+    masked = true;
+    for (int s = 0; s < KOTH_HUD_TEAMS; s++) {
+        int t = s == KOTH_HUD_LEFT ? team : team ^ 1;
+        float cx = (s == KOTH_HUD_LEFT ? BAR_X_LEFT : BAR_X_RIGHT) + BAR_W / 2.0f - REF_HALF_W;
+        build_side(&c, root, s, cx, 0.0f, label_template, &side[s], &art[s]);
+        v.bar[s] = (koth_hud_bar_t){.team = t, .rgb = t ? KOTH_HUD_RGB_RED : KOTH_HUD_RGB_BLUE, .percent = percent[s],
+                                    .state = KOTH_HUD_BAR_CAPTURING, .mirrored = s == KOTH_HUD_RIGHT};
+    }
+    apply(KOTH_HUD_DIRTY_TEAM(0) | KOTH_HUD_DIRTY_TEAM(1), &v);
+    for (int s = 0; s < KOTH_HUD_TEAMS; s++) set_active(obj(O_OF(s, P_GLOW)), 0);
+    HLOG("result bars %d %d winner side %d", (int)percent[0], (int)percent[1], (int)winner);
+    if (winner != 0 && winner != 1) return true;   // draw: both stay
+
+    void* sequence = FN(void*, RVA_DO_SEQUENCE, void*)(NULL);
+    int w = winner, l = winner ^ 1;
+    float full = BARS_W / BAR_W * (w == KOTH_HUD_RIGHT ? -1.0f : 1.0f);
+    float outer = (l == KOTH_HUD_LEFT ? BAR_X_LEFT : BAR_X_RIGHT + BAR_W) - REF_HALF_W;
+    insert_at(sequence, RESULT_HOLD_S, do_scale_x(side[l], 0.0f));     // the loser shrinks to its outer end
+    insert_at(sequence, RESULT_HOLD_S, do_move_x(side[l], outer));
+    insert_at(sequence, RESULT_HOLD_S, do_move_x(side[w], BARS_MID));
+    insert_at(sequence, RESULT_HOLD_S, do_scale_x(art[w], full));
+    if (masked) insert_at(sequence, RESULT_HOLD_S, do_move_x(transform_of(obj(O_OF(w, P_FILL))), 0.0f));
+    if (sequence) FN(void, RVA_DO_SAFE_PLAY, void*, void*)(sequence, NULL);
+    return true;
+}
+
 // GameManager.UpdateState, KotH only (the caller checks): every frame.
 void kf_kothhud_frame(void) {
 #ifndef KF_KOTHHUD_OFF
     void* view = kf_gc_get(h_time_view);
-    if (gave_up || !alive(view)) return;
+    if (result_shown || gave_up || !alive(view)) return;
     if (built && !obj(O_ROOT)) { HLOG("HUD gone with its scene"); forget(); return; }
     find_flags(view);   // rate limited; SetTime does not run during the intro
     koth_hud_input_t in;

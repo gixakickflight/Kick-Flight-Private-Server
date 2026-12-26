@@ -721,6 +721,11 @@ bool kf_koth_result_team(int32_t team, int32_t* percent) {
     return true;
 }
 
+int kf_koth_result_winner(void) {
+    if (!s.over || !s.final.valid) return -1;
+    return s.final.winner == KOTH_WIN_BLUE ? 0 : s.final.winner == KOTH_WIN_RED ? 1 : -1;
+}
+
 bool kf_koth_result_player(const void* user_id, int32_t team, int32_t* gained, int32_t* blocked) {
     int32_t percent;
     if (!kf_koth_result_team(team, &percent)) return false;

@@ -9,6 +9,7 @@
 #include "koth_api.h"
 #include "koth_core.h"
 #include <stdio.h>
+#include <string.h>
 #include <stdint.h>
 #include <stddef.h>
 
@@ -22,7 +23,6 @@ typedef int64_t i64;
 
 #define RVA_STRING_NEW      0x120A2A4u
 #define RVA_GET_TEXT        0x17900A0u  // LocalizeManager.GetText(string), static
-#define RVA_GET_TEXT_PROPERTY 0x266BC8Cu // UnityEngine.UI.Text.get_text
 #define RVA_SET_TEXT        0x266BC94u  // UnityEngine.UI.Text.set_text
 #define RVA_SET_ENABLED     0x29A8408u  // UnityEngine.Behaviour.set_enabled(bool)
 #define RVA_BUNDLE_EXISTS   0x1A83638u  // ResourceManager.IsAssetBundleExists(string), catalog lookup only
@@ -56,10 +56,6 @@ static int is_koth_row(void* row) {
 static void* il2_str(const char* s) { return FN(void*, RVA_STRING_NEW, const char*)(s); }
 static void* loc_text(const char* key) { return FN(void*, RVA_GET_TEXT, void*, void*)(il2_str(key), NULL); }
 
-static int art_available(void) {
-    return FN(int, RVA_BUNDLE_EXISTS, void*, void*)(il2_str("ui/battlerule/thumbnail_battle_rule_04.unity3d"), NULL) & 0xff;
-}
-
 // Images hidden for a KotH row, so that a recycled view gets its picture back for any other row.
 static void* g_hidden[32];
 static unsigned g_hidden_next;
@@ -84,14 +80,41 @@ static void image_show(void* image, int hide) {
 
 // ---- shared helpers ----
 
+// LoadSprite disables its Image and enables it again when an async load ends, so hiding an image after the original ran
+// does not stick: every KotH row instead asks for art number 4 (no bundle = the image stays disabled, never Flag's art).
+// Where the caller has no per-row hook point, the row is still in one of its callee-saved registers: the schedule window
+// keeps it in x23, the ranked-open window keeps a pointer to it in x26. x1/x2 are free (the original takes none).
+#define ROW_STUB(NAME)                                                                                       \
+    __asm__(".pushsection .text\n.balign 4\n.globl hook_" #NAME "\n.hidden hook_" #NAME "\n.type hook_" #NAME    \
+            ",%function\nhook_" #NAME ":\n mov x1, x23\n mov x2, x26\n b " #NAME "_row\n.popsection")
+
+#define RA_THUMB_SCHED_REGULAR 0x16C746Cu  // RankerMatchScheduleWindow.SetData, x23 = row
+#define RA_THUMB_SCHED_RANKED  0x16C7740u  // same
+#define RA_THUMB_OPEN          0x1895848u  // BattleRuleOpenWindow.SetData, *x26 = row
+#define RA_BANNER_OPEN         0x18958B8u  // same
+
 KF_ORIG_STUB1(koth_ui_thumb, 0xf81e0ff3)  // str x19,[sp,#-0x20]!
-i64 hook_koth_ui_thumb(ARGS) {
+ROW_STUB(koth_ui_thumb);
+__attribute__((used, visibility("hidden"))) i64 koth_ui_thumb_row(i64 a, i64 x23, i64 x26) {
     uintptr_t ra = (uintptr_t)__builtin_return_address(0) - g_base;
     int sc = ra == RA_THUMB_DEFAULT ? SC_DEFAULT : ra == RA_THUMB_SELECT ? SC_SELECT : ra == RA_THUMB_HEADER ? SC_HEADER
            : ra == RA_THUMB_REPLAY ? SC_REPLAY : ra == RA_THUMB_INVITE ? SC_INVITE : ra == RA_THUMB_SEASON ? SC_SEASON : -1;
-    if (sc >= 0 && g_scope[sc] && (int32_t)a == FLAG_TYPE && art_available()) a = ART_NUMBER;
+    if ((int32_t)a == FLAG_TYPE &&
+        ((sc >= 0 && g_scope[sc]) ||
+         ((ra == RA_THUMB_SCHED_REGULAR || ra == RA_THUMB_SCHED_RANKED) && is_koth_row(PTR(x23))) ||
+         (ra == RA_THUMB_OPEN && x26 && is_koth_row(*(void**)PTR(x26)))))
+        a = ART_NUMBER;
     if ((int32_t)a == KOTH_RANK_KEY) a = ART_NUMBER;  // rank-up popup: the entry's own type
-    return koth_ui_thumb_orig(PASS);
+    return koth_ui_thumb_orig(a, 0, 0, 0, 0, 0, 0, 0);
+}
+
+KF_ORIG_STUB1(koth_ui_openbanner, 0xf81d0ff5)  // str x21,[sp,#-0x30]!
+ROW_STUB(koth_ui_openbanner);
+__attribute__((used, visibility("hidden"))) i64 koth_ui_openbanner_row(i64 a, i64 x23, i64 x26) {
+    (void)x23;
+    uintptr_t ra = (uintptr_t)__builtin_return_address(0) - g_base;
+    if ((int32_t)a == FLAG_TYPE && ra == RA_BANNER_OPEN && x26 && is_koth_row(*(void**)PTR(x26))) a = ART_NUMBER;
+    return koth_ui_openbanner_orig(a, 0, 0, 0, 0, 0, 0, 0);
 }
 
 static int result_is_koth(void) {
@@ -180,7 +203,6 @@ i64 hook_koth_ui_rankup(ARGS) {  // RankUpWindow.SetInfo(this, info, onComplete)
     int koth = info && AT(int32_t, info, 0x10) == KOTH_RANK_KEY;
     i64 r = koth_ui_rankup_orig(PASS);
     if (!self) return r;
-    image_show(AT(void*, self, 0x50), koth && !art_available());
     void* label = koth ? AT(void*, self, 0x58) : NULL;
     if (label) FN(void, RVA_SET_TEXT, void*, void*, void*)(label, loc_text("koth.name"), NULL);
     return r;
@@ -189,16 +211,16 @@ i64 hook_koth_ui_rankup(ARGS) {  // RankUpWindow.SetInfo(this, info, onComplete)
 
 // ---- one-row screens ----
 
-#define SCREEN(NAME, I0, SC, ROW_EXPR, KOTH_EXPR, IMAGE_OFF)                        \
+#define SCREEN(NAME, I0, SC, ROW_EXPR, KOTH_EXPR)                        \
     KF_ORIG_STUB1(NAME, I0)                                                        \
     i64 hook_##NAME(ARGS) {                                                        \
         void* self = PTR(a);                                                       \
+        (void)self;                                                                \
         void* row = (ROW_EXPR);                                                    \
         int koth = (KOTH_EXPR);                                                    \
         g_scope[SC] = (uint8_t)koth;                                               \
         i64 result = NAME##_orig(PASS);                                            \
         g_scope[SC] = 0;                                                           \
-        if (self) image_show(AT(void*, self, IMAGE_OFF), koth && !art_available()); \
         return result;                                                             \
     }
 
@@ -207,7 +229,7 @@ static void* default_view_row(void* self) {
     return info ? AT(void*, info, 0x58) : NULL;
 }
 
-SCREEN(koth_ui_default, 0xfc1b0fea, SC_DEFAULT, default_view_row(self), is_koth_row(row), 0x90)
+SCREEN(koth_ui_default, 0xfc1b0fea, SC_DEFAULT, default_view_row(self), is_koth_row(row))
 KF_ORIG_STUB1(koth_ui_select, 0xf81c0ff7)  // str x23,[sp,#-0x40]!
 i64 hook_koth_ui_select(ARGS) {  // BattleRuleSelectCellView.SetData(this, info, onClick)
     void* self = PTR(a);
@@ -216,16 +238,15 @@ i64 hook_koth_ui_select(ARGS) {  // BattleRuleSelectCellView.SetData(this, info,
     i64 result = koth_ui_select_orig(PASS);
     g_scope[SC_SELECT] = 0;
     if (self) {
-        image_show(AT(void*, self, 0x30), koth && !art_available());
         image_show(AT(void*, self, 0x58), koth);  // rank (league) icon of the ranked cell
     }
     return result;
 }
-SCREEN(koth_ui_header, 0xf81d0ff5, SC_HEADER, PTR(b), (g_matching_koth = (uint8_t)is_koth_row(row)), 0x58)
-SCREEN(koth_ui_replay, 0xa9bd57f6, SC_REPLAY, PTR(b), is_koth_row(row), 0x30)
+SCREEN(koth_ui_header, 0xf81d0ff5, SC_HEADER, PTR(b), (g_matching_koth = (uint8_t)is_koth_row(row)))
+SCREEN(koth_ui_replay, 0xa9bd57f6, SC_REPLAY, PTR(b), is_koth_row(row))
 // InvitationMatchInfo carries the rule id (+0x30) and type (+0x34) instead of a row.
 SCREEN(koth_ui_invite, 0xd10243ff, SC_INVITE, PTR(b),
-       row && AT(int32_t, row, 0x34) == FLAG_TYPE && koth_is_koth(AT(int32_t, row, 0x30)), 0x40)
+       row && AT(int32_t, row, 0x34) == FLAG_TYPE && koth_is_koth(AT(int32_t, row, 0x30)))
 
 // ---- lobby card rank ----
 
@@ -262,68 +283,69 @@ static void component_off(void* component) {
 #define RVA_SET_COLOR 0x248A810u        // Graphic.set_color
 
 typedef struct { float r, g, b, a; } color_t;  // passed in s0-s3, like UnityEngine.Color
+typedef struct { float x, y, z; } v3_t;
+typedef struct { float x, y; } v2f_t;
+static void* component_transform(void* component);
 
-static int result_icon_available(void) {
-    return FN(int, RVA_BUNDLE_EXISTS, void*, void*)(il2_str("ui/koth/koth_icon_result.unity3d"), NULL) & 0xff;
-}
-
-// The KotH mark (white) in the team colour, in place of the side's flag.
-static void result_icon(void* image, int32_t team) {
-    static const color_t colors[2] = {{0.0f, 128 / 255.0f, 1.0f, 1.0f}, {254 / 255.0f, 1 / 255.0f, 66 / 255.0f, 1.0f}};
-    FN(void, RVA_LOAD_SPRITE, void*, void*, void*, uint32_t, int, void*)(il2_str("ui/koth/koth_icon_result"), image, NULL,
-                                                                        0, 1, NULL);
+// A table icon: white art drawn black like the game's own KO mark. Hidden if its bundle is missing.
+static void row_icon(void* image, const char* name) {
+    if (!image) return;
+    char path[64];
+    snprintf(path, sizeof path, "ui/koth/%s.unity3d", name);
+    int there = FN(int, RVA_BUNDLE_EXISTS, void*, void*)(il2_str(path), NULL) & 0xff;
+    image_show(image, !there);
+    if (!there) return;
+    path[strlen(path) - (sizeof ".unity3d" - 1)] = '\0';
+    static const color_t black = {0.0f, 0.0f, 0.0f, 1.0f};
+    FN(void, RVA_LOAD_SPRITE, void*, void*, void*, uint32_t, int, void*)(il2_str(path), image, NULL, 0, 1, NULL);
     FN(void, RVA_PRESERVE_ASPECT, void*, int, void*)(image, 1, NULL);
-    FN(void, RVA_SET_COLOR, void*, color_t, void*)(image, colors[team & 1], NULL);
+    FN(void, RVA_SET_COLOR, void*, color_t, void*)(image, black, NULL);
+    // The cell's count sits under its icon (as under the KO icon): shrink the icon around a low pivot so the number
+    // below it stays readable. Rect.pivot is the prefab's centre, so this keeps the icon in the upper part of its cell.
+    void* rect = component_transform(image);
+    if (rect) {
+        v2f_t pivot = {0.5f, 0.2f};
+        v3_t scale = {0.62f, 0.62f, 1.0f};
+        FN(void, 0x2777EE8u, void*, v2f_t, void*)(rect, pivot, NULL);   // RectTransform.set_pivot
+        FN(void, 0x278A05Cu, void*, v3_t, void*)(rect, scale, NULL);    // Transform.set_localScale
+    }
 }
 
-// The banner has three slots per side ("3 2 1 | 1 2 3") and a moving flag on a distance track. KotH keeps one slot
-// per side for the final percentage; without a final view the whole banner stays empty.
+static void* component_transform(void* component) { return FN(void*, 0x29ADE84u, void*, void*)(component, NULL); }
+
+
+// Flag's banner (three slots per side and a flag on a distance track) goes entirely; the battle HUD's two bars take its
+// place. The winner is the game's own result for the local team, not a comparison of the rounded numbers.
 KF_ORIG_STUB1(koth_ui_score, 0x6dba2beb)  // stp d11,d10,[sp,#-0x60]!
 i64 hook_koth_ui_score(ARGS) {  // ResultFlagFlightScoreView.Initialize(this)
     void* self = PTR(a);
     i64 r = koth_ui_score_orig(PASS);
     if (!self || !result_is_koth()) return r;
     int32_t mine = kf_kothhud_local_team();
-    for (int side = 0; side < 2; side++) {
-        void* roots = AT(void*, self, side ? 0x50 : 0x48);   // CanvasGroup[] score slots
-        void* labels = AT(void*, self, side ? 0x80 : 0x78);  // TextMeshProUGUI[]
-        int32_t percent = 0;
-        int have = kf_koth_result_team(side ? mine ^ 1 : mine, &percent);
-        for (int32_t i = 0; roots && i < ARR_LEN(roots); i++)
-            if (i > 0 || !have) component_off(ARR_AT(roots, i));
-        // Distance track: its goal marks go, and the flag becomes the KotH mark (no mark art: the whole track goes).
-        void* flag = AT(void*, self, side ? 0xA0 : 0x98);
-        component_off(AT(void*, self, side ? 0xB0 : 0xA8));
-        component_off(AT(void*, self, side ? 0xC0 : 0xB8));
-        if (flag && have && result_icon_available()) result_icon(flag, side ? mine ^ 1 : mine);
-        else component_off(AT(void*, self, side ? 0x90 : 0x88));
-        if (have && labels && ARR_LEN(labels) > 0 && ARR_AT(labels, 0)) {
-            char text[32];
-            snprintf(text, sizeof text, "<nobr>%d%%</nobr>", percent);
-            FN(void, RVA_TMP_SET_TEXT, void*, void*, void*)(ARR_AT(labels, 0), il2_str(text), NULL);
-        }
+    int32_t percent[2] = {0};
+    int have = kf_koth_result_team(mine, &percent[0]) && kf_koth_result_team(mine ^ 1, &percent[1]);
+    void* labels = AT(void*, self, 0x78);
+    int winner = kf_koth_result_winner();      // authoritative team, never the rounded numbers
+    if (have && labels && ARR_LEN(labels) > 0)
+        kf_kothhud_result(component_transform(self), AT(void*, self, 0xA8), ARR_AT(labels, 0), mine, percent,
+                          winner < 0 ? -1 : winner == mine ? 0 : 1);
+    // After the bars are built from them: the originals used as templates.
+    static const int arrays[] = {0x48, 0x50, 0x58, 0x60, 0x68, 0x70, 0x78, 0x80};
+    for (int i = 0; i < 8; i++) {
+        void* list = AT(void*, self, arrays[i]);
+        for (int32_t j = 0; list && j < ARR_LEN(list); j++) component_off(ARR_AT(list, j));
     }
+    for (int off = 0x88; off <= 0xC0; off += 8) component_off(AT(void*, self, off));
     return r;
 }
 
-// "Gained\n42%" from the served label; empty when the number is not known.
-static void contribution_label(void* label, const char* key, int have, int32_t percent) {
+// Two icon columns with a percentage under each, where Flag has flags taken and lost. Empty when not known.
+static void share_label(void* label, int have, int32_t percent) {
     if (!label) return;
-    char text[96];
-    int n = 0;
-    if (have) {
-        void* s = loc_text(key);
-        for (int32_t i = 0; s && i < AT(int32_t, s, 0x10) && n < 60; i++) {
-            uint16_t c = AT(uint16_t, s, 0x14 + 2 * i);
-            text[n++] = c < 0x80 ? (char)c : '?';
-        }
-        n += snprintf(text + n, sizeof text - n, "\n%d%%", percent);
-    }
-    text[n] = '\0';
-    // Two lines in a box sized for one number: let it grow over the hidden icon instead of truncating.
+    char text[16] = "";
+    if (have) snprintf(text, sizeof text, "%d%%", percent);
     FN(void, 0x266BE70u, void*, int, void*)(label, 0, NULL);  // Text.set_resizeTextForBestFit
-    FN(void, 0x266C33Cu, void*, int, void*)(label, 1, NULL);  // horizontalOverflow = Overflow
-    FN(void, 0x266C40Cu, void*, int, void*)(label, 1, NULL);  // verticalOverflow = Overflow
+    FN(void, 0x266C33Cu, void*, int, void*)(label, 1, NULL);  // horizontalOverflow = Overflow: "100%" must not wrap
     FN(void, RVA_SET_TEXT, void*, void*, void*)(label, il2_str(text), NULL);
 }
 
@@ -332,15 +354,13 @@ i64 hook_koth_ui_resultcell(ARGS) {  // ResultTeamMemberListCellView.Initialize(
     void* self = PTR(a);
     void* battle = PTR(c);
     i64 r = koth_ui_resultcell_orig(PASS);  // first: nothing may run before it that could touch the FP registers
-    if (!self) return r;
-    int koth = result_is_koth();
-    image_show(AT(void*, self, 0x58), koth);  // flags taken
-    image_show(AT(void*, self, 0x68), koth);  // flags lost
-    if (!koth) return r;
+    if (!self || !result_is_koth()) return r;
+    row_icon(AT(void*, self, 0x58), "koth_icon_result");   // gained
+    row_icon(AT(void*, self, 0x68), "koth_icon_blocked");  // blocked
     int32_t gained = 0, blocked = 0;
     int have = battle && kf_koth_result_player(AT(void*, battle, 0x10), AT(int32_t, battle, 0x58), &gained, &blocked);
-    contribution_label(AT(void*, self, 0x60), "koth.gained", have, gained);
-    contribution_label(AT(void*, self, 0x70), "koth.blocked", have, blocked);
+    share_label(AT(void*, self, 0x60), have, gained);
+    share_label(AT(void*, self, 0x70), have, blocked);
     return r;
 }
 
@@ -358,9 +378,6 @@ i64 hook_koth_ui_open(ARGS) {  // BattleRuleOpenWindow.SetData(this, BattleRuleM
         void* view = ARR_AT(views, i);
         if (!view) continue;
         int koth = is_koth_row(ARR_AT(rows, i));
-        // Always neutral here: the art is chosen inside the original's loop, with no per-row hook point.
-        image_show(AT(void*, view, 0x18), koth);  // icon
-        image_show(AT(void*, view, 0x28), koth);  // open banner
         void* description = AT(void*, view, 0x20);
         if (koth && description)
             FN(void, RVA_SET_TEXT, void*, void*, void*)(description, loc_text("koth.openRule"), NULL);
@@ -392,35 +409,13 @@ i64 hook_koth_ui_rules(ARGS) {  // List<BattleRuleDescriptionInfo> BattleRuleWin
     return (i64)(uintptr_t)list;
 }
 
-// ---- ranked schedule window: several rows; each slot is judged by the row name the original wrote beside it ----
-
-static int text_is_koth_name(void* text) {
-    static const char name[] = "King of the Hill";  // KothRules.Name, served as both KotH rows' name
-    void* s = text ? FN(void*, RVA_GET_TEXT_PROPERTY, void*, void*)(text, NULL) : NULL;
-    if (!s || AT(int32_t, s, 0x10) != (int32_t)sizeof name - 1) return 0;
-    for (size_t i = 0; i < sizeof name - 1; i++)
-        if (AT(uint16_t, s, 0x14 + 2 * i) != (uint16_t)name[i]) return 0;
-    return 1;
-}
-
-static void schedule_slots(void* self, int icons_off, int names_off, int season_slot_has_art) {
-    void* icons = AT(void*, self, icons_off);
-    void* names = AT(void*, self, names_off);
-    if (!icons || !names) return;
-    for (int32_t i = 0; i < ARR_LEN(icons) && i < ARR_LEN(names); i++)
-        image_show(ARR_AT(icons, i), text_is_koth_name(ARR_AT(names, i)) && !(i == 0 && season_slot_has_art));
-}
+// ---- ranked schedule window ("Rule Update"): the thumb hook picks each row's art; this scopes the season row ----
 
 KF_ORIG_STUB1(koth_ui_schedule, 0xa9ba6ffc)  // stp x28,x27,[sp,#-0x60]!
 i64 hook_koth_ui_schedule(ARGS) {  // RankerMatchScheduleWindow.SetData(this, regularIds, rankerIds, seasonRow, onClose)
-    void* self = PTR(a);
     int season = is_koth_row(PTR(d));
     g_scope[SC_SEASON] = (uint8_t)season;
     i64 result = koth_ui_schedule_orig(PASS);
     g_scope[SC_SEASON] = 0;
-    if (self) {
-        schedule_slots(self, 0x50, 0x58, season && art_available());
-        schedule_slots(self, 0x78, 0x80, 0);
-    }
     return result;
 }

@@ -21,6 +21,7 @@ KOTH_HOOK_DECL(koth_ui_thumb)
 KOTH_HOOK_DECL(koth_ui_rank)
 KOTH_HOOK_DECL(koth_ui_score)
 KOTH_HOOK_DECL(koth_ui_myrank)
+KOTH_HOOK_DECL(koth_ui_openbanner)
 KOTH_HOOK_DECL(koth_ui_best)
 KOTH_HOOK_DECL(koth_ui_rankup)
 KOTH_HOOK_DECL(koth_ui_saferank)
@@ -90,6 +91,7 @@ const kf_hook_t kf_hooks[] = {
     {55, 0x16C714C, (void*)hook_koth_ui_schedule, &koth_ui_schedule_ret, 4},  // RankerMatchScheduleWindow.SetData
     {56, 0x1896290, (void*)hook_koth_ui_card, &koth_ui_card_ret, 4},  // BattleRuleRotationScrollCellView.RefreshView
     {58, 0x18B49F8, (void*)hook_koth_ui_resultcell, &koth_ui_resultcell_ret, 4},  // ResultTeamMemberListCellView.Initialize
+    {62, 0x1877100, (void*)hook_koth_ui_openbanner, &koth_ui_openbanner_ret, 4},  // ResourceUtil.GetBannerBattleRuleOpenPath
     {57, 0x18A93E8, (void*)hook_koth_ui_myrank, &koth_ui_myrank_ret, 4},  // ResultMyRankView.Initialize
     {59, 0x18F0B60, (void*)hook_koth_ui_best, &koth_ui_best_ret, 4},  // UserBattleRankListInfo.IsBestRank
     {60, 0x16C534C, (void*)hook_koth_ui_rankup, &koth_ui_rankup_ret, 4},  // RankUpWindow.SetInfo

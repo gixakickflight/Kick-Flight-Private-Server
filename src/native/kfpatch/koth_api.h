@@ -19,11 +19,18 @@ bool kf_koth_final_view(koth_view_t *out);
 // Result screen. False until this client has the final view of the last KotH battle. `team_percent` is the number the
 // HUD ended with; a player is identified by the Il2CppString UserId.
 bool kf_koth_result_team(int32_t team, int32_t *team_percent);
+// Winning team (0/1) by the authoritative result; -1 for a draw or no result.
+int kf_koth_result_winner(void);
 bool kf_koth_result_player(const void *user_id, int32_t team, int32_t *gained_percent, int32_t *blocked_percent);
 // hooks_kothhud.c: the highest percent the HUD showed for `team` in the last battle (0 if it showed none).
 int32_t kf_kothhud_percent(int32_t team);
 // The local player's team in that battle (0 if the HUD never saw one).
 int32_t kf_kothhud_local_team(void);
+
+// hooks_kothhud.c: the battle HUD's bars on the result screen. `percent` by side (0 = left, the local `team`), `winner` the
+// winning side or -1 for a draw.
+bool kf_kothhud_result(void *parent, void *image_template, void *label_template, int32_t team, const int32_t percent[2],
+                       int32_t winner);
 
 // hooks_kothhud.c. reset: destroys and forgets the previous battle's HUD. frame: call every frame of a KotH battle.
 // rejoin: the client is back in the room, rewrite the HUD.

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # (folder under ui/, sprite name). Number 4 is only a path number; it is not a BattleRuleType.
 SPRITES = [
     ("battlerule", "thumbnail_battle_rule_04"),  # mode logo
-    ("koth", "koth_icon_result"),                # white silhouette for the result screen
+    ("koth", "koth_icon_result"), ("koth", "koth_icon_blocked"),                # white silhouette for the result screen
 ]
 
 

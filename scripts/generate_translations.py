@@ -178,8 +178,6 @@ KOTH_TEXTS = {
     "koth.rule3Title": "Win the match",
     "koth.rule3": "First to 100% wins, or the higher percentage at time-up. A tie goes to overtime.",
     "koth.openRule": "Hold your own zone and keep enemies out of it.",
-    "koth.gained": "Gained",
-    "koth.blocked": "Blocked",
 }
 
 # Historical hand-written values that should now be generated from TEXTS. Keep this list narrow so rerunning

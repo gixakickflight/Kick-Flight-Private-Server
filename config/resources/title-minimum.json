@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 48,
+  "revision": 51,
   "fromRevisions": [
     0,
     1,
@@ -51,7 +51,10 @@
     45,
     46,
     47,
-    48
+    48,
+    49,
+    50,
+    51
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [
@@ -40309,8 +40312,20 @@
         "ui/koth/koth_icon_result.unity3d"
       ],
       "objectName": "wJUdtQ",
-      "sourcePath": "content/resources/ui-koth/41774A55647451_b475a35dd2d6ecaafbf4939a375d097c.bundle",
+      "sourcePath": "content/resources/ui-koth/41774A55647451_733f4a26ee07f3641e685f5cfedfd2b7.bundle",
       "logicalName": "Unity AssetBundle ui/koth/koth_icon_result.unity3d",
+      "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py"
+    },
+    {
+      "id": "koth-identity-koth_icon_blocked",
+      "kind": "assetBundle",
+      "octoId": 5396,
+      "names": [
+        "ui/koth/koth_icon_blocked.unity3d"
+      ],
+      "objectName": "wsQXOt",
+      "sourcePath": "content/resources/ui-koth/41777351584F74_30d4132525ee725ea0be5be22a201f77.bundle",
+      "logicalName": "Unity AssetBundle ui/koth/koth_icon_blocked.unity3d",
       "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py"
     }
   ]
