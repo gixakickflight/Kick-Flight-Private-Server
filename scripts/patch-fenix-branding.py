@@ -59,7 +59,7 @@ def patch_icons(decoded: Path) -> int:
     from PIL import ImageDraw
     icon = Image.open(BRAND / "fenix-icon-1024.png").convert("RGBA")
     fmark = Image.open(BRAND / "fenix-f-1024.png").convert("RGBA")
-    bgc = (0x1E, 0x12, 0x38)   # flat icon purple for the adaptive background
+    bgc = (0xFE, 0xD6, 0x00)   # flat Fenix yellow (#FED600) for the adaptive background
     n = 0
     res = decoded / "res"
     for d, px in DENSITY_ICON.items():
@@ -80,7 +80,7 @@ def patch_icons(decoded: Path) -> int:
         fg = m / "ic_launcher_foreground.png"
         if fg.exists():
             canvas = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-            w = round(s * 0.85)   # F mark only (transparent), kept inside the 66/108 adaptive safe zone
+            w = round(s * 0.62)   # Phoenix mark only (transparent), kept inside the 66/108 adaptive safe zone
             canvas.alpha_composite(fmark.resize((w, w), Image.LANCZOS), ((s - w) // 2, (s - w) // 2))
             canvas.save(fg); n += 1
         bgf = m / "ic_launcher_background.png"
@@ -93,13 +93,11 @@ def patch_icons(decoded: Path) -> int:
     if p.exists():
         icon.save(p); n += 1
     p = res / "drawable/notification_icon.png"
-    if p.exists():  # white silhouette of the F (yellow face only, shadow dropped), alpha mask per Android rules
+    if p.exists():  # white silhouette of the Phoenix mark, alpha mask per Android rules
         w = 512
         lg = fmark.resize((w, w), Image.LANCZOS)
-        r, g, bch, al = lg.split()
-        face = Image.eval(Image.merge("RGB", (r, g, bch)).convert("L"), lambda v: 255 if v > 150 else 0)
-        from PIL import ImageChops
-        sil = Image.new("RGBA", (w, w), (255, 255, 255, 0)); sil.putalpha(ImageChops.multiply(face, al)); sil.save(p); n += 1
+        _, _, _, al = lg.split()
+        sil = Image.new("RGBA", (w, w), (255, 255, 255, 0)); sil.putalpha(al); sil.save(p); n += 1
     return n
 
 
@@ -128,7 +126,13 @@ def patch_title_jpg(decoded: Path) -> bool:
         return False
     orig = p.read_bytes()
     w, h = Image.open(io.BytesIO(orig)).size
-    canvas = Image.new("RGB", (w, h), (255, 255, 255))   # logo removed (2.11.807): plain white, EXIF kept
+    canvas = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+    logo = Image.open(BRAND / "fenix-title-logo.png").convert("RGBA")
+    lw, lh = logo.size
+    scale = min((w * 0.80) / lw, (h * 0.80) / lh)  # ~10% margin on each side
+    nw, nh = max(1, round(lw * scale)), max(1, round(lh * scale))
+    canvas.alpha_composite(logo.resize((nw, nh), Image.LANCZOS), ((w - nw) // 2, (h - nh) // 2))
+    canvas = canvas.convert("RGB")
     buf = io.BytesIO(); canvas.save(buf, "JPEG", quality=95); new = buf.getvalue()
     o_segs, _ = _jpeg_segments(orig)
     n_segs, n_sos = _jpeg_segments(new)
@@ -148,7 +152,7 @@ def main() -> int:
     a = ap.parse_args()
     if not (a.decoded / "AndroidManifest.xml").is_file():
         sys.exit(f"not a decoded APK tree: {a.decoded}")
-    for need in ("fenix-icon-1024.png", "fenix-f-1024.png"):
+    for need in ("fenix-icon-1024.png", "fenix-f-1024.png", "fenix-title-logo.png"):
         if not (BRAND / need).is_file():
             sys.exit(f"missing {BRAND / need}")
     print(f"package refs renamed: {rename_package(a.decoded, a.package)} -> {a.package}")
