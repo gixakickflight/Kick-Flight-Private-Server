@@ -167,7 +167,7 @@ public sealed class RankedOutcomeTests
         // Win: +50.
         var (win, winCtx) = await f.EnterAsync(player);
         var team = winCtx.OwnTeamType!.Value;
-        var ruleType = winCtx.BattleRuleType!.Value;
+        var ruleType = (ProgressionKey)winCtx.BattleRuleType!.Value;
         using (var response = await Post(win, Result(win, player.PlayerId, team, 9, 1)))
         {
             Assert.Equal((start, 7), Rank(response.RootElement, "beforeUserBattleRank"));
@@ -296,7 +296,7 @@ public sealed class RankedOutcomeTests
             var state = new SessionState { UserId = "1000001" };
             var report = new BadgeBattleStatReport
             {
-                CreditStats = true, Reason = "ok", BattleRuleType = 1, KickerId = 9, QueuedAsParty = queuedAsParty,
+                CreditStats = true, Reason = "ok", Key = ProgressionKey.Crystal, KickerId = 9, QueuedAsParty = queuedAsParty,
                 Won = true, Outcome = BadgeBattleOutcome.Win
             };
             Assert.True(rules.TryApplyVerifiedBattle(state, "be-" + key, out _, stats: report, now: DateTimeOffset.UtcNow));

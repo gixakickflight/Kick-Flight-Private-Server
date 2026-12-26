@@ -48,14 +48,31 @@ public sealed partial class DemoSessionApi : IDisposable
 
     // The three rule types have separate ranked standings. Casual results continue using the existing regular ladder.
     public const int RegularBattleRuleType = 1;
+    // The client's three types: it takes the best rank over every entry, so King of the Hill is only added for clients
+    // that keep it out of that maximum (see IncludesKothRank).
     private static readonly int[] RankedBattleRuleTypes = [1, 2, 3];
 
-    private object[] BuildBattleRankList(SessionState state) =>
-        RankedBattleRuleTypes.Select(ruleType =>
+    private ProgressionKey KeyFor(int battleRuleId, int battleRuleType) =>
+        ProgressionKeys.Resolve(battleRuleId, battleRuleType, _kothEnabled);
+
+    private object[] BuildBattleRankList(SessionState state, bool includeKothRank = false) =>
+        (includeKothRank
+            ? RankedBattleRuleTypes.Append((int)ProgressionKey.KingOfTheHill)
+            : RankedBattleRuleTypes.AsEnumerable()).Select(ruleType =>
         {
-            var rank = _playerStore.LoadRank(state.PlayerId, ruleType);
+            var rank = _playerStore.LoadRank(state.PlayerId, (ProgressionKey)ruleType);
             return (object)new { battleRuleType = ruleType, battlePoint = rank.BattlePoint, rank = rank.Rank };
         }).ToArray();
+
+    /// <summary>
+    /// King of the Hill's own standing travels as a fourth entry (battleRuleType 10). Only an Android build carrying the
+    /// libkfpatch rank hooks may receive it: off unless KotH is on AND Harness:KothRankMinClientVersion is set.
+    /// </summary>
+    private bool IncludesKothRank(HttpRequest request) =>
+        _kothEnabled && !IsIosClient(request) &&
+        ClientUpdateState.TryParseVersion(_harnessOptions.KothRankMinClientVersion, out var minimum) &&
+        ClientUpdateState.TryParseVersion(request.Headers["x-app-application-version"].ToString(), out var version) &&
+        version >= minimum;
 
     private readonly string _contentRoot;
     private readonly int _grpcPort;
@@ -93,6 +110,7 @@ public sealed partial class DemoSessionApi : IDisposable
     private readonly OpsTelemetryService _ops;
     private readonly HarnessOptions _harnessOptions;
 
+    private bool _kothEnabled;
     private readonly ChatService _chat;
 
     public DemoSessionApi(ILogger<DemoSessionApi> logger, IWebHostEnvironment environment,
@@ -806,56 +824,84 @@ public sealed partial class DemoSessionApi : IDisposable
         _encryptedMasters["BattleReplayChannel"] = EncryptMaster(battleReplayChannelJson);
         _encryptedMasters["MovieCategory"] = EncryptMaster(movieCategoryJson);
 
-        string masterVersion;
-        using (var sha = SHA256.Create())
-        {
-            foreach (var kvp in _encryptedMasters.OrderBy(k => k.Key, StringComparer.Ordinal))
-            {
-                var nameBytes = Encoding.UTF8.GetBytes(kvp.Key);
-                sha.TransformBlock(nameBytes, 0, nameBytes.Length, null, 0);
-                sha.TransformBlock(kvp.Value, 0, kvp.Value.Length, null, 0);
-            }
-            sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
-            masterVersion = "demo-master-" + Convert.ToHexString(sha.Hash!)[..16].ToLowerInvariant();
-        }
+        if (_harnessOptions.EnableKoth) ApplyKoth(contentRoot);
+
+        var masterVersion = ComputeMasterVersion(_encryptedMasters);
         _masterState = new MasterCatalogState(_encryptedMasters.ToFrozenDictionary(StringComparer.Ordinal), masterVersion);
         _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", masterVersion, _masterState.Masters.Count);
     }
 
+    // Runs after every table is resolved, so overrides and fallbacks are what gets copied. Only a successful overlay
+    // turns on the rule metadata and the fourth ranked slot.
+    private void ApplyKoth(string contentRoot)
+    {
+        var key = Encoding.ASCII.GetBytes(CommonCode);
+        var tables = _encryptedMasters.ToDictionary(t => t.Key,
+            t => Encoding.UTF8.GetString(D2CCodec.Decode(t.Value, key)), StringComparer.Ordinal);
+        var changed = KothMasterOverlay.TryApply(tables, contentRoot, _mastersOverrides.Directory, _logger);
+        if (changed is null) return;
+
+        _kothEnabled = true;
+        var botProfiles = _botAiProfiles.CurrentSnapshot;
+        tables["Translation"] = KothMasterOverlay.ApplyBotRows(tables["Translation"], botProfiles);
+        foreach (var name in changed) _encryptedMasters[name] = EncryptMaster(tables[name]);
+        if (ExperimentalAiRoleService.IsEnabled)
+        {
+            _encryptedMasters["KickerAiParameter"] = EncryptMaster(
+                ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, botProfiles, includeKoth: true));
+        }
+        _encryptedMasters["RankerMatchBattleSchedule"] = EncryptMaster(RankedModeRotation.BuildScheduleJson(koth: true));
+        foreach (var (ruleId, matchType) in new[] { (KothRules.CasualRuleId, 1), (KothRules.RankedRuleId, 2) })
+        {
+            _battleRuleTypeById[ruleId] = KothRules.BattleRuleType;
+            _battleMatchTypeById[ruleId] = matchType;
+            _battleTimeSecondsById[ruleId] = KothRules.BattleTimeSeconds;
+        }
+        _logger.LogInformation("King of the Hill enabled ({Tables})", string.Join(", ", changed));
+    }
+
     public void OnBotAiProfilesReloaded(BotAiProfileSnapshot snapshot)
     {
-        if (!ExperimentalAiRoleService.IsEnabled) return;
+        var aiRoles = ExperimentalAiRoleService.IsEnabled;
+        // The KotH translation rows follow the profiles even with AI roles off.
+        if (!aiRoles && !_kothEnabled) return;
 
         lock (_masterLock)
         {
             if (string.IsNullOrEmpty(_baseAiParamRows)) return;
 
-            var updatedAiRows = ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, snapshot);
-            var newEncrypted = EncryptMaster(updatedAiRows);
-
             var current = Volatile.Read(ref _masterState);
-            var dict = new Dictionary<string, byte[]>(current.Masters, StringComparer.Ordinal)
+            var dict = new Dictionary<string, byte[]>(current.Masters, StringComparer.Ordinal);
+            if (aiRoles)
             {
-                ["KickerAiParameter"] = newEncrypted
-            };
-
-            string newMasterVersion;
-            using (var sha = SHA256.Create())
+                dict["KickerAiParameter"] = EncryptMaster(ExperimentalAiRoleService.AppendExperimentalRoleAiRows(
+                    _baseAiParamRows, snapshot, includeKoth: _kothEnabled));
+            }
+            if (_kothEnabled)
             {
-                foreach (var kvp in dict.OrderBy(k => k.Key, StringComparer.Ordinal))
-                {
-                    var nameBytes = Encoding.UTF8.GetBytes(kvp.Key);
-                    sha.TransformBlock(nameBytes, 0, nameBytes.Length, null, 0);
-                    sha.TransformBlock(kvp.Value, 0, kvp.Value.Length, null, 0);
-                }
-                sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
-                newMasterVersion = "demo-master-" + Convert.ToHexString(sha.Hash!)[..16].ToLowerInvariant();
+                var translation = Encoding.UTF8.GetString(
+                    D2CCodec.Decode(dict["Translation"], Encoding.ASCII.GetBytes(CommonCode)));
+                dict["Translation"] = EncryptMaster(KothMasterOverlay.ApplyBotRows(translation, snapshot));
             }
 
+            var newMasterVersion = ComputeMasterVersion(dict);
             Volatile.Write(ref _masterState, new MasterCatalogState(dict.ToFrozenDictionary(StringComparer.Ordinal), newMasterVersion));
             _logger.LogInformation("Master version {MasterVersion} updated atomically after bot AI profile reload (version {ProfileVersion})",
                 newMasterVersion, snapshot.Version);
         }
+    }
+
+    private static string ComputeMasterVersion(IReadOnlyDictionary<string, byte[]> masters)
+    {
+        using var sha = SHA256.Create();
+        foreach (var kvp in masters.OrderBy(k => k.Key, StringComparer.Ordinal))
+        {
+            var nameBytes = Encoding.UTF8.GetBytes(kvp.Key);
+            sha.TransformBlock(nameBytes, 0, nameBytes.Length, null, 0);
+            sha.TransformBlock(kvp.Value, 0, kvp.Value.Length, null, 0);
+        }
+        sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
+        return "demo-master-" + Convert.ToHexString(sha.Hash!)[..16].ToLowerInvariant();
     }
 
     public void Dispose()
@@ -1208,7 +1254,7 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
-            var json = BuildHomeJson(state);
+            var json = BuildHomeJson(state, IncludesKothRank(context.Request));
             _logger.LogInformation("Serving dynamic home index (active kickerId={KickerId}, costumeId={CostumeId}, activeDeck={Deck})", state.KickerId, state.KickerCostumeId, state.ActiveDeckNumber);
             return BinaryJson(json, key);
         }
@@ -1786,7 +1832,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
     // KF_CHAT_EXP=1: serve a non-empty chat connection id so the client attempts Firebase chat setup (experiment only).
 
-    private string BuildHomeJson(SessionState state)
+    private string BuildHomeJson(SessionState state, bool includeKothRank)
     {
         NormalizeCostume(state);
 
@@ -1832,7 +1878,7 @@ public sealed partial class DemoSessionApi : IDisposable
             // threw ArgumentOutOfRangeException (List<T>.get_Item).
             discGachaGroupList = BuildHomeGachaGroupList(DiscGachaGroupId),
             kickerGachaGroupList = BuildHomeGachaGroupList(KickerGachaGroupId),
-            userBattleRankList = BuildBattleRankList(state),
+            userBattleRankList = BuildBattleRankList(state, includeKothRank),
             userMissionProgressList = Array.Empty<object>(),
             // shopProductList is the real-money IAP list, which this server does not sell; the goods shop is the
             // JetCoin one and is served in full.
@@ -2295,8 +2341,8 @@ public sealed partial class DemoSessionApi : IDisposable
         // issued: once an entry/room exists its stored rule is authoritative (battle start and result both read it),
         // so crossing the boundary during matchmaking cannot strand a battle on the wrong mode. Non-ranked rules
         // (and an undecodable body, which falls back to rule 1) are unaffected.
-        var activeRankedRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow());
-        if (RankedModeRotation.IsRankedRule(battleRuleId) && battleRuleId != activeRankedRuleId)
+        var activeRankedRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow(), _kothEnabled);
+        if (RankedModeRotation.IsRankedRule(battleRuleId, _kothEnabled) && battleRuleId != activeRankedRuleId)
         {
             _logger.LogInformation("Rejected stale ranked entry for {UserId}: requested rule={RuleId}, active rule={ActiveRuleId}",
                 state.UserId, battleRuleId, activeRankedRuleId);
@@ -2328,7 +2374,7 @@ public sealed partial class DemoSessionApi : IDisposable
         _ops.RecordEntry(state.UserId, battleEntryId, ticketId, battleRuleId, ruleMetadata.MatchType,
             state.KickerId, state.KickerCostumeId, IsDiagClient(context), OpsClientInfo.FromRequest(context));
         _logger.LogInformation("Handled /battle/entry for {UserId}: ticket={TicketId}", state.UserId, ticketId);
-        if (RankedModeRotation.IsRankedRule(battleRuleId))
+        if (RankedModeRotation.IsRankedRule(battleRuleId, _kothEnabled))
         {
             // Fire-and-forget: never delays or fails the entry response.
             _rankedNotifier?.NotifyInBackground(state.PlayerId, id => _matchmaking.IsUserQueued(id.ToString()), LastActivityOf);
@@ -2408,7 +2454,7 @@ public sealed partial class DemoSessionApi : IDisposable
         // GuardianParameterMaster is looked up by the id returned here (CallbackBattleStartSuccess), so a rule
         // whose guardian is the revivable ball-goal variant (battleRuleType 3) gets the weaker row 2.
         // Gym: row 3 = same HP, attack 0, so the guardian's eye laser cannot hurt anyone.
-        var guardianRank = GuardianRoomRank(state, battleRuleType, battleId);
+        var guardianRank = GuardianRoomRank(state, KeyFor(battleRuleId, battleRuleType), battleId);
         var guardianId = GuardianBalance.RowId(battleRuleId, guardianRank);
         // The arena: the room's draw (same for every human in it) or a fresh draw when the room is unknown.
         var fieldId = _matchmaking.GetRoomFieldId(battleId) ?? BattleMatchmakingService.PickRandomField();
@@ -2436,7 +2482,7 @@ public sealed partial class DemoSessionApi : IDisposable
     // the old constants (rank 13 / default honor). Display only - pairing never reads either value.
     private void SetRosterProfile(SessionState state, string battleEntryId) =>
         _matchmaking.SetEntryProfile(battleEntryId,
-            ruleType => _playerStore.LoadRank(state.PlayerId, ruleType ?? RegularBattleRuleType).Rank,
+            (ruleId, ruleType) => _playerStore.LoadRank(state.PlayerId, KeyFor(ruleId, ruleType ?? RegularBattleRuleType)).Rank,
             EquippedHonorId(state));
 
     // guardianParameter.rank: the plain ladder rank (0..16) of the ROOM, the lowest stored rank among its humans (see
@@ -2444,9 +2490,9 @@ public sealed partial class DemoSessionApi : IDisposable
     // battle-start "Guardian Rank" league icon (thumbnail_league_<n>), so it must stay a real rank, never a composite
     // key; the mode is told apart by the row's matchType = battle rule id. An unknown room (restart, no roster) falls
     // back to the requester's own rank. Custom battles have no matchmaking roster and are unranked: rank C.
-    private int GuardianRoomRank(SessionState state, int battleRuleType, string? battleId)
+    private int GuardianRoomRank(SessionState state, ProgressionKey key, string? battleId)
     {
-        int Load(long playerId) => _playerStore.LoadRank(playerId, battleRuleType).Rank;
+        int Load(long playerId) => _playerStore.LoadRank(playerId, key).Rank;
         var rank = GuardianBalance.RankC;
         try
         {
@@ -2490,7 +2536,8 @@ public sealed partial class DemoSessionApi : IDisposable
             }
 
             guardianId = GuardianBalance.ProfileFor(false, battleRuleType);
-            guardianRank = GuardianRoomRank(state, battleRuleType, null);
+            // Custom battles carry no battle rule id, only a type, so they can never be KotH.
+            guardianRank = GuardianRoomRank(state, (ProgressionKey)battleRuleType, null);
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or InvalidOperationException
                                    or KeyNotFoundException or FormatException)
@@ -2569,7 +2616,9 @@ public sealed partial class DemoSessionApi : IDisposable
         // results, which have no normal entry) fail closed. matchType 2 is the ranked mode in BattleRule master.
         var entry = string.IsNullOrEmpty(battleEntryId) ? null : _matchmaking.GetBattleResultEntry(battleEntryId);
         var ownedEntry = entry is { } candidate && candidate.UserId == state.UserId ? candidate : null;
+        // The wire always carries the client's battleRuleType; storage is addressed by the progression key.
         var battleRuleType = ownedEntry?.BattleRuleType ?? RegularBattleRuleType;
+        var progressionKey = KeyFor(ownedEntry?.BattleRuleId ?? 0, battleRuleType);
         var applyProgression = ownedEntry is { MatchType: 2, BattleRuleType: >= 1 and <= 3 };
         if (!string.IsNullOrEmpty(battleEntryId) && entry is null)
         {
@@ -2594,7 +2643,7 @@ public sealed partial class DemoSessionApi : IDisposable
         if (ownedEntry is not null)
         {
             statReport = BadgeBattleStatEvaluator.Evaluate(
-                resultBodyJson, _matchmaking.GetBadgeBattleContext(battleEntryId), _timeProvider.GetUtcNow());
+                resultBodyJson, _matchmaking.GetBadgeBattleContext(battleEntryId), _timeProvider.GetUtcNow(), _kothEnabled);
             if (!statReport.CreditStats)
                 _logger.LogInformation("Battle result stats for {UserId} entry {BattleEntryId} not credited: {Reason}",
                     state.UserId, battleEntryId, statReport.Reason);
@@ -2612,7 +2661,7 @@ public sealed partial class DemoSessionApi : IDisposable
         // rank untouched (no relief rule exists in the masters, so a flagged caller is not punished either).
         // The persistence callback runs at most once per entry; a null return applies and caches nothing.
         var processedRankedResult = applyProgression
-            ? _matchmaking.ProcessRankedResultOnce(battleEntryId, state.UserId, ruleType =>
+            ? _matchmaking.ProcessRankedResultOnce(battleEntryId, state.UserId, ranked =>
             {
                 var rankWon = RankWinFor(statReport, out var skipReason);
                 if (rankWon is null)
@@ -2621,14 +2670,15 @@ public sealed partial class DemoSessionApi : IDisposable
                         state.UserId, battleEntryId, skipReason);
                     return null;
                 }
-                var beforeRank = _playerStore.LoadRank(state.PlayerId, ruleType);
+                var rankedKey = KeyFor(ranked.BattleRuleId, ranked.BattleRuleType!.Value);
+                var beforeRank = _playerStore.LoadRank(state.PlayerId, rankedKey);
                 var afterRank = RankProgression.Apply(beforeRank, won: rankWon.Value);
-                _playerStore.SaveRank(state.PlayerId, ruleType, afterRank);
-                return new BattleMatchmakingService.RankedResultSnapshot(ruleType, beforeRank, afterRank);
+                _playerStore.SaveRank(state.PlayerId, rankedKey, afterRank);
+                return new BattleMatchmakingService.RankedResultSnapshot(rankedKey, beforeRank, afterRank);
             })
             : null;
         var rankSnapshot = processedRankedResult?.RankedResult;
-        var before = rankSnapshot?.Before ?? _playerStore.LoadRank(state.PlayerId, battleRuleType);
+        var before = rankSnapshot?.Before ?? _playerStore.LoadRank(state.PlayerId, progressionKey);
         var after = rankSnapshot?.After ?? before;
         var receivedHonors = ownedEntry is null
             ? Array.Empty<int>()
@@ -2636,7 +2686,7 @@ public sealed partial class DemoSessionApi : IDisposable
                 state,
                 _playerStore,
                 battleEntryId,
-                applyProgression ? battleRuleType : null,
+                applyProgression ? progressionKey : null,
                 applyProgression ? after.Rank : null,
                 statReport,
                 _timeProvider.GetUtcNow()).ToArray();

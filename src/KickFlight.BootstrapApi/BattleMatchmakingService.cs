@@ -118,7 +118,7 @@ public sealed class BattleMatchmakingService
     public sealed record TeamLobbySnapshot(
         string MatchmakingTeamId, string Code, int BattleRuleId, IReadOnlyList<int> KickerCostumeIdList);
     public sealed record BattleResultEntry(string UserId, int BattleRuleId, int? MatchType, int? BattleRuleType);
-    public sealed record RankedResultSnapshot(int BattleRuleType, RankState Before, RankState After);
+    public sealed record RankedResultSnapshot(ProgressionKey Key, RankState Before, RankState After);
     public sealed record BattleResultProcessing(BattleResultEntry Entry, RankedResultSnapshot? RankedResult, bool IsReplay);
 
     public TeamMemberEntry CreateTeam(
@@ -339,13 +339,13 @@ public sealed class BattleMatchmakingService
 
     /// <summary>
     /// Sets the rank and equipped badge the roster displays for an entry (display only: pairing never reads them).
-    /// <paramref name="rankFor"/> receives the entry's battleRuleType so the rank is the player's standing for the
-    /// rule being queued. Unknown entries are ignored.
+    /// <paramref name="rankFor"/> receives the entry's battle rule id and battleRuleType so the rank is the player's
+    /// standing for the rule being queued. Unknown entries are ignored.
     /// </summary>
-    public void SetEntryProfile(string battleEntryId, Func<int?, int> rankFor, int honorId)
+    public void SetEntryProfile(string battleEntryId, Func<int, int?, int> rankFor, int honorId)
     {
         if (!_entriesByBattleEntryId.TryGetValue(battleEntryId, out var session)) return;
-        session.DisplayRank = rankFor(session.BattleRuleType);
+        session.DisplayRank = rankFor(session.BattleRuleId, session.BattleRuleType);
         session.DisplayHonorId = honorId;
     }
 
@@ -483,7 +483,7 @@ public sealed class BattleMatchmakingService
     /// (a callback returning null applies nothing and caches nothing).
     /// </summary>
     public BattleResultProcessing? ProcessRankedResultOnce(
-        string battleEntryId, string userId, Func<int, RankedResultSnapshot?> persistRankedResult)
+        string battleEntryId, string userId, Func<BattleResultEntry, RankedResultSnapshot?> persistRankedResult)
     {
         if (!_entriesByBattleEntryId.TryGetValue(battleEntryId, out var entry) || entry.UserId != userId)
             return null;
@@ -500,7 +500,7 @@ public sealed class BattleMatchmakingService
 
             // A null snapshot means "no rank change for this attempt" (undetermined/tied result): nothing is cached,
             // so a later retry carrying a decidable result can still be applied once.
-            var applied = persistRankedResult(entry.BattleRuleType.Value);
+            var applied = persistRankedResult(resultEntry);
             if (applied is null) return new BattleResultProcessing(resultEntry, null, false);
             entry.AppliedRankedResult = applied;
             return new BattleResultProcessing(resultEntry, applied, false);
@@ -1455,7 +1455,7 @@ public sealed class BattleMatchmakingService
                         kickerAiParameterId = (_botAiProfiles ?? ExperimentalAiRoleService.CurrentProvider).ResolveParameterId(
                             assignment.Profile,
                             bot.KickerId,
-                            mode,
+                            room.BattleRuleId,
                             isGym: false),
                         kickerAiDiscDeckId = assignment.DeckId,
                         languageCode = "es",

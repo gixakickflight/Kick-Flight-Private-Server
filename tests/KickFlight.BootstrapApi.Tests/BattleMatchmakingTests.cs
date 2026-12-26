@@ -1023,8 +1023,8 @@ public sealed class BattleMatchmakingTests
         var service = CreateService();
         var (e1, ticket1) = service.RegisterEntry("1000001", "Alpha", 1, 1, 1, [3010001, 3010002, 3010003, 3010004]);
         var (e2, ticket2) = service.RegisterEntry("1000002", "Bravo", 1, 1, 1, [3010001, 3010002, 3010003, 3010004]);
-        service.SetEntryProfile(e1, _ => 16, 6010005);
-        service.SetEntryProfile(e2, ruleType => ruleType == null ? 9 : 9, 6010000);
+        service.SetEntryProfile(e1, (_, _) => 16, 6010005);
+        service.SetEntryProfile(e2, (_, ruleType) => ruleType == null ? 9 : 9, 6010000);
 
         using var c1 = new CancellationTokenSource();
         using var c2 = new CancellationTokenSource();
@@ -1054,8 +1054,8 @@ public sealed class BattleMatchmakingTests
         var service = CreateService();
         var (entry, _) = service.RegisterEntry("1000001", "Alpha", 1, 1, 1, [3010001, 3010002, 3010003, 3010004], battleRuleType: 3);
         int? seen = null;
-        service.SetEntryProfile(entry, rule => { seen = rule; return 8; }, 6010000);
-        service.SetEntryProfile("nope", _ => throw new InvalidOperationException(), 1);
+        service.SetEntryProfile(entry, (_, rule) => { seen = rule; return 8; }, 6010000);
+        service.SetEntryProfile("nope", (_, _) => throw new InvalidOperationException(), 1);
         Assert.Equal(3, seen);
     }
 

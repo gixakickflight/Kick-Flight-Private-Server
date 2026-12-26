@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 46,
+  "revision": 47,
   "fromRevisions": [
     0,
     1,
@@ -49,7 +49,8 @@
     43,
     44,
     45,
-    46
+    46,
+    47
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [
@@ -33575,9 +33576,10 @@
         "ui/localize/de/title/title_logo.unity3d"
       ],
       "objectName": "lnl8I1",
-      "sourcePath": "content/resources/fenix-localize/416C6E6C384931_fb62f3495c2b9523cf628d1f762ae9a2.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C6E6C384931_3f44272639e2b6ff1cf0c87324a830de.bundle",
       "logicalName": "Unity AssetBundle ui/localize/de/title/title_logo.unity3d",
-      "description": "Physically independent de localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent de localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "1f34c7d8a76fd892ac78db662c2b93b14ea4179b9f24af24de325b9ba9650075"
     },
     {
       "id": "localize-en-unity-bundle-1685",
@@ -34691,9 +34693,10 @@
         "ui/localize/en/title/title_logo.unity3d"
       ],
       "objectName": "l1X500",
-      "sourcePath": "content/resources/fenix-localize/416C3158353030_990ad7d279321d7aea265eaed02a9d8e.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C3158353030_6aa2c80ce15d3922a3e97975084947e5.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/title/title_logo.unity3d",
-      "description": "Physically independent en localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent en localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "8eca0f5134d84f6dae7b88841f5cae0a23134afefa2aaa97c78508b5064c1e65"
     },
     {
       "id": "localize-es-unity-bundle-1685",
@@ -35807,9 +35810,10 @@
         "ui/localize/es/title/title_logo.unity3d"
       ],
       "objectName": "lhPql9",
-      "sourcePath": "content/resources/fenix-localize/416C6850716C39_309ad12745814e2a8383fa1805517a65.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C6850716C39_38e690d4e5d6a2ea126594d69e48c770.bundle",
       "logicalName": "Unity AssetBundle ui/localize/es/title/title_logo.unity3d",
-      "description": "Physically independent es localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent es localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "9ce736d52aee296373448e6dab1fdbd94b08f1fa884c504789c6e764586185c0"
     },
     {
       "id": "localize-fr-unity-bundle-1685",
@@ -36923,9 +36927,10 @@
         "ui/localize/fr/title/title_logo.unity3d"
       ],
       "objectName": "l7kbvz",
-      "sourcePath": "content/resources/fenix-localize/416C376B62767A_d8f1c855a1807804a06d8152a0f9c5e3.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C376B62767A_101b528d599a17158163c9b8dc05efa3.bundle",
       "logicalName": "Unity AssetBundle ui/localize/fr/title/title_logo.unity3d",
-      "description": "Physically independent fr localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent fr localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "80a908f5fe1bfb1d0f441e488fed47eaffde3ab7544d3a60956c037df4855b7c"
     },
     {
       "id": "localize-ja-unity-bundle-1685",
@@ -38039,9 +38044,10 @@
         "ui/localize/ja/title/title_logo.unity3d"
       ],
       "objectName": "lG0j6k",
-      "sourcePath": "content/resources/fenix-localize/416C47306A366B_c237e7ac6231d95f18c7e8378801ff86.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C47306A366B_bc38db00cbbcfd1715c0be3fa77da2d9.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ja/title/title_logo.unity3d",
-      "description": "Physically independent ja localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent ja localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "52246206940f6b9d9a63d766b86289610d3acad32d3119522931279f8569bb17"
     },
     {
       "id": "localize-ko-unity-bundle-1685",
@@ -39155,9 +39161,10 @@
         "ui/localize/ko/title/title_logo.unity3d"
       ],
       "objectName": "lQL7ap",
-      "sourcePath": "content/resources/fenix-localize/416C514C376170_a2f204527a844a57230f1c4de04a757d.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C514C376170_202757c4bdf03931e7f7f0261c78b670.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ko/title/title_logo.unity3d",
-      "description": "Physically independent ko localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent ko localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "5af9d2c115d66839d3e23dd1c5523866831685aecafc692dedc984d52fabd1cc"
     },
     {
       "id": "localize-pt-unity-bundle-1685",
@@ -40271,9 +40278,58 @@
         "ui/localize/pt/title/title_logo.unity3d"
       ],
       "objectName": "lSLdhy",
-      "sourcePath": "content/resources/fenix-localize/416C534C646879_0c38ae2d35a8b8076763855c76c48cdf.bundle",
+      "sourcePath": "content/resources/fenix-localize/416C534C646879_92fb6f838360dbeb0716d471473d7258.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/title/title_logo.unity3d",
-      "description": "Physically independent pt localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
+      "description": "Physically independent pt localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
+      "sha256": "79284730dc43de602fe4fba40b12069761011e57734b39600c9dbab53eba4af2"
+    },
+    {
+      "id": "koth-ui-sprites",
+      "kind": "assetBundle",
+      "octoId": 5399,
+      "names": [
+        "ui/koth/koth_ui.unity3d"
+      ],
+      "objectName": "wgMQYB",
+      "sourcePath": "content/resources/ui-koth/4177674D515942_5199e48f29c6f9392e03d4a7f21a2e94.bundle",
+      "logicalName": "Unity AssetBundle ui/koth/koth_ui.unity3d",
+      "description": "King-of-the-Hill HUD sprites; built by scripts/build-koth-ui-bundle.py"
+    },
+    {
+      "id": "koth-identity-thumbnail_battle_rule_04",
+      "kind": "assetBundle",
+      "octoId": 5398,
+      "names": [
+        "ui/battlerule/thumbnail_battle_rule_04.unity3d"
+      ],
+      "objectName": "w89mQd",
+      "sourcePath": "content/resources/ui-koth/417738396D5164_f97fc674ac9805da709499d956cc8513.bundle",
+      "logicalName": "Unity AssetBundle ui/battlerule/thumbnail_battle_rule_04.unity3d",
+      "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py"
+    },
+    {
+      "id": "koth-identity-koth_icon_result",
+      "kind": "assetBundle",
+      "octoId": 5397,
+      "names": [
+        "ui/koth/koth_icon_result.unity3d"
+      ],
+      "objectName": "wJUdtQ",
+      "sourcePath": "content/resources/ui-koth/41774A55647451_733f4a26ee07f3641e685f5cfedfd2b7.bundle",
+      "logicalName": "Unity AssetBundle ui/koth/koth_icon_result.unity3d",
+      "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py"
+    },
+    {
+      "id": "koth-identity-koth_icon_blocked",
+      "kind": "assetBundle",
+      "octoId": 5396,
+      "names": [
+        "ui/koth/koth_icon_blocked.unity3d"
+      ],
+      "objectName": "wsQXOt",
+      "sourcePath": "content/resources/ui-koth/41777351584F74_30d4132525ee725ea0be5be22a201f77.bundle",
+      "logicalName": "Unity AssetBundle ui/koth/koth_icon_blocked.unity3d",
+      "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py"
     }
   ]
 }

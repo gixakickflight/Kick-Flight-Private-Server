@@ -3117,6 +3117,29 @@ KF_NATIVE_HOOKS1 = [
 if os.environ.get("KF_PINGHUD_OPTION") == "1":
     # Ping HUD stage 2 (hooks_pinghud_opt.c): SettingBattleCategoryView.Initialize adds an Options ON/OFF row; I0 = str x27,[sp,#-0x60]!
     KF_NATIVE_HOOKS1.append((27, 0x15E393C, "fb0f1af8"))
+# King of the Hill phase 2 (hooks_koth.c, docs/re-notes/koth-phase2.md): every hook passes through unless the battle is KotH
+# (rule type 2, id 9/10). (slot, function RVA, I0 hex). Their veneers have a fixed home of their own (KF_KOTH_VHOST) so they do not
+# move with KF_PINGHUD_OPTION.
+KF_KOTH_HOOKS = [
+    (28, 0x17B6BD8, "ea0f1cfc"),  # FieldManager.CreateGoalObject; I0 = str d10,[sp,#-0x40]!
+    (29, 0x156E8E0, "ff0301d1"),  # GameManager.UpdateState; I0 = sub sp,sp,#0x40
+    (30, 0x15F49BC, "fc6fbaa9"),  # FlagFlightRuleController.OnChangeMasterClient; I0 = stp x28,x27,[sp,#-0x60]!
+    (31, 0x15F5588, "f44fbea9"),  # FlagFlightRuleController.CanGettingItem; I0 = stp x20,x19,[sp,#-0x20]!
+    (32, 0x15FAC18, "f44fbea9"),  # FlagModelController.SetVisible; I0 = stp x20,x19,[sp,#-0x20]!
+    (33, 0x15F9928, "f50f1df8"),  # flag minimap icon: BindMiniMapFlagModel b__1(bool); I0 = str x21,[sp,#-0x30]!
+    (34, 0x15FD68C, "f657bda9"),  # FlagPositionIconView.SetVisible(bool, team); I0 = stp x22,x21,[sp,#-0x30]!
+    # Phase 3 (slots 9, 10). Append only: the veneer address follows the list order.
+    (9, 0x17BF820, "ff4301d1"),   # zone slowdown: ConditionActionController.UpdateConditionParameter; I0 = sub sp,sp,#0x50
+    (10, 0x17B71EC, "ea0f1cfc"),  # goal halo scale: FieldManager.CreateGoalEffect; I0 = str d10,[sp,#-0x40]!
+    # KotH bots (hooks_koth_bots.c); their veneers fill 0x13CDBF0..0x13CDC20, up to the end-rule block.
+    (35, 0x1801654, "ff8302d1"),  # AIFlagBattleGameHelper.CollectTargets; I0 = sub sp,sp,#0xa0
+    (36, 0x1801138, "e80f1cfc"),  # AIEvaluationEngine.Evaluate; I0 = str d8,[sp,#-0x40]!
+]
+KF_KOTH_VHOST = 0x13CDB18  # still inside the dead PlayerCharacter.UpdateLookTarget body, after the CRI/ping veneers (guard covers 11 x 24 B)
+KF_KOTH_VHOST_EXPECTED = bytes.fromhex("29815ff83f0108eb00150054e0031faab119f997f4031faaf6030032e00314aae1031faa0c901094800b00b476000034e0031faaa819f997e00314aae1031faa05901094f50300aa550000b5a219f997e00315aae1031faabf430194e00900b476000034e0031faa9b19f997e00314aae1031faaf88f1094f50300aa550000b59519f997e00315aae1031faab2430194f50300aa550000b58f19f997e00315aae1031faa3ed31194"
+                                       "8007003676000034e0031faa8819f997e00314aae1031faa"
+                                       "e58f1094f40300aa540000b58219f997e00314aae1031faa"
+                                       "cd430194488301b0084146f9f40300aa080140f9099d4439a900083609d940b969000035e00308aa52a5f897e00314aa")
 # Crash families 4/5 (hooks_unity.c): hooks in libunity.so itself (Unity 2018.4.11f1, arm64), slot table in the libunity .bss tail
 # (RVA 0x1466C00; PT_LOAD #2 memsz ends 0x1466B48, the anonymous .bss mapping is page-rounded to 0x1467000 - verified in /proc/pid/maps;
 # code only addresses the page below 0x1466B48, so 0x1466C00..0x1467000 is zero and never referenced). Entries: (slot, function RVA
@@ -3136,6 +3159,50 @@ KF_UNITY_HOOKS = [
 KF_UNITY_VHOST = 0xEFF890
 KF_UNITY_VSTRIDE = 24
 KF_UNITY_VHOST_EXPECTED = bytes.fromhex("ff431ed1fd7bb4a9fd030091f35303a9e827086db4430391ea2f096de20f02a9ec370a6de00701a9ee3f0b6df55b04a9")
+# King of the Hill phase 4 end rules (hooks_koth.c). Their veneers have their own block, 96 bytes
+# after the phase 2 one (slot 34 ends at 0x13CDBC0): phase 3 (slots 9, 10) uses 0x13CDBC0..0x13CDBF0 of that gap.
+KF_KOTH_END_HOOKS = [
+    (39, 0x15F2BBC, "f44fbea9"),  # FlagFlightRuleController.IsFinishedGame; I0 = stp x20,x19,[sp,#-0x20]!
+    (40, 0x15F2D74, "ff8302d1"),  # FlagFlightRuleController.IsExtensionCheck; I0 = sub sp,sp,#0xa0
+    (41, 0x15F3794, "e80f1efc"),  # FlagFlightRuleController.GetExtensionRemainingTime; I0 = str d8,[sp,#-0x20]!
+    (42, 0x18E2930, "f90f1bf8"),  # PhotonUtil.GetRoomTotalPlayerScore (static); I0 = str x25,[sp,#-0x50]!
+    (43, 0x15F41B8, "ffc301d1"),  # FlagFlightRuleController.GetTeamMinRemainingDistance; I0 = sub sp,sp,#0x70
+    (37, 0x13C04D4, "ea0f1bfc"),  # PlayerCharacter.PerformDeposit (KotH bots); I0 = str d10,[sp,#-0x50]!
+]
+KF_KOTH_END_VHOST = 0x13CDC20  # same dead body as KF_KOTH_VHOST (guard covers 6 x 24 B)
+KF_KOTH_END_VHOST_EXPECTED = bytes.fromhex("e1031faae2031faa5a88409420040036680240f9e00313aa090541f9010941f920013fd6f503002a740000b5e0031faa6719f997880240f9e00314aa090541f9010941f920013fd6e103002ae003152ae2031faa6a0d0994c001003673a240f9460000145a19f997e0031faae1031faa1b6410941f140071"
+                                          "e8020054e80300320821c01a890580520801090a48020034")
+# King of the Hill out-of-battle identity (hooks_koth_ui.c, docs/re-notes/koth-identity.md): function entries that pass through
+# unless the row is KotH (type 2, id 9/10). Own veneer block after the end-rule one (0x13CDC20..0x13CDCB0), same dead body.
+KF_KOTH_UI_HOOKS = [
+    (44, 0x1875CB0, "f30f1ef8"),  # ResourceUtil.GetThumbnailBattleRulePath
+    (45, 0x18F0514, "f50f1df8"),  # UserBattleRankListInfo.GetRankInfo
+    (46, 0x18852B8, "eb2bba6d"),  # ResultFlagFlightScoreView.Initialize
+    (47, 0x1890B7C, "ea0f1bfc"),  # BattleRuleDefaultView.SetView
+    (48, 0x1897654, "f70f1cf8"),  # BattleRuleSelectCellView.SetData
+    (49, 0x14DD178, "f50f1df8"),  # MatchingHeaderView.SetBattleRule
+    (50, 0x178611C, "f657bda9"),  # ReplaySelectCellView.SetRule
+    (51, 0x158B27C, "ff4302d1"),  # InvitationMatchCellView.SetData
+    (52, 0x1898EA8, "fb0f1af8"),  # BattleRuleViewInfo..ctor
+    (53, 0x1895638, "fa67bba9"),  # BattleRuleOpenWindow.SetData
+    (54, 0x1899F8C, "fa67bba9"),  # BattleRuleWindow.GetRuleDescription
+    (55, 0x16C714C, "fc6fbaa9"),  # RankerMatchScheduleWindow.SetData
+    (56, 0x1896290, "ff4301d1"),  # BattleRuleRotationScrollCellView.RefreshView
+    (58, 0x18B49F8, "ea0f19fc"),  # ResultTeamMemberListCellView.Initialize
+    (62, 0x1877100, "f50f1df8"),  # ResourceUtil.GetBannerBattleRuleOpenPath
+    (57, 0x18A93E8, "ffc302d1"),  # ResultMyRankView.Initialize
+    (59, 0x18F0B60, "f657bda9"),  # UserBattleRankListInfo.IsBestRank
+    (60, 0x16C534C, "ffc301d1"),  # RankUpWindow.SetInfo
+    (61, 0x15B7428, "f44fbea9"),  # BattleUtil.GetSafeMyRank
+]
+KF_KOTH_UI_VHOST = 0x13CDCB0  # guard covers 19 x 24 B (0x13CDCB0..0x13CDE78)
+KF_KOTH_UI_VHOST_EXPECTED = bytes.fromhex(
+    "73a240f9730000b5e0031faa4c19f997e00313aae1031faafd7b49a9f44f48a9f65747a9f85f46a9fa6745a9fc6f44a9e923436deb2b426ded33416dee074afc7abaff17e00313aa2dc6ff97c0000036"
+    "742a41f973a240f9940400b5e0031faa2100001474ca40f9740000b5e0031faa3319f997e00314aae1031faa4b3111945b8301b07b4346f9f40300aa680340f9099d4439a900083609d940b969000035e00308aa03a5f897e00314aae1031faa"
+    "e2031faa0b8840940003003674ca40f973a240f9740000b5e0031faa1c19f997e00314aae1031faa34311194f40300aa540000b51619f997e00314aae1031faa27bb1a94f40300aa730000b5e0031faa0f19f997e00313aae10314aac3ffff17"
+    "f6031f2a5cffff17680240f9e00313aa090541f9010941f920013fd6e1031faa090d0994a88501b008fd43f9f403002a080140f9099d4439a900083609d940b969000035e00308aad6a4f897e003142ae1031faacadb0094c8f200b01c8501f0"
+    "398101b0fa8501f00e254ebd9cc746f9394746f95a2745f9f50300aaf6031f2af4031faa56000014750000b5e0031faae718f997220340f9e00315aae103162a1c626c94f70300aa570000b5e018f997600340f9f82a41f9"
+)
 if os.environ.get("KF_PROOF_RVA"):  # proof hook (slot 0) OFF by default; libkfpatch must be built with the same -DKF_PROOF_RVA
     KF_NATIVE_HOOKS = KF_NATIVE_HOOKS + [
         (0, 0x1552CDC, "f657bda9f44f01a9fd7b02a9"),  # OutGameModelController.CreateSummonModel (proof only)
@@ -3245,6 +3312,11 @@ if os.environ.get("KF_NATIVE") == "1":
     # from the byte-guarded original word of each hook-site patch; the one site inside a larger prod patch (0x1A2AC44) is spelled out.
     _entry_slot = {e["target"]: e["slot"] for e in _man["entries"]}
     _site_orig = {int(_p["offset"]): bytes(_p["expected"]) for _p in _kept if len(_p["expected"]) == 4}
+    _optional_sites = {
+        0x1807474: "KF_AI_ROLES",
+        0x18072D0: "KF_AI_ROLE_TARGETING",
+        0x1808D40: "KF_AI_ROLE_DEPOSIT",
+    }
     _vwords = {}
     for _h in _man["hook_sites"]:
         _site, _s = _h["site"], _entry_slot[_h["target"]]
@@ -3253,6 +3325,13 @@ if os.environ.get("KF_NATIVE") == "1":
             # rush push part 2 (get_eulerAngles): part 1 already pushed x29/x30 and stored s0 at [sp,#0x10]; with the cave unavailable skip the
             # call and return the way the cave does: ldr s0,[sp,#0x10]; ldp x29,x30,[sp],#0x20; mov x0,xzr; ret
             _w = [0xBD4013E0, 0xA8C27BFD, 0xAA1F03E0, kfv.RET]
+        elif _site not in _site_orig:
+            _flag = _optional_sites.get(_site)
+            if _flag and os.environ.get(_flag) != "1":
+                # Optional AI-role hook site is disabled: leave its veneer slot pristine (unreachable).
+                _vwords[_s] = (_va, None)
+                continue
+            raise SystemExit(f"KF_NATIVE: expected hook site patch missing at 0x{_site:x}")
         else:
             _i0 = struct.unpack("<I", _site_orig[_site])[0]
             if _h["kind"] == "bl":
@@ -3263,7 +3342,11 @@ if os.environ.get("KF_NATIVE") == "1":
                 _w = kfv.failsafe_resume(_i0, _va + 16, _site + 4)
         _vwords[_s] = (_va, _w)
     assert sorted(_vwords) == sorted(e["slot"] for e in _man["entries"])
-    _vrep = b"".join(kfv.veneer(_va, KF_NATIVE_SLOT_BASE + 8 * _s, _w, _VST) for _s, (_va, _w) in sorted(_vwords.items()))
+    _vrep = b"".join(
+        KF_VHOST_EXPECTED[_VST * (_s - 16):_VST * (_s - 16) + _VST] if _w is None
+        else kfv.veneer(_va, KF_NATIVE_SLOT_BASE + 8 * _s, _w, _VST)
+        for _s, (_va, _w) in sorted(_vwords.items())
+    )
     # CRI (slot 8) and any other production KF_NATIVE_HOOKS1 entry: 24-byte veneers right after the cave veneers.
     _VST1 = 24
     _v1base = _vhost + _VST * len(_man["entries"])
@@ -3275,11 +3358,59 @@ if os.environ.get("KF_NATIVE") == "1":
             "description": f"kfpatch hook site slot {_slot} @ RVA 0x{_rva:x}: b -> fail-safe veneer 0x{_va:x} (libkfpatch.so hook, original code while slot is empty)",
             "offset": _rva, "expected": bytes.fromhex(_i0h), "replacement": struct.pack("<I", kfv.branch(_rva, _va)),
         })
-    _vend = _vhost + len(_vrep)
+    # KotH hooks: same fail-safe veneer, at their own fixed address.
+    _krep = bytearray()
+    for _k, (_slot, _rva, _i0h) in enumerate(KF_KOTH_HOOKS):
+        _i0 = struct.unpack("<I", bytes.fromhex(_i0h))[0]
+        assert kfv.is_pc_independent(_i0)
+        _va = KF_KOTH_VHOST + _VST1 * _k
+        _krep += kfv.veneer(_va, KF_NATIVE_SLOT_BASE + 8 * _slot, kfv.failsafe_resume(_i0, _va + 16, _rva + 4), _VST1)
+        _kept.append({
+            "description": f"kfpatch KotH hook site slot {_slot} @ RVA 0x{_rva:x}: b -> fail-safe veneer 0x{_va:x} (libkfpatch.so hook, original code while slot is empty)",
+            "offset": _rva, "expected": bytes.fromhex(_i0h), "replacement": struct.pack("<I", kfv.branch(_rva, _va)),
+        })
+    _erep = bytearray()
+    for _k, (_slot, _rva, _i0h) in enumerate(KF_KOTH_END_HOOKS):
+        _i0 = struct.unpack("<I", bytes.fromhex(_i0h))[0]
+        assert kfv.is_pc_independent(_i0)
+        _va = KF_KOTH_END_VHOST + _VST1 * _k
+        _erep += kfv.veneer(_va, KF_NATIVE_SLOT_BASE + 8 * _slot, kfv.failsafe_resume(_i0, _va + 16, _rva + 4), _VST1)
+        _kept.append({
+            "description": f"kfpatch KotH end-rule hook site slot {_slot} @ RVA 0x{_rva:x}: b -> fail-safe veneer 0x{_va:x} (libkfpatch.so hook, original code while slot is empty)",
+            "offset": _rva, "expected": bytes.fromhex(_i0h), "replacement": struct.pack("<I", kfv.branch(_rva, _va)),
+        })
+    assert len(_vrep) <= len(KF_VHOST_EXPECTED) and len(_krep) <= len(KF_KOTH_VHOST_EXPECTED)
+    assert len(_erep) == len(KF_KOTH_END_VHOST_EXPECTED)
+    _urep = bytearray()
+    for _k, (_slot, _rva, _i0h) in enumerate(KF_KOTH_UI_HOOKS):
+        _i0 = struct.unpack("<I", bytes.fromhex(_i0h))[0]
+        assert kfv.is_pc_independent(_i0)
+        _va = KF_KOTH_UI_VHOST + _VST1 * _k
+        _urep += kfv.veneer(_va, KF_NATIVE_SLOT_BASE + 8 * _slot, kfv.failsafe_resume(_i0, _va + 16, _rva + 4), _VST1)
+        _kept.append({
+            "description": f"kfpatch KotH UI hook site slot {_slot} @ RVA 0x{_rva:x}: b -> fail-safe veneer 0x{_va:x} (libkfpatch.so hook, original code while slot is empty)",
+            "offset": _rva, "expected": bytes.fromhex(_i0h), "replacement": struct.pack("<I", kfv.branch(_rva, _va)),
+        })
+    assert len(_urep) == len(KF_KOTH_UI_VHOST_EXPECTED)
+    # No two users of a slot, no overlapping veneers, no hook site overlapping another patch or a veneer.
+    _slots = [e["slot"] for e in _man["entries"]] + [h[0] for h in KF_NATIVE_HOOKS + KF_NATIVE_HOOKS1 + KF_KOTH_HOOKS + KF_KOTH_END_HOOKS + KF_KOTH_UI_HOOKS]
+    _dup = sorted({x for x in _slots if _slots.count(x) > 1})
+    if _dup:
+        raise SystemExit(f"kfpatch: slot(s) used twice: {_dup}")
+    _hosts = [(_vhost, _vhost + len(_vrep)), (KF_KOTH_VHOST, KF_KOTH_VHOST + len(_krep))]
+    _hosts.append((KF_KOTH_END_VHOST, KF_KOTH_END_VHOST + len(_erep)))
+    _hosts.append((KF_KOTH_UI_VHOST, KF_KOTH_UI_VHOST + len(_urep)))
+    if any(a[0] < b[1] and b[0] < a[1] for i, a in enumerate(_hosts) for b in _hosts[i + 1:]):
+        raise SystemExit(f"kfpatch: veneer blocks overlap: {[(hex(a), hex(b)) for a, b in _hosts]}")
     for _p in _kept:
         _o = int(_p["offset"]); _e = _o + len(_p["expected"])
-        if _o < _vend and _e > _vhost:
-            raise SystemExit(f"patch at 0x{_o:x} overlaps the kfpatch veneer host 0x{_vhost:x}..0x{_vend:x}")
+        for _lo, _hi in _hosts:
+            if _o < _hi and _e > _lo:
+                raise SystemExit(f"patch at 0x{_o:x} overlaps the kfpatch veneer host 0x{_lo:x}..0x{_hi:x}")
+    for _slot, _rva, _i0h in KF_NATIVE_HOOKS1 + KF_KOTH_HOOKS + KF_KOTH_END_HOOKS + KF_KOTH_UI_HOOKS:
+        _n = [_p for _p in _kept if int(_p["offset"]) < _rva + 4 and int(_p["offset"]) + len(_p["expected"]) > _rva]
+        if len(_n) != 1:
+            raise SystemExit(f"kfpatch: hook site 0x{_rva:x} (slot {_slot}) overlaps another patch or hook")
     NATIVE_PATCHES["arm64-v8a"] = _kept
     # Ping HUD: hide the WiFi/radiowave alert icon (RadiowaveAlertView.SetVisible 0x16C41FC: `and w1,w20,#1` -> `movz w1,#0`, so the Image is
     # never enabled). The ping is shown as text under the timer instead (hooks_pinghud.c). Tiny in-place immediate change.
@@ -3290,6 +3421,18 @@ if os.environ.get("KF_NATIVE") == "1":
     NATIVE_PATCHES["arm64-v8a"].append({
         "description": f"kfpatch fail-safe veneers (cave slots 16+ and CRI slot 8) in the dead body of PlayerCharacter.UpdateLookTarget @0x{_vhost:x}",
         "offset": _vhost, "expected": KF_VHOST_EXPECTED[:len(_vrep)], "replacement": _vrep,
+    })
+    NATIVE_PATCHES["arm64-v8a"].append({
+        "description": f"kfpatch fail-safe veneers (KotH slots 28+) in the dead body of PlayerCharacter.UpdateLookTarget @0x{KF_KOTH_VHOST:x}",
+        "offset": KF_KOTH_VHOST, "expected": KF_KOTH_VHOST_EXPECTED[:len(_krep)], "replacement": bytes(_krep),
+    })
+    NATIVE_PATCHES["arm64-v8a"].append({
+        "description": f"kfpatch fail-safe veneers (KotH end-rule slots 39-43) in the dead body of PlayerCharacter.UpdateLookTarget @0x{KF_KOTH_END_VHOST:x}",
+        "offset": KF_KOTH_END_VHOST, "expected": KF_KOTH_END_VHOST_EXPECTED, "replacement": bytes(_erep),
+    })
+    NATIVE_PATCHES["arm64-v8a"].append({
+        "description": f"kfpatch fail-safe veneers (KotH UI slots 44-62) in the dead body of PlayerCharacter.UpdateLookTarget @0x{KF_KOTH_UI_VHOST:x}",
+        "offset": KF_KOTH_UI_VHOST, "expected": KF_KOTH_UI_VHOST_EXPECTED, "replacement": bytes(_urep),
     })
 
 

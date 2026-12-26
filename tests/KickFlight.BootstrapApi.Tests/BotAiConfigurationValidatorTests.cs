@@ -18,7 +18,12 @@ public class BotAiConfigurationValidatorTests
     {
         var repoRoot = RepositoryPaths.FindRoot(AppContext.BaseDirectory);
         var configPath = Path.Combine(repoRoot, "config", "bot_ai_profiles.json");
-        _validJson = File.ReadAllText(configPath);
+        // These cover the three V2 modes; the optional KingOfTheHill mode has its own tests (KothBotProfilesTests).
+        var node = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(configPath))!;
+        var rows = node["profiles"]!.AsArray();
+        foreach (var row in rows.Where(r => r!["mode"]!.GetValue<string>() == KothBotProfiles.ModeName).ToList())
+            rows.Remove(row);
+        _validJson = node.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
     }
 
     [Fact]

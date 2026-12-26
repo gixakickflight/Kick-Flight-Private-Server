@@ -51,11 +51,11 @@ public sealed class PostgresSocialMigrationTests
         Assert.True(store.AreRealFriends(alice, carol));
         Assert.False(store.AreRealFriends(bob, carol));
 
-        store.SaveRank(alice, 4, new RankState(3000, 7));
-        store.SaveRank(bob, 4, new RankState(3100, 7));
-        store.SaveRank(carol, 4, new RankState(3000, 7));
-        Assert.Equal(new[] { bob, alice, carol }, store.ListRanks(4, null, 0, 10).Select(row => row.Profile.PlayerId));
-        Assert.Equal(3, Assert.Single(store.ListRanks(4, new[] { carol }, 0, 10)).Position);
+        store.SaveRank(alice, (ProgressionKey)4, new RankState(3000, 7));
+        store.SaveRank(bob, (ProgressionKey)4, new RankState(3100, 7));
+        store.SaveRank(carol, (ProgressionKey)4, new RankState(3000, 7));
+        Assert.Equal(new[] { bob, alice, carol }, store.ListRanks((ProgressionKey)4, null, 0, 10).Select(row => row.Profile.PlayerId));
+        Assert.Equal(3, Assert.Single(store.ListRanks((ProgressionKey)4, new[] { carol }, 0, 10)).Position);
 
         var restarted = NewStore(connectionString);
         Assert.Equal(3, ReadSchemaVersion(connectionString));

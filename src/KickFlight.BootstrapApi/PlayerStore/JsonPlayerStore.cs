@@ -237,13 +237,13 @@ public sealed class JsonPlayerStore : IPlayerStore
 
     // Rank is not persisted in this store: it belongs to the deployment, and the fallback keeps it in memory
     // so local runs and tests see a stable value instead of the starting rank on every read.
-    private readonly ConcurrentDictionary<(long PlayerId, int BattleRuleType), RankState> _ranks = new();
+    private readonly ConcurrentDictionary<(long PlayerId, ProgressionKey Key), RankState> _ranks = new();
 
-    public RankState LoadRank(long playerId, int battleRuleType) =>
-        _ranks.TryGetValue((playerId, battleRuleType), out var rank) ? rank : RankProgression.Starting;
+    public RankState LoadRank(long playerId, ProgressionKey key) =>
+        _ranks.TryGetValue((playerId, key), out var rank) ? rank : RankProgression.Starting;
 
-    public void SaveRank(long playerId, int battleRuleType, RankState rank) =>
-        _ranks[(playerId, battleRuleType)] = rank;
+    public void SaveRank(long playerId, ProgressionKey key, RankState rank) =>
+        _ranks[(playerId, key)] = rank;
 
     public PlayerProfile? FindProfile(long playerId)
     {
@@ -437,7 +437,7 @@ public sealed class JsonPlayerStore : IPlayerStore
     }
 
     public IReadOnlyList<RankedPlayer> ListRanks(
-        int battleRuleType,
+        ProgressionKey key,
         IReadOnlyCollection<long>? playerIds,
         int offset,
         int limit)
@@ -455,7 +455,7 @@ public sealed class JsonPlayerStore : IPlayerStore
             .Select(profile => profile!)
             .Select(profile =>
             {
-                var standing = LoadRank(profile.PlayerId, battleRuleType);
+                var standing = LoadRank(profile.PlayerId, key);
                 return (Profile: profile, Standing: standing);
             })
             .OrderByDescending(row => row.Standing.BattlePoint)

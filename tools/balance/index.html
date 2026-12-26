@@ -183,6 +183,8 @@
   footer#foot .note { font-size: 11px; }
   #saveStatus { max-height: 6rem; overflow-y: auto; margin-top: 6px; }
   #saveStatus:empty { display: none; }
+  body.tab-koth #foot #save, body.tab-koth #foot #revert, body.tab-koth #foot #dirtyCount { display: none; }
+  .koth-edit td.note { text-align: left; }
   #saveStatus .line { font: 11px/1.5 ui-monospace, Consolas, monospace; }
   #saveStatus .line.ok { color: var(--ok); }
   #saveStatus .line.err { color: var(--err); }
@@ -276,7 +278,7 @@
 
   /* Compact 3-column segmented control */
   .bot-ai-modes-segmented {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
     background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
     padding: 4px; margin-bottom: 12px;
   }
@@ -510,7 +512,7 @@
     body.tab-bot-ai .bot-ai-mobile-picker { display: block; margin-bottom: 8px; padding: 6px 10px; }
     .bot-ai-picker-label { font-size: 10px; margin-bottom: 4px; }
     .bot-ai-select { padding: 6px 8px; font-size: 12px; }
-    .bot-ai-modes-segmented { grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 3px; margin-bottom: 8px; }
+    .bot-ai-modes-segmented { grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 3px; margin-bottom: 8px; }
     .bot-ai-mode-seg { padding: 6px 4px; font-size: 12px; }
     .bot-ai-profile-summary-header { padding: 8px 10px; margin-bottom: 8px; gap: 6px; }
     .bot-ai-profile-summary-header .bot-ai-profile-title { font-size: 13px; }
@@ -580,6 +582,7 @@
       <button type="button" data-tab="guardians" data-i18n="tabs.guardians">Guardianes</button>
       <button type="button" data-tab="carry-slowdown" data-i18n="tabs.carrySlowdown">Ralentización</button>
       <button type="button" data-tab="bot-ai" data-i18n="tabs.botAi">IA de bots</button>
+      <button type="button" data-tab="koth" data-i18n="tabs.koth">KotH</button>
       <button type="button" data-tab="latest-information" data-i18n="tabs.latestInformation">Última información</button>
       <button type="button" data-tab="health" data-i18n="tabs.health">Salud</button>
       <button type="button" data-tab="maintenance" data-i18n="tabs.maintenance">Mantenimiento</button>
@@ -755,6 +758,7 @@ const state = {
   savingClientUpdate: false,
   latestInformation: null,
   savingLatestInformation: false,
+  koth: { server: null, draft: null, loading: false, saving: false, error: null, message: null },
   botAi: {
     loading: false,
     loaded: false,
@@ -1064,6 +1068,12 @@ function renderList() {
     list.appendChild(el("li", { class: "count" }, isEs
       ? "Ralentización al cargar cristales, balones y banderas"
       : "Slowdown while carrying crystals, balls and flags"));
+    return;
+  }
+  if (state.tab === "koth") {
+    list.appendChild(el("li", { class: "count" }, isEs
+      ? "Ajustes del modo King of the Hill"
+      : "King of the Hill mode settings"));
     return;
   }
   if (state.tab === "guardians") {
@@ -1446,6 +1456,10 @@ function renderPanel() {
   }
   if (state.tab === "bot-ai") {
     renderBotAiPanel(panel);
+    return;
+  }
+  if (state.tab === "koth") {
+    renderKothPanel(panel);
     return;
   }
   if (state.tab === "guardians") {
@@ -2230,6 +2244,153 @@ function renderCarrySlowdownPanel(panel) {
   panel.appendChild(wrap);
 }
 
+/* ------------------------------------------------------------------ KotH tab */
+
+/* POST field -> [min, max, step, decimals]; the server re-checks all of it exactly (no rounding). */
+const KOTH_FIELDS = {
+  radius_m: [5, 10, "0.01", 2],
+  speed_percent: [30, 100, "0.1", 1]
+};
+
+function kothDraftOf(data) {
+  return { radius_m: data.radius_m.toFixed(2), speed_percent: data.speed_percent.toFixed(1) };
+}
+
+function kothIsDirty() {
+  const koth = state.koth;
+  if (!koth.server || !koth.draft) return false;
+  const stored = kothDraftOf(koth.server);
+  return Object.keys(KOTH_FIELDS).some(function (field) { return koth.draft[field] !== stored[field]; });
+}
+
+async function loadKoth() {
+  const koth = state.koth;
+  koth.loading = true;
+  koth.error = null;
+  try {
+    const body = await fetchJSON("/api/koth/settings", { cache: "no-store" });
+    koth.server = body;
+    koth.draft = kothDraftOf(body);
+  } catch (error) {
+    koth.server = null;
+    koth.draft = null;
+    koth.error = error.message;
+  }
+  koth.loading = false;
+  if (state.tab === "koth") renderPanel();
+}
+
+/* The typed text goes into the body verbatim, so the browser cannot round it before the server checks it. */
+function kothBody() {
+  const parts = [];
+  for (const field of Object.keys(KOTH_FIELDS)) {
+    const text = state.koth.draft[field];
+    if (!/^(0|[1-9]\d*)(\.\d+)?$/.test(text)) return null;
+    parts.push(JSON.stringify(field) + ":" + text);
+  }
+  parts.push('"expectedHash":' + JSON.stringify(state.koth.server.hash));
+  return "{" + parts.join(",") + "}";
+}
+
+async function kothSubmit(url, body) {
+  const koth = state.koth;
+  if (koth.saving) return;
+  const isEs = BalanceI18n.getLang() === "es";
+  koth.saving = true;
+  koth.message = null;
+  renderPanel();
+  try {
+    await fetchJSON(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: body });
+    koth.message = ["ok", isEs
+      ? "Guardado. Pulsa «Reiniciar API para aplicar»."
+      : "Saved. Press \"Restart API to apply\"."];
+    await loadKoth();
+  } catch (error) {
+    koth.message = ["err", error.message];
+  }
+  koth.saving = false;
+  await loadOverrides();
+  await loadApplyStatus();
+  renderPanel();
+}
+
+function renderKothPanel(panel) {
+  const isEs = BalanceI18n.getLang() === "es";
+  const koth = state.koth;
+  const wrap = el("div", { class: "mpanel koth-panel" });
+  const head = el("div", { class: "phead" });
+  const box = el("div");
+  box.appendChild(el("h1", null, "King of the Hill"));
+  box.appendChild(el("div", { class: "meta" }, isEs
+    ? "Aviso: los cambios NO se aplican en vivo. Requieren reiniciar el servidor del juego («Reiniciar API para aplicar») y los jugadores deben cerrar y volver a abrir el juego. Solo tienen efecto si KotH está activado en el servidor."
+    : "Note: changes are NOT applied live. They require restarting the game server (\"Restart API to apply\") and players must close and reopen the game. They have effect only when KotH is enabled on the server."));
+  head.appendChild(box);
+  wrap.appendChild(head);
+  if (koth.message) wrap.appendChild(el("p", { class: "note koth-message " + koth.message[0] }, koth.message[1]));
+  if (!koth.server) {
+    wrap.appendChild(el("p", { class: "empty" }, koth.error || (isEs ? "Cargando…" : "Loading…")));
+    if (koth.error) {
+      const retry = el("button", { type: "button", id: "kothReload" }, isEs ? "Reintentar" : "Retry");
+      retry.addEventListener("click", function () { loadKoth(); });
+      const reset = el("button", { type: "button", id: "kothRevert" }, isEs ? "Volver a los valores por defecto" : "Revert to defaults");
+      reset.addEventListener("click", function () { kothRevert(); });
+      wrap.appendChild(retry);
+      wrap.appendChild(reset);
+    }
+    panel.appendChild(wrap);
+    return;
+  }
+  const labels = {
+    radius_m: [isEs ? "Radio de la zona (metros)" : "Zone radius (metres)",
+      isEs ? "De 5.00 a 10.00, en pasos de 0.01." : "5.00 to 10.00, step 0.01."],
+    speed_percent: [isEs ? "Velocidad (%)" : "Speed (%)",
+      isEs ? "De 30.0 a 100.0, en pasos de 0.1. 100 % = sin ralentización." : "30.0 to 100.0, step 0.1. 100 % = no slowdown."]
+  };
+  const grid = el("table", { class: "guardian-edit koth-edit" });
+  for (const field of Object.keys(KOTH_FIELDS)) {
+    const spec = KOTH_FIELDS[field];
+    const input = el("input", { type: "number", id: "koth_" + field, min: String(spec[0]), max: String(spec[1]), step: spec[2], value: koth.draft[field] });
+    input.addEventListener("input", function () { koth.draft[field] = input.value; });
+    const tr = el("tr");
+    const name = el("td");
+    name.appendChild(el("label", { for: "koth_" + field }, labels[field][0]));
+    const cell = el("td");
+    cell.appendChild(input);
+    tr.appendChild(name);
+    tr.appendChild(cell);
+    tr.appendChild(el("td", { class: "note" }, labels[field][1]));
+    grid.appendChild(tr);
+  }
+  wrap.appendChild(grid);
+  const save = el("button", { type: "button", id: "kothSave" }, isEs ? "Guardar" : "Save");
+  save.addEventListener("click", function () {
+    const body = kothBody();
+    if (body === null) {
+      koth.message = ["err", isEs ? "Escribe un número válido en ambos campos." : "Enter a valid number in both fields."];
+      renderPanel();
+      return;
+    }
+    kothSubmit("/api/koth/settings", body);
+  });
+  const discard = el("button", { type: "button", id: "kothReload" }, isEs ? "Descartar y recargar" : "Discard and reload");
+  discard.addEventListener("click", function () { koth.message = null; loadKoth(); });
+  const reset = el("button", { type: "button", id: "kothRevert" }, isEs ? "Volver a los valores por defecto" : "Revert to defaults");
+  reset.disabled = koth.server.source !== "override";
+  reset.addEventListener("click", function () { kothRevert(); });
+  save.disabled = discard.disabled = koth.saving;
+  wrap.appendChild(save);
+  wrap.appendChild(discard);
+  wrap.appendChild(reset);
+  panel.appendChild(wrap);
+}
+
+function kothRevert() {
+  const isEs = BalanceI18n.getLang() === "es";
+  if (!window.confirm(isEs ? "¿Borrar la modificación de KotH y volver a los valores por defecto?"
+    : "Delete the KotH override and go back to the default values?")) return;
+  kothSubmit("/api/koth/settings/revert", "{}");
+}
+
 function renderClientUpdatePanel(panel) {
   const isEs = BalanceI18n.getLang() === "es";
   const wrap = el("div", { class: "mpanel" });
@@ -2846,7 +3007,27 @@ function renderHealthPanel(panel) {
 const BOT_AI_MODES = [
   { id: "CrystalScramble", name: "Cristales", icon: "💎", fullName: "Batalla Scramble", desc: "Recolección y depósito de cristales en el guardián." },
   { id: "FlagFlight", name: "Bandera", icon: "🚩", fullName: "Vuelo de Bandera", desc: "Captura y defensa de bandera. Sin guardianes ni depósitos." },
-  { id: "RapidBall", name: "Balón", icon: "⚽", fullName: "Balón Rápido", desc: "Control del balón y anotación en portería rival." }
+  { id: "RapidBall", name: "Balón", icon: "⚽", fullName: "Balón Rápido", desc: "Control del balón y anotación en portería rival." },
+  { id: "KingOfTheHill", name: "Colina", icon: "👑", fullName: "Rey de la Colina", desc: "Bots del Rey de la Colina. Separado del modo Bandera." }
+];
+
+/* Limits mirror KothBotProfiles.cs; the server rejects anything outside them. */
+const BOT_AI_KOTH_FIELDS = [
+  { key: "capture", min: 0, max: 100, step: 1,
+    es: "Capturar la colina", en: "Capture the hill",
+    hintEs: "Súbelo y el bot irá más a tomar la zona.", hintEn: "Raise it and the bot goes to take the zone more." },
+  { key: "defend", min: 0, max: 100, step: 1,
+    es: "Defender la colina", en: "Defend the hill",
+    hintEs: "Súbelo y el bot se quedará más cuidando la zona de su equipo.", hintEn: "Raise it and the bot stays to guard its team's zone more." },
+  { key: "block", min: 0, max: 100, step: 1,
+    es: "Bloquear al rival", en: "Block the rival",
+    hintEs: "Súbelo y el bot intentará más frenar la captura rival.", hintEn: "Raise it and the bot tries more to stop the rival capture." },
+  { key: "fight", min: 0, max: 100, step: 1,
+    es: "Pelear", en: "Fight",
+    hintEs: "Súbelo y el bot buscará más pelea con los rivales.", hintEn: "Raise it and the bot looks for fights more." },
+  { key: "decisionIntervalMs", min: 500, max: 8000, step: 500,
+    es: "Tiempo entre decisiones (ms)", en: "Time between decisions (ms)",
+    hintEs: "Súbelo y el bot cambiará de plan con menos frecuencia.", hintEn: "Raise it and the bot changes plan less often." }
 ];
 
 const BOT_AI_KICKERS = [
@@ -3279,6 +3460,8 @@ function deriveFriendlyBehaviors(draft, pristine, mode) {
     if (diff > 0) {
       if (mode === "RapidBall") {
         descriptions.push(isEs ? "Mayor agresividad para llevar el balón a la portería (+" + diff + ")" : "Greater drive to carry the ball to the goal (+" + diff + ")");
+      } else if (mode === "KingOfTheHill") {
+        descriptions.push(isEs ? "Mayor enfoque en el objetivo (+" + diff + ")" : "Greater focus on the objective (+" + diff + ")");
       } else if (mode === "FlagFlight") {
         descriptions.push(isEs ? "Mayor enfoque en capturar y asegurar la bandera (+" + diff + ")" : "Greater focus on capturing and securing the flag (+" + diff + ")");
       } else {
@@ -3343,7 +3526,7 @@ function deriveFriendlyBehaviors(draft, pristine, mode) {
   }
 
   // 6. Score to deposit
-  if (mode !== "FlagFlight" && draft.scoreToDeposit !== pristine.scoreToDeposit) {
+  if (mode !== "FlagFlight" && mode !== "KingOfTheHill" && draft.scoreToDeposit !== pristine.scoreToDeposit) {
     if (draft.scoreToDeposit > pristine.scoreToDeposit) {
       descriptions.push(isEs ? "Acumula más cristales antes de depositar" : "Hoards more crystals before depositing");
     } else {
@@ -3402,6 +3585,13 @@ function getBotAiDiff() {
 
     const kickerMeta = getBotAiKickerMeta(kickerId);
     const changes = [];
+    if (draft.koth && pristine.koth) {
+      for (const f of BOT_AI_KOTH_FIELDS) {
+        if (draft.koth[f.key] !== pristine.koth[f.key]) {
+          changes.push({ label: isEs ? f.es : f.en, oldVal: pristine.koth[f.key], newVal: draft.koth[f.key] });
+        }
+      }
+    }
     for (const prop of ["attack", "defense", "score"]) {
       if (draft.motivations[prop] !== pristine.motivations[prop]) {
         changes.push({
@@ -3816,13 +4006,52 @@ function renderBotAiPanel(panel) {
 
   container.appendChild(summaryHeader);
 
-  // 4. Intent Presets Section
+  const isKoth = curMode === "KingOfTheHill";
+  if (isKoth) {
+    const kothGroup = el("div", { class: "bot-ai-param-group" });
+    kothGroup.appendChild(el("h4", { style: "margin:0 0 10px; font-size:13px; color:var(--accent);" },
+      isEs ? "👑 Rey de la Colina (pesos 0–100, 50 = neutro)" : "👑 King of the Hill (weights 0–100, 50 = neutral)"));
+    for (const f of BOT_AI_KOTH_FIELDS) {
+      const label = isEs ? f.es : f.en;
+      const row = el("div", { class: "bot-ai-slider-row" });
+      const lbl = el("div", { class: "bot-ai-param-label" });
+      lbl.appendChild(el("span", { class: "bot-ai-param-title" }, label));
+      lbl.appendChild(el("span", { class: "bot-ai-param-hint", style: "display:block; color:var(--fg2); font-size:12px;" },
+        isEs ? f.hintEs : f.hintEn));
+      row.appendChild(lbl);
+      const sliderVal = el("span", { class: "bot-ai-slider-val" }, String(profile.koth[f.key]));
+      const slider = el("input", {
+        type: "range",
+        class: "bot-ai-slider",
+        min: String(f.min),
+        max: String(f.max),
+        step: String(f.step),
+        value: String(profile.koth[f.key]),
+        "data-koth": f.key,
+        "aria-label": label
+      });
+      slider.addEventListener("input", function () {
+        const val = parseInt(slider.value, 10);
+        sliderVal.textContent = String(val);
+        setBotAiField(curMode, curKid, "koth", f.key, val);
+      });
+      row.appendChild(slider);
+      row.appendChild(sliderVal);
+      kothGroup.appendChild(row);
+    }
+    kothGroup.appendChild(el("p", { class: "note", style: "margin-top:8px;" },
+      isEs ? "Los cuatro pesos (capturar, defender, bloquear, pelear) van de 0 a 100 y 50 es neutro (por debajo baja esa prioridad, por encima la sube). Si un peso queda muy por encima del resto, todos los bots tienden a hacer lo mismo."
+           : "The four weights (capture, defend, block, fight) range from 0 to 100 and 50 is neutral (below lowers that priority, above raises it). If one weight is far above the rest, all bots tend to do the same thing."));
+    container.appendChild(kothGroup);
+  }
+
+  // 4. Intent Presets Section (not for KotH: they are written for crystals, flags and ball)
   const headingBox = el("div", { class: "bot-ai-heading-box" });
   headingBox.appendChild(el("h3", { class: "bot-ai-heading" }, isEs ? "¿Qué quieres que haga?" : "What do you want it to do?"));
   headingBox.appendChild(el("p", { class: "bot-ai-subheading" },
     isEs ? "Selecciona un comportamiento táctico predefinido para aplicar valores optimizados a este kicker."
          : "Select a tactical preset to apply optimized settings to this kicker."));
-  container.appendChild(headingBox);
+  if (!isKoth) container.appendChild(headingBox);
 
   const activePresetId = detectActivePreset(profile, curMode, curKid);
 
@@ -3864,7 +4093,7 @@ function renderBotAiPanel(panel) {
     });
     grid.appendChild(card);
   }
-  container.appendChild(grid);
+  if (!isKoth) container.appendChild(grid);
 
   // 5. Advanced Behavior Sliders & Cooldowns
   const advDetails = el("details", { class: "bot-ai-advanced" });
@@ -3884,7 +4113,8 @@ function renderBotAiPanel(panel) {
   const motFields = [
     { key: "attack", label: isEs ? "⚔️ Agresividad en combate (Ataque)" : "⚔️ Combat Aggression (Attack)", hint: isEs ? "¿Cuánto prioriza buscar y combatir rivales?" : "How much does the bot prioritize seeking and fighting rivals?" },
     { key: "defense", label: isEs ? "🛡️ Instinto defensivo (Defensa)" : "🛡️ Defensive Instinct (Defense)", hint: isEs ? "¿Cuánto prioriza replegarse o vigilar áreas?" : "How much does the bot prioritize retreating or guarding areas?" },
-    { key: "score", label: isEs ? "💎 Enfoque en objetivo (Puntuación)" : "💎 Objective Focus (Score)", hint: isEs ? "¿Cuánto prioriza recolectar cristales o avanzar con el balón?" : "How much does the bot prioritize collecting crystals or moving with the ball?" }
+    { key: "score", label: isEs ? "💎 Enfoque en objetivo (Puntuación)" : "💎 Objective Focus (Score)", hint: isKoth ? (isEs ? "¿Cuánto prioriza el objetivo del modo?" : "How much does the bot prioritize the mode objective?")
+      : isEs ? "¿Cuánto prioriza recolectar cristales o avanzar con el balón?" : "How much does the bot prioritize collecting crystals or moving with the ball?" }
   ];
 
   for (const f of motFields) {
@@ -3924,7 +4154,8 @@ function renderBotAiPanel(panel) {
   const dashFields = [
     { key: "attack", label: isEs ? "En combate" : "In combat", hint: isEs ? "Segundos entre impulsos ofensivos (menor = más frecuente)." : "Seconds between offensive dashes (lower = more frequent)." },
     { key: "defense", label: isEs ? "En defensa" : "In defense", hint: isEs ? "Segundos entre impulsos defensivos." : "Seconds between defensive dashes." },
-    { key: "score", label: isEs ? "Hacia objetivo" : "Toward objective", hint: isEs ? "Segundos entre impulsos hacia cristales o balón." : "Seconds between dashes toward crystals or ball." }
+    { key: "score", label: isEs ? "Hacia objetivo" : "Toward objective", hint: isKoth ? (isEs ? "Segundos entre impulsos hacia el objetivo." : "Seconds between dashes toward the objective.")
+      : isEs ? "Segundos entre impulsos hacia cristales o balón." : "Seconds between dashes toward crystals or ball." }
   ];
 
   for (const f of dashFields) {
@@ -4001,7 +4232,7 @@ function renderBotAiPanel(panel) {
   miscGroup.appendChild(el("h4", { style: "margin:0 0 10px; font-size:13px; color:var(--accent);" },
     isEs ? "🎮 Reglas de Modo y Combate" : "🎮 Mode Rules & Combat"));
 
-  if (curMode !== "FlagFlight") {
+  if (curMode !== "FlagFlight" && !isKoth) {
     const rowDep = el("div", { class: "bot-ai-slider-row" });
     const lblDep = el("div", { class: "bot-ai-param-label" });
     lblDep.appendChild(el("span", { class: "bot-ai-param-title" }, isEs ? "Cristales para depositar" : "Crystals to deposit"));
@@ -4261,14 +4492,17 @@ function wireEvents() {
       for (const other of tabs) other.classList.toggle("on", other === button);
       if (state.tab === "client-update") loadClientUpdate().then(renderPanel);
       document.getElementById("filters").style.display =
-        state.tab === "maintenance" || state.tab === "client-update" || state.tab === "latest-information" || state.tab === "health" || state.tab === "bot-ai" || state.tab === "guardians" || state.tab === "carry-slowdown" ? "none" : "flex";
+        state.tab === "maintenance" || state.tab === "client-update" || state.tab === "latest-information" || state.tab === "health" || state.tab === "bot-ai" || state.tab === "guardians" || state.tab === "carry-slowdown" || state.tab === "koth" ? "none" : "flex";
       document.getElementById("discFilters").style.display =
         state.tab === "discs" ? "block" : "none";
       const foot = document.getElementById("foot");
       if (foot) {
-        foot.style.display = (state.tab === "kickers" || state.tab === "discs" || state.tab === "text" || state.tab === "guardians" || state.tab === "carry-slowdown") ? "block" : "none";
+        foot.style.display = (state.tab === "kickers" || state.tab === "discs" || state.tab === "text" || state.tab === "guardians" || state.tab === "carry-slowdown" || state.tab === "koth") ? "block" : "none";
       }
       document.body.classList.toggle("tab-bot-ai", state.tab === "bot-ai");
+      document.body.classList.toggle("tab-koth", state.tab === "koth");
+      /* Reload on every visit unless there is an unsaved draft. */
+      if (state.tab === "koth" && !kothIsDirty()) loadKoth();
       const topHint = document.getElementById("topHint");
       if (topHint) {
         if (state.tab === "bot-ai") {

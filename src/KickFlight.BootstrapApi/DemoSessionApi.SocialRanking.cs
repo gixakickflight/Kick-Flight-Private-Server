@@ -97,9 +97,10 @@ public sealed partial class DemoSessionApi
         if (request is null) return StatusError(context, key);
         // Crown ranking tabs show the currently rotating ranked mode. The request's battleRuleId is client
         // state and can be stale (or absent), so it must not select a different ladder than matchmaking.
-        var battleRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow());
+        var battleRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow(), _kothEnabled);
         if (!_battleRuleTypeById.TryGetValue(battleRuleId, out var battleRuleType))
             battleRuleType = RegularBattleRuleType;
+        var ladder = KeyFor(battleRuleId, battleRuleType);
 
         IReadOnlyCollection<long>? filter = null;
         IReadOnlyList<RankedPlayer> ranked;
@@ -108,28 +109,28 @@ public sealed partial class DemoSessionApi
             case "/ranking/follow":
                 filter = _playerStore.ListFollowing(state.PlayerId, 0, 100)
                     .Select(row => row.Profile.PlayerId).ToArray();
-                ranked = filter.Count == 0 ? [] : _playerStore.ListRanks(battleRuleType, filter, 0, RankingPageSize);
+                ranked = filter.Count == 0 ? [] : _playerStore.ListRanks(ladder, filter, 0, RankingPageSize);
                 break;
             case "/ranking/region":
                 // The local leaderboard needs a persisted region. Profiles currently carry no region field, so
                 // this deployment shows the server population as the available fallback.
-                ranked = _playerStore.ListRanks(battleRuleType, null, 0, RankingPageSize);
+                ranked = _playerStore.ListRanks(ladder, null, 0, RankingPageSize);
                 break;
             case "/ranking/user":
-                var ownStanding = _playerStore.ListRanks(battleRuleType, [state.PlayerId], 0, 1).FirstOrDefault();
+                var ownStanding = _playerStore.ListRanks(ladder, [state.PlayerId], 0, 1).FirstOrDefault();
                 ranked = ownStanding is null
                     ? []
-                    : _playerStore.ListRanks(battleRuleType, null, (int)Math.Max(0, ownStanding.Position - 6), 11);
+                    : _playerStore.ListRanks(ladder, null, (int)Math.Max(0, ownStanding.Position - 6), 11);
                 break;
             default:
-                ranked = _playerStore.ListRanks(battleRuleType, null, 0, RankingPageSize);
+                ranked = _playerStore.ListRanks(ladder, null, 0, RankingPageSize);
                 break;
         }
 
         var resultRows = ranked.Select(row => RankingProfile(state.PlayerId, row)).ToArray();
-        var ownRank = _playerStore.LoadRank(state.PlayerId, battleRuleType);
+        var ownRank = _playerStore.LoadRank(state.PlayerId, ladder);
         var ownProfile = _playerStore.FindProfile(state.PlayerId);
-        var ownPosition = _playerStore.ListRanks(battleRuleType, [state.PlayerId], 0, 1).FirstOrDefault()?.Position ?? 0;
+        var ownPosition = _playerStore.ListRanks(ladder, [state.PlayerId], 0, 1).FirstOrDefault()?.Position ?? 0;
         var self = ownProfile is null
             ? NeutralBattleRanking
             : JsonSerializer.Serialize(new
