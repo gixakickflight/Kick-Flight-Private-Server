@@ -48,18 +48,31 @@ public sealed partial class DemoSessionApi : IDisposable
 
     // The three rule types have separate ranked standings. Casual results continue using the existing regular ladder.
     public const int RegularBattleRuleType = 1;
-    // Exactly the client's three types: it takes the best rank over every entry, so King of the Hill is not listed.
+    // The client's three types: it takes the best rank over every entry, so King of the Hill is only added for clients
+    // that keep it out of that maximum (see IncludesKothRank).
     private static readonly int[] RankedBattleRuleTypes = [1, 2, 3];
 
     private ProgressionKey KeyFor(int battleRuleId, int battleRuleType) =>
         ProgressionKeys.Resolve(battleRuleId, battleRuleType, _kothEnabled);
 
-    private object[] BuildBattleRankList(SessionState state) =>
-        RankedBattleRuleTypes.Select(ruleType =>
+    private object[] BuildBattleRankList(SessionState state, bool includeKothRank = false) =>
+        (includeKothRank
+            ? RankedBattleRuleTypes.Append((int)ProgressionKey.KingOfTheHill)
+            : RankedBattleRuleTypes.AsEnumerable()).Select(ruleType =>
         {
             var rank = _playerStore.LoadRank(state.PlayerId, (ProgressionKey)ruleType);
             return (object)new { battleRuleType = ruleType, battlePoint = rank.BattlePoint, rank = rank.Rank };
         }).ToArray();
+
+    /// <summary>
+    /// King of the Hill's own standing travels as a fourth entry (battleRuleType 10). Only an Android build carrying the
+    /// libkfpatch rank hooks may receive it: off unless KotH is on AND Harness:KothRankMinClientVersion is set.
+    /// </summary>
+    private bool IncludesKothRank(HttpRequest request) =>
+        _kothEnabled && !IsIosClient(request) &&
+        ClientUpdateState.TryParseVersion(_harnessOptions.KothRankMinClientVersion, out var minimum) &&
+        ClientUpdateState.TryParseVersion(request.Headers["x-app-application-version"].ToString(), out var version) &&
+        version >= minimum;
 
     private readonly string _contentRoot;
     private readonly int _grpcPort;
@@ -1237,7 +1250,7 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
-            var json = BuildHomeJson(state);
+            var json = BuildHomeJson(state, IncludesKothRank(context.Request));
             _logger.LogInformation("Serving dynamic home index (active kickerId={KickerId}, costumeId={CostumeId}, activeDeck={Deck})", state.KickerId, state.KickerCostumeId, state.ActiveDeckNumber);
             return BinaryJson(json, key);
         }
@@ -1815,7 +1828,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
     // KF_CHAT_EXP=1: serve a non-empty chat connection id so the client attempts Firebase chat setup (experiment only).
 
-    private string BuildHomeJson(SessionState state)
+    private string BuildHomeJson(SessionState state, bool includeKothRank)
     {
         NormalizeCostume(state);
 
@@ -1861,7 +1874,7 @@ public sealed partial class DemoSessionApi : IDisposable
             // threw ArgumentOutOfRangeException (List<T>.get_Item).
             discGachaGroupList = BuildHomeGachaGroupList(DiscGachaGroupId),
             kickerGachaGroupList = BuildHomeGachaGroupList(KickerGachaGroupId),
-            userBattleRankList = BuildBattleRankList(state),
+            userBattleRankList = BuildBattleRankList(state, includeKothRank),
             userMissionProgressList = Array.Empty<object>(),
             // shopProductList is the real-money IAP list, which this server does not sell; the goods shop is the
             // JetCoin one and is served in full.

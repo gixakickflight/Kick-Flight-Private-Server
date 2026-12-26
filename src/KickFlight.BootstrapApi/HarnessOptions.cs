@@ -20,6 +20,11 @@ public sealed class HarnessOptions
     public bool EnableIosTestProfile { get; set; }
     /// <summary>Serves the King of the Hill battle rules (KothMasterOverlay) and adds them to the ranked rotation.</summary>
     public bool EnableKoth { get; set; }
+    /// <summary>
+    /// First Android versionName whose libkfpatch shows King of the Hill's own rank; /home/index adds the
+    /// battleRuleType 10 entry from that version on. Empty (default) = never sent.
+    /// </summary>
+    public string KothRankMinClientVersion { get; set; } = "";
     /// <summary>Wire asset version of the staged iOS test profile. Supplied by deployment (0 = not configured).</summary>
     public int IosTestProfileAssetVersion { get; set; }
     /// <summary>Current revision of the staged iOS test profile. Supplied by deployment (0 = not configured).</summary>

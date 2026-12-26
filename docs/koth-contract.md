@@ -142,7 +142,9 @@ tried on a device.
 ### On the wire
 
 - `/battle/result`: `beforeUserBattleRank` and `userBattleRank` carry the KotH standing with `battleRuleType` 2.
-- `userBattleRankList` (home and profile): exactly types 1, 2, 3; type 2 is Flag only.
+- `userBattleRankList` (profile): exactly types 1, 2, 3; type 2 is Flag only. Home adds a fourth entry, `battleRuleType`
+  10 (KotH standing), only when KotH is on and the Android client is at least `Harness:KothRankMinClientVersion`
+  (empty by default; see `docs/re-notes/koth-identity.md`).
 - Ranking endpoints: in the hours whose rotation rule is 10 they serve the KotH ladder, self entry and next reward;
   players without a KotH row show the starting points. Other hours are unchanged.
 - Matchmaking roster rank and guardian rank use the KotH standing for rules 9/10. Pairing never used rank.

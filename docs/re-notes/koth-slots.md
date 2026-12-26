@@ -46,7 +46,9 @@ predates KotH. Phase 2 is PR #101, phase 3 is PR #103, phase 4 is PR #102.
 | 42 | PhotonUtil.GetRoomTotalPlayerScore (static) | `0x18E2930` | `hook_koth_score` (`hooks_koth.c`) | KotH phase 4 | prod |
 | 43 | FlagFlightRuleController.GetTeamMinRemainingDistance | `0x15F41B8` | `hook_koth_distance` (`hooks_koth.c`) | KotH phase 4 | prod |
 
-Free: 11-15, 35-38, 44-63 (`KF_MAX_HOOKS` is 64; nothing enforces it).
+UI identity (`hooks_koth_ui.c`, `koth-identity.md`): 44-61 (sites in `KF_KOTH_UI_HOOKS`).
+
+Free: 11-15, 35-38, 62-63 (`KF_MAX_HOOKS` is 64; nothing enforces it).
 
 ## libunity.so (separate slot table, base `0x1466C00`)
 
