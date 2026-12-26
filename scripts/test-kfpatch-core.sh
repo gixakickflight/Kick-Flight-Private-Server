@@ -34,3 +34,6 @@ fi
 
 "$cc" "${flags[@]}" -DKF_KOTH_DIAG=1 "$src/koth_core.c" "$src/koth_diag_parse.c" "$src/tests/test_koth_core.c" -o "$out/test_koth_core"
 "$out/test_koth_core"
+
+"$cc" "${flags[@]}" "$src/koth_core.c" "$src/koth_stats.c" "$src/tests/test_koth_stats.c" -o "$out/test_koth_stats" -lm
+"$out/test_koth_stats"

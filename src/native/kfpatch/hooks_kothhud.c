@@ -71,6 +71,10 @@ enum { P_MASK, P_FILL, P_STRIPES, P_GLOW, P_FRAME, P_ICON, P_TEXT, P_N };   // p
 static uint32_t h_time_view, h_obj[O_N], h_sprite[SP_N];
 static bool built, gave_up, masked;
 static koth_hud_t hud;
+static int32_t shown_percent[KOTH_HUD_TEAMS];  // last numbers drawn, kept for the result screen
+static int32_t shown_team;                     // the local team, likewise
+int32_t kf_kothhud_local_team(void) { return shown_team == 1; }
+int32_t kf_kothhud_percent(int32_t team) { return team >= 0 && team < KOTH_HUD_TEAMS ? shown_percent[team] : 0; }
 static koth_hud_view_t last;            // what the widgets show
 static uint32_t warned;
 #define FLAG_MAX 48
@@ -496,6 +500,7 @@ static void forget(void) {   // handles only; the objects die with their scene o
 
 void kf_kothhud_reset(void) {
     ot_restore();
+    shown_percent[0] = shown_percent[1] = 0;
     void* root = obj(O_ROOT);
     if (built) HLOG("reset: previous HUD %s", root ? "still alive, destroying" : "already gone with its scene");
     if (root) FN(void, 0x23EF9ACu, void*, void*)(go_of(root), NULL);   // Object.Destroy
@@ -658,6 +663,8 @@ static void apply(uint32_t dirty, const koth_hud_view_t* v) {
         void* text = obj(O_OF(s, P_TEXT));
         if (text && (dirty & (KOTH_HUD_DIRTY_PERCENT(s) | KOTH_HUD_DIRTY_STATE(s) | KOTH_HUD_DIRTY_TEAM(s)))) {
             char buf[48];
+            if (b->team >= 0 && b->team < KOTH_HUD_TEAMS && b->percent > shown_percent[b->team])
+                shown_percent[b->team] = b->percent;
             snprintf(buf, sizeof buf, "<nobr>%d%%</nobr>", b->percent);
             FN(void, 0x19ABA80u, void*, void*, void*)(text, kf_il2cpp_str(buf), NULL);
             col_t tc = {1.0f, 1.0f, 1.0f, b->state == KOTH_HUD_BAR_INACTIVE ? 0.7f : 1.0f};
@@ -761,7 +768,7 @@ __attribute__((unused)) static bool match_input(koth_hud_input_t* in) {
     if (!kf_koth_view(&v) && !kf_koth_final_view(&v)) return false;
     *in = (koth_hud_input_t){
         .now_ms = (int64_t)mono_ms(),
-        .local_team = local_team(),
+        .local_team = (shown_team = local_team()),
         .goal = v.cfg.capture_ms,
         .winner = (int32_t)v.winner,
         .zone_active = v.phase != KOTH_PHASE_DONE,

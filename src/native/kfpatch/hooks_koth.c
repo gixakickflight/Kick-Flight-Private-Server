@@ -9,6 +9,8 @@
 #include "kfpatch.h"
 #include "koth_api.h"
 #include "koth_diag.h"
+#include "koth_stats.h"
+#include "koth_hud_logic.h"
 
 typedef int64_t i64;
 typedef struct { float x, y, z; } v3_t;  // HFA: returned in s0, s1, s2
@@ -55,6 +57,7 @@ void* kf_gc_get(uint32_t h);
 #define RVA_IS_STATE 0x13BDFF0u
 #define OFF_IS_PAUSE 0x61             // GameManager._isPause
 #define OFF_UNITY_PTR 0x10            // UnityEngine.Object.m_CachedPtr: 0 once destroyed
+#define OFF_USER_ID 0x1A0             // PlayerCharacter.UserId (string)
 #define ROOM_STATE_PLAY 6
 #define ROOM_STATE_END 7              // 7 time up, 8 result, 9 error
 
@@ -87,6 +90,7 @@ static struct {
     bool force;        // run the next step without waiting for the rate limit
     uint64_t last_step, last_poll;
     koth_view_t final;  // the view when the battle finished, for the HUD
+    koth_stats_t stats;  // per-player contribution (result screen)
 } s;
 static int last_hook;  // diagnostics: kept across the per-match reset
 
@@ -137,11 +141,12 @@ static int32_t server_ts(void) { return FN(int32_t, RVA_SERVER_TS, void*)(NULL);
 
 // ---- strings, classes, room properties ----
 
-enum { K_CFG0 = 0, K_SEQ = KOTH_KEY_COUNT, K_STATE, K_TS, K_BLUE, K_RED, K_TEXT0, K_COUNT = K_TEXT0 + KOTH_KEY_COUNT };
+enum { K_CFG0 = 0, K_SEQ = KOTH_KEY_COUNT, K_STATE, K_TS, K_BLUE, K_RED, K_TEXT0, K_STATS = K_TEXT0 + KOTH_KEY_COUNT, K_COUNT };
 static const char* const key_names[K_COUNT] = {
     "KothCfgCaptureMs", "KothCfgRadiusCm", "KothCfgSpeedPm", "KothCfgLeadPct", "KothCfgOtMaxMs",
     "KothSeq", "KothState", "KothTs", "KothBlueMs", "KothRedMs",
     "koth.capture_ms", "koth.radius_cm", "koth.speed_permille", "koth.lead_percent", "koth.overtime_max_ms",
+    "KothStats",  // per-player contribution (koth_stats.h), written with the snapshot
 };
 static uint32_t key_handles[K_COUNT];
 
@@ -168,6 +173,22 @@ static void* int32_class(void) {
     static void* cls;
     if (!cls) cls = find_class("System", "Int32");
     return cls;
+}
+
+static void* string_class(void) {
+    static void* cls;
+    if (!cls) cls = find_class("System", "String");
+    return cls;
+}
+
+// Stable per-player key: PlayerCharacter.UserId and PlayerBattleInfo.UserId are the same string (bots: "AI<n>").
+static int32_t user_key(const void* str) {
+    if (!str) return 0;
+    int32_t len = AT(int32_t, str, 0x10);
+    const uint16_t* c = (const uint16_t*)((const uint8_t*)str + 0x14);
+    uint32_t h = 2166136261u;
+    for (int32_t i = 0; i < len && i < 128; i++) h = (h ^ c[i]) * 16777619u;
+    return (int32_t)(h & 0x7FFFFFFF);
 }
 
 static void* hashtable_class(void) {
@@ -238,6 +259,24 @@ static koth_config_t translation_config(void) {
     return cfg;
 }
 
+// The table travels as one string: clients without this code ignore the unknown property.
+static void table_put_stats(void* table) {
+    static char text[KOTH_STATS_TEXT];
+    if (!koth_stats_encode(&s.stats, text, sizeof text)) return;
+    void* name = key_str(K_STATS);
+    void* value = kf_il2cpp_str(text);
+    if (name && value) FN(void, RVA_HT_SET, void*, void*, void*, void*)(table, name, value, NULL);
+}
+
+static void room_stats(void* table) {
+    void* cls = string_class();
+    void* name = key_str(K_STATS);
+    if (!cls || !name) return;
+    void* value = FN(void*, RVA_HT_GET, void*, void*, void*)(table, name, NULL);
+    if (!value || AT(void*, value, 0) != cls) return;
+    koth_stats_decode(&s.stats, (const uint16_t*)((const uint8_t*)value + 0x14), AT(int32_t, value, 0x10));
+}
+
 static bool room_snapshot(void* table, koth_snapshot_t* snap) {
     return table_int(table, K_SEQ, &snap->seq) && table_int(table, K_STATE, &snap->state) &&
            table_int(table, K_TS, &snap->ts) && table_int(table, K_BLUE, &snap->blue_ms) &&
@@ -260,6 +299,7 @@ static bool write_room(const koth_snapshot_t* snap, const koth_config_t* cfg) {
         for (int i = 0; ok && i < KOTH_KEY_COUNT; i++) ok = table_put(table, K_CFG0 + i, v[i]);
     }
     if (!ok) return false;
+    table_put_stats(table);
     FN(void, RVA_SET_ROOM_PROPS, void*, void*)(table, NULL);
     return true;
 }
@@ -357,9 +397,10 @@ static void centre_on_me(void) {
 // ---- presence ----
 
 // Calls only what is safe for this object: see the null hazards in docs/re-notes/koth-phase2.md.
-static void presence(koth_presence_t* out) {
+static void presence(koth_presence_t* out, koth_stats_sample_t* players, int32_t* player_count) {
     koth_sample_t samples[MAX_PLAYERS];
     int count = 0;
+    *player_count = 0;
     void** elements = NULL;
     int32_t size = player_list(&elements);
     for (int32_t i = 0; i < size && count < MAX_PLAYERS; i++) {
@@ -369,6 +410,8 @@ static void presence(koth_presence_t* out) {
         m->team = FN(int32_t, RVA_TEAM_TYPE, void*, void*)(p, NULL);
         m->alive = kf_koth_player_alive(p);
         kf_koth_foot_position(p, &m->x, &m->z);
+        int32_t id = user_key(AT(void*, p, OFF_USER_ID));
+        if (id) players[(*player_count)++] = (koth_stats_sample_t){id, *m};
     }
 #ifdef KF_KOTH_DIAG
     d.players = count;
@@ -434,6 +477,7 @@ static void poll_room(void* room, bool started, int32_t start) {
         }  // else: a config change after the start is ignored
     }
     if (!s.core_ready) return;
+    if (!s.core.is_master) room_stats(table);  // the authority's table is its own; a reader copies it
     koth_rx_t rx = koth_on_snapshot(&s.core, &snap);
 #ifdef KF_KOTH_DIAG
     if (rx != KOTH_RX_IGNORED) d.rx_new++;
@@ -618,10 +662,16 @@ static void step(void* gm) {
 #ifdef KF_KOTH_CENTRE_ON_ME
             if (running) centre_on_me();
 #endif
-            if (running) presence(&p);
+            koth_stats_sample_t players[MAX_PLAYERS];
+            int32_t player_count = 0;
+            if (running) presence(&p, players, &player_count);
             int32_t elapsed = (int32_t)(FN(double, RVA_ELAPSED, void*)(NULL) * 1000.0);
             const koth_input_t in = {now, elapsed, true, running, &p};
             koth_step(&s.core, &in);
+            // After the step, so a final (frozen) score is credited before it is published.
+            const int32_t score[KOTH_TEAMS] = {s.core.is_master ? s.core.ms[KOTH_BLUE] : s.core.room.blue_ms,
+                                               s.core.is_master ? s.core.ms[KOTH_RED] : s.core.room.red_ms};
+            koth_stats_step(&s.stats, now, running, s.core.is_master, score, players, player_count, s.centre, &s.core.cfg);
             if (takeover)
                 KFLOG("koth takeover gap=%d credit=%d,%d elapsed=%d", (int32_t)((uint32_t)now - (uint32_t)before.ts),
                       s.core.ms[0] - before.blue_ms, s.core.ms[1] - before.red_ms, elapsed);
@@ -660,6 +710,21 @@ bool kf_koth_view(koth_view_t* out) {
 bool kf_koth_final_view(koth_view_t* out) {
     *out = s.over && kf_koth_active() ? s.final : (koth_view_t){0};
     return out->valid;
+}
+
+// Result screen: s.final and s.stats stay until the next battle builds its goals.
+bool kf_koth_result_team(int32_t team, int32_t* percent) {
+    if (!s.over || !s.final.valid || team < 0 || team >= KOTH_TEAMS) return false;
+    int32_t value = koth_hud_percent(s.final.ms[team], s.final.cfg.capture_ms, s.final.status[team] == KOTH_COMPLETE);
+    int32_t shown = kf_kothhud_percent(team);
+    *percent = shown > value ? shown : value;
+    return true;
+}
+
+bool kf_koth_result_player(const void* user_id, int32_t team, int32_t* gained, int32_t* blocked) {
+    int32_t percent;
+    if (!kf_koth_result_team(team, &percent)) return false;
+    return koth_stats_display(&s.stats, user_key(user_id), s.final.cfg.capture_ms, s.final.ms[team], percent, gained, blocked);
 }
 
 bool kf_koth_zones(koth_zones_t* out) {
