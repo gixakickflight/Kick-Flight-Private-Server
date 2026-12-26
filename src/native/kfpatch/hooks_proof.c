@@ -31,6 +31,10 @@ KOTH_HOOK_DECL(koth_score)
 KOTH_HOOK_DECL(koth_distance)
 KOTH_HOOK_DECL(koth_speed)  // hooks_koth_speed.c (slot 9)
 KOTH_HOOK_DECL(koth_halo)   // hooks_koth_halo.c (slot 10)
+KOTH_HOOK_DECL(koth_collect)  // hooks_koth_bots.c (slot 35)
+KOTH_HOOK_DECL(koth_deposit)  // hooks_koth_bots.c (slot 37)
+extern float hook_koth_evaluate(i64, i64, i64, i64, i64, i64, i64, i64);  // hooks_koth_bots.c (slot 36), returns in s0
+extern uint64_t koth_evaluate_ret;
 #ifdef KF_PINGHUD_OPTION
 extern i64 hook_sbcv_init(i64, i64, i64, i64, i64, i64, i64, i64);
 extern uint64_t sbcv_ret;
@@ -53,6 +57,9 @@ const kf_hook_t kf_hooks[] = {
     {32, 0x15FAC18, (void*)hook_koth_visible, &koth_visible_ret, 4}, // FlagModelController.SetVisible
     {33, 0x15F9928, (void*)hook_koth_minimap, &koth_minimap_ret, 4}, // flag minimap icon (BindMiniMapFlagModel b__1)
     {34, 0x15FD68C, (void*)hook_koth_marker, &koth_marker_ret, 4},   // FlagPositionIconView.SetVisible
+    {35, 0x1801654, (void*)hook_koth_collect, &koth_collect_ret, 4},   // AIFlagBattleGameHelper.CollectTargets (KotH bots)
+    {36, 0x1801138, (void*)hook_koth_evaluate, &koth_evaluate_ret, 4}, // AIEvaluationEngine.Evaluate (KotH bots)
+    {37, 0x13C04D4, (void*)hook_koth_deposit, &koth_deposit_ret, 4},   // PlayerCharacter.PerformDeposit (KotH bots)
     {39, 0x15F2BBC, (void*)hook_koth_finished, &koth_finished_ret, 4}, // FlagFlightRuleController.IsFinishedGame
     {40, 0x15F2D74, (void*)hook_koth_extcheck, &koth_extcheck_ret, 4}, // FlagFlightRuleController.IsExtensionCheck
     {41, 0x15F3794, (void*)hook_koth_exttime, &koth_exttime_ret, 4},   // FlagFlightRuleController.GetExtensionRemainingTime

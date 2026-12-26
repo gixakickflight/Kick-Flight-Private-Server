@@ -3131,11 +3131,15 @@ KF_KOTH_HOOKS = [
     # Phase 3 (slots 9, 10). Append only: the veneer address follows the list order.
     (9, 0x17BF820, "ff4301d1"),   # zone slowdown: ConditionActionController.UpdateConditionParameter; I0 = sub sp,sp,#0x50
     (10, 0x17B71EC, "ea0f1cfc"),  # goal halo scale: FieldManager.CreateGoalEffect; I0 = str d10,[sp,#-0x40]!
+    # KotH bots (hooks_koth_bots.c); their veneers fill 0x13CDBF0..0x13CDC20, up to the end-rule block.
+    (35, 0x1801654, "ff8302d1"),  # AIFlagBattleGameHelper.CollectTargets; I0 = sub sp,sp,#0xa0
+    (36, 0x1801138, "e80f1cfc"),  # AIEvaluationEngine.Evaluate; I0 = str d8,[sp,#-0x40]!
 ]
-KF_KOTH_VHOST = 0x13CDB18  # still inside the dead PlayerCharacter.UpdateLookTarget body, after the CRI/ping veneers (guard covers 9 x 24 B)
+KF_KOTH_VHOST = 0x13CDB18  # still inside the dead PlayerCharacter.UpdateLookTarget body, after the CRI/ping veneers (guard covers 11 x 24 B)
 KF_KOTH_VHOST_EXPECTED = bytes.fromhex("29815ff83f0108eb00150054e0031faab119f997f4031faaf6030032e00314aae1031faa0c901094800b00b476000034e0031faaa819f997e00314aae1031faa05901094f50300aa550000b5a219f997e00315aae1031faabf430194e00900b476000034e0031faa9b19f997e00314aae1031faaf88f1094f50300aa550000b59519f997e00315aae1031faab2430194f50300aa550000b58f19f997e00315aae1031faa3ed31194"
                                        "8007003676000034e0031faa8819f997e00314aae1031faa"
-                                       "e58f1094f40300aa540000b58219f997e00314aae1031faa")
+                                       "e58f1094f40300aa540000b58219f997e00314aae1031faa"
+                                       "cd430194488301b0084146f9f40300aa080140f9099d4439a900083609d940b969000035e00308aa52a5f897e00314aa")
 # Crash families 4/5 (hooks_unity.c): hooks in libunity.so itself (Unity 2018.4.11f1, arm64), slot table in the libunity .bss tail
 # (RVA 0x1466C00; PT_LOAD #2 memsz ends 0x1466B48, the anonymous .bss mapping is page-rounded to 0x1467000 - verified in /proc/pid/maps;
 # code only addresses the page below 0x1466B48, so 0x1466C00..0x1467000 is zero and never referenced). Entries: (slot, function RVA
@@ -3163,9 +3167,11 @@ KF_KOTH_END_HOOKS = [
     (41, 0x15F3794, "e80f1efc"),  # FlagFlightRuleController.GetExtensionRemainingTime; I0 = str d8,[sp,#-0x20]!
     (42, 0x18E2930, "f90f1bf8"),  # PhotonUtil.GetRoomTotalPlayerScore (static); I0 = str x25,[sp,#-0x50]!
     (43, 0x15F41B8, "ffc301d1"),  # FlagFlightRuleController.GetTeamMinRemainingDistance; I0 = sub sp,sp,#0x70
+    (37, 0x13C04D4, "ea0f1bfc"),  # PlayerCharacter.PerformDeposit (KotH bots); I0 = str d10,[sp,#-0x50]!
 ]
-KF_KOTH_END_VHOST = 0x13CDC20  # same dead body as KF_KOTH_VHOST (guard covers 5 x 24 B)
-KF_KOTH_END_VHOST_EXPECTED = bytes.fromhex("e1031faae2031faa5a88409420040036680240f9e00313aa090541f9010941f920013fd6f503002a740000b5e0031faa6719f997880240f9e00314aa090541f9010941f920013fd6e103002ae003152ae2031faa6a0d0994c001003673a240f9460000145a19f997e0031faae1031faa1b6410941f140071")
+KF_KOTH_END_VHOST = 0x13CDC20  # same dead body as KF_KOTH_VHOST (guard covers 6 x 24 B)
+KF_KOTH_END_VHOST_EXPECTED = bytes.fromhex("e1031faae2031faa5a88409420040036680240f9e00313aa090541f9010941f920013fd6f503002a740000b5e0031faa6719f997880240f9e00314aa090541f9010941f920013fd6e103002ae003152ae2031faa6a0d0994c001003673a240f9460000145a19f997e0031faae1031faa1b6410941f140071"
+                                          "e8020054e80300320821c01a890580520801090a48020034")
 if os.environ.get("KF_PROOF_RVA"):  # proof hook (slot 0) OFF by default; libkfpatch must be built with the same -DKF_PROOF_RVA
     KF_NATIVE_HOOKS = KF_NATIVE_HOOKS + [
         (0, 0x1552CDC, "f657bda9f44f01a9fd7b02a9"),  # OutGameModelController.CreateSummonModel (proof only)

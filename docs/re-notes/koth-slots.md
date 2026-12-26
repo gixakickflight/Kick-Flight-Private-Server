@@ -40,13 +40,16 @@ predates KotH. Phase 2 is PR #101, phase 3 is PR #103, phase 4 is PR #102.
 | 32 | FlagModelController.SetVisible | `0x15FAC18` | `hook_koth_visible` (`hooks_koth.c`) | KotH phase 2 | prod |
 | 33 | Flag minimap icon (BindMiniMapFlagModel b__1) | `0x15F9928` | `hook_koth_minimap` (`hooks_koth.c`) | KotH phase 2 | prod |
 | 34 | FlagPositionIconView.SetVisible | `0x15FD68C` | `hook_koth_marker` (`hooks_koth.c`) | KotH phase 2 | prod |
+| 35 | AIFlagBattleGameHelper.CollectTargets | `0x1801654` | `hook_koth_collect` (`hooks_koth_bots.c`) | KotH bots | prod |
+| 36 | AIEvaluationEngine.Evaluate | `0x1801138` | `hook_koth_evaluate` (`hooks_koth_bots.c`) | KotH bots | prod |
+| 37 | PlayerCharacter.PerformDeposit | `0x13C04D4` | `hook_koth_deposit` (`hooks_koth_bots.c`) | KotH bots | prod |
 | 39 | FlagFlightRuleController.IsFinishedGame | `0x15F2BBC` | `hook_koth_finished` (`hooks_koth.c`) | KotH phase 4 | prod |
 | 40 | FlagFlightRuleController.IsExtensionCheck | `0x15F2D74` | `hook_koth_extcheck` (`hooks_koth.c`) | KotH phase 4 | prod |
 | 41 | FlagFlightRuleController.GetExtensionRemainingTime | `0x15F3794` | `hook_koth_exttime` (`hooks_koth.c`) | KotH phase 4 | prod |
 | 42 | PhotonUtil.GetRoomTotalPlayerScore (static) | `0x18E2930` | `hook_koth_score` (`hooks_koth.c`) | KotH phase 4 | prod |
 | 43 | FlagFlightRuleController.GetTeamMinRemainingDistance | `0x15F41B8` | `hook_koth_distance` (`hooks_koth.c`) | KotH phase 4 | prod |
 
-Free: 11-15, 35-38, 44-63 (`KF_MAX_HOOKS` is 64; nothing enforces it).
+Free: 11-15, 38, 44-63 (`KF_MAX_HOOKS` is 64; nothing enforces it).
 
 ## libunity.so (separate slot table, base `0x1466C00`)
 
@@ -57,5 +60,6 @@ Free: 11-15, 35-38, 44-63 (`KF_MAX_HOOKS` is 64; nothing enforces it).
 
 ## Fail-safe veneer blocks used by KotH
 
-Dead body of `PlayerCharacter.UpdateLookTarget`: slots 28-34 and 9, 10 in `0x13CDB18..0x13CDBF0`, slots 39-43 in
-`0x13CDC20..0x13CDC98`. `0x13CDBF0..0x13CDC20` is free.
+Dead body of `PlayerCharacter.UpdateLookTarget` (`0x13CD984..0x13CE3DC`): slots 28-34, 9, 10, 35, 36 in
+`0x13CDB18..0x13CDC20` (35 at `0x13CDBF0`, 36 at `0x13CDC08`), slots 39-43 and then 37 in `0x13CDC20..0x13CDCB0`
+(37 at `0x13CDC98`, checked with `verify_dead_host.py`). The rest of the body from `0x13CDCB0` is unused by any veneer.
