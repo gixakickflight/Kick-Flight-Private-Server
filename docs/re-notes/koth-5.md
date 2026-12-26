@@ -98,8 +98,11 @@ Sustituye la prueba de un solo icono. Sin hooks ni caves nuevos: usa `TimeView.S
 
 ### Diferencias respecto a la maqueta
 
-- El temporizador real está más abajo que la maqueta (aprox. y 149..180 unidades a 16:9), así que las barras
-  (y 98..126) quedan encima de él y no a sus lados. No se han movido las piezas.
+- Disposición medida en capturas release a 720x1280 (16:9; píxeles de la captura, aproximados a ±2): barra
+  izquierda x 143..314, barra derecha x 408..579, ambas y 94..121; temporizador x 322..399, y 142..173 (la caja de
+  prórroga ocupa casi lo mismo, x 321..401). Las barras no tapan el temporizador: quedan unos 21 px por debajo de
+  ellas hasta él y, en horizontal, unos 8 px libres a cada lado. Verificado en pantalla por el usuario el
+  2026-12-25. La maqueta coloca las piezas de otra forma respecto al temporizador; no se han movido.
 - Inactiva: color de equipo atenuado (la maqueta usa gris).
 - El icono de disputa (36x36) va en el extremo exterior de cada barra.
 - "Completa": el destello de borde recorre la barra.
