@@ -62,10 +62,13 @@ void kf_koth_foot_position(void *player, float *x, float *z);
 // The user-controlled player this client simulates, or NULL. Fully built (the two calls above are safe on it).
 void *kf_koth_local_player(void);
 
-#ifdef KF_KOTH_DIAG
 int32_t kf_koth_player_count(void);
 void *kf_koth_player_at(int32_t index);  // NULL if not fully built
-#endif
+
+// hooks_koth_bots.c (slots 35-37): forget the previous battle; decide for this client's bots. Call the tick only while
+// the battle runs, with a valid view.
+void kf_koth_bots_reset(void);
+void kf_koth_bots_tick(const koth_view_t *v, int32_t now, int32_t elapsed_ms);
 
 // True while this client is the authority (it publishes the room state).
 bool kf_koth_is_authority(void);

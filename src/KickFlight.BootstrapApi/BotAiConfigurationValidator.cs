@@ -25,9 +25,42 @@ public sealed record BotAiValidationResult(
 
         var policies = new List<AiRolePolicy>(42);
 
-        if (Configuration.Profiles.Count == 42)
+        var baseProfiles = Configuration.Profiles.Where(p => p.Mode != KothBotProfiles.ModeName).ToList();
+        var koth = new List<KothBotPolicy>(14);
+        foreach (var p in Configuration.Profiles.Where(p => p.Mode == KothBotProfiles.ModeName))
         {
-            foreach (var p in Configuration.Profiles)
+            var (scramble, flag, rapid) = BotAiDefaults.GetKickerDescriptions(p.KickerId);
+            koth.Add(new KothBotPolicy(
+                new AiRolePolicy(
+                    Profile: p.Profile,
+                    ModeIndex: KothBotProfiles.ModeIndex,
+                    ParameterId: p.ParameterId,
+                    KickerId: p.KickerId,
+                    KickerCostumeId: p.KickerCostumeId,
+                    AttackMotivation: Math.Clamp(p.Motivations.Attack, 0, 100),
+                    DefenseMotivation: Math.Clamp(p.Motivations.Defense, 0, 100),
+                    ScoreMotivation: Math.Clamp(p.Motivations.Score, 0, 100),
+                    ScoreToDeposit: p.ScoreToDeposit,
+                    AttackDashInterval: p.DashIntervals.Attack,
+                    DefenseDashInterval: p.DashIntervals.Defense,
+                    ScoreDashInterval: p.DashIntervals.Score,
+                    AttackSkillInterval: p.SkillIntervals.Attack,
+                    HealSkillInterval: p.SkillIntervals.Heal,
+                    BuffSkillInterval: p.SkillIntervals.Buff,
+                    TrapSkillInterval: p.SkillIntervals.Trap,
+                    WarpSkillInterval: p.SkillIntervals.Warp,
+                    HealDamageRate: p.HealDamageRate,
+                    CanLockon: p.CanLockon,
+                    ScramblePolicy: scramble,
+                    FlagFlightPolicy: flag,
+                    RapidBallPolicy: rapid,
+                    LowHpDepositThreshold: p.LowHpDepositThreshold),
+                p.Koth!));
+        }
+
+        if (baseProfiles.Count == 42)
+        {
+            foreach (var p in baseProfiles)
             {
                 var modeIndex = p.Mode switch
                 {
@@ -69,11 +102,11 @@ public sealed record BotAiValidationResult(
                     LowHpDepositThreshold: p.LowHpDepositThreshold));
             }
         }
-        else if (Configuration.Profiles.Count == 39)
+        else if (baseProfiles.Count == 39)
         {
             // Transparent migration of legacy 39 V1 profiles into 42 independent V2 policies
             var v1Dict = new Dictionary<(string Mode, string Profile), BotAiProfileConfig>();
-            foreach (var p in Configuration.Profiles)
+            foreach (var p in baseProfiles)
             {
                 v1Dict[(p.Mode, p.Profile)] = p;
             }
@@ -137,7 +170,8 @@ public sealed record BotAiValidationResult(
             }
         }
 
-        return new BotAiProfileSnapshot(Configuration.Version, sourcePath, DateTimeOffset.UtcNow, policies);
+        return new BotAiProfileSnapshot(Configuration.Version, sourcePath, DateTimeOffset.UtcNow, policies,
+            koth.Count > 0 ? koth : null);
     }
 }
 
@@ -152,7 +186,12 @@ public static class BotAiConfigurationValidator
     {
         "profile", "mode", "parameterId", "kickerId", "kickerCostumeId", "rank",
         "motivations", "scoreToDeposit", "lowHpDepositThreshold", "dashIntervals",
-        "skillIntervals", "healDamageRate", "canLockon"
+        "skillIntervals", "healDamageRate", "canLockon", "koth"
+    };
+
+    private static readonly HashSet<string> ValidKothKeys = new(StringComparer.Ordinal)
+    {
+        "capture", "defend", "block", "fight", "decisionIntervalMs"
     };
 
     private static readonly HashSet<string> ValidMotivationKeys = new(StringComparer.Ordinal)
@@ -242,6 +281,7 @@ public static class BotAiConfigurationValidator
                         else
                         {
                             CheckUnknownFields(p, ValidProfileKeys, prefix, errors);
+                            CheckKothWeights(p, prefix, errors);
                             if (p.TryGetProperty("motivations", out var mot) && mot.ValueKind == JsonValueKind.Object)
                             {
                                 CheckUnknownFields(mot, ValidMotivationKeys, $"{prefix}.motivations", errors);
@@ -301,18 +341,21 @@ public static class BotAiConfigurationValidator
             return BotAiValidationResult.Failure(errors);
         }
 
-        bool isV2 = root.Profiles.Count == 42;
-        bool isV1 = root.Profiles.Count == 39;
+        var kothCount = root.Profiles.Count(p => p?.Mode == KothBotProfiles.ModeName);
+        var baseCount = root.Profiles.Count - kothCount;
+        bool isV2 = baseCount == 42;
+        bool isV1 = baseCount == 39;
 
         if (!isV2 && !isV1)
         {
-            errors.Add($"Expected exactly 42 profiles (3 modes x 14 kickers) or legacy 39 profiles, but found {root.Profiles.Count}.");
+            errors.Add($"Expected exactly 42 profiles (3 modes x 14 kickers) or legacy 39 profiles, but found {baseCount}.");
             return BotAiValidationResult.Failure(errors);
         }
 
         var coveredKickerKeys = new HashSet<(string Mode, int KickerId)>();
         var coveredLegacyKeys = new HashSet<(string Mode, string Profile)>();
         var seenParamIds = new HashSet<int>();
+        var coveredKothKickers = new HashSet<int>();
 
         for (int i = 0; i < root.Profiles.Count; i++)
         {
@@ -325,14 +368,40 @@ public static class BotAiConfigurationValidator
                 continue;
             }
 
+            var isKoth = p.Mode == KothBotProfiles.ModeName;
+            var modeIndex = -1;
+
             // Mode check
-            if (string.IsNullOrWhiteSpace(p.Mode) || !ExpectedModeIndices.TryGetValue(p.Mode, out var modeIndex))
+            if (isKoth)
             {
-                errors.Add($"{prefix}: invalid or missing mode '{p.Mode}'. Expected one of [CrystalScramble, FlagFlight, RapidBall].");
+                if (p.KickerId < 1 || p.KickerId > 14)
+                {
+                    errors.Add($"{prefix}: unknown kickerId {p.KickerId}; kickerId is outside valid range [1..14].");
+                }
+                else
+                {
+                    if (!coveredKothKickers.Add(p.KickerId))
+                    {
+                        errors.Add($"{prefix}: duplicate coverage for mode '{p.Mode}' and kickerId {p.KickerId}.");
+                    }
+
+                    if (p.ParameterId != KothBotProfiles.ParameterId(p.KickerId))
+                    {
+                        errors.Add($"{prefix} ({p.Mode}/kicker {p.KickerId}): parameterId {p.ParameterId} does not match canonical formula {KothBotProfiles.ParameterId(p.KickerId)}.");
+                    }
+                }
+            }
+            else if (string.IsNullOrWhiteSpace(p.Mode) || !ExpectedModeIndices.TryGetValue(p.Mode, out modeIndex))
+            {
+                errors.Add($"{prefix}: invalid or missing mode '{p.Mode}'. Expected one of [CrystalScramble, FlagFlight, RapidBall, KingOfTheHill].");
                 modeIndex = -1;
             }
 
-            if (isV2)
+            if (isKoth)
+            {
+                // Checked above
+            }
+            else if (isV2)
             {
                 // V2: Per-kicker validation
                 if (p.KickerId < 1 || p.KickerId > 14)
@@ -470,7 +539,18 @@ public static class BotAiConfigurationValidator
             }
         }
 
-        // Completeness checks
+        // Completeness checks. KotH is optional as a whole (defaults fill it), but never partial.
+        if (kothCount > 0)
+        {
+            for (int kid = 1; kid <= 14; kid++)
+            {
+                if (!coveredKothKickers.Contains(kid))
+                {
+                    errors.Add($"Missing required profile entry for mode '{KothBotProfiles.ModeName}' and kickerId {kid}.");
+                }
+            }
+        }
+
         if (isV2)
         {
             foreach (var mode in ExpectedModeIndices.Keys)
@@ -501,6 +581,41 @@ public static class BotAiConfigurationValidator
         return errors.Count == 0
             ? BotAiValidationResult.Success(root)
             : BotAiValidationResult.Failure(errors);
+    }
+
+    private static void CheckKothWeights(JsonElement profile, string prefix, List<string> errors)
+    {
+        var isKoth = profile.TryGetProperty("mode", out var mode) && mode.ValueKind == JsonValueKind.String
+            && mode.GetString() == KothBotProfiles.ModeName;
+        var present = profile.TryGetProperty("koth", out var koth);
+        if (!isKoth)
+        {
+            if (present) errors.Add($"{prefix}: 'koth' is only allowed in mode '{KothBotProfiles.ModeName}'.");
+            return;
+        }
+
+        if (!present || koth.ValueKind != JsonValueKind.Object)
+        {
+            errors.Add($"{prefix}: mode '{KothBotProfiles.ModeName}' requires a 'koth' object.");
+            return;
+        }
+
+        CheckUnknownFields(koth, ValidKothKeys, $"{prefix}.koth", errors);
+        foreach (var key in new[] { "capture", "defend", "block", "fight" })
+        {
+            if (!koth.TryGetProperty(key, out var v) || v.ValueKind != JsonValueKind.Number
+                || !v.TryGetInt32(out var number) || number < 0 || number > KothBotProfiles.WeightMax)
+            {
+                errors.Add($"{prefix}.koth.{key} must be a whole number from 0 to {KothBotProfiles.WeightMax}.");
+            }
+        }
+
+        if (!koth.TryGetProperty("decisionIntervalMs", out var ms) || ms.ValueKind != JsonValueKind.Number
+            || !ms.TryGetInt32(out var interval) || interval < KothBotProfiles.MinIntervalMs
+            || interval > KothBotProfiles.MaxIntervalMs || interval % KothBotProfiles.IntervalStepMs != 0)
+        {
+            errors.Add($"{prefix}.koth.decisionIntervalMs must be a multiple of {KothBotProfiles.IntervalStepMs} from {KothBotProfiles.MinIntervalMs} to {KothBotProfiles.MaxIntervalMs}.");
+        }
     }
 
     private static void CheckUnknownFields(JsonElement element, HashSet<string> allowedKeys, string path, List<string> errors)

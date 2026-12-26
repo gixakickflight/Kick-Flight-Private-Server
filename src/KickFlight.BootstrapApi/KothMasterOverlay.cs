@@ -176,6 +176,19 @@ public static class KothMasterOverlay
             logger.LogWarning("Ignoring unreadable koth_translation.json: {Error}", error.Message);
         }
 
+        Upsert(translation, texts);
+    }
+
+    /// <summary>Writes the koth.bot.&lt;kickerId&gt; rows into a served Translation master; existing ids never move.</summary>
+    public static string ApplyBotRows(string translationJson, BotAiProfileSnapshot snapshot)
+    {
+        var translation = JsonNode.Parse(translationJson)!.AsArray();
+        Upsert(translation, KothBotProfiles.TranslationRows(snapshot));
+        return translation.ToJsonString(Json);
+    }
+
+    private static void Upsert(JsonArray translation, IEnumerable<(string Key, string Text)> texts)
+    {
         var nextId = translation.OfType<JsonObject>().Select(r => Int(r, "id") ?? 0).DefaultIfEmpty(0).Max();
         foreach (var (key, text) in texts)
         {

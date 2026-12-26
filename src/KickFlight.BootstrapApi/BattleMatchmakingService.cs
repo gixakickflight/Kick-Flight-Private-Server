@@ -1455,7 +1455,7 @@ public sealed class BattleMatchmakingService
                         kickerAiParameterId = (_botAiProfiles ?? ExperimentalAiRoleService.CurrentProvider).ResolveParameterId(
                             assignment.Profile,
                             bot.KickerId,
-                            mode,
+                            room.BattleRuleId,
                             isGym: false),
                         kickerAiDiscDeckId = assignment.DeckId,
                         languageCode = "es",

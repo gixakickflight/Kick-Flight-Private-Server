@@ -26,7 +26,7 @@ Tags: **VERIFIED** (checked at an RVA, path or value), **INFERRED** (reasoned, n
 | Zone slowdown and halo | Implemented; seen in game on emulators | section 11 |
 | Victory, overtime, takeover | Implemented; only partly seen in game | sections 6, 8, 16 |
 | Own HUD (two bars) | Not implemented; the flag HUD bar and counters are still shown | section 12 |
-| Bot objective | Not implemented; separate scope, not approved | section 4.6 |
+| Bot objective (goals, movement, balance-page weights) | Implemented (libkfpatch slots 35-37, requested phase); seen on one emulator, not with real players | section 4.6, `koth-bot-targeting.md` |
 | In-battle reconnect | Broken (game-wide, separate work) | sections 14, 18 |
 
 ## 3. Artifacts and hashes
@@ -109,7 +109,7 @@ Goal positions (flag variant `fld<id>_2`, VERIFIED from typetrees, radius 4.0):
 
 ### 4.6 Bots
 
-VERIFIED that `AIFlagBattleGameHelper.CollectTargets` 0x1801654 only adds the enemy flag if it is visible and unheld, and a bot sees only its own goal while carrying. Hidden flags therefore should drop out of targets (INFERRED). The zones are the goals: a bot objective would append a goal entry (own zone to fill; the enemy zone to block it, never to capture it) after the original call, regardless of flag holding (candidate, effect UNKNOWN). Bots are separate scope, not yet approved (section 17).
+VERIFIED that `AIFlagBattleGameHelper.CollectTargets` 0x1801654 only adds the enemy flag if it is visible and unheld, and a bot sees only its own goal while carrying. Hidden flags therefore should drop out of targets (INFERRED). The zones are the goals. Bot support was added as a later, user-requested phase: after the original call each bot gets its own zone target (own zone to fill, the rival zone to block it) as an extra candidate, a second hook makes it win the scoring and a third moves the bot (`PerformDeposit` returns without moving a bot that carries no crystals). The game's goal objects are not changed. Details, probes and measurements are in `koth-bot-targeting.md`; slots in `koth-slots.md`.
 
 ### 4.7 Room properties and master switch
 
@@ -589,7 +589,7 @@ Photon advertised its default ports; a second local stack needed those `external
 | Halo | Only the halo is enlarged, its edge matching the zone radius; goal model unchanged |
 | Bar states | Idle, capturing, contested, complete |
 
-Open: bots (separate scope, not approved); whether a draw should break the win streak (it does now); a height band for the
+Bots were added later as a requested phase (`koth-bot-targeting.md`). Open: whether a draw should break the win streak (it does now); a height band for the
 zones (none today).
 
 **Release gate:** do not publish a client with these changes before the gate in `AGENTS.md` is met: the exact signed APK

@@ -361,7 +361,6 @@ void* kf_koth_local_player(void) {
     return NULL;
 }
 
-#ifdef KF_KOTH_DIAG
 int32_t kf_koth_player_count(void) {
     void** elements = NULL;
     int32_t size = player_list(&elements);
@@ -373,7 +372,6 @@ void* kf_koth_player_at(int32_t index) {
     int32_t size = player_list(&elements);
     return index >= 0 && index < size && player_ready(elements[index]) ? elements[index] : NULL;
 }
-#endif
 
 #ifdef KF_KOTH_CENTRE_ON_ME
 // Capture test aid (needs KF_KOTH_DIAG, never in a release): once per battle, moves the zone the local player's team fills to
@@ -543,6 +541,7 @@ static void follow_extension(void) {
 // Suspects S1/S3, not proven crash causes: once the battle is over nothing may reach ObjectManager (its accessor may
 // re-create the singleton), players or fields, and no authority or view stays live. s.result stays for the end hooks.
 static void finish_battle(const char* why) {
+    kf_koth_bots_reset();
     if (s.core_ready) {
         if (s.cfg_in_room) {  // the HUD keeps showing how the battle ended (kf_koth_final_view)
             int32_t now = server_ts();
@@ -677,6 +676,7 @@ static void step(void* gm) {
                       s.core.ms[0] - before.blue_ms, s.core.ms[1] - before.red_ms, elapsed);
             koth_view_t v;
             koth_view(&s.core, now, &v);
+            if (running && v.valid && v.phase != KOTH_PHASE_DONE) kf_koth_bots_tick(&v, now, elapsed);
             if (s.core.is_master && v.phase != KOTH_PHASE_NORMAL && !v.published && once(SEEN_DECIDED))
                 KFLOG("koth decided phase=%d winner=%d elapsed=%d ms=%d,%d", v.phase, v.winner, elapsed, v.ms[0], v.ms[1]);
             koth_snapshot_t out;
@@ -778,6 +778,7 @@ i64 hook_koth_goal(ARGS) {
     memset(&s, 0, sizeof s);
     kf_koth_halo_reset();
     kf_kothhud_reset();
+    kf_koth_bots_reset();
     int32_t rule = koth_rule_id();
     if (!rule) return r;
     KFLOG("koth reset match start last_hook=%d", last_hook);

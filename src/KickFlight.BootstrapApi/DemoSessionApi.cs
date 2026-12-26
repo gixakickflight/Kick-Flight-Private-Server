@@ -826,18 +826,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (_harnessOptions.EnableKoth) ApplyKoth(contentRoot);
 
-        string masterVersion;
-        using (var sha = SHA256.Create())
-        {
-            foreach (var kvp in _encryptedMasters.OrderBy(k => k.Key, StringComparer.Ordinal))
-            {
-                var nameBytes = Encoding.UTF8.GetBytes(kvp.Key);
-                sha.TransformBlock(nameBytes, 0, nameBytes.Length, null, 0);
-                sha.TransformBlock(kvp.Value, 0, kvp.Value.Length, null, 0);
-            }
-            sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
-            masterVersion = "demo-master-" + Convert.ToHexString(sha.Hash!)[..16].ToLowerInvariant();
-        }
+        var masterVersion = ComputeMasterVersion(_encryptedMasters);
         _masterState = new MasterCatalogState(_encryptedMasters.ToFrozenDictionary(StringComparer.Ordinal), masterVersion);
         _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", masterVersion, _masterState.Masters.Count);
     }
@@ -853,7 +842,14 @@ public sealed partial class DemoSessionApi : IDisposable
         if (changed is null) return;
 
         _kothEnabled = true;
+        var botProfiles = _botAiProfiles.CurrentSnapshot;
+        tables["Translation"] = KothMasterOverlay.ApplyBotRows(tables["Translation"], botProfiles);
         foreach (var name in changed) _encryptedMasters[name] = EncryptMaster(tables[name]);
+        if (ExperimentalAiRoleService.IsEnabled)
+        {
+            _encryptedMasters["KickerAiParameter"] = EncryptMaster(
+                ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, botProfiles, includeKoth: true));
+        }
         _encryptedMasters["RankerMatchBattleSchedule"] = EncryptMaster(RankedModeRotation.BuildScheduleJson(koth: true));
         foreach (var (ruleId, matchType) in new[] { (KothRules.CasualRuleId, 1), (KothRules.RankedRuleId, 2) })
         {
@@ -866,38 +862,46 @@ public sealed partial class DemoSessionApi : IDisposable
 
     public void OnBotAiProfilesReloaded(BotAiProfileSnapshot snapshot)
     {
-        if (!ExperimentalAiRoleService.IsEnabled) return;
+        var aiRoles = ExperimentalAiRoleService.IsEnabled;
+        // The KotH translation rows follow the profiles even with AI roles off.
+        if (!aiRoles && !_kothEnabled) return;
 
         lock (_masterLock)
         {
             if (string.IsNullOrEmpty(_baseAiParamRows)) return;
 
-            var updatedAiRows = ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, snapshot);
-            var newEncrypted = EncryptMaster(updatedAiRows);
-
             var current = Volatile.Read(ref _masterState);
-            var dict = new Dictionary<string, byte[]>(current.Masters, StringComparer.Ordinal)
+            var dict = new Dictionary<string, byte[]>(current.Masters, StringComparer.Ordinal);
+            if (aiRoles)
             {
-                ["KickerAiParameter"] = newEncrypted
-            };
-
-            string newMasterVersion;
-            using (var sha = SHA256.Create())
+                dict["KickerAiParameter"] = EncryptMaster(ExperimentalAiRoleService.AppendExperimentalRoleAiRows(
+                    _baseAiParamRows, snapshot, includeKoth: _kothEnabled));
+            }
+            if (_kothEnabled)
             {
-                foreach (var kvp in dict.OrderBy(k => k.Key, StringComparer.Ordinal))
-                {
-                    var nameBytes = Encoding.UTF8.GetBytes(kvp.Key);
-                    sha.TransformBlock(nameBytes, 0, nameBytes.Length, null, 0);
-                    sha.TransformBlock(kvp.Value, 0, kvp.Value.Length, null, 0);
-                }
-                sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
-                newMasterVersion = "demo-master-" + Convert.ToHexString(sha.Hash!)[..16].ToLowerInvariant();
+                var translation = Encoding.UTF8.GetString(
+                    D2CCodec.Decode(dict["Translation"], Encoding.ASCII.GetBytes(CommonCode)));
+                dict["Translation"] = EncryptMaster(KothMasterOverlay.ApplyBotRows(translation, snapshot));
             }
 
+            var newMasterVersion = ComputeMasterVersion(dict);
             Volatile.Write(ref _masterState, new MasterCatalogState(dict.ToFrozenDictionary(StringComparer.Ordinal), newMasterVersion));
             _logger.LogInformation("Master version {MasterVersion} updated atomically after bot AI profile reload (version {ProfileVersion})",
                 newMasterVersion, snapshot.Version);
         }
+    }
+
+    private static string ComputeMasterVersion(IReadOnlyDictionary<string, byte[]> masters)
+    {
+        using var sha = SHA256.Create();
+        foreach (var kvp in masters.OrderBy(k => k.Key, StringComparer.Ordinal))
+        {
+            var nameBytes = Encoding.UTF8.GetBytes(kvp.Key);
+            sha.TransformBlock(nameBytes, 0, nameBytes.Length, null, 0);
+            sha.TransformBlock(kvp.Value, 0, kvp.Value.Length, null, 0);
+        }
+        sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
+        return "demo-master-" + Convert.ToHexString(sha.Hash!)[..16].ToLowerInvariant();
     }
 
     public void Dispose()

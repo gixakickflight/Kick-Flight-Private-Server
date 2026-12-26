@@ -179,7 +179,7 @@ def run_qa():
 
             # Verify tab-aware top hint
             top_hint = page.locator("#topHint").text_content()
-            assert "Se guardan en el servidor para nuevas partidas." in top_hint, f"Unexpected top hint: {top_hint}"
+            assert "Se aplican cuando el jugador vuelve a la pantalla de título." in top_hint, f"Unexpected top hint: {top_hint}"
             assert "en caliente" not in top_hint
 
             # Verify heading
@@ -266,7 +266,7 @@ def run_qa():
 
             # Verify simplified technical intro without 'en caliente' jargon
             notice_text = page.locator("#botAiReviewModal .bot-ai-notice").text_content()
-            assert "Revisa los cambios. Al guardar quedarán en el servidor para las nuevas partidas" in notice_text
+            assert "Revisa los cambios. Al guardar, cada jugador los recibe cuando vuelve a la pantalla de título" in notice_text
             assert "en caliente" not in notice_text
 
             # Verify friendly per-profile behavior descriptions visible outside disclosure
