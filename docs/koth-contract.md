@@ -210,11 +210,11 @@ The ranked push text names no mode.
 ## Bots
 
 - VERIFIED: rules 9/10 use the Flag team composition and the Flag AI profile rows.
-- Phase 4B reuses the existing per-mode profiles (motivations attack/defense/score, dash and skill intervals, hot
-  reload): `bot_ai_profiles.json` -> `KickerAiParameter` master -> `kickerAiParameterId` in the roster, with a KotH
-  mode and a new id range. The current id cap is 99 (`tools/balance/server.py`, `BotAiProfileSnapshot.cs`).
-- A true per-objective weight needs a libkfpatch hook: the native Flag target-motivation getter (0x15ED638) returns
-  a constant 0 (`docs/re-notes/ai-role-native-contract.md`).
+- Objective weights: the balance page saves `KingOfTheHill` profiles (capture/defend/block/fight 0..100 and a decision
+  interval) in `bot_ai_profiles.json`; the server serves them as `Translation` rows `koth.bot.<kickerId>` and reloads
+  them without a restart. The client reads them once per kicker per battle.
+- Behaviour runs in libkfpatch (slots 35-37, `docs/re-notes/koth-bot-targeting.md`). After a save, a running client
+  shows "New data to download" at its next request and returns to the title.
 - VERIFIED: with `KF_EXPERIMENTAL_AI_ROLES` off, panel profile rows are not used (the compose files default it on).
 
 ## Activation and rollback
