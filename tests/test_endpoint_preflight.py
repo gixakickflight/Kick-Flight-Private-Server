@@ -20,8 +20,8 @@ class EndpointPreflightTests(unittest.TestCase):
         config = json.loads(config_path.read_text(encoding="utf-8"))
         self.assertEqual(config["serverBaseUrl"], "http://kick-flight-fenix.us.ci:18080")
         self.assertEqual(config["photonHost"], "kick-flight-fenix.us.ci")
-        self.assertEqual(config["versionName"], "2.11.808")
-        self.assertEqual(config["versionCode"], 73)
+        self.assertEqual(config["versionName"], "2.11.900")
+        self.assertEqual(config["versionCode"], 74)
         self.assertEqual(
             config["patchFlags"],
             {
