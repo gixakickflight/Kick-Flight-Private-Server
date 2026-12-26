@@ -51,6 +51,7 @@ OUTPUT_DIR = ROOT / "content/resources/ui-koth"
 TITLE_MINIMUM = ROOT / "config/resources/title-minimum.json"
 BASE_FIXTURE = ROOT / "config/fixtures/resource-list-12345.json"
 PIXELS_PER_UNIT = 100.0
+DESCRIPTION = "King-of-the-Hill HUD sprites; built by scripts/build-koth-ui-bundle.py"
 
 # Template: an original Android (Unity 2018.4.11f1) single-sprite UI bundle.
 DONOR = (
@@ -221,7 +222,7 @@ def register(bundle: bytes) -> int:
         "objectName": object_name,
         "sourcePath": path.relative_to(ROOT).as_posix(),
         "logicalName": f"Unity AssetBundle {LOGICAL_NAME}",
-        "description": "King-of-the-Hill HUD sprites; built by scripts/build-koth-ui-bundle.py",
+        "description": DESCRIPTION,
     }
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for stale in OUTPUT_DIR.glob(f"{prefix}_*.bundle"):

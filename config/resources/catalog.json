@@ -37292,6 +37292,28 @@
       "sourcePath": "content/resources/ui-koth/4177674D515942_5199e48f29c6f9392e03d4a7f21a2e94.bundle",
       "contentType": "application/octet-stream",
       "sha256": "c4e9a68b8999af9140b3078f4d07fe63d2cce112183e7fdfcb851c6d352a6421"
+    },
+    {
+      "id": "koth-identity-thumbnail_battle_rule_04",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w89mQd",
+      "logicalName": "Unity AssetBundle ui/battlerule/thumbnail_battle_rule_04.unity3d",
+      "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py",
+      "sourcePath": "content/resources/ui-koth/417738396D5164_f97fc674ac9805da709499d956cc8513.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "03086648f9080fd46b03c42c5c1facaadf1e569a91d3a744df7c5440eaa31184"
+    },
+    {
+      "id": "koth-identity-koth_icon_result",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wJUdtQ",
+      "logicalName": "Unity AssetBundle ui/koth/koth_icon_result.unity3d",
+      "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py",
+      "sourcePath": "content/resources/ui-koth/41774A55647451_b475a35dd2d6ecaafbf4939a375d097c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "f43c5a9cbd282ae03e73e7410cdb280bd86cfa6f8b335e3a0f02db65f491fea4"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 47,
+  "revision": 48,
   "fromRevisions": [
     0,
     1,
@@ -50,7 +50,8 @@
     44,
     45,
     46,
-    47
+    47,
+    48
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [
@@ -40287,6 +40288,30 @@
       "sourcePath": "content/resources/ui-koth/4177674D515942_5199e48f29c6f9392e03d4a7f21a2e94.bundle",
       "logicalName": "Unity AssetBundle ui/koth/koth_ui.unity3d",
       "description": "King-of-the-Hill HUD sprites; built by scripts/build-koth-ui-bundle.py"
+    },
+    {
+      "id": "koth-identity-thumbnail_battle_rule_04",
+      "kind": "assetBundle",
+      "octoId": 5398,
+      "names": [
+        "ui/battlerule/thumbnail_battle_rule_04.unity3d"
+      ],
+      "objectName": "w89mQd",
+      "sourcePath": "content/resources/ui-koth/417738396D5164_f97fc674ac9805da709499d956cc8513.bundle",
+      "logicalName": "Unity AssetBundle ui/battlerule/thumbnail_battle_rule_04.unity3d",
+      "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py"
+    },
+    {
+      "id": "koth-identity-koth_icon_result",
+      "kind": "assetBundle",
+      "octoId": 5397,
+      "names": [
+        "ui/koth/koth_icon_result.unity3d"
+      ],
+      "objectName": "wJUdtQ",
+      "sourcePath": "content/resources/ui-koth/41774A55647451_b475a35dd2d6ecaafbf4939a375d097c.bundle",
+      "logicalName": "Unity AssetBundle ui/koth/koth_icon_result.unity3d",
+      "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py"
     }
   ]
 }
