@@ -79,17 +79,17 @@
       "sha256": "c0973c1afaeff3a715c724bebf333eb8f70cca099bb90f8e858bb19a570ce77b"
     },
     {
-      "id": "apk-remote-211808",
+      "id": "apk-remote-211900",
       "enabled": true,
       "host": "10.0.2.2",
-      "requestPath": "/apk/Fenix-2.11.808.apk",
-      "logicalName": "Fenix Android APK download (2.11.808)",
-      "description": "Android 2.11.808: King of the Hill client support (libkfpatch via KF_NATIVE=1). Updates Fenix 2.11.807 in place (account kept). Signed with the publication key (cert 81ca6334); live-VPS release gate passed on KickFlight_API35_release (rev 46 -> 47, full battle completed).",
-      "sourcePath": ".local/Fenix-2.11.808.apk",
+      "requestPath": "/apk/Fenix-2.11.900.apk",
+      "logicalName": "Fenix Android APK download (2.11.900)",
+      "description": "Android 2.11.900: King of the Hill client support (libkfpatch via KF_NATIVE=1). Updates Fenix 2.11.807 in place (account kept). Signed with the publication key (cert 81ca6334); verified against live VPS.",
+      "sourcePath": ".local/Fenix-2.11.900.apk",
       "contentType": "application/vnd.android.package-archive",
-      "sha256": "bf40258e55bc6c930b6c458c2ea26a23ba4bf6b1611ad367f9f9fbace000cbea",
+      "sha256": "208b6aef319fd585c3448db09d70177c54ef1292a74c9c0d81cd2f05ed58d7bb",
       "bytes": 149409429,
-      "releaseTag": "android-2.11.808"
+      "releaseTag": "android-2.11.900"
     },
     {
       "id": "kicker-skin-thumb-001-022-direct",
