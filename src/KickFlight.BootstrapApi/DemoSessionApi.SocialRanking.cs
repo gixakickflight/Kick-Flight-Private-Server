@@ -450,10 +450,11 @@ public sealed partial class DemoSessionApi
     {
         // Crown ranking tabs show the currently rotating ranked mode. The request's battleRuleId is client state and
         // can be stale (or absent), so it must not select a different ladder than matchmaking.
-        var battleRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow());
+        var battleRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow(), _kothEnabled);
         if (!_battleRuleTypeById.TryGetValue(battleRuleId, out var battleRuleType))
             battleRuleType = RegularBattleRuleType;
-        var ruleType = _socialOptions.RuleTypeName(battleRuleType);
+        var progression = KeyFor(battleRuleId, battleRuleType);
+        var ruleType = _socialOptions.RuleTypeName((int)progression);
 
         if (!_social.Enabled)
         {
@@ -463,7 +464,7 @@ public sealed partial class DemoSessionApi
         if (ruleType is null)
         {
             return SocialUnavailable(context, path, new OtomoSocialException(OtomoSocialFailure.Refused,
-                $"no session rule type is configured for battle rule type {battleRuleType}"));
+                $"no session rule type is configured for {progression}"));
         }
 
         var ladder = CurrentLadder();

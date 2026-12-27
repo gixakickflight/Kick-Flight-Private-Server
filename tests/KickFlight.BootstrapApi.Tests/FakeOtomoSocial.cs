@@ -20,7 +20,7 @@ namespace KickFlight.BootstrapApi.Tests;
 // does too (POST /me/init assigns "Player####").
 //
 // The ladder is Kick-Flight's published session.rank, in the client's own units: rule types crystal_scramble /
-// flag_flight / rapid_ball, start_points 200, floor 200, ceiling 7500, outcomes win +50 / loss -20, and tiers
+// flag_flight / rapid_ball / king_of_the_hill, start_points 200, floor 200, ceiling 7500, outcomes win +50 / loss -20, and tiers
 // rank_1@200 ... rank_16@7500. Besides the player plane this fake serves
 //
 //   * the internal plane (service key): POST /internal/session/rank/awards, idempotent by key per player and rule
@@ -39,7 +39,7 @@ public sealed partial class FakeOtomoSocial : IAsyncDisposable
     private readonly Dictionary<(string PlayerId, string RuleType, string Key), SessionAward> _awards = [];
 
     // session.rank, as Kick-Flight's tenant publishes it: policy and tiers in the client's own units.
-    public static readonly string[] RuleTypes = ["crystal_scramble", "flag_flight", "rapid_ball"];
+    public static readonly string[] RuleTypes = ["crystal_scramble", "flag_flight", "rapid_ball", "king_of_the_hill"];
     public const int StartPoints = 200;
     public const int Floor = 200;
     public const int Ceiling = 7500;

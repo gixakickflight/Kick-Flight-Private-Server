@@ -106,6 +106,9 @@ services:
       GrpcPort: "18081"
       KF_REPO_ROOT: /srv/repo
       KF_EXPERIMENTAL_AI_ROLES: ${KF_EXPERIMENTAL_AI_ROLES:-0}
+      # King of the Hill. Stays off (logged) unless the published session.rank names king_of_the_hill.
+      Harness__EnableKoth: ${KF_KOTH_ENABLED:-false}
+      Harness__KothRankMinClientVersion: ${KF_KOTH_RANK_MIN_CLIENT_VERSION:-}
 
       # Player state. Setting this is what selects PostgresPlayerStore.
       PlayerStore__ConnectionString: "Host=postgres;Port=5432;Database=kickflight;Username=kickflight;Password=${KF_DB_PASSWORD:-kickflight-local}"

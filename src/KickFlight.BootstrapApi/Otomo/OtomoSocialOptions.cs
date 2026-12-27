@@ -25,8 +25,9 @@ public sealed class OtomoSocialOptions
     // How long to wait before the single retry of a transport failure or a 5xx. A 4xx is never retried.
     public TimeSpan RetryDelay { get; set; } = TimeSpan.FromMilliseconds(100);
 
-    // The client's battle rule type (1, 2, 3 - the three ladders the ranking screen has tabs for) -> the rule type session
-    // keeps that ladder under: session.rank publishes rule_types crystal_scramble, flag_flight and rapid_ball. Ranked
+    // The progression key (1, 2, 3 - the client's battle rule types, the three ladders the ranking screen has tabs for -
+    // and 10, King of the Hill) -> the rule type session keeps that ladder under: session.rank publishes rule_types
+    // crystal_scramble, flag_flight, rapid_ball and king_of_the_hill. Ranked
     // rules 7, 8 and 4 are battleRuleType 1, 2 and 3 in masters_battle_rule.json (Crystal Scramble, Flag Flight, Rapid
     // Ball). The ranking screen and the battle-result award both use this one mapping. A session that does not keep a
     // name answers 400 unknown_rule_type, which is reported rather than guessed around.
@@ -34,7 +35,8 @@ public sealed class OtomoSocialOptions
     {
         [1] = "crystal_scramble",
         [2] = "flag_flight",
-        [3] = "rapid_ball"
+        [3] = "rapid_ball",
+        [10] = "king_of_the_hill"
     };
 
     // The name session keeps a ladder under, or null when this client's type has no configured name - which is a

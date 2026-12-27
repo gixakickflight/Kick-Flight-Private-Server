@@ -55,14 +55,16 @@ public sealed partial class DemoSessionApi
     // battle.result, one per verified battle and player. Every declared field is present: a battle the adapter could not
     // credit is still a battle, reported with credited false, zero stats and the reason (the tenant's tracks condition on
     // `credited`, and no stat is read from a void battle).
-    internal static Dictionary<string, object?> BattleFields(BadgeBattleStatReport report, int battleRuleType,
+    internal static Dictionary<string, object?> BattleFields(BadgeBattleStatReport report, ProgressionKey progression,
         int rankedRuleType, int rankAfter)
     {
         var credited = report.CreditStats;
         long Stat(string name) => credited && report.Stats.TryGetValue(name, out var value) ? value : 0;
         return new Dictionary<string, object?>(StringComparer.Ordinal)
         {
-            ["rule_type"] = report.BattleRuleType is >= 1 and <= 3 ? report.BattleRuleType : battleRuleType,
+            // The progression, not the client's battleRuleType: King of the Hill reports 10, so no Flag Flight track
+            // (rule_type 2) or rank badge (rank_rule 2) counts it.
+            ["rule_type"] = (int)(Enum.IsDefined(report.Key) ? report.Key : progression),
             ["kicker_id"] = report.KickerId,
             ["queue"] = credited ? (report.QueuedAsParty ? "team" : "solo") : "",
             ["credited"] = credited,
@@ -146,15 +148,15 @@ public sealed partial class DemoSessionApi
 
     // The battle's fact, reported ONCE per battle entry (key badge-battle:<entry>) with every field the tenant declares. Its
     // one answer serves two readers: the badges its auto_claim steps paid, and the capsule its entitlement trigger minted
-    // (DemoSessionApi.Capsules.cs). `rankedRuleType`/`rankAfter` are the battle rule type and the rank after it for a ranked
+    // (DemoSessionApi.Capsules.cs). `rankedRuleType`/`rankAfter` are the progression key and the rank after it for a ranked
     // battle, 0 and -1 otherwise. The win streak is the tenant's `streak` measure over this same fact: nothing is read back
     // or set here.
     private async Task<(IReadOnlyList<int> Honors, EconomyFact? Fact)> RecordBadgeBattleAsync(KfIdentityTicket ticket,
-        string battleEntryId, BadgeBattleStatReport report, int battleRuleType, int rankedRuleType, int rankAfter,
+        string battleEntryId, BadgeBattleStatReport report, ProgressionKey progression, int rankedRuleType, int rankAfter,
         CancellationToken cancellationToken)
     {
         var answer = await SendFactAsync(ticket.OtomoPlayerId, BattleFact,
-            BattleFields(report, battleRuleType, rankedRuleType, rankAfter), FactKey("badge-battle", battleEntryId),
+            BattleFields(report, progression, rankedRuleType, rankAfter), FactKey("badge-battle", battleEntryId),
             "battle_result", battleEntryId, cancellationToken);
         return (HonorsOf(answer, ticket.OtomoPlayerId, countReplays: true), answer);
     }

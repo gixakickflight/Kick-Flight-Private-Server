@@ -59,7 +59,7 @@ public sealed class BadgeBattleStatsTests
     }
 
     private static BadgeBattleStatReport Eval(string body, BattleMatchmakingService.BadgeBattleEntryContext? ctx = null) =>
-        BadgeBattleStatEvaluator.Evaluate(body, ctx ?? Context(), Now);
+        BadgeBattleStatEvaluator.Evaluate(body, ctx ?? Context(), Now, kothEnabled: false);
 
     // ---- evaluator
 
@@ -126,7 +126,7 @@ public sealed class BadgeBattleStatsTests
         Assert.Equal("malformed_body", Eval("{not json").Reason);
         Assert.Equal("empty_body", Eval("").Reason);
         Assert.Equal("body_not_object", Eval("[1]").Reason);
-        Assert.Equal("no_entry", BadgeBattleStatEvaluator.Evaluate(Body(), null, Now).Reason);
+        Assert.Equal("no_entry", BadgeBattleStatEvaluator.Evaluate(Body(), null, Now, kothEnabled: false).Reason);
     }
 
     [Fact]

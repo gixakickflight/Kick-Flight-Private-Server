@@ -644,6 +644,24 @@ if [[ "$rebuild_farm" == true ]]; then
     --atomic --backup-dir "$backup_dir"
 fi
 
+# Priority is Repo -> Overrides -> Base. The API serves .local/masters-overrides/masters_<table>.json instead of
+# config/masters_<table>.json whenever an override exists, and .local/ is never deployed, so a master change
+# published in the repo would be shadowed. Merge the repo's masters changes (previously deployed commit ->
+# this commit) into the existing overrides now: after the new release is verified, before the live source tree
+# is replaced and before the API is (re)started, so it loads the merged data. BASE comes from the VPS's own
+# state (.local/deployed-masters-commit, else .ci/current-sha), not from the workflow's "before" SHA, which
+# can differ from what is really deployed after a skipped or failed run. Any error aborts the deployment here
+# with every override untouched (the script restores the CDN if the farm was already swapped). Dry run:
+#   python3 scripts/merge-master-overrides.py --app-dir "$VPS_APP_DIR" --repo-dir <release>/config --commit <sha> --dry-run
+if [[ -f "$release_dir/scripts/merge-master-overrides.py" ]]; then
+  if ! python3 "$release_dir/scripts/merge-master-overrides.py" \
+      --app-dir "$app_dir" --repo-dir "$release_dir/config" --commit "$release_sha" \
+      --releases-dir "$releases_dir" --fallback-base-dir "$previous_release/config"; then
+    echo "master override merge failed; aborting before any service restart (overrides were not modified)" >&2
+    exit 1
+  fi
+fi
+
 trap rollback_on_error EXIT ERR
 activated=true
 source_sync_started=true
@@ -658,7 +676,7 @@ if [[ "$sync_site" == true && -f "$app_dir/docs/updates-page.html" && -f "$relea
   python3 "$release_dir/scripts/update-latest-information.py" \
     --state-file "$app_dir/.local/maintenance/latest-information.json" \
     --source-docs "$app_dir/docs/updates-page.html" \
-    --article-id "v2-11-804" \
+    --article-id "v2-11-806" \
     --backup-dir "$app_dir/.local/updates-backups" \
     --record-backup-path "$ci_info_backup"
 fi
@@ -683,6 +701,11 @@ if [[ "$ios_latch_needed" == true ]]; then
     --profile-sha256 "$ios_profile_sha256" --commit "$release_sha"
   ios_wire_floor_active=true
   echo "Latched persistent iOS wire floor at revision $ios_profile_revision; the iOS profile will remain enabled on future deployments."
+fi
+# Country geo-block (JP/CN/KR) nftables table + weekly timer; idempotent and non-fatal (see docs/GEO_BLOCK.md).
+if [[ -f "$release_dir/scripts/kf-geoblock.py" ]]; then
+  sudo -n timeout 300 python3 "$release_dir/scripts/kf-geoblock.py" install \
+    || echo "WARNING: geo-block install/refresh failed; previous rules (if any) remain active" >&2
 fi
 if [[ "$full_deploy" == true ]]; then
   compose_from_app up -d --build
@@ -853,12 +876,12 @@ if [[ "$sync_site" == true ]]; then
     [[ "$actual_updates" == "$expected_updates" ]] || { echo "served standalone updates checksum does not match deploy/site/updates-2.11.4.html" >&2; exit 1; }
   fi
 
-  if [[ -f "$app_dir/deploy/site/updates-2.11.804.html" ]]; then
-    expected_updates=$(sha256sum "$app_dir/deploy/site/updates-2.11.804.html" | cut -d ' ' -f 1)
-    curl --fail --silent --show-error --max-time 30 "http://127.0.0.1:$http_port/updates-2.11.804.html" -o "$smoke_file"
+  if [[ -f "$app_dir/deploy/site/updates-2.11.807.html" ]]; then
+    expected_updates=$(sha256sum "$app_dir/deploy/site/updates-2.11.807.html" | cut -d ' ' -f 1)
+    curl --fail --silent --show-error --max-time 30 "http://127.0.0.1:$http_port/updates-2.11.807.html" -o "$smoke_file"
     actual_updates=$(sha256sum "$smoke_file" | cut -d ' ' -f 1)
     rm -f -- "$smoke_file"
-    [[ "$actual_updates" == "$expected_updates" ]] || { echo "served standalone updates checksum does not match deploy/site/updates-2.11.804.html" >&2; exit 1; }
+    [[ "$actual_updates" == "$expected_updates" ]] || { echo "served standalone updates checksum does not match deploy/site/updates-2.11.807.html" >&2; exit 1; }
   fi
 
   # Announcement content is variable by design; only require the pages to be served.

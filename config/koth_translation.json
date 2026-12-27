@@ -1,0 +1,50 @@
+[
+ {
+  "key": "koth.name",
+  "text": "King of the Hill"
+ },
+ {
+  "key": "koth.description",
+  "text": "Hold your own zone; enemies inside block it. First to 100%, or the highest percent at time-up, wins."
+ },
+ {
+  "key": "koth.contested",
+  "text": "CONTESTED"
+ },
+ {
+  "key": "koth.overtime",
+  "text": "OVERTIME"
+ },
+ {
+  "key": "koth.captured",
+  "text": "ZONE CAPTURED"
+ },
+ {
+  "key": "koth.rule1Title",
+  "text": "Hold your zone"
+ },
+ {
+  "key": "koth.rule1",
+  "text": "Each team has its own zone. Stay inside yours to fill your percentage. It never goes down."
+ },
+ {
+  "key": "koth.rule2Title",
+  "text": "Block the enemy"
+ },
+ {
+  "key": "koth.rule2",
+  "text": "A living enemy inside your zone stops your progress. Movement is slower inside the zones."
+ },
+ {
+  "key": "koth.rule3Title",
+  "text": "Win the match"
+ },
+ {
+  "key": "koth.rule3",
+  "text": "First to 100% wins, or the higher percentage at time-up. A tie goes to overtime."
+ },
+ {
+  "key": "koth.openRule",
+  "text": "Hold your own zone and keep enemies out of it."
+ }
+]

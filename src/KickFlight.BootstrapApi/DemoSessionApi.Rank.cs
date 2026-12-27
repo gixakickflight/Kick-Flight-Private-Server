@@ -38,8 +38,22 @@ public sealed partial class DemoSessionApi
     // The first rank whose league badge is the "S" variant: the BattleRank master flips regularMatchFlag here.
     private const int FirstNonRegularRank = 7;
 
-    // One player's standing on one of the client's three ladders, in the client's units.
-    private sealed record BattleRankLine(int BattleRuleType, int BattlePoint, int Rank);
+    // One player's standing on one ladder, in the client's units.
+    private sealed record BattleRankLine(ProgressionKey Key, int BattlePoint, int Rank);
+
+    // The ladder and the facts a battle counts for: the client's battleRuleType, except King of the Hill's own key.
+    private ProgressionKey KeyFor(int battleRuleId, int battleRuleType) =>
+        ProgressionKeys.Resolve(battleRuleId, battleRuleType, _kothEnabled);
+
+    /// <summary>
+    /// King of the Hill's own standing travels as a fourth entry (battleRuleType 10). Only an Android build carrying the
+    /// libkfpatch rank hooks may receive it: off unless KotH is on AND Harness:KothRankMinClientVersion is set.
+    /// </summary>
+    private bool IncludesKothRank(HttpRequest request) =>
+        _kothEnabled && !IsIosClient(request) &&
+        ClientUpdateState.TryParseVersion(_harnessOptions.KothRankMinClientVersion, out var minimum) &&
+        ClientUpdateState.TryParseVersion(request.Headers["x-app-application-version"].ToString(), out var version) &&
+        version >= minimum;
 
     private sealed record LadderCacheEntry(string Json, RankLadder? Ladder);
 
@@ -128,7 +142,8 @@ public sealed partial class DemoSessionApi
     // --- reads -----------------------------------------------------------------------------------------------------
 
     // The standing of a player across the client's three ladders, from session's entries. A rule type with no entry
-    // is session breaking its contract (it reports every rule type, start_points for an unplayed one).
+    // is session breaking its contract (it reports every rule type, start_points for an unplayed one). King of the Hill
+    // follows them while it is on; a release that stopped naming it costs that line, never the whole screen.
     private IReadOnlyList<BattleRankLine> TranslateRanks(IReadOnlyList<SessionRankEntry> entries)
     {
         var lines = new List<BattleRankLine>(RankedBattleRuleTypes.Length);
@@ -139,7 +154,14 @@ public sealed partial class DemoSessionApi
             var entry = entries.FirstOrDefault(candidate => string.Equals(candidate.RuleType, ruleType, StringComparison.Ordinal));
             lines.Add(entry is null
                 ? throw NoEntry(ruleType)
-                : new BattleRankLine(battleRuleType, entry.Points, TierRank(entry.Tier)));
+                : new BattleRankLine((ProgressionKey)battleRuleType, entry.Points, TierRank(entry.Tier)));
+        }
+        if (_kothEnabled)
+        {
+            var ruleType = _socialOptions.RuleTypeName((int)ProgressionKey.KingOfTheHill);
+            var entry = entries.FirstOrDefault(candidate => string.Equals(candidate.RuleType, ruleType, StringComparison.Ordinal));
+            if (entry is not null) lines.Add(new BattleRankLine(ProgressionKey.KingOfTheHill, entry.Points, TierRank(entry.Tier)));
+            else _logger.LogError("Session answered no rank entry for rule type '{RuleType}', which King of the Hill needs", ruleType);
         }
         return lines;
     }
@@ -188,8 +210,11 @@ public sealed partial class DemoSessionApi
         }
     }
 
-    private static object[] BuildBattleRankList(IReadOnlyList<BattleRankLine> lines) =>
-        lines.Select(line => (object)new { battleRuleType = line.BattleRuleType, battlePoint = line.BattlePoint, rank = line.Rank })
+    // The client takes its best rank over every entry, so King of the Hill's is left out unless the caller asks for it
+    // (IncludesKothRank).
+    private static object[] BuildBattleRankList(IReadOnlyList<BattleRankLine> lines, bool includeKothRank = false) =>
+        lines.Where(line => includeKothRank || line.Key != ProgressionKey.KingOfTheHill)
+            .Select(line => (object)new { battleRuleType = (int)line.Key, battlePoint = line.BattlePoint, rank = line.Rank })
             .ToArray();
 
     // --- the battle result -------------------------------------------------------------------------------------------
@@ -202,7 +227,7 @@ public sealed partial class DemoSessionApi
     // is the same for every retry of the same battle by the same player, so session applies it once (`applied` false on
     // the repeats). A failure is thrown to the handler, which answers 503: the award is never silently dropped.
     private async Task<BattleMatchmakingService.RankedResultSnapshot?> AwardRankedResultAsync(KfIdentityTicket ticket,
-        SessionState state, string battleEntryId, int battleRuleType, BadgeBattleStatReport? statReport,
+        SessionState state, string battleEntryId, ProgressionKey progression, BadgeBattleStatReport? statReport,
         string outcomePrefix, CancellationToken cancellationToken)
     {
         var won = RankWinFor(statReport, out var skipReason);
@@ -213,8 +238,8 @@ public sealed partial class DemoSessionApi
             return null;
         }
 
-        var ruleType = _socialOptions.RuleTypeName(battleRuleType) ?? throw new OtomoRankException(
-            OtomoRankFailure.Refused, $"no session rule type is configured for battle rule type {battleRuleType}");
+        var ruleType = _socialOptions.RuleTypeName((int)progression) ?? throw new OtomoRankException(
+            OtomoRankFailure.Refused, $"no session rule type is configured for {progression}");
 
         var accessToken = await PlayerTokenAsync(ticket, cancellationToken);
         var current = await _rank.GetOwnAsync(accessToken, cancellationToken);
@@ -238,16 +263,19 @@ public sealed partial class DemoSessionApi
             before = after;
         }
 
-        return new BattleMatchmakingService.RankedResultSnapshot(battleRuleType, before, after);
+        return new BattleMatchmakingService.RankedResultSnapshot(progression, before, after);
     }
 
     // The caller's standing on one ladder, for a battle result that awarded nothing (a tie, an undecided or an
     // unranked battle).
-    private async Task<BattleRankStanding> ReadOwnStandingAsync(KfIdentityTicket ticket, int battleRuleType,
+    private async Task<BattleRankStanding> ReadOwnStandingAsync(KfIdentityTicket ticket, ProgressionKey progression,
         CancellationToken cancellationToken)
     {
         var lines = await ReadOwnBattleRanksAsync(ticket, cancellationToken);
-        var line = lines.FirstOrDefault(candidate => candidate.BattleRuleType == battleRuleType) ?? lines[0];
+        var line = lines.FirstOrDefault(candidate => candidate.Key == progression)
+            ?? (progression == ProgressionKey.KingOfTheHill
+                ? throw NoEntry(_socialOptions.RuleTypeName((int)progression) ?? progression.ToString())
+                : lines[0]);
         return new BattleRankStanding(line.BattlePoint, line.Rank);
     }
 }

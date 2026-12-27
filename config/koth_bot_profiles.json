@@ -1,0 +1,509 @@
+{
+  "version": 1,
+  "profiles": [
+    {
+      "profile": "Anna",
+      "mode": "KingOfTheHill",
+      "parameterId": 79,
+      "kickerId": 8,
+      "kickerCostumeId": 2080101,
+      "rank": 13,
+      "motivations": {
+        "attack": 25,
+        "defense": 20,
+        "score": 95
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 1.0,
+        "defense": 0.8,
+        "score": 0.7
+      },
+      "skillIntervals": {
+        "attack": 4.0,
+        "heal": 3.0,
+        "buff": 4.0,
+        "trap": 5.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 60,
+        "defend": 45,
+        "block": 45,
+        "fight": 40,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Coco",
+      "mode": "KingOfTheHill",
+      "parameterId": 74,
+      "kickerId": 3,
+      "kickerCostumeId": 2030101,
+      "rank": 13,
+      "motivations": {
+        "attack": 60,
+        "defense": 85,
+        "score": 20
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 1.2,
+        "defense": 0.8,
+        "score": 1.5
+      },
+      "skillIntervals": {
+        "attack": 3.0,
+        "heal": 4.0,
+        "buff": 4.0,
+        "trap": 4.0,
+        "warp": 5.0
+      },
+      "healDamageRate": 0.4,
+      "canLockon": true,
+      "koth": {
+        "capture": 50,
+        "defend": 65,
+        "block": 60,
+        "fight": 50,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Kite",
+      "mode": "KingOfTheHill",
+      "parameterId": 75,
+      "kickerId": 4,
+      "kickerCostumeId": 2040101,
+      "rank": 13,
+      "motivations": {
+        "attack": 90,
+        "defense": 30,
+        "score": 40
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 0.8,
+        "defense": 1.2,
+        "score": 1.2
+      },
+      "skillIntervals": {
+        "attack": 2.5,
+        "heal": 5.0,
+        "buff": 5.0,
+        "trap": 4.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 45,
+        "defend": 45,
+        "block": 50,
+        "fight": 65,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Yuyan",
+      "mode": "KingOfTheHill",
+      "parameterId": 81,
+      "kickerId": 10,
+      "kickerCostumeId": 2100101,
+      "rank": 13,
+      "motivations": {
+        "attack": 92,
+        "defense": 15,
+        "score": 75
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 0.8,
+        "defense": 1.2,
+        "score": 0.9
+      },
+      "skillIntervals": {
+        "attack": 2.2,
+        "heal": 5.0,
+        "buff": 4.0,
+        "trap": 5.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 45,
+        "defend": 45,
+        "block": 65,
+        "fight": 55,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Owlbert",
+      "mode": "KingOfTheHill",
+      "parameterId": 76,
+      "kickerId": 5,
+      "kickerCostumeId": 2050101,
+      "rank": 13,
+      "motivations": {
+        "attack": 35,
+        "defense": 90,
+        "score": 25
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 1.1,
+        "defense": 0.8,
+        "score": 1.2
+      },
+      "skillIntervals": {
+        "attack": 3.5,
+        "heal": 4.5,
+        "buff": 4.0,
+        "trap": 2.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 45,
+        "defend": 60,
+        "block": 65,
+        "fight": 45,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Ruriha",
+      "mode": "KingOfTheHill",
+      "parameterId": 73,
+      "kickerId": 2,
+      "kickerCostumeId": 2020101,
+      "rank": 13,
+      "motivations": {
+        "attack": 25,
+        "defense": 65,
+        "score": 50
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 1.2,
+        "defense": 0.8,
+        "score": 1.0
+      },
+      "skillIntervals": {
+        "attack": 4.0,
+        "heal": 1.8,
+        "buff": 3.0,
+        "trap": 5.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.75,
+      "canLockon": true,
+      "koth": {
+        "capture": 50,
+        "defend": 60,
+        "block": 45,
+        "fight": 40,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Grenhawk",
+      "mode": "KingOfTheHill",
+      "parameterId": 78,
+      "kickerId": 7,
+      "kickerCostumeId": 2070101,
+      "rank": 13,
+      "motivations": {
+        "attack": 65,
+        "defense": 35,
+        "score": 60
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 0.7,
+        "defense": 0.8,
+        "score": 0.7
+      },
+      "skillIntervals": {
+        "attack": 2.8,
+        "heal": 4.0,
+        "buff": 2.5,
+        "trap": 5.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 60,
+        "defend": 50,
+        "block": 45,
+        "fight": 45,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Sid",
+      "mode": "KingOfTheHill",
+      "parameterId": 85,
+      "kickerId": 14,
+      "kickerCostumeId": 2140101,
+      "rank": 13,
+      "motivations": {
+        "attack": 80,
+        "defense": 30,
+        "score": 40
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 0.8,
+        "defense": 1.0,
+        "score": 1.0
+      },
+      "skillIntervals": {
+        "attack": 2.5,
+        "heal": 4.5,
+        "buff": 2.5,
+        "trap": 5.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 45,
+        "defend": 50,
+        "block": 50,
+        "fight": 60,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Tsubame",
+      "mode": "KingOfTheHill",
+      "parameterId": 72,
+      "kickerId": 1,
+      "kickerCostumeId": 2010101,
+      "rank": 13,
+      "motivations": {
+        "attack": 25,
+        "defense": 20,
+        "score": 95
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 1.0,
+        "defense": 0.8,
+        "score": 0.7
+      },
+      "skillIntervals": {
+        "attack": 4.0,
+        "heal": 3.0,
+        "buff": 4.0,
+        "trap": 5.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 60,
+        "defend": 45,
+        "block": 45,
+        "fight": 40,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Pitophy",
+      "mode": "KingOfTheHill",
+      "parameterId": 77,
+      "kickerId": 6,
+      "kickerCostumeId": 2060101,
+      "rank": 13,
+      "motivations": {
+        "attack": 90,
+        "defense": 30,
+        "score": 40
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 0.8,
+        "defense": 1.2,
+        "score": 1.2
+      },
+      "skillIntervals": {
+        "attack": 2.5,
+        "heal": 5.0,
+        "buff": 5.0,
+        "trap": 4.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 45,
+        "defend": 45,
+        "block": 50,
+        "fight": 65,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Jay",
+      "mode": "KingOfTheHill",
+      "parameterId": 80,
+      "kickerId": 9,
+      "kickerCostumeId": 2090101,
+      "rank": 13,
+      "motivations": {
+        "attack": 25,
+        "defense": 20,
+        "score": 95
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 1.0,
+        "defense": 0.8,
+        "score": 0.7
+      },
+      "skillIntervals": {
+        "attack": 4.0,
+        "heal": 3.0,
+        "buff": 4.0,
+        "trap": 5.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 60,
+        "defend": 45,
+        "block": 45,
+        "fight": 40,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Diatrius",
+      "mode": "KingOfTheHill",
+      "parameterId": 82,
+      "kickerId": 11,
+      "kickerCostumeId": 2110101,
+      "rank": 13,
+      "motivations": {
+        "attack": 60,
+        "defense": 85,
+        "score": 20
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 1.2,
+        "defense": 0.8,
+        "score": 1.5
+      },
+      "skillIntervals": {
+        "attack": 3.0,
+        "heal": 4.0,
+        "buff": 4.0,
+        "trap": 4.0,
+        "warp": 5.0
+      },
+      "healDamageRate": 0.4,
+      "canLockon": true,
+      "koth": {
+        "capture": 50,
+        "defend": 65,
+        "block": 60,
+        "fight": 50,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Buzzy Big",
+      "mode": "KingOfTheHill",
+      "parameterId": 83,
+      "kickerId": 12,
+      "kickerCostumeId": 2120101,
+      "rank": 13,
+      "motivations": {
+        "attack": 60,
+        "defense": 85,
+        "score": 20
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 1.2,
+        "defense": 0.8,
+        "score": 1.5
+      },
+      "skillIntervals": {
+        "attack": 3.0,
+        "heal": 4.0,
+        "buff": 4.0,
+        "trap": 4.0,
+        "warp": 5.0
+      },
+      "healDamageRate": 0.4,
+      "canLockon": true,
+      "koth": {
+        "capture": 50,
+        "defend": 65,
+        "block": 60,
+        "fight": 50,
+        "decisionIntervalMs": 1500
+      }
+    },
+    {
+      "profile": "Hitagi",
+      "mode": "KingOfTheHill",
+      "parameterId": 84,
+      "kickerId": 13,
+      "kickerCostumeId": 2130101,
+      "rank": 13,
+      "motivations": {
+        "attack": 90,
+        "defense": 30,
+        "score": 40
+      },
+      "scoreToDeposit": 1,
+      "lowHpDepositThreshold": 0.35,
+      "dashIntervals": {
+        "attack": 0.8,
+        "defense": 1.2,
+        "score": 1.2
+      },
+      "skillIntervals": {
+        "attack": 2.5,
+        "heal": 5.0,
+        "buff": 5.0,
+        "trap": 4.0,
+        "warp": 4.0
+      },
+      "healDamageRate": 0.5,
+      "canLockon": true,
+      "koth": {
+        "capture": 45,
+        "defend": 45,
+        "block": 50,
+        "fight": 65,
+        "decisionIntervalMs": 1500
+      }
+    }
+  ]
+}

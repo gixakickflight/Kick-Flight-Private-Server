@@ -547,10 +547,10 @@ public sealed class RankedOutcomeTests
         {
             var report = new BadgeBattleStatReport
             {
-                CreditStats = true, Reason = "ok", BattleRuleType = 1, KickerId = 9, QueuedAsParty = queuedAsParty,
+                CreditStats = true, Reason = "ok", Key = ProgressionKey.Crystal, KickerId = 9, QueuedAsParty = queuedAsParty,
                 Won = true, Outcome = BadgeBattleOutcome.Win
             };
-            Assert.Equal(queue, DemoSessionApi.BattleFields(report, 1, 0, -1)["queue"]);
+            Assert.Equal(queue, DemoSessionApi.BattleFields(report, ProgressionKey.Crystal, 0, -1)["queue"]);
         }
     }
 

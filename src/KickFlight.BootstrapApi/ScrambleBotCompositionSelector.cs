@@ -178,7 +178,7 @@ internal static class ScrambleBotCompositionSelector
     internal static BattleCompositionMode? ModeForBattleRuleId(int battleRuleId) => battleRuleId switch
     {
         1 or 5 or 6 or 7 => BattleCompositionMode.CrystalScramble,
-        2 or 8 => BattleCompositionMode.FlagFlight,
+        2 or 8 or KothRules.CasualRuleId or KothRules.RankedRuleId => BattleCompositionMode.FlagFlight,
         3 or 4 => BattleCompositionMode.RapidBall,
         _ => null
     };

@@ -129,7 +129,7 @@ public sealed class BattleMatchmakingService
     public sealed record TeamLobbySnapshot(
         string MatchmakingTeamId, string Code, int BattleRuleId, IReadOnlyList<int> KickerCostumeIdList);
     public sealed record BattleResultEntry(string UserId, int BattleRuleId, int? MatchType, int? BattleRuleType);
-    public sealed record RankedResultSnapshot(int BattleRuleType, BattleRankStanding Before, BattleRankStanding After);
+    public sealed record RankedResultSnapshot(ProgressionKey Key, BattleRankStanding Before, BattleRankStanding After);
     public sealed record BattleResultProcessing(BattleResultEntry Entry, RankedResultSnapshot? RankedResult, bool IsReplay);
 
     public TeamMemberEntry CreateTeam(
@@ -353,13 +353,13 @@ public sealed class BattleMatchmakingService
 
     /// <summary>
     /// Sets the rank and equipped badge the roster displays for an entry (display only: pairing never reads them).
-    /// <paramref name="rankFor"/> receives the entry's battleRuleType so the rank is the player's standing for the
-    /// rule being queued. Unknown entries are ignored.
+    /// <paramref name="rankFor"/> receives the entry's battle rule id and battleRuleType so the rank is the player's
+    /// standing for the rule being queued. Unknown entries are ignored.
     /// </summary>
-    public void SetEntryProfile(string battleEntryId, Func<int?, int> rankFor, int honorId)
+    public void SetEntryProfile(string battleEntryId, Func<int, int?, int> rankFor, int honorId)
     {
         if (!_entriesByBattleEntryId.TryGetValue(battleEntryId, out var session)) return;
-        session.DisplayRank = rankFor(session.BattleRuleType);
+        session.DisplayRank = rankFor(session.BattleRuleId, session.BattleRuleType);
         session.DisplayHonorId = honorId;
     }
 
@@ -503,7 +503,7 @@ public sealed class BattleMatchmakingService
     /// longer says what the battle changed. The cache lives in memory and is only ever a replay of an answer.
     /// </remarks>
     public async Task<BattleResultProcessing?> ProcessRankedResultOnceAsync(
-        string battleEntryId, string userId, Func<int, Task<RankedResultSnapshot?>> persistRankedResult)
+        string battleEntryId, string userId, Func<BattleResultEntry, Task<RankedResultSnapshot?>> persistRankedResult)
     {
         if (!_entriesByBattleEntryId.TryGetValue(battleEntryId, out var entry) || entry.UserId != userId)
             return null;
@@ -523,7 +523,7 @@ public sealed class BattleMatchmakingService
 
             // A null snapshot means "no rank change for this attempt" (undetermined/tied result): nothing is cached,
             // so a later retry carrying a decidable result can still be applied once.
-            var applied = await persistRankedResult(entry.BattleRuleType.Value).ConfigureAwait(false);
+            var applied = await persistRankedResult(resultEntry).ConfigureAwait(false);
             if (applied is null) return new BattleResultProcessing(resultEntry, null, false);
             entry.AppliedRankedResult = applied;
             return new BattleResultProcessing(resultEntry, applied, false);
@@ -547,7 +547,7 @@ public sealed class BattleMatchmakingService
     // joins extends the deadline (JoinIncrementSeconds); bots fill the empty slots after it expires.
     // KF_MATCH_WINDOW_SECONDS=0 disables the window (start as soon as a second human appears).
     public TimeSpan MatchWindow { get; set; } =
-        TimeSpan.FromSeconds(ParseMatchConfiguration("KF_MATCH_WINDOW_SECONDS", 40.0));
+        TimeSpan.FromSeconds(ParseMatchConfiguration("KF_MATCH_WINDOW_SECONDS", 60.0));
 
     /// <summary>
     /// Seconds the second human adds to the window; each later join adds a tenth of this less: 5, 4.5, 4, ...
@@ -558,7 +558,7 @@ public sealed class BattleMatchmakingService
 
     /// <summary>
     /// How much a join extends the window, counting the joiner: 5 s for the second human, then half a second
-    /// less each time (4.5, 4, ... 2 s for the eighth), so eight humans total 40 + 5 + 4.5 + ... + 2 = 64.5 s.
+    /// less each time (4.5, 4, ... 2 s for the eighth), so eight humans total 60 + 5 + 4.5 + ... + 2 = 84.5 s.
     /// </summary>
     public double JoinIncrementSeconds(int humansInRoom)
     {
@@ -1486,7 +1486,7 @@ public sealed class BattleMatchmakingService
                         kickerAiParameterId = (_botAiProfiles ?? ExperimentalAiRoleService.CurrentProvider).ResolveParameterId(
                             assignment.Profile,
                             bot.KickerId,
-                            mode,
+                            room.BattleRuleId,
                             isGym: false),
                         kickerAiDiscDeckId = assignment.DeckId,
                         languageCode = "es",
