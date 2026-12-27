@@ -174,6 +174,7 @@ and never breaks the result screen.
 | Situation | Answer |
 |---|---|
 | `Otomo:Economy:Enabled` off, or the economy unreachable, on a read (startup, home, shop, reset, capsule counters) | HTTP 503, `x-app-status-code: 1`, body `{"error":"economy-unavailable","reason":…}` |
+| Economy unreachable while `/battle/result` reports the counters, the battle fact or the reward | HTTP 200 without the reward; the reports wait in memory and are sent again every 5 s under the same keys (`Otomo/EconomyRedelivery.cs`). A restart of this server loses what still waits, with an error in the log |
 | A purchase or a draw economy refused | HTTP 200, `x-app-status-code: 1`, schema-shaped body; the reason is logged |
 | A purchase that succeeded but whose counters could not be re-read | HTTP 200 with the purchase's own balances and item totals, and an error in the log - never a 503, which would invite the player to buy again |
 

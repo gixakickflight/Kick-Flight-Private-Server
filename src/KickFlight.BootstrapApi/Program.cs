@@ -54,6 +54,8 @@ builder.Services.Configure<OtomoEconomyOptions>(builder.Configuration.GetSection
 builder.Services.AddSingleton<IOtomoEconomy>(services => OtomoEconomy.Create(
     services.GetRequiredService<IOptions<OtomoEconomyOptions>>(),
     services.GetRequiredService<ILogger<OtomoEconomy>>()));
+builder.Services.AddSingleton<EconomyRedelivery>();
+builder.Services.AddHostedService(services => services.GetRequiredService<EconomyRedelivery>());
 // Social: who follows whom, and the ranking board built on those points, are otomo's session service
 // (DemoSessionApi.SocialRanking.cs). One client, holding no edge of its own: migration 6 dropped the three tables this
 // adapter used to keep, and nothing here writes a follow anywhere but otomo.
