@@ -49,3 +49,14 @@ def test_non_local_sources_are_tracked():
         sp = e["sourcePath"]
         if not sp.startswith((".local/", "../")):  # .local/ and sibling asset repo are provisioned by deploy
             assert sp in tracked, f"{e['requestPath']} source not in repo: {sp}"
+
+
+def test_disc_level_up_guide_is_served_in_every_language():
+    # The client opens the "Disc Lv Up" window whether or not its picture exists, and shows it empty without one.
+    names = {
+        e["logicalName"]: e for e in _sources("config/resources/title-minimum.json") if "banner/inapp/" in e.get("logicalName", "")
+    }
+    languages = ("de", "en", "es", "fr", "ja", "ko", "pt", "zh")
+    assert set(names) == {f"Unity AssetBundle ui/localize/{lang}/banner/inapp/repro_inapp_02.unity3d" for lang in languages}
+    tracked = _tracked()
+    assert all(e["sourcePath"] in tracked for e in names.values())

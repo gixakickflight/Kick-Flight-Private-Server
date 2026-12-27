@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 47,
+  "revision": 48,
   "fromRevisions": [
     0,
     1,
@@ -50,7 +50,8 @@
     44,
     45,
     46,
-    47
+    47,
+    48
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [
@@ -40330,6 +40331,102 @@
       "sourcePath": "content/resources/ui-koth/41777351584F74_30d4132525ee725ea0be5be22a201f77.bundle",
       "logicalName": "Unity AssetBundle ui/koth/koth_icon_blocked.unity3d",
       "description": "King-of-the-Hill mode art; built by scripts/build-koth-identity-bundles.py"
+    },
+    {
+      "id": "inapp-de-repro_inapp_02",
+      "kind": "assetBundle",
+      "octoId": 5395,
+      "names": [
+        "ui/localize/de/banner/inapp/repro_inapp_02.unity3d"
+      ],
+      "objectName": "wqwwZk",
+      "sourcePath": "content/resources/ui-inapp/41777177775A6B_db8f2870ae8129ddc2e5f39fdff70ae9.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/de/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py"
+    },
+    {
+      "id": "inapp-en-repro_inapp_02",
+      "kind": "assetBundle",
+      "octoId": 5394,
+      "names": [
+        "ui/localize/en/banner/inapp/repro_inapp_02.unity3d"
+      ],
+      "objectName": "wt0nqr",
+      "sourcePath": "content/resources/ui-inapp/417774306E7172_76c3c212df41755aaf062e2efc07a9a7.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py"
+    },
+    {
+      "id": "inapp-es-repro_inapp_02",
+      "kind": "assetBundle",
+      "octoId": 5393,
+      "names": [
+        "ui/localize/es/banner/inapp/repro_inapp_02.unity3d"
+      ],
+      "objectName": "w4mnsq",
+      "sourcePath": "content/resources/ui-inapp/4177346D6E7371_2aabf341f27a102c005b0f24bf57de5e.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py"
+    },
+    {
+      "id": "inapp-fr-repro_inapp_02",
+      "kind": "assetBundle",
+      "octoId": 5392,
+      "names": [
+        "ui/localize/fr/banner/inapp/repro_inapp_02.unity3d"
+      ],
+      "objectName": "wSaqQ4",
+      "sourcePath": "content/resources/ui-inapp/41775361715134_229bb854858b3930a7d7a71ce776d0fd.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/fr/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py"
+    },
+    {
+      "id": "inapp-ja-repro_inapp_02",
+      "kind": "assetBundle",
+      "octoId": 5391,
+      "names": [
+        "ui/localize/ja/banner/inapp/repro_inapp_02.unity3d"
+      ],
+      "objectName": "w04xgt",
+      "sourcePath": "content/resources/ui-inapp/41773034786774_f494c1e1de9948b1f99d06a7e030d410.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py"
+    },
+    {
+      "id": "inapp-ko-repro_inapp_02",
+      "kind": "assetBundle",
+      "octoId": 5390,
+      "names": [
+        "ui/localize/ko/banner/inapp/repro_inapp_02.unity3d"
+      ],
+      "objectName": "wvQHzK",
+      "sourcePath": "content/resources/ui-inapp/41777651487A4B_73dfd6edbc83fceebac9341d285eb7de.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ko/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py"
+    },
+    {
+      "id": "inapp-pt-repro_inapp_02",
+      "kind": "assetBundle",
+      "octoId": 5389,
+      "names": [
+        "ui/localize/pt/banner/inapp/repro_inapp_02.unity3d"
+      ],
+      "objectName": "wcuHaK",
+      "sourcePath": "content/resources/ui-inapp/4177637548614B_30e2c44f1e38e1a8818df1ab57125d0a.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py"
+    },
+    {
+      "id": "inapp-zh-repro_inapp_02",
+      "kind": "assetBundle",
+      "octoId": 5388,
+      "names": [
+        "ui/localize/zh/banner/inapp/repro_inapp_02.unity3d"
+      ],
+      "objectName": "wvgtAa",
+      "sourcePath": "content/resources/ui-inapp/41777667744161_5a317bbc62c46c8771feaa7a88cd2d4c.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py"
     }
   ]
 }
