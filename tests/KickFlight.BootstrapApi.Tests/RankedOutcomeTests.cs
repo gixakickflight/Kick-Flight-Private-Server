@@ -374,6 +374,40 @@ public sealed class RankedOutcomeTests
             .Single(row => row.GetProperty("itemId").GetInt32() == EconomyCatalog.DiscForceItemId)
             .GetProperty("amount").GetInt64();
 
+    // The client is told the battle is over and does not send the result again, so the adapter has to.
+    [Fact]
+    public async Task A_battle_finished_while_economy_is_down_is_paid_once_when_it_returns()
+    {
+        await using var f = Fixture.Create();
+        var player = await AuthAsync(f.Client);
+        var account = f.AccountOf(player);
+        var (win, ctx) = await f.EnterAsync(player, ruleId: 1);
+        var economy = OtomoTestEnvironment.Economy;
+        var redelivery = f.Factory.Services.GetRequiredService<EconomyRedelivery>();
+        try
+        {
+            economy.InternalDownFor = account; // this account only: the fake is shared by suites running in parallel
+            using (await PostAsync(f.Client, player, "/battle/result",
+                       Result(win, player.PlayerId, ctx.OwnTeamType!.Value, 9, 1, mvp: true))) { }
+            Assert.Equal(0, economy.BalanceOf(account, "player_exp"));
+            Assert.True(redelivery.Waiting >= 5, $"{redelivery.Waiting} waiting"); // play, win, mvp, the fact, the reward
+        }
+        finally
+        {
+            economy.InternalDownFor = null;
+        }
+
+        await redelivery.DeliverAsync(CancellationToken.None);
+        await redelivery.DeliverAsync(CancellationToken.None);
+        Assert.Equal(0, redelivery.Waiting);
+        Assert.Equal(FakeOtomoEconomy.MatchExpWin, economy.BalanceOf(account, "player_exp"));
+
+        // A client that does send it again is paid nothing more.
+        using (await PostAsync(f.Client, player, "/battle/result",
+                   Result(win, player.PlayerId, ctx.OwnTeamType!.Value, 9, 1, mvp: true))) { }
+        Assert.Equal(FakeOtomoEconomy.MatchExpWin, economy.BalanceOf(account, "player_exp"));
+    }
+
     [Fact]
     public async Task A_loss_counts_a_play_but_no_win_and_pays_loss_experience_once_across_a_retry()
     {

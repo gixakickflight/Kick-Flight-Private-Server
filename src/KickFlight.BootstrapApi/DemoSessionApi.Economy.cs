@@ -157,17 +157,18 @@ public sealed partial class DemoSessionApi
 
         foreach (var (counter, delta) in counters)
         {
+            var report = new EconomyProgressReport(ticket.OtomoPlayerId, counter, delta, $"{matchId}:{counter}",
+                "battle_result", battleEntryId);
             try
             {
-                await _economy.ReportProgressAsync(
-                    new EconomyProgressReport(ticket.OtomoPlayerId, counter, delta, $"{matchId}:{counter}",
-                        "battle_result", battleEntryId),
-                    cancellationToken);
+                await _economy.ReportProgressAsync(report, cancellationToken);
             }
             catch (Exception exception) when (exception is OtomoEconomyException or HttpRequestException)
             {
-                // A counter that did not arrive is a warning, never a broken result screen: the next battle reports
-                // its own, and refusing the screen over a mission counter would be worse than a late mission.
+                // A counter that did not arrive is a warning, never a broken result screen: refusing the screen over a
+                // mission counter would be worse than a late mission. An outage's report is sent again.
+                if (EconomyRedelivery.IsOutage(exception))
+                    _economyRedelivery.Add($"{ticket.OtomoPlayerId}:{report.Key}", token => _economy.ReportProgressAsync(report, token));
                 _logger.LogWarning("Battle progress {Counter} for entry {Entry} was not reported: {Error}",
                     counter, battleEntryId, exception.Message);
             }
@@ -214,8 +215,8 @@ public sealed partial class DemoSessionApi
 
     // Pays this battle's reward class and answers what it paid. A class the tenant does not declare, or an economy that
     // cannot be reached, is logged and answered with the experience as it stands and no items: a result screen is
-    // never refused over a reward, and the retry the client makes carries the same key (a replay answers the first
-    // payment's balances, so the screen shows the same reward again).
+    // never refused over a reward. An outage's payment is sent again under the same key, as is a retry the client makes (a
+    // replay answers the first payment's balances, so the screen shows the same reward again).
     private async Task<BattleReward> PayBattleRewardAsync(KfIdentityTicket ticket, string battleEntryId, bool won,
         CancellationToken cancellationToken)
     {
@@ -236,6 +237,9 @@ public sealed partial class DemoSessionApi
         {
             _logger.LogWarning("Battle reward {Class} for entry {Entry} was not paid: {Error}",
                 rewardClass, battleEntryId, exception.Message);
+            if (EconomyRedelivery.IsOutage(exception))
+                _economyRedelivery.Add($"{ticket.OtomoPlayerId}:{rewardClass}:{battleEntryId}", token => GrantClassAsync(ticket,
+                    rewardClass, $"{rewardClass}:{battleEntryId}", "battle_result", battleEntryId, token));
         }
         return new BattleReward(await ReadPlayerExpAsync(ticket, "/battle/result", cancellationToken), []);
     }

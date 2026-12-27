@@ -110,14 +110,16 @@ public sealed partial class DemoSessionApi
             _logger.LogDebug("Badge fact {Fact} for {Reference} not reported: Otomo:Economy:ProgressEnabled is off", fact, reference);
             return null;
         }
+        var report = new EconomyFactReport(otomoPlayerId, fact, fields, key, reason, ProgressKeyPart(reference));
         try
         {
-            return await _economy.ReportFactAsync(new EconomyFactReport(otomoPlayerId, fact, fields, key, reason,
-                ProgressKeyPart(reference)), cancellationToken);
+            return await _economy.ReportFactAsync(report, cancellationToken);
         }
         catch (Exception exception) when (exception is OtomoEconomyException or HttpRequestException)
         {
             _logger.LogWarning("Badge fact {Fact} ({Key}) was not reported: {Error}", fact, key, exception.Message);
+            if (EconomyRedelivery.IsOutage(exception))
+                _economyRedelivery.Add($"{otomoPlayerId}:{key}", token => _economy.ReportFactAsync(report, token));
             return null;
         }
     }

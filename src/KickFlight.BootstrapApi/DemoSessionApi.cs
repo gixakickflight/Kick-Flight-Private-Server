@@ -106,6 +106,7 @@ public sealed partial class DemoSessionApi : IDisposable
     private readonly IOtomoIdentity _identity;
     // The only source of value: this process holds no balance, no ticket and no disc (see DemoSessionApi.Economy.cs).
     private readonly IOtomoEconomy _economy;
+    private readonly EconomyRedelivery _economyRedelivery;
     // The only source of the social relation and the ranking board (see DemoSessionApi.SocialRanking.cs).
     private readonly IOtomoSocial _social;
     private readonly OtomoSocialOptions _socialOptions;
@@ -162,7 +163,7 @@ public sealed partial class DemoSessionApi : IDisposable
         IConfiguration configuration, MaintenanceState maintenance, ClientUpdateState clientUpdate,
         TimeProvider timeProvider, OpsTelemetryService ops, IOptions<HarnessOptions> harnessOptions,
         IOptions<OtomoSocialOptions> socialOptions, OtomoMasters otomoMasters,
-        ChatService chat, IBotAiProfileProvider? botAiProfiles = null,
+        ChatService chat, EconomyRedelivery economyRedelivery, IBotAiProfileProvider? botAiProfiles = null,
         PushTokenService? pushTokens = null, RankedSearchNotifier? rankedNotifier = null)
     {
         _chat = chat;
@@ -185,6 +186,7 @@ public sealed partial class DemoSessionApi : IDisposable
         _playerStore = playerStore;
         _identity = identity;
         _economy = economy;
+        _economyRedelivery = economyRedelivery;
         _social = social;
         _rank = rank;
         _profile = profile;

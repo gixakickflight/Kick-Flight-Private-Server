@@ -43,6 +43,9 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
         set => Volatile.Write(ref _failures, value);
     }
 
+    // The account whose internal-plane posts answer 503 until this is cleared.
+    public string? InternalDownFor { get; set; }
+
     public IReadOnlyList<RecordedRequest> Requests => _requests.ToArray();
 
     // When true, POST /internal/economy/items/advance answers 503 and moves nothing. It is how a test proves the
@@ -945,6 +948,11 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
             return (null, Error(context, StatusCodes.Status503ServiceUnavailable, "internal_error", "internal server error"));
         }
         using var document = JsonDocument.Parse(body);
+        if (InternalDownFor is { } down && document.RootElement.TryGetProperty("player_id", out var player) &&
+            player.GetString() == down)
+        {
+            return (null, Error(context, StatusCodes.Status503ServiceUnavailable, "internal_error", "internal server error"));
+        }
         return (document.RootElement.Clone(), Results.Empty);
     }
 
