@@ -37325,6 +37325,94 @@
       "sourcePath": "content/resources/ui-koth/41777351584F74_30d4132525ee725ea0be5be22a201f77.bundle",
       "contentType": "application/octet-stream",
       "sha256": "eed09f637bfde3ca6fd369853e76780f3df5427b02b01df608967f1cb1baaf62"
+    },
+    {
+      "id": "inapp-de-repro_inapp_02",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wqwwZk",
+      "logicalName": "Unity AssetBundle ui/localize/de/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py",
+      "sourcePath": "content/resources/ui-inapp/41777177775A6B_db8f2870ae8129ddc2e5f39fdff70ae9.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "299037ea574dda90bd278cc1c831825110cc11f3f51846a15992fa94ccd050c3"
+    },
+    {
+      "id": "inapp-en-repro_inapp_02",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wt0nqr",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py",
+      "sourcePath": "content/resources/ui-inapp/417774306E7172_76c3c212df41755aaf062e2efc07a9a7.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "3188a1a73a97226ecf063dff93ac6d1cca1870098d3d38f128dee06386407dd5"
+    },
+    {
+      "id": "inapp-es-repro_inapp_02",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w4mnsq",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py",
+      "sourcePath": "content/resources/ui-inapp/4177346D6E7371_2aabf341f27a102c005b0f24bf57de5e.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "52e19085a0b7f2c813d6df75de87c1973adab514d733addc82b510896fee6c9b"
+    },
+    {
+      "id": "inapp-fr-repro_inapp_02",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wSaqQ4",
+      "logicalName": "Unity AssetBundle ui/localize/fr/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py",
+      "sourcePath": "content/resources/ui-inapp/41775361715134_229bb854858b3930a7d7a71ce776d0fd.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "6bee27ca6d4a78dcfd019eb2705af849bf62e3d76dc5252a93a80eb0c9fd5d65"
+    },
+    {
+      "id": "inapp-ja-repro_inapp_02",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w04xgt",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py",
+      "sourcePath": "content/resources/ui-inapp/41773034786774_f494c1e1de9948b1f99d06a7e030d410.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "c083a1205b98ad2d7c16bf05728a7d3be3eb993c1dbafefe81fd70be5389122f"
+    },
+    {
+      "id": "inapp-ko-repro_inapp_02",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wvQHzK",
+      "logicalName": "Unity AssetBundle ui/localize/ko/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py",
+      "sourcePath": "content/resources/ui-inapp/41777651487A4B_73dfd6edbc83fceebac9341d285eb7de.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "72221721dd630dee2ee21524221260dfa304c7297f127aab08c034c93d20e3f7"
+    },
+    {
+      "id": "inapp-pt-repro_inapp_02",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wcuHaK",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py",
+      "sourcePath": "content/resources/ui-inapp/4177637548614B_30e2c44f1e38e1a8818df1ab57125d0a.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "dd9804ce49dccdfa0cc485390ad0e4c7ef266f139d577dab19a857352dbc93fd"
+    },
+    {
+      "id": "inapp-zh-repro_inapp_02",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wvgtAa",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/inapp/repro_inapp_02.unity3d",
+      "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py",
+      "sourcePath": "content/resources/ui-inapp/41777667744161_5a317bbc62c46c8771feaa7a88cd2d4c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "91c202d3bfdf2efc2980b28c57047860f87af79c0756aee0957738fac97e8d12"
     }
   ]
 }
