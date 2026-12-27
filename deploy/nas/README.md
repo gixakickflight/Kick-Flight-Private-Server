@@ -105,11 +105,13 @@ tar -C /mnt/c/Users/Tanuki/Kick-Flight/kf-localize-build/.local -cf - localize-b
 
 `deploy/nas/apk/build.sh <host> <tools-dir> [version-name] [version-code]` builds the Android client for this stack
 with the repository's `scripts/build-direct-apk.sh`, in a Linux container (`deploy/nas/apk/Dockerfile`), so it needs
-no Windows toolchain. It writes its own config (API `http://<host>:18080`, Photon `<host>`, update page and chat on the
+no Windows toolchain. It does need a Linux Android SDK in `ANDROID_HOME` (platform 3x, build-tools 35.0.0, NDK
+27.2.12479018), because the client carries `libkfpatch.so` (`KF_NATIVE=1`). It writes its own config (API `http://<host>:18080`, Photon `<host>`, update page and chat on the
 same API, push off) and reads nothing from `config/apk-direct-server.production.json`. `<tools-dir>` holds `base.apk`,
 `apktool_3.0.3.jar`, `apksigner.jar` and the keystore; the NAS APKs are signed with `kickflight-local-test`
 (`Kick-Flight-Assets/apk_patch_pipeline/.tools/signing/`), so a new build installs over the previous one with
-`adb install -r` and keeps the app's data. Check the result's endpoints before installing it: the patcher's report
+`adb install -r` and keeps the app's data. From 2.11.806 the app id is `world.global.fenix`: such a build installs beside
+an older NAS client instead of over it, and signs in as a new device. Set `KF_PACKAGE_ID` to keep the old id. Check the result's endpoints before installing it: the patcher's report
 lists every literal it repointed, and no entry of the APK may contain a VPS address or `kick-flight-fenix`.
 
 The NAS sets no `ClientUpdate__MinimumVersion` (and has no `data/client-update.json`), so it serves every client

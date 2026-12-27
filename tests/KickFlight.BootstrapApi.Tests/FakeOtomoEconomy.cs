@@ -879,6 +879,11 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
     // What the published classes pay, as far as this suite needs them (otomo/namespaces/economy, release 18).
     private static readonly Dictionary<string, Grant[]> Classes = new(StringComparer.Ordinal)
     {
+        // The adapter pays the four starter classes in order and stops at the first one economy does not know. The tenant's
+        // starter.discs and starter.jetcoin pay twelve discs and 300 coins; here they pay nothing, so a fresh account in
+        // this suite still owns nothing but what a test gives it.
+        ["starter.discs"] = [],
+        ["starter.jetcoin"] = [],
         ["starter.disc_force"] = [new Grant("disc_force", null, StarterDiscForce)],
         // The 15 chat stamps; chat's attachment ownership check asks for stamp:<id>.
         ["starter.stamps"] = Enumerable.Range(6051001, 15).Select(id => new Grant(null, "stamp:" + id, 1)).ToArray(),

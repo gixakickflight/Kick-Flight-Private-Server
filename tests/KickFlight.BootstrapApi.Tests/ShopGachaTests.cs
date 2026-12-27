@@ -61,13 +61,13 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     }
 
     [Fact]
-    public async Task Goods_shop_reset_repeats_the_item_list_and_the_products()
+    public async Task Goods_shop_reset_repeats_the_item_list_and_sells_nothing()
     {
         var session = await CreateSessionAsync();
         var reset = await PostAsync(session, "/goodsShop/reset", null);
 
-        Assert.Equal(8, reset.GetProperty("userItemList").GetArrayLength());
-        Assert.Equal(3, reset.GetProperty("goodsShopProductList").GetArrayLength());
+        Assert.Equal(7, reset.GetProperty("userItemList").GetArrayLength());
+        Assert.Equal(0, reset.GetProperty("goodsShopProductList").GetArrayLength());
     }
 
     // The gacha DTOs, field for field: a missing field is a NullReferenceException while the client deserializes.
@@ -115,7 +115,7 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     // ShopDiscScroller._data, so both must carry a group and a gacha row (an empty list is what made GetCellHeight
     // throw).
     [Fact]
-    public async Task Home_lists_both_gacha_groups_and_the_four_goods_shop_products()
+    public async Task Home_lists_both_gacha_groups_and_an_empty_goods_shop()
     {
         var session = await CreateSessionAsync();
         var home = await PostAsync(session, "/home/index", null);
@@ -135,7 +135,7 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
         AssertFields(discRows[0],
             "id", "dropAmount", "drawableCount", "drawableDatetime", "costGoodsType", "costGoodsId", "costAmount",
             "gachaBoxStatus", "stepNumber", "effectTopImageFilename", "effectBottomImageFilename");
-        // The disc tab's two buttons are economy's two disc pools, priced in Jet Coin (Item row 1, GoodsType 101):
+        // The disc tab's two buttons are economy's two disc pools, priced in Jet Coin (its client item id, GoodsType 101):
         // one draw, and the eleven-draw bundle at its single price.
         Assert.Equal(new[] { 1, 2 }, discRows.Select(row => row.GetProperty("id").GetInt32()).ToArray());
         Assert.Equal(new[] { 1, 11 }, discRows.Select(row => row.GetProperty("dropAmount").GetInt32()).ToArray());
@@ -143,21 +143,15 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
         Assert.All(discRows, row =>
         {
             Assert.Equal(101, row.GetProperty("costGoodsType").GetInt32());
-            Assert.Equal(1, row.GetProperty("costGoodsId").GetInt32());
+            Assert.Equal(EconomyCatalog.JetCoinItemId, row.GetProperty("costGoodsId").GetInt32());
             Assert.True(row.GetProperty("drawableCount").GetInt32() > 0);
         });
         // The kicker gacha is economy's pool, and its banner carries the pool's own price.
         Assert.Equal(101, kickerGroups[0].GetProperty("gachaList")[0].GetProperty("costGoodsType").GetInt32());
         Assert.Equal(300, kickerGroups[0].GetProperty("gachaList")[0].GetProperty("costAmount").GetInt32());
 
-        var products = home.GetProperty("goodsShopProductList").EnumerateArray().ToList();
-        Assert.Equal(new[] { 1, 2, 3 }, products.Select(p => p.GetProperty("id").GetInt32()).ToArray());
-        AssertFields(products[0],
-            "id", "goodsShopType", "name", "costGoodsType", "costGoodsId", "costAmount", "resetType",
-            "startDatetime", "endDatetime", "resetDatetime", "limitedCount", "purchasableCount", "newFlag",
-            "goodsShopProductGoodsList");
-        AssertFields(products[0].GetProperty("goodsShopProductGoodsList")[0], "goodsType", "goodsId", "amount");
-        Assert.Equal(JetCoinGoodsType, products[0].GetProperty("costGoodsType").GetInt32());
+        // The Exchange tab is hidden (DemoSessionApi.Shop.cs, ServeExchangeProducts): its cells have no art.
+        Assert.Empty(home.GetProperty("goodsShopProductList").EnumerateArray().ToList());
         Assert.Empty(home.GetProperty("shopProductList").EnumerateArray().ToList());
     }
 
