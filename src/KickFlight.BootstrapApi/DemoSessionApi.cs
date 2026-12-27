@@ -93,6 +93,8 @@ public sealed partial class DemoSessionApi : IDisposable
 
     // The three rule types have separate ranked standings. Casual results continue using the existing regular ladder.
     public const int RegularBattleRuleType = 1;
+    // The client's three types: it takes the best rank over every entry, so King of the Hill is only added for clients
+    // that keep it out of that maximum (see IncludesKothRank).
     private static readonly int[] RankedBattleRuleTypes = [1, 2, 3];
 
     private readonly string _contentRoot;
@@ -151,6 +153,7 @@ public sealed partial class DemoSessionApi : IDisposable
     // not price it, which keeps every account off the ladder rather than guessing.
     private long _tutorialLessonCost = int.MaxValue;
 
+    private bool _kothEnabled;
     private readonly ChatService _chat;
 
     public DemoSessionApi(ILogger<DemoSessionApi> logger, IWebHostEnvironment environment,
@@ -207,6 +210,17 @@ public sealed partial class DemoSessionApi : IDisposable
         _logger.LogInformation("Master overrides in {OverrideDir}: {Count} ({Names})",
             _mastersOverrides.Directory, overridden.Count,
             overridden.Count == 0 ? "none" : string.Join(", ", overridden));
+
+        // Repo -> Overrides -> Base: the deploy merges repo master changes into the overrides
+        // (scripts/merge-master-overrides.py), so an override that still differs from config/ is balance-team
+        // tuning. List them so a master fix that never reached an override is visible at startup.
+        foreach (var divergence in _mastersOverrides.DescribeDivergences(environment.ContentRootPath))
+        {
+            _logger.LogWarning(
+                "Master override {File} differs from config/: {Rows} row(s) ({Modified} modified, {OnlyOverride} only in override, {OnlyConfig} only in config){Note}",
+                divergence.FileName, divergence.DifferingRows, divergence.Modified, divergence.OnlyInOverride,
+                divergence.OnlyInConfig, divergence.Note is null ? "" : " - " + divergence.Note);
+        }
     }
 
     // Inline fallbacks for a checkout without config/ (InitializeMasters). Public so tests can validate the rules
@@ -220,7 +234,7 @@ public sealed partial class DemoSessionApi : IDisposable
           {"id":3,"name":"Rapid Ball","seasonName":"Season 1","festivalName":"","matchType":1,"battleRuleType":3,"regularMatchFlag":true,"guardianAmount":1,"crystalAmount":0,"flagAmount":0,"generalAmount":1,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":4,"name":"Rapid Ball","seasonName":"","festivalName":"","matchType":2,"battleRuleType":3,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":0,"flagAmount":0,"generalAmount":1,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":5,"name":"Crystal Scramble","seasonName":"Season 1","festivalName":"","matchType":3,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2020-01-01 00:00:00"},
-          {"id":6,"name":"Kick-Flight Festival","seasonName":"","festivalName":"Kick-Flight Festival","matchType":4,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2020-01-01 00:00:00"},
+          {"id":6,"name":"Fenix Festival","seasonName":"","festivalName":"Fenix Festival","matchType":4,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2020-01-01 00:00:00"},
           {"id":7,"name":"Crystal Scramble","seasonName":"","festivalName":"","matchType":2,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":8,"name":"Flag Flight","seasonName":"","festivalName":"","matchType":2,"battleRuleType":2,"regularMatchFlag":false,"guardianAmount":0,"crystalAmount":0,"flagAmount":1,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"}
         ]
@@ -429,7 +443,7 @@ public sealed partial class DemoSessionApi : IDisposable
         _encryptedMasters["CapsuleDropCampaign"] = EncryptMaster("""[{"id":1,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"}]""");
         _encryptedMasters["BattleRankingClass"] = EncryptMaster("""[{"id":1,"battleRuleId":1,"name":"Class 1","minBattlePoint":0},{"id":2,"battleRuleId":2,"name":"Class 1","minBattlePoint":0},{"id":3,"battleRuleId":3,"name":"Class 1","minBattlePoint":0},{"id":4,"battleRuleId":4,"name":"Div.1","minBattlePoint":0},{"id":5,"battleRuleId":5,"name":"Div.1","minBattlePoint":0},{"id":6,"battleRuleId":6,"name":"Class 1","minBattlePoint":0},{"id":7,"battleRuleId":7,"name":"Div.1","minBattlePoint":0},{"id":8,"battleRuleId":8,"name":"Div.1","minBattlePoint":0}]""");
         _encryptedMasters["HomeFieldSchedule"] = EncryptMaster("""[{"id":1,"fieldId":99999,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"}]""");
-        _encryptedMasters["Festival"] = EncryptMaster("""[{"id":1,"battleRuleId":6,"theme":"Kick-Flight Festival"}]""");
+        _encryptedMasters["Festival"] = EncryptMaster("""[{"id":1,"battleRuleId":6,"theme":"Fenix Festival"}]""");
         _encryptedMasters["FestivalTeam"] = EncryptMaster("""[{"id":1,"battleRuleId":6,"name":"Red Team","color":"#FF0000"},{"id":2,"battleRuleId":6,"name":"Blue Team","color":"#0000FF"}]""");
         // Carry slowdown (client: GetItemCountForSpeedCorrection x BattleRuleRoleParameter.crystalCountSpeedCorrection %
         // per carried object, clamped by itemDecelerationMaxCount unless -1); see docs/re-notes/carry-slowdown.md.
@@ -877,9 +891,10 @@ public sealed partial class DemoSessionApi : IDisposable
         _encryptedMasters["BattleReplayChannel"] = EncryptMaster(battleReplayChannelJson);
         _encryptedMasters["MovieCategory"] = EncryptMaster(movieCategoryJson);
 
+        if (_harnessOptions.EnableKoth) EnableKoth();
         PublishMasterState();
         _logger.LogInformation("Master version {MasterVersion} ({Count} tables, {Otomo} from otomo)",
-            MasterVersion, _encryptedMasters.Count,
+            MasterVersion, _masterState.Masters.Count,
             _otomoMasters.Enabled ? _otomoMasters.Source : "none");
     }
 
@@ -998,41 +1013,110 @@ public sealed partial class DemoSessionApi : IDisposable
         }
     }
 
-    // The client's cache key: a SHA-256 over every served table, name and bytes, published as one immutable
-    // catalogue. Called with the master lock held.
+    // Publishes _encryptedMasters as one immutable catalogue under the client's cache key (ComputeMasterVersion). Called
+    // with the master lock held. The King of the Hill rows are derived here and never written back to _encryptedMasters,
+    // so a release that replaces a table, or new bot profiles, is overlaid again from the current rows.
     private void PublishMasterState()
     {
+        IReadOnlyDictionary<string, byte[]> served = _encryptedMasters;
+        if (_kothEnabled)
+        {
+            if (WithKoth() is not { } overlaid)
+            {
+                // Rooms, ranks and the rotation already treat the mode as on, so it cannot be withdrawn mid-run.
+                _logger.LogError("King of the Hill is on but the new tables cannot carry it; the previous catalogue " +
+                    "({MasterVersion}) stays served until a release that can", MasterVersion);
+                return;
+            }
+            served = overlaid;
+        }
+        var masterVersion = ComputeMasterVersion(served);
+        Volatile.Write(ref _masterState,
+            new MasterCatalogState(served.ToFrozenDictionary(StringComparer.Ordinal), masterVersion));
+        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", masterVersion, _masterState.Masters.Count);
+    }
+
+    // Decided once, at startup, after every table is resolved. Two things must hold, or the mode stays completely off:
+    // the published ladder keeps a standing for it (session refuses an award for a rule type its policy does not name),
+    // and the served tables can carry its rows.
+    private void EnableKoth()
+    {
+        var ruleType = _socialOptions.RuleTypeName((int)ProgressionKey.KingOfTheHill);
+        if (ruleType is null || CurrentLadder()?.RuleTypes.Contains(ruleType, StringComparer.Ordinal) != true)
+        {
+            _logger.LogError("King of the Hill is enabled but stays OFF: the published {Namespace} document names no " +
+                "rule type '{RuleType}'. Publish it, then restart", RankLadderNamespace, ruleType ?? "(not configured)");
+            return;
+        }
+        if (WithKoth() is null) return;
+
+        foreach (var (ruleId, matchType) in new[] { (KothRules.CasualRuleId, 1), (KothRules.RankedRuleId, 2) })
+        {
+            _battleRuleTypeById[ruleId] = KothRules.BattleRuleType;
+            _battleMatchTypeById[ruleId] = matchType;
+            _battleTimeSecondsById[ruleId] = KothRules.BattleTimeSeconds;
+        }
+        _kothEnabled = true;
+        _logger.LogInformation("King of the Hill enabled (ladder {RuleType})", ruleType);
+    }
+
+    // The current tables plus the King of the Hill rows, or null (logged by the overlay) when they cannot be built.
+    private Dictionary<string, byte[]>? WithKoth()
+    {
+        var key = Encoding.ASCII.GetBytes(CommonCode);
+        var tables = _encryptedMasters.ToDictionary(t => t.Key,
+            t => Encoding.UTF8.GetString(D2CCodec.Decode(t.Value, key)), StringComparer.Ordinal);
+        var changed = KothMasterOverlay.TryApply(tables, _contentRoot, _mastersOverrides.Directory, _logger);
+        if (changed is null) return null;
+
+        var botProfiles = _botAiProfiles.CurrentSnapshot;
+        tables["Translation"] = KothMasterOverlay.ApplyBotRows(tables["Translation"], botProfiles);
+        var served = new Dictionary<string, byte[]>(_encryptedMasters, StringComparer.Ordinal);
+        foreach (var name in changed) served[name] = EncryptMaster(tables[name]);
+        if (ExperimentalAiRoleService.IsEnabled && !string.IsNullOrEmpty(_baseAiParamRows))
+        {
+            served["KickerAiParameter"] = EncryptMaster(
+                ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, botProfiles, includeKoth: true));
+        }
+        served["RankerMatchBattleSchedule"] = EncryptMaster(RankedModeRotation.BuildScheduleJson(koth: true));
+        return served;
+    }
+
+    public void OnBotAiProfilesReloaded(BotAiProfileSnapshot snapshot)
+    {
+        var aiRoles = ExperimentalAiRoleService.IsEnabled;
+        // The KotH translation rows follow the profiles even with AI roles off.
+        if (!aiRoles && !_kothEnabled) return;
+
+        lock (_masterLock)
+        {
+            if (string.IsNullOrEmpty(_baseAiParamRows)) return;
+
+            // Through _encryptedMasters, the source of every published state: a release that also replaces a table
+            // publishes again from it, and must not publish the profiles that were current before this one.
+            if (aiRoles)
+            {
+                _encryptedMasters["KickerAiParameter"] = EncryptMaster(
+                    ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, snapshot));
+            }
+            PublishMasterState();
+            _logger.LogInformation("Master version {MasterVersion} updated atomically after bot AI profile reload (version {ProfileVersion})",
+                MasterVersion, snapshot.Version);
+        }
+    }
+
+    // The client's cache key: a SHA-256 over every served table, name and bytes.
+    private static string ComputeMasterVersion(IReadOnlyDictionary<string, byte[]> masters)
+    {
         using var sha = SHA256.Create();
-        foreach (var kvp in _encryptedMasters.OrderBy(k => k.Key, StringComparer.Ordinal))
+        foreach (var kvp in masters.OrderBy(k => k.Key, StringComparer.Ordinal))
         {
             var nameBytes = Encoding.UTF8.GetBytes(kvp.Key);
             sha.TransformBlock(nameBytes, 0, nameBytes.Length, null, 0);
             sha.TransformBlock(kvp.Value, 0, kvp.Value.Length, null, 0);
         }
         sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
-        var masterVersion = "demo-master-" + Convert.ToHexString(sha.Hash!)[..16].ToLowerInvariant();
-        Volatile.Write(ref _masterState,
-            new MasterCatalogState(_encryptedMasters.ToFrozenDictionary(StringComparer.Ordinal), masterVersion));
-        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", masterVersion, _masterState.Masters.Count);
-    }
-
-    public void OnBotAiProfilesReloaded(BotAiProfileSnapshot snapshot)
-    {
-        if (!ExperimentalAiRoleService.IsEnabled) return;
-
-        lock (_masterLock)
-        {
-            if (string.IsNullOrEmpty(_baseAiParamRows)) return;
-
-            var updatedAiRows = ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, snapshot);
-
-            // Through _encryptedMasters, the source of every published state: a release that also replaces a table
-            // publishes again from it, and must not publish the profiles that were current before this one.
-            _encryptedMasters["KickerAiParameter"] = EncryptMaster(updatedAiRows);
-            PublishMasterState();
-            _logger.LogInformation("Master version {MasterVersion} updated atomically after bot AI profile reload (version {ProfileVersion})",
-                MasterVersion, snapshot.Version);
-        }
+        return "demo-master-" + Convert.ToHexString(sha.Hash!)[..16].ToLowerInvariant();
     }
 
     public void Dispose()
@@ -1401,7 +1485,7 @@ public sealed partial class DemoSessionApi : IDisposable
             var (capsules, capsuleError) = await TryBuildUserCapsuleListAsync(ticket, context.RequestAborted);
             if (capsules is null) return EconomyUnavailable(context, path, capsuleError);
             var equippedHonor = await EquippedHonorAsync(ticket, context.RequestAborted);
-            var json = BuildHomeJson(state, snapshot, ranks, own, capsules, equippedHonor);
+            var json = BuildHomeJson(state, snapshot, ranks, own, capsules, equippedHonor, IncludesKothRank(context.Request));
             _logger.LogInformation("Serving dynamic home index (active kickerId={KickerId}, costumeId={CostumeId}, activeDeck={Deck}, offers={Offers}, pools={Pools})",
                 state.KickerId, state.KickerCostumeId, own.Loadout.ActiveDeck, snapshot.Offers.Count, snapshot.Pools.Count);
             return BinaryJson(json, key);
@@ -2233,7 +2317,7 @@ public sealed partial class DemoSessionApi : IDisposable
     // KF_CHAT_EXP=1: serve a non-empty chat connection id so the client attempts Firebase chat setup (experiment only).
 
     private string BuildHomeJson(SessionState state, EconomySnapshot economy, IReadOnlyList<BattleRankLine> ranks,
-        OwnLoadout own, object[] userCapsuleList, int equippedHonor)
+        OwnLoadout own, object[] userCapsuleList, int equippedHonor, bool includeKothRank)
     {
         NormalizeCostume(state);
 
@@ -2276,7 +2360,7 @@ public sealed partial class DemoSessionApi : IDisposable
             // threw ArgumentOutOfRangeException (List<T>.get_Item).
             discGachaGroupList = BuildHomeDiscGachaGroupList(economy),
             kickerGachaGroupList = BuildHomeKickerGachaGroupList(economy),
-            userBattleRankList = BuildBattleRankList(ranks),
+            userBattleRankList = BuildBattleRankList(ranks, includeKothRank),
             userMissionProgressList = MissionRows(state, economy.Tracks),
             // shopProductList is the real-money IAP list, which this server does not sell; the goods shop is the
             // JetCoin one and is served in full.
@@ -2801,8 +2885,8 @@ public sealed partial class DemoSessionApi : IDisposable
         // issued: once an entry/room exists its stored rule is authoritative (battle start and result both read it),
         // so crossing the boundary during matchmaking cannot strand a battle on the wrong mode. Non-ranked rules
         // (and an undecodable body, which falls back to rule 1) are unaffected.
-        var activeRankedRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow());
-        if (RankedModeRotation.IsRankedRule(battleRuleId) && battleRuleId != activeRankedRuleId)
+        var activeRankedRuleId = RankedModeRotation.RuleIdAt(_timeProvider.GetUtcNow(), _kothEnabled);
+        if (RankedModeRotation.IsRankedRule(battleRuleId, _kothEnabled) && battleRuleId != activeRankedRuleId)
         {
             _logger.LogInformation("Rejected stale ranked entry for {UserId}: requested rule={RuleId}, active rule={ActiveRuleId}",
                 state.UserId, battleRuleId, activeRankedRuleId);
@@ -2839,7 +2923,7 @@ public sealed partial class DemoSessionApi : IDisposable
         _ops.RecordEntry(state.UserId, battleEntryId, ticketId, battleRuleId, ruleMetadata.MatchType,
             state.KickerId, state.KickerCostumeId, IsDiagClient(context), OpsClientInfo.FromRequest(context));
         _logger.LogInformation("Handled /battle/entry for {UserId}: ticket={TicketId}", state.UserId, ticketId);
-        if (RankedModeRotation.IsRankedRule(battleRuleId))
+        if (RankedModeRotation.IsRankedRule(battleRuleId, _kothEnabled))
         {
             // Fire-and-forget: never delays or fails the entry response.
             _rankedNotifier?.NotifyInBackground(state.PlayerId, id => _matchmaking.IsUserQueued(id.ToString()), LastActivityOf);
@@ -2919,7 +3003,7 @@ public sealed partial class DemoSessionApi : IDisposable
         // GuardianParameterMaster is looked up by the id returned here (CallbackBattleStartSuccess), so a rule
         // whose guardian is the revivable ball-goal variant (battleRuleType 3) gets the weaker row 2.
         // Gym: row 3 = same HP, attack 0, so the guardian's eye laser cannot hurt anyone.
-        var guardianRank = await GuardianRoomRankAsync(state, battleRuleType, battleId, context.RequestAborted);
+        var guardianRank = await GuardianRoomRankAsync(state, KeyFor(battleRuleId, battleRuleType), battleId, context.RequestAborted);
         var guardianId = GuardianBalance.RowId(battleRuleId, guardianRank);
         // The arena: the room's draw (same for every human in it) or a fresh draw when the room is unknown.
         var fieldId = _matchmaking.GetRoomFieldId(battleId) ?? BattleMatchmakingService.PickRandomField();
@@ -2974,19 +3058,21 @@ public sealed partial class DemoSessionApi : IDisposable
         var lines = await ranks;
         var honorId = await honor;
         _matchmaking.SetEntryProfile(battleEntryId,
-            ruleType => lines is null ? RosterFallbackRank : RankOnRule(lines, ruleType ?? RegularBattleRuleType),
+            (ruleId, ruleType) => lines is null
+                ? RosterFallbackRank
+                : RankOnRule(lines, KeyFor(ruleId, ruleType ?? RegularBattleRuleType)),
             honorId);
     }
 
-    private static int RankOnRule(IReadOnlyList<BattleRankLine> lines, int battleRuleType) =>
-        (lines.FirstOrDefault(line => line.BattleRuleType == battleRuleType) ?? lines[0]).Rank;
+    private static int RankOnRule(IReadOnlyList<BattleRankLine> lines, ProgressionKey progression) =>
+        (lines.FirstOrDefault(line => line.Key == progression) ?? lines[0]).Rank;
 
     // A player's rank on one rule, through session's internal plane by otomo id.
-    private async Task<int> PlayerRuleRankAsync(long playerId, int battleRuleType, CancellationToken cancellationToken)
+    private async Task<int> PlayerRuleRankAsync(long playerId, ProgressionKey progression, CancellationToken cancellationToken)
     {
         var link = _playerStore.FindOtomoPlayer(playerId) ?? throw new OtomoRankException(OtomoRankFailure.Refused,
             $"player {playerId} has no otomo account");
-        return RankOnRule(TranslateRanks(await _rank.GetPlayerAsync(link.OtomoPlayerId, cancellationToken)), battleRuleType);
+        return RankOnRule(TranslateRanks(await _rank.GetPlayerAsync(link.OtomoPlayerId, cancellationToken)), progression);
     }
 
     // guardianParameter.rank: the plain ladder rank (0..16) of the ROOM, the lowest session rank among its humans (see
@@ -2994,7 +3080,7 @@ public sealed partial class DemoSessionApi : IDisposable
     // battle-start "Guardian Rank" league icon (thumbnail_league_<n>), so it must stay a real rank, never a composite
     // key; the mode is told apart by the row's matchType = battle rule id. An unknown room (restart, no roster) falls
     // back to the requester's own rank. Any otomo failure falls back to rank C, logged.
-    private async Task<int> GuardianRoomRankAsync(SessionState state, int battleRuleType, string battleId,
+    private async Task<int> GuardianRoomRankAsync(SessionState state, ProgressionKey progression, string battleId,
         CancellationToken cancellationToken)
     {
         try
@@ -3005,7 +3091,7 @@ public sealed partial class DemoSessionApi : IDisposable
                 .OfType<long>().Distinct().ToList();
             if (ids.Count == 0) ids.Add(state.PlayerId);
             var reads = await Task.WhenAll(ids.Select(async id =>
-                (Id: id, Rank: await PlayerRuleRankAsync(id, battleRuleType, cancellationToken))));
+                (Id: id, Rank: await PlayerRuleRankAsync(id, progression, cancellationToken))));
             var ranks = reads.ToDictionary(read => read.Id, read => read.Rank);
             return GuardianBalance.RoomRank(roster, id => ranks[id], ranks.GetValueOrDefault(state.PlayerId, GuardianBalance.RankC));
         }
@@ -3134,7 +3220,10 @@ public sealed partial class DemoSessionApi : IDisposable
         // results, which have no normal entry) fail closed. matchType 2 is the ranked mode in BattleRule master.
         var entry = string.IsNullOrEmpty(battleEntryId) ? null : _matchmaking.GetBattleResultEntry(battleEntryId);
         var ownedEntry = entry is { } candidate && candidate.UserId == state.UserId ? candidate : null;
+        // The wire always carries the client's battleRuleType; session's ladder and economy's facts are addressed by
+        // the progression key, so King of the Hill (a Flag Flight rule type) never moves Flag Flight.
         var battleRuleType = ownedEntry?.BattleRuleType ?? RegularBattleRuleType;
+        var progressionKey = KeyFor(ownedEntry?.BattleRuleId ?? 0, battleRuleType);
         var applyProgression = ownedEntry is { MatchType: 2, BattleRuleType: >= 1 and <= 3 };
         // A regular match moves the same ladder, but through the regular_* outcomes, whose session.rank outcome_limits
         // stop it at S: regular play climbs a player to S and never touches anyone already above it.
@@ -3162,7 +3251,7 @@ public sealed partial class DemoSessionApi : IDisposable
         if (ownedEntry is not null)
         {
             statReport = BadgeBattleStatEvaluator.Evaluate(
-                resultBodyJson, _matchmaking.GetBadgeBattleContext(battleEntryId), _timeProvider.GetUtcNow());
+                resultBodyJson, _matchmaking.GetBadgeBattleContext(battleEntryId), _timeProvider.GetUtcNow(), _kothEnabled);
             if (!statReport.CreditStats)
                 _logger.LogInformation("Battle result stats for {UserId} entry {BattleEntryId} not credited: {Reason}",
                     state.UserId, battleEntryId, statReport.Reason);
@@ -3188,11 +3277,12 @@ public sealed partial class DemoSessionApi : IDisposable
             {
                 var outcomePrefix = applyProgression ? "" : RegularOutcomePrefix;
                 processedRankedResult = await _matchmaking.ProcessRankedResultOnceAsync(battleEntryId, state.UserId,
-                    ruleType => AwardRankedResultAsync(ticket, state, battleEntryId, ruleType, statReport,
+                    ranked => AwardRankedResultAsync(ticket, state, battleEntryId,
+                        KeyFor(ranked.BattleRuleId, ranked.BattleRuleType!.Value), statReport,
                         outcomePrefix, context.RequestAborted));
             }
             var rankSnapshot = processedRankedResult?.RankedResult;
-            before = rankSnapshot?.Before ?? await ReadOwnStandingAsync(ticket, battleRuleType, context.RequestAborted);
+            before = rankSnapshot?.Before ?? await ReadOwnStandingAsync(ticket, progressionKey, context.RequestAborted);
             after = rankSnapshot?.After ?? before;
         }
         catch (Exception exception) when (exception is OtomoRankException or OtomoIdentityException)
@@ -3209,8 +3299,8 @@ public sealed partial class DemoSessionApi : IDisposable
         // tracks decide what it earns, and the rungs it reached are claimed here so the result can say so.
         var battleHonors = ownedEntry is null || statReport is null
             ? (Honors: (IReadOnlyList<int>)[], Fact: (EconomyFact?)null)
-            : await RecordBadgeBattleAsync(ticket, battleEntryId, statReport, battleRuleType,
-                applyProgression ? battleRuleType : 0, applyProgression ? after.Rank : -1, context.RequestAborted);
+            : await RecordBadgeBattleAsync(ticket, battleEntryId, statReport, progressionKey,
+                applyProgression ? (int)progressionKey : 0, applyProgression ? after.Rank : -1, context.RequestAborted);
         var receivedHonors = battleHonors.Honors.ToArray();
 
         // The battle's counters go to economy as facts, before the client is told the battle is over: what they

@@ -82,7 +82,7 @@ public sealed class OtomoRankTests
         OtomoTestEnvironment.Social.SeedRank(player, "crystal_scramble", 900);
 
         var ranks = await client.GetPlayerAsync(player, CancellationToken.None);
-        Assert.Equal(["crystal_scramble", "flag_flight", "rapid_ball"], ranks.Select(rank => rank.RuleType).Order().ToArray());
+        Assert.Equal(["crystal_scramble", "flag_flight", "king_of_the_hill", "rapid_ball"], ranks.Select(rank => rank.RuleType).Order().ToArray());
         Assert.Equal(900, ranks.Single(rank => rank.RuleType == "crystal_scramble").Points);
         Assert.Equal("rank_3", ranks.Single(rank => rank.RuleType == "crystal_scramble").Tier);
         Assert.All(ranks.Where(rank => rank.RuleType != "crystal_scramble"), rank =>
@@ -95,7 +95,7 @@ public sealed class OtomoRankTests
         // policy names, and an unplayed one reads start_points (stale: it used to list only the played ones).
         var token = TokenFor(player);
         var own = await client.GetOwnAsync(token, CancellationToken.None);
-        Assert.Equal(["crystal_scramble", "flag_flight", "rapid_ball"], own.Select(rank => rank.RuleType).ToArray());
+        Assert.Equal(["crystal_scramble", "flag_flight", "rapid_ball", "king_of_the_hill"], own.Select(rank => rank.RuleType).ToArray());
         Assert.Equal(900, own.Single(rank => rank.RuleType == "crystal_scramble").Points);
         Assert.All(own.Where(rank => rank.RuleType != "crystal_scramble"), rank =>
         {
@@ -171,7 +171,7 @@ public sealed class OtomoRankTests
     public void The_published_ladder_gives_the_battle_rank_master_its_retail_thresholds()
     {
         var ladder = RankLadder.Parse(FakeOtomoSocial.DefaultLadderDocument());
-        Assert.Equal(["crystal_scramble", "flag_flight", "rapid_ball"], ladder.RuleTypes);
+        Assert.Equal(["crystal_scramble", "flag_flight", "rapid_ball", "king_of_the_hill"], ladder.RuleTypes);
         Assert.Equal(Enumerable.Range(1, 16), ladder.Ranks);
 
         // Each tier's min_points as published, with no offset, is the table the adapter used to carry by hand.

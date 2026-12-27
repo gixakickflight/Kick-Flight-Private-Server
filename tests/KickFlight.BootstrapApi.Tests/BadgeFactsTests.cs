@@ -14,7 +14,7 @@ public sealed class BadgeFactsTests
     {
         var report = new BadgeBattleStatReport
         {
-            CreditStats = true, Reason = "ok", BattleRuleType = 2, KickerId = 11, QueuedAsParty = party, Won = won,
+            CreditStats = true, Reason = "ok", Key = ProgressionKey.Flag, KickerId = 11, QueuedAsParty = party, Won = won,
             Outcome = outcome, CallerFlagged = flagged
         };
         report.Stats["kills"] = 4;
@@ -26,7 +26,7 @@ public sealed class BadgeFactsTests
     [Fact]
     public void A_battle_fact_carries_exactly_the_fields_the_tenant_declares_with_the_declared_types()
     {
-        var fields = DemoSessionApi.BattleFields(Credited(), 2, 2, 9);
+        var fields = DemoSessionApi.BattleFields(Credited(), ProgressionKey.Flag, 2, 9);
         var declared = FakeOtomoEconomy.FactSchemas["battle.result"];
 
         // Closed both ways: an extra field is refused by economy and so is a missing one.
@@ -47,7 +47,7 @@ public sealed class BadgeFactsTests
     [Fact]
     public void A_credited_win_is_reported_with_its_bounded_stats_mode_kicker_queue_and_rank()
     {
-        var fields = DemoSessionApi.BattleFields(Credited(party: true), 2, 2, 9);
+        var fields = DemoSessionApi.BattleFields(Credited(party: true), ProgressionKey.Flag, 2, 9);
 
         Assert.Equal(2, fields["rule_type"]);
         Assert.Equal(11, fields["kicker_id"]);
@@ -68,7 +68,7 @@ public sealed class BadgeFactsTests
     {
         var voided = BadgeBattleStatReport.Rejected("cap:kills");
         voided.Outcome = BadgeBattleOutcome.Win;
-        var fields = DemoSessionApi.BattleFields(voided, 1, 0, -1);
+        var fields = DemoSessionApi.BattleFields(voided, ProgressionKey.Crystal, 0, -1);
 
         Assert.Equal(false, fields["credited"]);
         Assert.Equal("cap:kills", fields["credit_reason"]);
@@ -87,7 +87,7 @@ public sealed class BadgeFactsTests
     [InlineData(BadgeBattleOutcome.Tie)]
     public void A_loss_or_a_tie_is_not_a_win(BadgeBattleOutcome outcome)
     {
-        var fields = DemoSessionApi.BattleFields(Credited(won: false, outcome: outcome), 2, 0, -1);
+        var fields = DemoSessionApi.BattleFields(Credited(won: false, outcome: outcome), ProgressionKey.Flag, 0, -1);
 
         Assert.Equal(false, fields["won"]);
         Assert.Equal(outcome.ToString().ToLowerInvariant(), fields["outcome"]);
@@ -97,7 +97,7 @@ public sealed class BadgeFactsTests
     [Fact]
     public void A_flagged_caller_keeps_the_bounded_stats_but_is_not_credited_a_win()
     {
-        var fields = DemoSessionApi.BattleFields(Credited(won: null, flagged: true), 2, 0, -1);
+        var fields = DemoSessionApi.BattleFields(Credited(won: null, flagged: true), ProgressionKey.Flag, 0, -1);
 
         Assert.Equal(true, fields["flagged"]);
         Assert.Equal(false, fields["won"]);

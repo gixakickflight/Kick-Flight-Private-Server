@@ -19,12 +19,15 @@ public sealed class BotAiProfileSnapshot
     public FrozenDictionary<(int ModeIndex, string Profile), AiRolePolicy> PoliciesByModeAndProfileName { get; }
     public FrozenDictionary<int, AiRolePolicy> PoliciesByParameterId { get; }
     public IReadOnlyList<AiRolePolicy> AllPolicies { get; }
+    /// <summary>KotH tuning by kicker; not part of <see cref="AllPolicies"/>.</summary>
+    public FrozenDictionary<int, KothBotPolicy> Koth { get; }
 
     public BotAiProfileSnapshot(
         int version,
         string sourcePath,
         DateTimeOffset loadedAt,
-        IEnumerable<AiRolePolicy> policies)
+        IEnumerable<AiRolePolicy> policies,
+        IEnumerable<KothBotPolicy>? koth = null)
     {
         Version = version;
         SourcePath = sourcePath;
@@ -123,6 +126,7 @@ public sealed class BotAiProfileSnapshot
         PoliciesByModeAndProfile = modeProfileDict.ToFrozenDictionary();
         PoliciesByModeAndProfileName = modeProfileNameDict.ToFrozenDictionary();
         PoliciesByParameterId = paramIdDict.ToFrozenDictionary();
+        Koth = (koth ?? KothBotProfiles.FromFlag(list)).ToFrozenDictionary(k => k.Native.KickerId);
     }
 
     public AiRolePolicy? GetPolicyByKicker(int modeIndex, int kickerId) =>
@@ -266,6 +270,13 @@ public sealed class BotAiProfileSnapshot
         if (isGym)
         {
             return BattleMatchmakingService.GymAiParameterBase + kickerId;
+        }
+
+        // KotH bots use the kicker's own KotH row, whatever role the composition gave them.
+        if (battleRuleId is KothRules.CasualRuleId or KothRules.RankedRuleId
+            && ExperimentalAiRoleService.IsEnabled && Koth.TryGetValue(kickerId, out var koth))
+        {
+            return koth.Native.ParameterId;
         }
 
         var mode = ScrambleBotCompositionSelector.ModeForBattleRuleId(battleRuleId);

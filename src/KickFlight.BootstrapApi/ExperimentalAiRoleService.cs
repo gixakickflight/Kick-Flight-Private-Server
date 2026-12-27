@@ -100,7 +100,7 @@ public static class ExperimentalAiRoleService
     public static int GetModeIndex(int battleRuleId) => battleRuleId switch
     {
         1 or 5 or 6 or 7 => 0, // Crystal Scramble
-        2 or 8 => 1,          // Flag Flight
+        2 or 8 or KothRules.CasualRuleId or KothRules.RankedRuleId => 1, // Flag Flight (and KotH)
         3 or 4 => 2,          // Rapid Ball
         _ => -1
     };
@@ -212,7 +212,8 @@ public static class ExperimentalAiRoleService
         return CurrentProvider.ResolveParameterId(profile, kickerId, battleRuleId, isGym);
     }
 
-    public static string AppendExperimentalRoleAiRows(string aiParamJson, BotAiProfileSnapshot? snapshot = null)
+    public static string AppendExperimentalRoleAiRows(string aiParamJson, BotAiProfileSnapshot? snapshot = null,
+        bool includeKoth = false)
     {
         try
         {
@@ -334,6 +335,41 @@ public static class ExperimentalAiRoleService
 
                 extra.Add(copy);
                 existingIds.Add(alias.ParamId);
+            }
+
+            // KotH rows (ids 72..85), only while KotH is served
+            foreach (var koth in includeKoth ? effectiveSnapshot.Koth.Values.OrderBy(k => k.Native.ParameterId) : Enumerable.Empty<KothBotPolicy>())
+            {
+                var policy = koth.Native;
+                if (existingIds.Contains(policy.ParameterId)) continue;
+                if (!baseRowsByKicker.TryGetValue(policy.KickerId, out var template) && baseRowsByKicker.Count > 0)
+                {
+                    template = baseRowsByKicker.Values.First();
+                }
+                if (template is null) continue;
+
+                var copy = (JsonObject)template.DeepClone();
+                copy["id"] = policy.ParameterId;
+                copy["kickerId"] = policy.KickerId;
+                copy["kickerCostumeId"] = policy.KickerCostumeId;
+                copy["rank"] = 13;
+                copy["attackMotivation"] = policy.AttackMotivation;
+                copy["defenseMotivation"] = policy.DefenseMotivation;
+                copy["scoreMotivation"] = policy.ScoreMotivation;
+                copy["scoreToDeposit"] = policy.ScoreToDeposit;
+                copy["canLockon"] = policy.CanLockon;
+                copy["healDamageRate"] = policy.HealDamageRate;
+                copy["attackDashInterval"] = policy.AttackDashInterval;
+                copy["defenseDashInterval"] = policy.DefenseDashInterval;
+                copy["scoreDashInterval"] = policy.ScoreDashInterval;
+                copy["attackSkillInterval"] = policy.AttackSkillInterval;
+                copy["healSkillInterval"] = policy.HealSkillInterval;
+                copy["buffSkillInterval"] = policy.BuffSkillInterval;
+                copy["trapSkillInterval"] = policy.TrapSkillInterval;
+                copy["warpSkillInterval"] = policy.WarpSkillInterval;
+
+                extra.Add(copy);
+                existingIds.Add(policy.ParameterId);
             }
 
             foreach (var e in extra)

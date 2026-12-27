@@ -206,11 +206,11 @@ public sealed class RankedModeRotationTests
                     new InvalidOperationException("session unreachable"))));
         var appliedCount = 0;
         var responses = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ => Task.Run(async () =>
-            (await service.ProcessRankedResultOnceAsync(entryId, "player-1", async ruleType =>
+            (await service.ProcessRankedResultOnceAsync(entryId, "player-1", async ranked =>
             {
                 Interlocked.Increment(ref appliedCount);
                 await Task.Delay(5);
-                return new BattleMatchmakingService.RankedResultSnapshot(ruleType,
+                return new BattleMatchmakingService.RankedResultSnapshot((ProgressionKey)ranked.BattleRuleType!.Value,
                     new BattleRankStanding(2900, 7), new BattleRankStanding(2950, 7));
             }))!)));
 

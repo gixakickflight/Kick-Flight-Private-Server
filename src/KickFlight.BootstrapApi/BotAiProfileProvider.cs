@@ -3,6 +3,7 @@ namespace KickFlight.BootstrapApi;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using KickFlight.BootstrapApi.Otomo;
 using Microsoft.AspNetCore.Hosting;
@@ -27,6 +28,7 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
     private readonly ILogger<BotAiProfileProvider> _logger;
     private readonly OtomoMasters? _masters;
     private readonly string _filePath;
+    private readonly string _kothFilePath;
     private readonly object _reloadLock = new();
 
     private BotAiProfileSnapshot _currentSnapshot;
@@ -52,6 +54,7 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
         _logger = logger ?? NullLogger<BotAiProfileProvider>.Instance;
         _masters = masters is { Enabled: true } ? masters : null;
         _filePath = ResolveConfigPath(configPath, contentRoot ?? environment?.ContentRootPath);
+        _kothFilePath = ResolveKothPath(configPath, _filePath, contentRoot ?? environment?.ContentRootPath);
 
         _currentSnapshot = BotAiDefaults.CreateDefaultSnapshot(_masters is null ? _filePath : "hardcoded-defaults");
         _isUsingHardcodedFallback = true;
@@ -142,6 +145,36 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
             : Path.IsPathRooted(path) ? Path.GetFullPath(path) : Path.GetFullPath(Path.Combine(root, path));
     }
 
+    private static string ResolveKothPath(string? explicitPath, string filePath, string? contentRoot)
+    {
+        var path = string.IsNullOrWhiteSpace(explicitPath)
+            ? Environment.GetEnvironmentVariable(KothBotProfiles.ConfigPathEnvVar)
+            : null;
+        return string.IsNullOrWhiteSpace(path)
+            ? Path.Combine(Path.GetDirectoryName(filePath)!, KothBotProfiles.ConfigFileName)
+            : Path.GetFullPath(Path.Combine(ResolveBaseRoot(contentRoot), path));
+    }
+
+    // King of the Hill bot tuning. Entries in the document itself win, which is how an operator tunes them in otomo; a
+    // document without them (every one published before the mode) is completed from the tracked koth_bot_profiles.json,
+    // and with no usable file the snapshot derives them from the document's own Flag Flight rows.
+    private BotAiProfileSnapshot WithKothProfiles(BotAiProfileSnapshot snapshot, BotAiConfigurationRoot configuration)
+    {
+        if (configuration.Profiles.Any(profile => profile.Mode == KothBotProfiles.ModeName) || !File.Exists(_kothFilePath))
+            return snapshot;
+        if (ReadFile(_kothFilePath) is not { } content) return snapshot;
+
+        var validation = BotAiConfigurationValidator.ValidateKothOnly(content);
+        if (validation is not { IsValid: true, Configuration: not null })
+        {
+            _logger.LogError("King of the Hill bot profiles from '{Path}' failed validation; using the Flag Flight rows. Errors: {Errors}",
+                _kothFilePath, string.Join("; ", validation.Errors));
+            return snapshot;
+        }
+        return new BotAiProfileSnapshot(snapshot.Version, snapshot.SourcePath, snapshot.LoadedAt, snapshot.AllPolicies,
+            BotAiConfigurationValidator.BuildKothPolicies(validation.Configuration.Profiles));
+    }
+
     // The release moved. A release that did not touch this document is the common case, and it must not rebuild the
     // KickerAiParameter master (and so change the client's master version) for nothing.
     private void OnReleaseUpdated() => TryApply(force: false, out _);
@@ -189,7 +222,7 @@ public sealed class BotAiProfileProvider : IBotAiProfileProvider
                 return false;
             }
 
-            var snapshot = validation.ToSnapshot(source);
+            var snapshot = WithKothProfiles(validation.ToSnapshot(source), validation.Configuration!);
             Interlocked.Exchange(ref _currentSnapshot, snapshot);
             _isUsingHardcodedFallback = false;
             applied = snapshot;

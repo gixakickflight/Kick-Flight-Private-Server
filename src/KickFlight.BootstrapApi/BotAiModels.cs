@@ -59,7 +59,9 @@ public sealed record BotAiProfileConfig(
     [property: JsonPropertyName("dashIntervals")] BotAiDashIntervals DashIntervals,
     [property: JsonPropertyName("skillIntervals")] BotAiSkillIntervals SkillIntervals,
     [property: JsonPropertyName("healDamageRate")] double HealDamageRate,
-    [property: JsonPropertyName("canLockon")] bool CanLockon);
+    [property: JsonPropertyName("canLockon")] bool CanLockon,
+    /// <summary>Required in the KingOfTheHill mode and not allowed in any other.</summary>
+    [property: JsonPropertyName("koth")] KothBotWeights? Koth = null);
 
 /// <summary>
 /// Root document for bot AI profiles configuration.
