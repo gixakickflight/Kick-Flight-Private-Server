@@ -30,6 +30,7 @@ public sealed partial class DemoSessionApi
     private const string TutorialDiscClass = "tutorial.disc";
     private const string TutorialKickerClass = "tutorial.kicker";
     private const int TutorialCapsuleModelId = 1;
+    private const int KickerTicketGoodsType = 401;
 
     private async Task<IResult?> HandleTutorialStepAsync(string path, HttpContext context, KfIdentityTicket ticket,
         SessionState state, byte[] key)
@@ -188,7 +189,12 @@ public sealed partial class DemoSessionApi
             modelId = gacha is { ModelId: > 0 } ? gacha.ModelId : TutorialCapsuleModelId,
             capsuleEffectType = 1,
             userPresentList = Array.Empty<object>(),
-            receivedRewardList
+            // The lesson goes on only when these rows name a kicker ticket: the shop then shows "ticket received" and
+            // points at the kicker tab, and without one it stops there until the app is restarted
+            // (<TutorialGachaDiscDrawAsync>b__3 0x14B1934, ShopDisplay.<OnEnableComplete>b__0 0x14B6044). The row is
+            // display only: the kicker draw after it pays class tutorial.kicker and spends no ticket.
+            receivedRewardList = receivedRewardList.Append(EconomyPayloads.BuildReceivedReward(
+                KickerTicketGoodsType, EconomyCatalog.KickerTicketItemId, 1)).ToArray()
         }));
     }
 

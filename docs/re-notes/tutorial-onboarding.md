@@ -41,6 +41,15 @@ Read from `libil2cpp.so` with `scripts/re/a64dis.py` / `xref.py` on 2026-10-29.
 - `CapsuleOpenDisplay.<OnEnableStartCoroutine>` 0x16A61DC: per `receivedUserDiscList` row, `DiscMaster[discId]`
   is dereferenced (skill id, rank); `SkillMaster` / `BattleRankMaster` results are stored as-is.
 
+## Disc draw step (204)
+
+- `ShopDiscCellView.<TutorialGachaDiscDrawAsync>b__0` 0x14B1238 stores status 204, opens the capsule display and keeps a
+  `ShopDisplayParameter` for the way back. `b__3` 0x14B1934 walks `receivedRewardList` and, for a row with goodsType 401
+  (KickerGachaTicket), sets `receivedItemMaster` = `ItemMaster[goodsId]` and `receivedItemAmount`.
+- `ShopDisplay.<OnEnableComplete>b__0` 0x14B6044 calls `ShopDisplayPresenter.ShowGetTicket` only when
+  `receivedItemMaster` is set. That window's close is what continues the tutorial with the kicker tab. With no such row
+  the shop comes back without the tutorial pointer and takes no input; restarting the app resumes at the kicker lesson.
+
 ## Retries
 
 - `NetworkManager.SendRequestAsync` (private overload, `cacheId` parameter) resends a failed request with the same
