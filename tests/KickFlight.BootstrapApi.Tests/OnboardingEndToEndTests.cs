@@ -143,6 +143,12 @@ public sealed class OnboardingEndToEndTests : IDisposable
         Assert.Equal(7, draw.GetProperty("userItemList").GetArrayLength());
         // capsule/cp_0000 does not exist; the client dereferences the instantiated capsule unchecked.
         Assert.True(draw.GetProperty("modelId").GetInt32() > 0);
+        // The client moves on to the kicker lesson only when the rewards name a kicker ticket; none is granted.
+        var ticket = Assert.Single(draw.GetProperty("receivedRewardList").EnumerateArray().ToList(),
+            reward => reward.GetProperty("goodsType").GetInt32() == 401);
+        Assert.Equal(4010001, ticket.GetProperty("goodsId").GetInt32());
+        Assert.Equal(1, ticket.GetProperty("amount").GetInt32());
+        Assert.Equal(0, _economy.ItemsOf(session.Account, "kicker_ticket"));
 
         var kickerDraw = await PostAsync(session, "/tutorial/gachaKickerDraw", null);
         AssertMembers(kickerDraw, "receivedUserKickerList", "userItemList", "userPresentList", "receivedRewardList");
