@@ -58,11 +58,13 @@ Kick-Flight vocabulary appears upstream. `EconomyCatalog` is the only place the 
 | `fragment` (item) | Item 5, `GearMaterial` (202) |
 | `fragment` (item) | Item 6, `DiscFragment` (303) |
 | `kicker_ticket` (item) | Item 7, `KickerGachaTicket` (401) |
-| `(not published: disc gacha retired)` (item) | Item 8, `DiscGachaTicket` (402) |
+| `(not published: discs are drawn for Jet Coin)` (item) | Item 8, `DiscGachaTicket` (402) |
 | `disc:<discId>` (item) | a disc in `userDiscList`, at the save's level (`SessionState.DiscLevels`, default the rarity's start level) |
+| `disc_copy:<discId>` (item) | a duplicate of that disc, counted in `userDisc.amount` |
 | `skin:<kickerCostumeId>` (item) | a costume in `userKickerList`; owning one owns its kicker |
 | `(no offer)`, `ticket.single`, `(no offer)`, `(no offer)` (offers) | goods-shop products 1-4 |
 | `cosmetic.standard` (pool) | the kicker gacha (`ResponseGacha.id` 1) |
+| `disc.standard`, `disc.eleven` (pools) | the disc tab's single draw and eleven-draw (`DiscGacha` rows 1 and 2) |
 
 The startup payload always carries all eight Item rows, in id order, whether or not the player holds any - the
 client's counters screen has always been served that way and its row count is part of what it renders. A currency or
@@ -77,7 +79,8 @@ item economy holds that has no row here is logged and skipped; it is never folde
 | `userKickerList` / `userKickerCostumeList` | `inventory.items` with the `skin:` prefix, grouped by kicker, **plus** the save's active costume and kicker 1's tutorial costume |
 | `goodsShopProductList` | the adapter's four product rows, priced and gated by the matching shop offer |
 | `kickerGachaGroupList` | the served `KickerGacha` row, priced from the matching pool, drawable only while that pool is open |
-| `discGachaGroupList` | the served `DiscGacha` row, `drawableCount` 0 and `completedDisplayFlag` true (retired) |
+| `discGachaGroupList` | the served `DiscGacha` rows, each priced from its pool |
+| `/gacha/discDraw` drops | the roll's `draws`, each `disc:<discId>`; a disc the player already holds pays a `disc_copy:<discId>` and Disc Force |
 | `/goodsShop/buy` receipt | the purchase result's `items` (their `total` is what the player holds afterwards) |
 | `/gacha/kickerDraw` drops | the roll's `draws`, each `skin:<costumeId>` turned back into a costume row id and its kicker |
 
@@ -103,13 +106,13 @@ at its rarity's start level (`economy-tuning.json` `startLevels`). Casual battle
   disc as it stands, spending nothing. A new tap has a new id and is the next level at its own price.
 - A refusal (not enough copies or Disc Force, max level) is the plaintext error contract with code **2502**, which
   the client shows in its generic dialog with the server's text; an unreachable economy is a 503.
-- With economy release 17 every `disc:*` item is non-stackable, so a player never holds a duplicate: only the steps
-  that cost Disc Force alone (R 2->3, SR 3->4, UR 4->5) can succeed until discs are made stackable.
+- A `disc:*` item is non-stackable. Drawing one the player holds pays the pool's `duplicates` policy (`copy_currency`):
+  a `disc_copy:<discId>` item and 50 Disc Force. Those copies pay for the steps that need them.
 
 ## Onboarding
 
 - **Starter Disc Force.** The first `/startup/index` of an account that has no name yet pays class
-  `starter.disc_force` (economy release 18: 300) on the internal plane, keyed `starter.disc_force:<playerId>`, before
+  `starter.disc_force` (2,000 in the kf tenant) on the internal plane, keyed `starter.disc_force:<playerId>`, before
   the wallet is read; `SessionState.StarterDiscForcePaid` saves the call afterwards. A failed grant is logged and
   retried on the next startup; the startup still answers.
 - **Short onboarding by default.** `Tutorial:Ladder` defaults to `false`: a nameless account is sent status 206 (the
@@ -117,20 +120,10 @@ at its rarity's start level (`economy-tuning.json` `startLevels`). Casual battle
 - **The ladder** (`Tutorial:Ladder=true`) is only offered to an account that can finish it. The tutorial's build-up
   lesson raises the client's own placeholder disc 3010003 (rarity 1) from level 2 to 3, and the client greys the
   button out unless Item row 3 covers that step's `necessaryDiscForceAmount` (400 in the served master); the tutorial
-  has nothing else to press. An account below that which has not passed the lesson is sent 206 instead. With release
-  18's 300 starter, every new account therefore takes the short onboarding even with the flag on; the ladder needs a
-  starter of at least 400. RE notes: `docs/re-notes/tutorial-onboarding.md`.
+  has nothing else to press. An account below that which has not passed the lesson is sent 206 instead. The tenant's
+  starter of 2,000 covers the step. RE notes: `docs/re-notes/tutorial-onboarding.md`.
 - `/tutorial/discBuildup` answers the placeholder disc the way the client builds it after the lesson (one level up,
   `amount` = that level's `totalDiscAmount`) and spends and stores nothing: the player does not own that disc.
-
-## Retired features
-
-- **`/gacha/discDraw`** answers the DTO's full shape with no drops, `drawableCount` 0 and `completedDisplayFlag`
-  true, and logs that it is retired. Discs are possessions of the economy now; nothing draws them. The route stays
-  in the switch rather than disappearing, because a missing route is a network error on a screen that otherwise
-  works.
-
-Both keep the fields the client deserializes, because the client is a binary nobody can recompile.
 
 ## The rank-up grant: not implemented, deliberately
 
@@ -207,8 +200,9 @@ A battle capsule is an economy *entitlement* (kind `capsule`), claimed when the 
 `battle.result` whose weighted picks draw the capsule (type, disc count and timer) when economy mints it per verified
 battle. The adapter reports the fact (`DemoSessionApi.BattleFact.cs`), reads the trigger's answer for the battle result,
 claims on `/capsule/open` (as many roll draws as the class paid tokens), and on `/capsule/immediateOpen` claims early at
-the kind's `early_claim` price (none is published, so it is a plain claim). It decides nothing about a capsule; the type is
-the first segment of the class name. Slots are recomputed from the rows' created/claimed times, so nothing is stored.
+the kind's `early_claim` price (the kf tenant's is 1 Jet Coin per 90 s left). The client works out the price it shows by
+itself, at 1 Jet Coin per 200 s (`CapsuleSetupWindow.SECOND_PER_JETCOIN`), so it shows less than is charged. The adapter
+decides nothing about a capsule; the type is the first segment of the class name. Slots are recomputed from the rows' created/claimed times, so nothing is stored.
 Decks, the active deck, costume gears and a pending gear roll are the `ext`
 of the player's session card (`DemoSessionApi.Loadout.cs`).
 
@@ -220,5 +214,5 @@ of the player's session card (`DemoSessionApi.Loadout.cs`).
 - `EconomyPayloadsTests` - the payload builders against a state written by hand: the eight rows, discs at their standing,
   costumes grouped by kicker, draws turned back into costume rows, totals as economy returned them.
 - `EconomyEndToEndTests` - the adapter's routes against `FakeOtomoEconomy` over real HTTP: startup, home, a purchase,
-  a roll, a refusal, the retired disc draw, and a startup that fails closed when the economy is unreachable.
+  a roll, a refusal, a disc draw, and a startup that fails closed when the economy is unreachable.
 - `ShopGachaTests` keeps the DTO shapes and the master tables, which are the client's contract rather than a value.

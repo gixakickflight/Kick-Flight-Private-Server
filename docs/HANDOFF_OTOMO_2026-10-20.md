@@ -16,7 +16,7 @@ Two repositories are involved:
 |---|---|
 | Economy scope | Steps 1 and 2 of `ECONOMY_RESTORATION_MAP.md` first |
 | Existing player accounts | Reset everyone |
-| Placeholder economy data | Claude drafts it |
+| Placeholder economy data | drafted in kf-otomo |
 | Where the economy lives | KF first, behind an interface with a ledger and idempotency keys, so it can move to otomo later |
 | Hosting | The NAS (`10.10.20.148`, Tailscale `100.116.38.51`) is staging. Gixarde's VM is live |
 | Order | Answer the integration plan's §9 spikes before building any economy code |
@@ -56,7 +56,7 @@ Two repositories are involved:
 ### Local environment
 
 - **`C:\Users\Tanuki\otomo-kf-preview`:** a git worktree of otomo, detached at `00ef68e`, with `kf.kickers` injected into the mock fixtures. Its `services/adminui/node_modules` is a junction to the main checkout's. **Never commit it**, because it puts KF names into otomo. Remove it with `git -C C:\Users\Tanuki\otomo worktree remove --force ..\otomo-kf-preview`.
-- **The preview server is stopped.** Claude Code killed it when the PC ran low on memory.
+- **The preview server is stopped.** It was killed when the PC ran low on memory.
 - **`tailscale serve` is still on,** forwarding `https://desktop-jtr7ml6.tailb9f3d2.ts.net/` to `http://[::1]:5173`, so the link errors until the preview runs again. Turn it off with `tailscale serve --https=443 off`.
 - **WSL tooling:**
   - Go 1.27.3 is in `~/go1.27.3/go/bin`; use it with `GOTOOLCHAIN=local`;
@@ -130,7 +130,7 @@ git push git@github.com:tanukifurhire/otomo.git <branch>
 
 ## 7. Rules that tripped things up
 
-- **No assistant footers in otomo:** otomo's `hygiene.yml` CI rejects them (`claude.ai/code`, `Claude-Session:`) in commits and PRs.
+- **No assistant footers in otomo:** otomo's `hygiene.yml` CI rejects them in commits and PRs.
 - **Never commit in the KF repo:** the user commits KF changes. Never `git add -A` either: about 450 files show as modified in WSL because of `autocrlf`.
 - **The NAS is at `10.10.20.148`:** the old `192.168.68.53` is stale.
 - **Heredocs with apostrophes fail in this shell:** write longer scripts and PR bodies to a file in the scratchpad instead.
