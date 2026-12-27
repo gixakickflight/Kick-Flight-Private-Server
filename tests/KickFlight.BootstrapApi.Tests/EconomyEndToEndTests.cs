@@ -52,13 +52,16 @@ public sealed class EconomyEndToEndTests : IClassFixture<ServerTestHostFixture>
         var disc = Assert.Single(startup.GetProperty("userDiscList").EnumerateArray().ToList());
         Assert.Equal(3010001, disc.GetProperty("discId").GetInt32());
         Assert.Equal(2, disc.GetProperty("amount").GetInt32());
-        Assert.Equal(10, disc.GetProperty("level").GetInt32());
+        // No level on the possession: the client's own default for a UR.
+        Assert.Equal(4, disc.GetProperty("level").GetInt32());
 
-        var kicker = Assert.Single(startup.GetProperty("userKickerList").EnumerateArray().ToList());
-        Assert.Equal(1, kicker.GetProperty("kickerId").GetInt32());
+        // Every kicker is playable in its standard costume; what economy adds is the bought costume.
+        var kickers = startup.GetProperty("userKickerList").EnumerateArray().ToList();
+        Assert.Equal(14, kickers.Count);
+        var kicker = kickers.Single(row => row.GetProperty("kickerId").GetInt32() == 1);
         var costumes = kicker.GetProperty("userKickerCostumeList").EnumerateArray()
             .Select(costume => costume.GetProperty("kickerCostumeId").GetInt32()).OrderBy(id => id).ToArray();
-        // The costume the player bought from economy, plus the one their save says they are wearing.
+        // The costume the player bought from economy, plus the standard one.
         Assert.Equal(new[] { 2010101, 2010201 }, costumes);
     }
 
@@ -72,30 +75,20 @@ public sealed class EconomyEndToEndTests : IClassFixture<ServerTestHostFixture>
         var items = startup.GetProperty("userItemList").EnumerateArray().ToList();
         Assert.All(items, item => Assert.Equal(0, item.GetProperty("amount").GetInt32()));
         Assert.Empty(startup.GetProperty("userDiscList").EnumerateArray());
-        // One kicker is still served: the one the save says is selected, which is identity and not value.
-        Assert.Single(startup.GetProperty("userKickerList").EnumerateArray());
+        // The fourteen kickers are still served in their standard costume, which is identity and not value.
+        Assert.Equal(Enumerable.Range(1, 14), startup.GetProperty("userKickerList").EnumerateArray()
+            .Select(kicker => kicker.GetProperty("kickerId").GetInt32()).Order());
     }
 
     [Fact]
-    public async Task Home_prices_the_shop_and_the_kicker_gacha_from_economy()
+    public async Task Home_prices_the_gacha_from_economy_and_hides_the_goods_shop()
     {
         var session = await CreateSessionAsync();
 
         var home = await PostAsync(session, "/home/index", null);
 
-        // The client's three exchange rows are served; only the kicker ticket has an offer behind it, and the
-        // shelf says so rather than showing a demo stock of 9999. No DiscForce product: its banner has no art.
-        var products = home.GetProperty("goodsShopProductList").EnumerateArray().ToList();
-        Assert.Equal(3, products.Count);
-        Assert.DoesNotContain(products, product => product.GetProperty("goodsShopType").GetInt32() == 1);
-        var ticket = products.Single(product => product.GetProperty("id").GetInt32() == 2);
-        Assert.True(ticket.GetProperty("purchasableCount").GetInt32() > 0);
-        Assert.Equal(101, ticket.GetProperty("costGoodsType").GetInt32());
-        Assert.Equal(100, ticket.GetProperty("costAmount").GetInt32());
-        foreach (var retired in products.Where(product => product.GetProperty("id").GetInt32() != 2))
-        {
-            Assert.Equal(0, retired.GetProperty("purchasableCount").GetInt32());
-        }
+        // The Exchange tab is hidden (DemoSessionApi.Shop.cs, ServeExchangeProducts): its cells have no art.
+        Assert.Empty(home.GetProperty("goodsShopProductList").EnumerateArray());
 
         var kickerGroup = Assert.Single(home.GetProperty("kickerGachaGroupList").EnumerateArray().ToList());
         Assert.Equal(2, kickerGroup.GetProperty("gachaGroupId").GetInt32());
@@ -103,15 +96,15 @@ public sealed class EconomyEndToEndTests : IClassFixture<ServerTestHostFixture>
         Assert.Equal(1, gacha.GetProperty("id").GetInt32());
         // The pool costs 300 JetCoin: the banner shows the pool's price, not the master's ticket price.
         Assert.Equal(101, gacha.GetProperty("costGoodsType").GetInt32());
-        Assert.Equal(1, gacha.GetProperty("costGoodsId").GetInt32());
+        Assert.Equal(EconomyCatalog.JetCoinItemId, gacha.GetProperty("costGoodsId").GetInt32());
         Assert.Equal(300, gacha.GetProperty("costAmount").GetInt32());
         Assert.Equal(9999, gacha.GetProperty("drawableCount").GetInt32());
 
         var discGroup = Assert.Single(home.GetProperty("discGachaGroupList").EnumerateArray().ToList());
-        Assert.True(discGroup.GetProperty("completedDisplayFlag").GetBoolean());
-        var discGacha = Assert.Single(discGroup.GetProperty("gachaList").EnumerateArray().ToList());
-        Assert.Equal(0, discGacha.GetProperty("drawableCount").GetInt32());
-        Assert.Equal(402, discGacha.GetProperty("costGoodsType").GetInt32());
+        // Economy sells both disc pools, so the tab is open: one draw, and the eleven-draw bundle at its own price.
+        Assert.False(discGroup.GetProperty("completedDisplayFlag").GetBoolean());
+        Assert.Equal(new[] { (1, 300), (11, 3000) }, discGroup.GetProperty("gachaList").EnumerateArray()
+            .Select(row => (row.GetProperty("dropAmount").GetInt32(), row.GetProperty("costAmount").GetInt32())).ToArray());
     }
 
     [Fact]

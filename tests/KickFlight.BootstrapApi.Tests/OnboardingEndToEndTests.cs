@@ -139,7 +139,8 @@ public sealed class OnboardingEndToEndTests : IDisposable
         var draw = await PostAsync(session, "/tutorial/gachaDiscDraw", null);
         AssertMembers(draw, "dropDiscList", "receivedUserDiscList", "receivedUserItemList", "userItemList", "modelId",
             "capsuleEffectType", "userPresentList", "receivedRewardList");
-        Assert.Equal(8, draw.GetProperty("userItemList").GetArrayLength());
+        // Eight counters, less the Disc Fragment row, which is left out while it is zero.
+        Assert.Equal(7, draw.GetProperty("userItemList").GetArrayLength());
         // capsule/cp_0000 does not exist; the client dereferences the instantiated capsule unchecked.
         Assert.True(draw.GetProperty("modelId").GetInt32() > 0);
 
@@ -174,11 +175,14 @@ public sealed class OnboardingEndToEndTests : IDisposable
         Assert.Equal("Laddered", home.GetProperty("userPlayer").GetProperty("name").GetString());
 
         // Started past the tutorial, the client has every master: the rows are served and the badge counts them.
-        var mission = Assert.Single(named.GetProperty("userMissionProgressList").EnumerateArray().ToList());
+        // (102 is the mission track the fake holds; the badge missions, 601xxxx, follow their own track.)
+        var mission = Assert.Single(named.GetProperty("userMissionProgressList").EnumerateArray().ToList(),
+            row => row.GetProperty("missionId").GetInt32() < BadgeCatalog.DefaultHonorId);
         Assert.Equal(102, mission.GetProperty("missionId").GetInt32());
         Assert.Equal(1, home.GetProperty("userMissionTaskStatusNotification").GetProperty("completionCount").GetInt32());
         var missions = await PostAsync(session, "/mission/index", null);
-        var task = Assert.Single(Assert.Single(missions.GetProperty("userMissionProgressList").EnumerateArray().ToList())
+        var task = Assert.Single(Assert.Single(missions.GetProperty("userMissionProgressList").EnumerateArray().ToList(),
+                row => row.GetProperty("missionId").GetInt32() == 102)
             .GetProperty("userMissionTaskStatusList").EnumerateArray().ToList());
         Assert.Equal(10201, task.GetProperty("missionTaskId").GetInt32());
         Assert.Equal(2, task.GetProperty("missionTaskStatus").GetInt32());
