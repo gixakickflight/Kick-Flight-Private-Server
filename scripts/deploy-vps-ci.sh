@@ -702,7 +702,7 @@ if [[ "$ios_latch_needed" == true ]]; then
   ios_wire_floor_active=true
   echo "Latched persistent iOS wire floor at revision $ios_profile_revision; the iOS profile will remain enabled on future deployments."
 fi
-# Country geo-block (JP/CN/KR) nftables table + weekly timer; idempotent and non-fatal (see docs/GEO_BLOCK.md).
+# Country geo-block (no countries currently blocked) nftables table + weekly timer; idempotent and non-fatal (see docs/GEO_BLOCK.md).
 if [[ -f "$release_dir/scripts/kf-geoblock.py" ]]; then
   sudo -n timeout 300 python3 "$release_dir/scripts/kf-geoblock.py" install \
     || echo "WARNING: geo-block install/refresh failed; previous rules (if any) remain active" >&2
