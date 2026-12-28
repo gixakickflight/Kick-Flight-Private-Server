@@ -1,6 +1,6 @@
 {
   "event_id": "christmas-2026",
-  "name": "Flying Fes",
+  "name": "Scramble",
   "theme": "Which side are you on: Cake or Presents?",
   "start": "2026-12-28T00:00:00+09:00",
   "end": "2027-01-04T00:00:00+09:00",
@@ -9,6 +9,9 @@
   "crystals": 100,
   "win_points": 100,
   "loss_points": 40,
+  "winner_discs": 3,
+  "other_discs": 1,
+  "featured_discs": [3010102, 3010112, 3010120, 3010116, 3010094],
   "fields": [102, 302, 402],
   "teams": [
     { "id": 1, "name": "Team Cake", "color": "#E8486A" },
@@ -19,6 +22,6 @@
     { "title": "Festival match", "text": "Play {0} matches in the snowy night arenas." },
     { "title": "100 crystals", "text": "Twice the crystals of a normal Crystal Scramble." },
     { "title": "Earn points", "text": "Every match scores. Wins score more." },
-    { "title": "Results", "text": "Most points wins. Check back after the event." }
+    { "title": "Results", "text": "Winners get 3 featured discs. Others get 1." }
   ]
 }

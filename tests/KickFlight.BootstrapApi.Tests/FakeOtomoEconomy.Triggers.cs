@@ -15,7 +15,7 @@ public sealed partial class FakeOtomoEconomy
     // economy.rules `entitlements.capsule`: the classes it may pay, and its delay window.
     private static readonly HashSet<string> CapsuleClasses =
         new(["match.capsule.wooden", "match.capsule.standard.1", "match.capsule.standard.2", "match.capsule.golden.2",
-            "match.capsule.golden.3"], StringComparer.Ordinal);
+            "match.capsule.golden.3", "match.capsule.festival.1", "match.capsule.festival.3"], StringComparer.Ordinal);
 
     private static readonly TimeSpan DelayMin = TimeSpan.FromMinutes(10);
     private static readonly TimeSpan DelayMax = TimeSpan.FromHours(6);

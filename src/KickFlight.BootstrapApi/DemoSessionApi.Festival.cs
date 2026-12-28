@@ -241,6 +241,67 @@ public sealed partial class DemoSessionApi
         }
     }
 
+    // The prize: one capsule of the event's featured discs, larger for the winning team, for everyone who finished a match.
+    // It is decided once the totals can no longer move, and then becomes a capsule on the first visit to Home that has a
+    // free slot. The pool the discs come from is the tenant's (capsule.festival); the adapter only names the class.
+    //
+    // The client has no place for it in the results window (FestivalMatchResultNotificationInfo keeps festivalRewardList
+    // and no screen reads it), so the window's text says so and Home shows the capsule.
+    private static readonly TimeSpan FestivalCapsuleWait = TimeSpan.FromMinutes(15);
+
+    private void DecideFestivalPrize(SessionState state)
+    {
+        if (_festival is not { } festival || FestivalPhaseNow() is not (FestivalPhase.Results or FestivalPhase.Over)) return;
+        if (FestivalEntryOf(state) is not { PrizeDecided: false } known) return;
+        var points = _playerStore.FestivalTotals(festival.EventId).ToDictionary(total => total.TeamId, total => total.Points);
+        var own = points.GetValueOrDefault(known.TeamId);
+        var won = festival.Teams.All(team => team.Id == known.TeamId || points.GetValueOrDefault(team.Id) < own);
+        lock (state)
+        {
+            if (FestivalEntryOf(state) is not { PrizeDecided: false } entry) return;
+            entry.PrizeDecided = true;
+            if (entry.Battles.Count > 0)
+                state.FestivalPrizes.Add(new FestivalPrize(festival.EventId, won ? festival.WinnerDiscs : festival.OtherDiscs));
+            SaveUserState(state);
+        }
+    }
+
+    // Never fails the home: what cannot be handed out now stays owed. The entitlement's key names the event, so a repeated
+    // or concurrent visit makes one capsule.
+    private async Task DeliverFestivalPrizesAsync(KfIdentityTicket ticket, SessionState state, CancellationToken cancellationToken)
+    {
+        DecideFestivalPrize(state);
+        if (state.FestivalPrizes.Count == 0 || !_economy.ProgressEnabled) return;
+        FestivalPrize[] owed;
+        lock (state) owed = state.FestivalPrizes.ToArray();
+        foreach (var prize in owed)
+        {
+            try
+            {
+                await _economy.CreateEntitlementAsync(new EconomyEntitlementRequest(ticket.OtomoPlayerId, CapsuleKind,
+                    $"{CapsuleRulePrefix}festival.{prize.Discs}", "festival", DateTimeOffset.UtcNow + FestivalCapsuleWait, null,
+                    ProgressKeyPart($"festival:{prize.EventId}")), cancellationToken);
+            }
+            catch (OtomoEconomyException exception) when (exception.Code == "entitlement_cap")
+            {
+                _logger.LogInformation("The {EventId} capsule of {UserId} waits for a free slot", prize.EventId, state.UserId);
+                return;
+            }
+            catch (Exception exception) when (exception is OtomoEconomyException or HttpRequestException)
+            {
+                _logger.LogError("The {EventId} capsule of {UserId} could not be handed out and stays owed: {Error}",
+                    prize.EventId, state.UserId, exception.Message);
+                return;
+            }
+            lock (state)
+            {
+                state.FestivalPrizes.Remove(prize);
+                SaveUserState(state);
+            }
+            _logger.LogInformation("{UserId} received the {EventId} capsule ({Discs} disc(s))", state.UserId, prize.EventId, prize.Discs);
+        }
+    }
+
     // The event window's list: the players the caller follows (or is friends with) who chose a team, by points, and the
     // caller's own row with their place among them. A follow relation that cannot be read leaves the caller alone.
     private async Task<string> FestivalFollowJsonAsync(KfIdentityTicket ticket, SessionState state, string path,

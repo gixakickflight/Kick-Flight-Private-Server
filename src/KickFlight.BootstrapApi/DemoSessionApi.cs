@@ -622,13 +622,8 @@ public sealed partial class DemoSessionApi : IDisposable
 
 
 
-        var levelExpList = Enumerable.Range(1, 50).Select(lvl => new
-        {
-            id = lvl,
-            level = lvl,
-            totalExp = (lvl - 1) * 1000
-        });
-        _encryptedMasters["PlayerLevelExp"] = EncryptMaster(JsonSerializer.Serialize(levelExpList));
+        _encryptedMasters["PlayerLevelExp"] = EncryptMaster(PlayerLevelExpMasterJson());
+        _encryptedMasters["PlayerLevelUpReward"] = EncryptMaster(PlayerLevelUpRewardMasterJson());
 
         _encryptedMasters["Frame"] = EncryptMaster("""[{"id":1,"name":"Standard Frame","battleRuleId":0}]""");
         // ItemMasterData: MasterData(id) + goodsType, name, maxAmount. ids 1-4 are the legacy counters; 5-8 carry the
@@ -1505,6 +1500,7 @@ public sealed partial class DemoSessionApi : IDisposable
             }
             var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, path);
             if (own is null) return loadoutFailure!;
+            await DeliverFestivalPrizesAsync(ticket, state, context.RequestAborted);
             var (capsules, capsuleError) = await TryBuildUserCapsuleListAsync(ticket, context.RequestAborted);
             if (capsules is null) return EconomyUnavailable(context, path, capsuleError);
             var equippedHonor = await EquippedHonorAsync(ticket, context.RequestAborted);
@@ -3350,6 +3346,9 @@ public sealed partial class DemoSessionApi : IDisposable
             ? new BattleReward(await ReadPlayerExpAsync(ticket, "/battle/result", context.RequestAborted), [])
             : await PayBattleRewardAsync(ticket, battleEntryId, wonBattle, context.RequestAborted);
         var userExp = reward.UserExp;
+        var levelUp = ownedEntry is null
+            ? new LevelUpReward([], [])
+            : await PayLevelUpsAsync(ticket, state, reward, context.RequestAborted);
 
         // A capsule, for a battle this server issued to this player (DemoSessionApi.Capsules.cs): the battle fact's
         // entitlement trigger mints it. Keyed by the entry, so a retried result shows the same capsule.
@@ -3364,9 +3363,9 @@ public sealed partial class DemoSessionApi : IDisposable
             userExp, // the player_exp balance after this battle's class; the client reads the level from PlayerLevelExp
             userBattleRank = rank,
             beforeUserBattleRank = new { battleRuleType, battlePoint = before.BattlePoint, rank = before.Rank },
-            playerLevelUpRewardList = Array.Empty<object>(),
+            playerLevelUpRewardList = levelUp.Levels,
             receivedUserCapsuleList = capsule is null ? Array.Empty<object>() : [UserCapsuleRow(capsule)],
-            receivedUserItemList = reward.ReceivedUserItems,
+            receivedUserItemList = reward.ReceivedUserItems.Concat(levelUp.ReceivedUserItems).ToArray(),
             receivedUserPresentList = Array.Empty<object>(),
             userMissionProgressList = missionProgress,
             userDailyRandomMissionTaskList = Array.Empty<object>(),

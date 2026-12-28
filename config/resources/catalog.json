@@ -37432,9 +37432,9 @@
       "requestPath": "/cdn/w3BIdR",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_detail.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/41773342496452_2592cb77a4d5afe6f789677397e6b83b.bundle",
+      "sourcePath": "content/resources/ui-festival/41773342496452_5c54298db7f69fa90c4c567b252ab47b.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "43f8c055188fde9ec99cd9035b8ec5d852ef59e107ed1dc54fcb36ffc553321a"
+      "sha256": "fcb0dbe13a8bc9196011b2b7b8d5f0f0b34325f216d1696992a793b6d2429273"
     },
     {
       "id": "festival-en-6-thumbnail_rule_1",
@@ -37443,9 +37443,9 @@
       "requestPath": "/cdn/wa2jaj",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_1.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/417761326A616A_ff403fae7985583499a9ff22a915e050.bundle",
+      "sourcePath": "content/resources/ui-festival/417761326A616A_555331a8bf0de9dc0303d9f95217c6c7.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "7710426c76e9ac2b513898ae78a91932428444011e763ded919fd09b3c0cd255"
+      "sha256": "5ba45cc0b468b557efa301a3357ea1c07bb047664d0a5525916f6278ec15f301"
     },
     {
       "id": "festival-en-6-thumbnail_rule_2",
@@ -37487,9 +37487,9 @@
       "requestPath": "/cdn/wh0WNL",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_5.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/41776830574E4C_80683b52b0e60f6937324dd11bc5b78b.bundle",
+      "sourcePath": "content/resources/ui-festival/41776830574E4C_9fd094ebf8070f20cef924e3bf131790.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "2cd7ca2d325460c9633c96ffc0d3df20e6f0f9e758ca5cc249e19fd07ca36ad9"
+      "sha256": "e245a082dac1ac34c579b2ad9e93e73cc02f3471269051c54003817c562cfca4"
     },
     {
       "id": "festival-en-6-thumbnail_team_banner_1",
@@ -37498,9 +37498,9 @@
       "requestPath": "/cdn/wDyviz",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_banner_1.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/4177447976697A_173abbbf2481e31a853dc65b9ea9932e.bundle",
+      "sourcePath": "content/resources/ui-festival/4177447976697A_bb710cef7c2728362b4dae4c0c91cc7c.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "9c29a8fad63e32df8b6bd0b61d79f0a8d7849252c6b2678e1cc18e22cfccf7b2"
+      "sha256": "72132a2166dd271dd60d2d2f45e59f97966c3f8a44f80ba9c60e47f6edf04dc0"
     },
     {
       "id": "festival-en-6-thumbnail_team_banner_2",
@@ -37509,9 +37509,9 @@
       "requestPath": "/cdn/wGRFcU",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_banner_2.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/41774752466355_7a17acdddd4db9c4cfb77109f2f32343.bundle",
+      "sourcePath": "content/resources/ui-festival/41774752466355_3ae99d189b561be6173f9fbb8b88b193.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "f42e57e19222dc8f517f70ef86165b74edfe6eb165d12c4fb98b1c6d6dd916bf"
+      "sha256": "fedddfb438fb866bd6eb80d1a49fdb741c847d22dfd374bb93b2904950e67fca"
     },
     {
       "id": "festival-en-6-thumbnail_team_icon_1",
@@ -37520,9 +37520,9 @@
       "requestPath": "/cdn/wXRqZm",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_icon_1.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/41775852715A6D_9ad52190e46d3dabb27f56f680f95194.bundle",
+      "sourcePath": "content/resources/ui-festival/41775852715A6D_542ad42dccd066b3eaf20afa69269803.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "d247bccf053709a67a90d1e97f62664813cecdbba8d5028d51b4d2358392d1e0"
+      "sha256": "331da919e79bf52371819da3e87a2ab222ca5bf1a2d2a69c641880693d4de528"
     },
     {
       "id": "festival-en-6-thumbnail_team_icon_2",
@@ -37531,9 +37531,9 @@
       "requestPath": "/cdn/wmRVqH",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_icon_2.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/41776D52567148_65565571156da4d098d7f52462ba616d.bundle",
+      "sourcePath": "content/resources/ui-festival/41776D52567148_2bf2a765a050e337d244c7ba9f7c3649.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "992a8a6709bf3867bc1612fcc9f5c2fe8569d5567771bf13701118582c62b60e"
+      "sha256": "42c903f102fcf0a28980dabc05e802202121a17aeb9621742809b1178ad4aaeb"
     },
     {
       "id": "festival-en-6-thumbnail_team_list_1",
@@ -37542,9 +37542,9 @@
       "requestPath": "/cdn/wLRy7A",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_list_1.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/41774C52793741_c8612f36b123e5935887ad230ffb9fc0.bundle",
+      "sourcePath": "content/resources/ui-festival/41774C52793741_94cf1150797f970ea9b223688695356b.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "398d4cf38c1d4bc99e88486fdcf9e2c0fab373bff544445442a8b2b39e87cab8"
+      "sha256": "c18205447358f520e07736a292dadb34975499a15bb94598ff039c2c74786397"
     },
     {
       "id": "festival-en-6-thumbnail_team_list_2",
@@ -37553,9 +37553,9 @@
       "requestPath": "/cdn/wHzgLk",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_list_2.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/4177487A674C6B_38e5a3adb20885c0cc69468f103bb3b2.bundle",
+      "sourcePath": "content/resources/ui-festival/4177487A674C6B_fc9c56d2992b841adb0986582c46f639.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "1aff8c285d8d9506853e3f598f80d1769c769809d014f534b73af10e8e41c71b"
+      "sha256": "f3c2cb3dfd9c166e314b5a140f06181b38443b83a71b107b8cf7c11784389a48"
     },
     {
       "id": "festival-en-6-thumbnail_team_select_1",
@@ -37564,9 +37564,9 @@
       "requestPath": "/cdn/wmj84N",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_select_1.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/41776D6A38344E_690c267025f475e73ca9124a3adb3ced.bundle",
+      "sourcePath": "content/resources/ui-festival/41776D6A38344E_64a46dd1451e5bd6d657552459884271.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "83ba51137c28d68a2b564bfa800e8ab34e7c985d33dd759cf2986f997aec9c6e"
+      "sha256": "eadea13a43729fe2d444835c3d74b5d4f1fcb8d5c7657963c6674e9bd9c709e3"
     },
     {
       "id": "festival-en-6-thumbnail_team_select_2",
@@ -37575,9 +37575,9 @@
       "requestPath": "/cdn/w7z7e4",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_select_2.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
-      "sourcePath": "content/resources/ui-festival/4177377A376534_34b4647ff31420c83bb080462ddd8dc6.bundle",
+      "sourcePath": "content/resources/ui-festival/4177377A376534_3205848e80a35181e118c877cf1374f7.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "41fcadb137b7916ba0754ba0c7f48a58839a91f86714d977e44bd66071f63d3d"
+      "sha256": "c1ba4b4072baf54f46cc06563bdc5a76b1765d93426426c43a02d3a48569f56a"
     }
   ]
 }

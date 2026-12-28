@@ -75,7 +75,7 @@ public sealed partial class DemoSessionApi
     // type this does not know is shown as ready.
     private static string MasterOpenTime(string type) => type switch
     {
-        "wooden" => "00:15:00",
+        "wooden" or "festival" => "00:15:00",
         "standard" => "01:00:00",
         "golden" => "04:00:00",
         _ => "00:00:00"

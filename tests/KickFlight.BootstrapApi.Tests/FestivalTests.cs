@@ -218,6 +218,7 @@ public sealed partial class KothTests
     [InlineData("fields", "[]")]
     [InlineData("fields", "[552]")] // no arena 501 to base it on
     [InlineData("crystals", "101")]
+    [InlineData("winner_discs", "6")]
     [InlineData("end", "\"2001-01-01T00:00:00+09:00\"")]
     [InlineData("start", "\"tomorrow\"")]
     [InlineData("start", "\"2026-12-28 00:00:00\"")] // no offset
@@ -233,5 +234,95 @@ public sealed partial class KothTests
         _otomo.SeedRank(player.Account, Crystal, SRankPoints);
         using var home = await PostAsync(client, player, "/home/index", new { });
         Assert.False(home.RootElement.GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
+    }
+
+    [Fact]
+    public async Task Festival_prize_is_one_capsule_of_featured_discs_that_waits_for_a_free_slot()
+    {
+        var (arena, factory, start) = await FestivalArenaAsync();
+        var economy = OtomoTestEnvironment.Economy;
+        var (winner, loser) = (arena.Players[0].Account, arena.Players[1].Account);
+        for (var i = 0; i < 2; i++) await JsonAsync(arena, i, "/festival/select", new { festivalTeamId = i + 1 });
+        var match = await MatchAsync(arena, FestivalEvent.RuleId);
+        arena.Clock.Now = DateTimeOffset.UtcNow.AddMinutes(5);
+        using (await ResultAsync(arena, match, 0, 70, 30)) { }
+        using (await ResultAsync(arena, match, 1, 30, 70)) { }
+
+        string[] Festival(string account) => economy.EntitlementsOf(account)
+            .Where(row => row.Rule.StartsWith("match.capsule.festival.", StringComparison.Ordinal)).Select(row => row.Rule).ToArray();
+        // The loser's three slots are full when the results open.
+        var api = factory.Services.GetRequiredService<Otomo.IOtomoEconomy>();
+        for (var n = economy.EntitlementsOf(loser).Count(); n < 3; n++)
+            await api.CreateEntitlementAsync(new Otomo.EconomyEntitlementRequest(loser, "capsule", "match.capsule.wooden", "test",
+                DateTimeOffset.UtcNow.AddMinutes(15), null, $"seed-{n}"), default);
+
+        await JsonAsync(arena, 0, "/home/index", new { });
+        Assert.Empty(Festival(winner)); // still open: nothing yet
+
+        arena.Clock.Now = start.AddDays(4).AddHours(1);
+        for (var visit = 0; visit < 2; visit++)
+        {
+            var home = await JsonAsync(arena, 0, "/home/index", new { });
+            Assert.Single(home.GetProperty("userCapsuleList").EnumerateArray(), slot => slot.GetProperty("capsuleId").GetInt32() == 5010006);
+            await JsonAsync(arena, 1, "/home/index", new { });
+        }
+        Assert.Equal(new[] { "match.capsule.festival.3" }, Festival(winner));
+        Assert.Empty(Festival(loser));
+
+        // The loser opens one after the event is gone altogether, and the next Home hands the prize out.
+        arena.Clock.Now = start.AddDays(20);
+        economy.MakeDue(loser);
+        await JsonAsync(arena, 1, "/capsule/open", new { slotNumber = 1 });
+        var late = await JsonAsync(arena, 1, "/home/index", new { });
+        Assert.Equal(new[] { "match.capsule.festival.1" }, Festival(loser));
+        var prize = late.GetProperty("userCapsuleList").EnumerateArray().Single(slot => slot.GetProperty("capsuleId").GetInt32() == 5010006);
+
+        economy.MakeDue(loser);
+        var opened = await JsonAsync(arena, 1, "/capsule/open", new { slotNumber = prize.GetProperty("slotNumber").GetInt32() });
+        Assert.Equal(1, opened.GetProperty("dropDiscList").GetArrayLength());
+        Assert.Equal(0, economy.BalanceOf(loser, "capsule_festival"));
+        await JsonAsync(arena, 1, "/home/index", new { });
+        Assert.Single(Festival(loser));
+    }
+
+    [Fact]
+    public async Task A_team_without_a_match_wins_no_capsule()
+    {
+        var (arena, _, start) = await FestivalArenaAsync();
+        await JsonAsync(arena, 0, "/festival/select", new { festivalTeamId = 1 });
+        arena.Clock.Now = start.AddDays(4).AddHours(1);
+        await JsonAsync(arena, 0, "/home/index", new { });
+        Assert.Empty(OtomoTestEnvironment.Economy.EntitlementsOf(arena.Players[0].Account));
+    }
+
+    [Fact]
+    public async Task Every_level_pays_one_kicker_ticket_once_and_the_window_has_a_reward_to_show()
+    {
+        var (arena, factory, _) = await FestivalArenaAsync();
+        var rewards = (await ServedAsync(factory, arena.Client)).Table("PlayerLevelUpReward");
+        Assert.Equal(Enumerable.Range(2, 49).Select(level => (int?)level), rewards.Select(row => Int(row, "level")));
+        Assert.All(rewards, row => Assert.Equal((401, 4010001, 1), (Int(row, "goodsType"), Int(row, "goodsId"), Int(row, "amount"))));
+
+        // Level 5 already, from before levels paid: only what is reached from here on counts.
+        var account = arena.Players[0].Account;
+        OtomoTestEnvironment.Economy.Seed(account, [("player_exp", 4100L), ("kicker_ticket", 2L)]);
+        int[] Levels(JsonDocument result) => result.RootElement.GetProperty("playerLevelUpRewardList").EnumerateArray()
+            .Select(row => row.GetProperty("level").GetInt32()).ToArray();
+
+        var match = await MatchAsync(arena, 1);
+        arena.Clock.Now = DateTimeOffset.UtcNow.AddMinutes(5);
+        using (var first = await ResultAsync(arena, match, 0, 70, 30)) Assert.Empty(Levels(first)); // 4900
+        Assert.Equal(2, OtomoTestEnvironment.Economy.BalanceOf(account, "kicker_ticket"));
+
+        match = await MatchAsync(arena, 1);
+        arena.Clock.Now = DateTimeOffset.UtcNow.AddMinutes(5);
+        for (var attempt = 0; attempt < 2; attempt++) // 5700, and the client sending the same result again
+        {
+            using var second = await ResultAsync(arena, match, 0, 70, 30);
+            Assert.Equal(new[] { 6 }, Levels(second));
+            Assert.Contains(second.RootElement.GetProperty("receivedUserItemList").EnumerateArray(),
+                row => row.GetProperty("itemId").GetInt32() == 4010001 && row.GetProperty("amount").GetInt32() == 3);
+            Assert.Equal(3, OtomoTestEnvironment.Economy.BalanceOf(account, "kicker_ticket"));
+        }
     }
 }

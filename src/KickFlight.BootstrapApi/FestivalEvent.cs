@@ -13,13 +13,13 @@ public sealed record FestivalRulePage(string Title, string Text);
 public enum FestivalPhase { Before, Open, Counting, Results, Over }
 
 /// <summary>
-/// One festival (the original game's "Flying Fes"): two teams, festival matches on their own arenas, a team result.
+/// One festival (the original game called its event "Flying Fes"): two teams, festival matches on their own arenas, a team result.
 /// Read from festival_settings.json, whose dates carry their UTC offset. The client reads a date without one in the phone's
 /// own time zone, which would open the event at a different moment in every country, so the served dates carry it too.
 /// </summary>
 public sealed record FestivalEvent(string EventId, string Name, string Theme, DateTimeOffset Start, DateTimeOffset End,
     DateTimeOffset ResultAt, DateTimeOffset ResultUntil, int Crystals, int WinPoints, int LossPoints,
-    IReadOnlyList<int> Fields, IReadOnlyList<FestivalTeam> Teams, IReadOnlyList<FestivalRulePage> Rules)
+    int WinnerDiscs, int OtherDiscs, IReadOnlyList<int> Fields, IReadOnlyList<FestivalTeam> Teams, IReadOnlyList<FestivalRulePage> Rules)
 {
     /// <summary>The festival battle rule (matchType 4). Every event reuses it; EventId tells them apart here.</summary>
     public const int RuleId = 6;
@@ -60,6 +60,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
             Date("start"), Date("end"), Date("result_at"), Date("result_until"),
             root.GetProperty("crystals").GetInt32(), root.GetProperty("win_points").GetInt32(),
             root.GetProperty("loss_points").GetInt32(),
+            root.GetProperty("winner_discs").GetInt32(), root.GetProperty("other_discs").GetInt32(),
             root.GetProperty("fields").EnumerateArray().Select(field => field.GetInt32()).ToArray(),
             root.GetProperty("teams").EnumerateArray()
                 .Select(team => new FestivalTeam(team.GetProperty("id").GetInt32(), Text(team, "name"), Text(team, "color"))).ToArray(),
@@ -77,6 +78,9 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         if (parsed.Fields.Count == 0 || parsed.Fields.Any(field => field <= 0) || parsed.Fields.Distinct().Count() != parsed.Fields.Count)
             throw new InvalidDataException("fields must name at least one arena, each once");
         if (parsed.Crystals is < 1 or > 100) throw new InvalidDataException("crystals must be 1..100");
+        // economy.rules declares match.capsule.festival.1 to .5.
+        if (parsed.WinnerDiscs is < 1 or > 5 || parsed.OtherDiscs is < 1 or > 5)
+            throw new InvalidDataException("winner_discs and other_discs must be 1..5");
         if (parsed.WinPoints < 0 || parsed.LossPoints < 0) throw new InvalidDataException("points cannot be negative");
         return parsed;
     }
@@ -112,7 +116,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         // The line under the event's name on the home card.
         var parameters = Rows(tables, "BattleRuleParameter");
         foreach (var row in parameters.OfType<JsonObject>().Where(row => Int(row, "battleRuleId") == RuleId))
-            row["subRuleName"] = "Crystal Scramble";
+            row["subRuleName"] = $"{Crystals} crystals";
 
         // A seasonal arena is its base arena's id + 1 and has no minimap of its own; the client maps its layout the
         // same way (FieldObjectInfo.GetConversionFieldId).
@@ -168,7 +172,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         // One line on the results window; {0} is the winning team's name.
         yield return ("festival.resultMessage", "{0} wins!");
         yield return ("festival.resultDraw", "It's a draw!");
-        yield return ("festival.presentMessage", "Thank you for playing!");
+        yield return ("festival.presentMessage", "Players win a Festival Capsule!");
         yield return ("festival.resultPoint", "Your points");
         yield return ("festival.resultVote", "Players");
         yield return ("battleSummary.festivalLog", "Festivals");
@@ -205,7 +209,12 @@ public sealed class FestivalEntry
     /// <summary>What each recent battle earned, so a result the client sends twice counts once.</summary>
     public Dictionary<string, int> Battles { get; set; } = new();
     public bool ResultShown { get; set; }
+    /// <summary>Whether this event's prize has been added to SessionState.FestivalPrizes (or there is none to add).</summary>
+    public bool PrizeDecided { get; set; }
 }
+
+/// <summary>A capsule of featured discs won in one event.</summary>
+public sealed record FestivalPrize(string EventId, int Discs);
 
 /// <summary>What one team has: its players and their points together.</summary>
 public sealed record FestivalTeamTotal(int TeamId, int Players, long Points);

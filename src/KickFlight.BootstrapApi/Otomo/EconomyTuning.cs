@@ -56,7 +56,8 @@ public sealed class EconomyTuning
         [
             new CapsuleType("wooden", 5010003),
             new CapsuleType("standard", 5010001),
-            new CapsuleType("golden", 5010002)
+            new CapsuleType("golden", 5010002),
+            new CapsuleType("festival", 5010006)
         ],
         casualDiscLevel: 5,
         levelsRankedOnly: true,

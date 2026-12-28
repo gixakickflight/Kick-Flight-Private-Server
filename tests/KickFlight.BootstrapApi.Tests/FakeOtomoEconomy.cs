@@ -899,6 +899,9 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
         ["match.capsule.standard.2"] = [new Grant("capsule_standard", null, 2)],
         ["match.capsule.golden.2"] = [new Grant("capsule_golden", null, 2)],
         ["match.capsule.golden.3"] = [new Grant("capsule_golden", null, 3)],
+        ["match.capsule.festival.1"] = [new Grant("capsule_festival", null, 1)],
+        ["match.capsule.festival.3"] = [new Grant("capsule_festival", null, 3)],
+        ["level.up"] = [new Grant("kicker_ticket", null, 1)],
         // What a battle pays, win or loss: experience and Disc Force (kf-otomo economy.rules).
         ["match.reward.win"] = [new Grant("player_exp", null, MatchExpWin), new Grant("disc_force", null, MatchDiscForceWin)],
         ["match.reward.loss"] = [new Grant("player_exp", null, MatchExpLoss), new Grant("disc_force", null, MatchDiscForceLoss)]

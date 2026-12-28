@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Draw the festival's pictures: team cards, icons, banners, the event header and the rules pages.
+"""Draw the festival's pictures: team plates, the event header and the rules pages.
 
 None of the original event's art (ui/localize/<language>/banner/festival/...) is among the preserved Octo files, so this
 is new art and not a restoration. Names, colours, points and the crystal count come from config/festival_settings.json;
-the typeface is the client's.
+the typeface, the capsule and the discs are the client's.
 
-    make-festival-art.py <folder with RoGSanSrfStd-UB.ttf> <output folder>
+    make-festival-art.py <folder with RoGSanSrfStd-UB.ttf and the extracted sprites> <output folder>
 """
 import json
 import random
@@ -20,6 +20,7 @@ EVENT = json.loads((Path(__file__).resolve().parents[1] / "config/festival_setti
 K = 3  # drawn at three times the size
 INK, WHITE, YELLOW, NIGHT, SNOW = (24, 24, 30), (255, 255, 255), (255, 222, 0), (22, 30, 74), (232, 240, 255)
 LEFT, RIGHT = EVENT["teams"]
+FESTIVAL_CAPSULE = 5010006  # EconomyTuning's "festival" capsule type
 
 
 def rgb(value):
@@ -75,43 +76,6 @@ class Page:
         self.image.resize((self.w, self.h), Image.LANCZOS).save(OUT / f"{name}.png", optimize=True)
 
 
-def cake(page, cx, cy, s):
-    """Strawberry shortcake, the Japanese Christmas cake. s is the width."""
-    u, line = s / 100, max(s / 28, 1)
-    sponge, cream, berry = (255, 205, 110), (255, 250, 240), (232, 46, 70)
-    at = lambda x, y: (cx + x * u, cy + y * u)
-    page.poly([at(-48, 2), at(48, 2), at(48, 44), at(-48, 44)], sponge, line)
-    page.poly([at(-48, 17), at(48, 17), at(48, 28), at(-48, 28)], cream, line)
-    for x in (-27, 0, 27):
-        page.oval(*at(x - 6, 17), *at(x + 6, 28), berry)
-    page.poly([at(-48, 4), at(-20, -22), at(48, -22), at(48, 4)], cream, line)
-    for x in (-39, -20, 0, 20, 39):  # cream running over the edge
-        page.oval(*at(x - 9.5, -5), *at(x + 9.5, 13), cream, line)
-    page.rect(*at(-46.5, -6), *at(46.5, 3.5), cream)
-    page.oval(*at(-5, -28), *at(39, -10), cream, line)
-    page.poly([at(-1, -40), at(17, -52), at(35, -40), at(28, -22), at(17, -14), at(6, -22)], berry, line)
-    for x, y in ((9, -36), (24, -37), (17, -26)):
-        page.oval(*at(x - 1.6, y - 2.2), *at(x + 1.6, y + 2.2), YELLOW)
-    page.poly([at(5, -45), at(12, -57), at(17, -50), at(23, -57), at(29, -45), at(17, -41)], (52, 168, 83), line * .7)
-
-
-def present(page, cx, cy, s):
-    u, line = s / 100, max(s / 28, 1)
-    box, lid, ribbon = (226, 52, 74), (240, 76, 96), YELLOW
-    at = lambda x, y: (cx + x * u, cy + y * u)
-    page.rect(*at(-40, -6), *at(40, 46), box, 3 * u, line)
-    page.rect(*at(-10, -6), *at(10, 46), ribbon, 0, line)
-    page.rect(*at(-47, -22), *at(47, -2), lid, 3 * u, line)
-    page.rect(*at(-10, -22), *at(10, -2), ribbon, 0, line)
-    for side in (-1, 1):
-        page.poly([at(0, -24), at(side * 14, -50), at(side * 36, -50), at(side * 38, -33), at(side * 24, -23)], ribbon, line)
-        page.poly([at(side * 6, -28), at(side * 18, -41), at(side * 28, -41), at(side * 26, -32)], (214, 172, 0))
-    page.rect(*at(-9, -34), *at(9, -20), ribbon, 4 * u, line)
-
-
-ICONS = {LEFT["id"]: cake, RIGHT["id"]: present}
-
-
 def crystal(page, cx, cy, s):
     top, side, dark = (190, 246, 255), (92, 214, 255), (30, 150, 230)
     page.poly([(cx, cy - s), (cx + s * .56, cy - s * .35), (cx + s * .56, cy + s * .35), (cx, cy + s), (cx - s * .56, cy + s * .35),
@@ -135,50 +99,50 @@ def town(page, base, seed):
         x += w + 6
 
 
-def team_page(team, width, height, icon_size, icon_y, label=None):
-    colour = rgb(team["color"])
-    page = Page(width, height, colour)
-    page.rays(width / 2, height * icon_y, (*mix(colour, WHITE, .18), 255))
-    page.snow(round(width * height / 9000), team["id"])
-    ICONS[team["id"]](page, width / 2, height * icon_y, icon_size)
-    if label:
-        size, y = label
-        page.slab(width * .05, height * y - size * .85, width * .95, height * y + size * .85, INK)
-        page.text(width / 2, height * y, team["name"], size, WHITE, width=width * .74)
+def team_plate(team, width, height, size, y=.5, value=None):
+    """A plain plate in the team's colour with its name. There is no drawn team art."""
+    page = Page(width, height, rgb(team["color"]))
+    page.text(width / 2, height * y, value or team["name"], size, WHITE, 3, width * .84)
     return page
 
 
-def versus(page, top, bottom, icon_size):
-    """Both teams side by side, split by a slanted line."""
+def versus(page, top, bottom, size):
+    """Both teams' names side by side, split by a slanted line."""
     w, mid, lean = page.w, page.w / 2, (bottom - top) * .16
-    a, b = rgb(LEFT["color"]), rgb(RIGHT["color"])
-    page.poly([(0, top), (mid + lean, top), (mid - lean, bottom), (0, bottom)], a)
-    page.poly([(mid + lean, top), (w, top), (w, bottom), (mid - lean, bottom)], b)
+    page.poly([(0, top), (mid + lean, top), (mid - lean, bottom), (0, bottom)], rgb(LEFT["color"]))
+    page.poly([(mid + lean, top), (w, top), (w, bottom), (mid - lean, bottom)], rgb(RIGHT["color"]))
     page.poly([(mid + lean - 7, top), (mid + lean + 7, top), (mid - lean + 7, bottom), (mid - lean - 7, bottom)], WHITE)
-    page.snow(round(w * (bottom - top) / 9000), 5, top, bottom)
-    cy = (top + bottom) / 2
-    cake(page, w * .24, cy, icon_size)
-    present(page, w * .76, cy, icon_size)
-    r = icon_size * .24
+    cy, r = (top + bottom) / 2, size * 1.05
+    page.text(w * .22, cy, LEFT["name"], size, WHITE, 4, w * .34)
+    page.text(w * .78, cy, RIGHT["name"], size, WHITE, 4, w * .34)
     page.oval(mid - r, cy - r, mid + r, cy + r, YELLOW, 6)
     page.text(mid, cy, "VS", r * .95, INK)
+
+
+def sprite(page, name, cx, cy, width):
+    """One of the game's own pictures."""
+    image = Image.open(FONTS / f"{name}.png").convert("RGBA")
+    image = image.resize((round(width * K), round(image.height * width * K / image.width)), Image.LANCZOS)
+    page.image.alpha_composite(image, (round(cx * K - image.width / 2), round(cy * K - image.height / 2)))
+    page.draw = ImageDraw.Draw(page.image)
 
 
 OUT.mkdir(parents=True, exist_ok=True)
 for team in (LEFT, RIGHT):
     i = team["id"]
-    team_page(team, 420, 420, 230, .42, (40, .86)).save(f"thumbnail_team_select_{i}")
+    team_plate(team, 420, 420, 58).save(f"thumbnail_team_select_{i}")
     # The results window draws it 330..640 wide with the team's share (485 at a tie) and 450 high, shows the middle 330
     # and lays the score bar over the lowest quarter of that.
-    team_page(team, 485, 450, 190, .45).save(f"thumbnail_team_banner_{i}")
-    team_page(team, 170, 70, 52, .52).save(f"thumbnail_team_list_{i}")
+    team_plate(team, 485, 450, 58, .45).save(f"thumbnail_team_banner_{i}")
+    short = team["name"].removeprefix("Team ")
+    team_plate(team, 170, 70, 30, value=short).save(f"thumbnail_team_list_{i}")
     icon = Page(100, 100)
     icon.oval(2, 2, 98, 98, rgb(team["color"]), 3)
-    ICONS[i](icon, 50, 53, 62)
+    icon.text(50, 51, short[0], 56, WHITE, 3)
     icon.save(f"thumbnail_team_icon_{i}")
 
 header = Page(910, 307, NIGHT)
-versus(header, 0, 256, 165)
+versus(header, 0, 256, 46)
 header.slab(235, 6, 675, 62, INK, 22)
 header.text(455, 34, EVENT["name"].upper(), 38, YELLOW, width=360)
 header.rect(0, 256, 910, 307, INK)  # the client writes the dates here, in white
@@ -186,9 +150,7 @@ header.save("thumbnail_detail")
 
 W, H = 770, 1010
 page = Page(W, H, NIGHT)
-versus(page, 150, 860, 290)
-page.text(W * .24, 720, LEFT["name"], 38, WHITE, 5, W * .4)
-page.text(W * .76, 720, RIGHT["name"], 38, WHITE, 5, W * .4)
+versus(page, 150, 860, 58)
 page.text(W / 2, 80, "WHICH SIDE?", 74, YELLOW, 5)
 page.text(W / 2, 935, "One choice for the whole event", 38, WHITE)
 page.save("thumbnail_rule_1")
@@ -236,15 +198,14 @@ page.save("thumbnail_rule_4")
 
 page = Page(W, H, NIGHT)
 page.snow(120, 21)
-page.text(W / 2, 100, "TEAM RESULTS", 70, YELLOW, 5)
-cake(page, 200, 370, 230)
-present(page, 570, 370, 230)
-page.rect(60, 580, 710, 690, rgb(RIGHT["color"]), 55, 8)
-page.rect(60, 580, 400, 690, rgb(LEFT["color"]), 55, 8)
-page.poly([(330, 586), (408, 586), (372, 684), (330, 684)], rgb(LEFT["color"]))
-page.text(200, 635, "?", 74, WHITE, 4)
-page.text(570, 635, "?", 74, WHITE, 4)
-page.slab(60, 820, 710, 930, YELLOW, 32)
-page.text(W / 2, 875, "Most points wins!", 50, INK, width=560)
+page.text(W / 2, 90, "FESTIVAL CAPSULE", 66, YELLOW, 5, W - 80)
+sprite(page, f"ui_goods_thumbnail_{FESTIVAL_CAPSULE}", W / 2, 290, 430)
+page.text(W / 2, 480, "Featured discs", 40, WHITE)
+for n, disc in enumerate(EVENT["featured_discs"]):
+    sprite(page, f"ui_disc_thumbnail_{disc}", 90 + n * 147.5, 600, 136)
+for y, who, count, fill in ((770, "Winning team", EVENT["winner_discs"], YELLOW), (890, "Other team", EVENT["other_discs"], SNOW)):
+    page.slab(60, y - 50, 710, y + 50, fill, 32)
+    page.text(120, y, who, 42, INK, anchor="lm", width=330)
+    page.text(650, y, f"{count} disc" + ("s" if count > 1 else ""), 42, INK, anchor="rm", width=200)
 page.save("thumbnail_rule_5")
 print(len(list(OUT.glob("*.png"))), "pictures,", sum(p.stat().st_size for p in OUT.glob("*.png")) // 1024, "KB")
