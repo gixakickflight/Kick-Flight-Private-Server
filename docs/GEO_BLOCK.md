@@ -1,7 +1,13 @@
-# Geo-block: Japan, China, South Korea (release 2.11.806)
+# Geo-block (currently disabled: no countries blocked)
+
+## Current state
+`COUNTRIES` in `scripts/kf-geoblock.py` is empty. `refresh`/`install` remove the
+`inet kf_geoblock` table if present and download nothing. Release 2.11.806 had
+blocked Japan, China and South Korea. The rest of this page describes the mechanism
+when the list is non-empty.
 
 ## What
-Firewall-level drop of IPv4+IPv6 traffic from JP/CN/KR source IPs to every public
+Firewall-level drop of IPv4+IPv6 traffic from listed countries' source IPs to every public
 service port: 80/443 (Caddy, host network), 18080 (HTTP/nginx), 18081 (gRPC),
 Photon/Luxon 5055/5056/5058 and 27000-27002 (TCP+UDP). SSH (22) is intentionally
 NOT blocked (admin lockout protection). Loopback and Docker-internal traffic
@@ -37,7 +43,7 @@ Re-enable: `sudo rm /etc/kickflight/geoblock.disabled && sudo kf-geoblock refres
   source IPs are real; no CF-IPCountry layer needed. nginx-level 403 was skipped: the
   firewall already sees real IPs, and nginx behind Caddy only sees 172.18.0.1.
 - Country data is approximate; VPN/proxy users exiting elsewhere are not blocked, and
-  legitimate users on JP/CN/KR VPN exits are. Existing flows are dropped too (rule is
+  legitimate users on VPN exits in a listed country are. Existing flows are dropped too (rule is
   port-based, not state-based).
 - Test locally: `python3 scripts/kf-geoblock.py generate --output out.nft --cache ./cache --check`
   (`unshare -rn nft -c -f out.nft` works without root).
