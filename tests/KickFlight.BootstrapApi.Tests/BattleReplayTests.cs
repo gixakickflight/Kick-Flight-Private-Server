@@ -593,6 +593,23 @@ public sealed class BattleReplayTests
         // The upload's own battleRuleInfo filled the rule/field the custom end body never carried.
         Assert.Equal(1, replay.GetProperty("battleRuleId").GetInt32());
         Assert.Equal(101, replay.GetProperty("fieldId").GetInt32());
+
+        // Replays of a mode (King of the Hill) or an arena (a festival's) this server does not serve now stay stored but
+        // are not listed: the client cannot draw them and its replay screen would not open.
+        foreach (var (id, key, value) in new[] { ("custom-123-2", "_battleRuleId", 9), ("custom-123-3", "_fieldId", 102) })
+        {
+            var battle = System.Text.Json.Nodes.JsonNode.Parse(BattleJson(id, (session.UserId, false, 8, 0)))!;
+            battle["_battleRuleInfo"]![key] = value;
+            await PostAsync(session, "/battle/upload", new
+            {
+                battleId = id,
+                uploadFile = Convert.ToBase64String(Gzip(BuildArchive(("battle", Encoding.UTF8.GetBytes(battle.ToJsonString())),
+                    ("result", Encoding.UTF8.GetBytes(ResultJson([1, 0], session.UserId))))))
+            });
+            Assert.NotNull(patch.Get(id));
+        }
+        index = await PostAsync(session, "/battleReplay/index", null);
+        Assert.Equal(new[] { "custom-123-1" }, ReplayIds(index, 1008));
     }
 
     [Fact]
@@ -671,7 +688,7 @@ public sealed class BattleReplayTests
 
     private static async Task<JsonElement> IndexAsync(BattleReplayService service, int[] kickers)
     {
-        using var document = JsonDocument.Parse(await service.BuildIndexJsonAsync(Token, kickers, _ => 1, default));
+        using var document = JsonDocument.Parse(await service.BuildIndexJsonAsync(Token, kickers, _ => 1, (_, _) => true, default));
         return document.RootElement.Clone();
     }
 

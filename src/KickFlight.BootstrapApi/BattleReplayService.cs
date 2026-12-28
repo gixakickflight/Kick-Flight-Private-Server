@@ -411,10 +411,16 @@ public sealed class BattleReplayService
     /// Builds the /battleReplay/index body: Featured (type 3, id 1) from the published curated list, plus one type-2
     /// channel per kicker from patch's by-tag listing. Order is patch's in both: the curated order as published, and
     /// newest first for a kicker. A curated list patch has never been given is an empty Featured row, not an invented one.
+    /// <paramref name="canDraw"/> answers whether a (battle rule, arena) pair is served right now: BattleReplayInfo..ctor
+    /// (0x188E1E8) dereferences both master rows, so one replay of a mode that has been switched off since (King of the
+    /// Hill, a festival) stops the whole screen from opening and leaves the home behind it without input.
     /// </summary>
     public async Task<string> BuildIndexJsonAsync(string accessToken, IReadOnlyList<int> kickerIds,
-        Func<int, int> defaultCostumeId, CancellationToken cancellationToken)
+        Func<int, int> defaultCostumeId, Func<int, int, bool> canDraw, CancellationToken cancellationToken)
     {
+        IEnumerable<ReplayRecord> Drawable(IEnumerable<PatchRecording> recordings) =>
+            ToRecords(recordings).Where(record => canDraw(record.BattleRuleId, record.FieldId));
+
         var displayStart = _timeProvider.GetUtcNow().UtcDateTime.AddDays(-1).ToString("yyyy-MM-dd HH:mm:ss");
 
         var featuredTask = _recordings.ListCuratedAsync(accessToken, _options.FeaturedList, cancellationToken);
@@ -427,7 +433,7 @@ public sealed class BattleReplayService
             new
             {
                 battleReplayChannelId = 1,
-                battleReplayList = BuildReplayJson(ToRecords(await featuredTask.ConfigureAwait(false) ?? []), defaultCostumeId, displayStart)
+                battleReplayList = BuildReplayJson(Drawable(await featuredTask.ConfigureAwait(false) ?? []), defaultCostumeId, displayStart)
             }
         };
         for (var i = 0; i < kickerIds.Count; i++)
@@ -435,7 +441,7 @@ public sealed class BattleReplayService
             channels.Add(new
             {
                 battleReplayChannelId = 1000 + kickerIds[i],
-                battleReplayList = BuildReplayJson(ToRecords(await kickerTasks[i].ConfigureAwait(false)), defaultCostumeId, displayStart)
+                battleReplayList = BuildReplayJson(Drawable(await kickerTasks[i].ConfigureAwait(false)), defaultCostumeId, displayStart)
             });
         }
 

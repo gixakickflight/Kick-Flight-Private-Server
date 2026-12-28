@@ -1,3 +1,4 @@
+using System.Text;
 using System.Security.Cryptography;
 using System.Text.Json;
 using KickFlight.BootstrapApi.Otomo;
@@ -101,7 +102,7 @@ public sealed partial class DemoSessionApi
         try
         {
             var accessToken = await PlayerTokenAsync(ticket, context.RequestAborted);
-            json = await _replays.BuildIndexJsonAsync(accessToken, kickerIds, DefaultCostumeRowId, context.RequestAborted);
+            json = await _replays.BuildIndexJsonAsync(accessToken, kickerIds, DefaultCostumeRowId, ServedReplayRows(), context.RequestAborted);
         }
         catch (Exception exception) when (exception is OtomoRecordingsException or OtomoIdentityException)
         {
@@ -109,6 +110,18 @@ public sealed partial class DemoSessionApi
         }
         context.Response.Headers["x-kickflight-fixture"] = "dynamic-battle-replay-index";
         return OkJson(context, key, json);
+    }
+
+    private Func<int, int, bool> ServedReplayRows()
+    {
+        var masters = Volatile.Read(ref _masterState).Masters;
+        HashSet<int> Ids(string table)
+        {
+            using var rows = JsonDocument.Parse(D2CCodec.Decode(masters[table], Encoding.ASCII.GetBytes(CommonCode)));
+            return rows.RootElement.EnumerateArray().Select(row => row.GetProperty("id").GetInt32()).ToHashSet();
+        }
+        var (rules, fields) = (Ids("BattleRule"), Ids("Field"));
+        return (battleRuleId, fieldId) => rules.Contains(battleRuleId) && fields.Contains(fieldId);
     }
 
     private int DefaultCostumeRowId(int kickerId) =>

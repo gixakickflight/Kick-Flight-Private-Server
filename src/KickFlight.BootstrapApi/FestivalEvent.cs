@@ -169,7 +169,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         yield return ("festival.resultMessage", "{0} wins!");
         yield return ("festival.resultDraw", "It's a draw!");
         yield return ("festival.presentMessage", "Thank you for playing!");
-        yield return ("festival.resultPoint", "Team points");
+        yield return ("festival.resultPoint", "Your points");
         yield return ("festival.resultVote", "Players");
         yield return ("battleSummary.festivalLog", "Festivals");
         yield return ("battleSummary.festivalEmpty", "No festivals yet");
