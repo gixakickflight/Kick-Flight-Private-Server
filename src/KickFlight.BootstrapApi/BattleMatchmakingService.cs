@@ -104,12 +104,14 @@ public sealed class BattleMatchmakingService
     {
         public string MatchmakingTeamId { get; init; } = "";
         public string Code { get; init; } = "";
-        public string HostUserId { get; init; } = "";
+        /// <summary>The member whose client has the start button (the Photon room master); empty after a reopen.</summary>
+        public string HostUserId { get; set; } = "";
         public int BattleRuleId { get; init; }
         public Dictionary<string, BattleEntrySession> MembersByUserId { get; } = new(StringComparer.Ordinal);
         public HashSet<string> SelectedUserIds { get; } = new(StringComparer.Ordinal);
         public bool IsStarted { get; set; }
-        public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        /// <summary>Completes when the host starts; replaced when the team is reopened after its battle.</summary>
+        public TaskCompletionSource Started { get; set; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public int? BattleMatchType { get; set; }
         public int? BattleRuleType { get; set; }
     }
@@ -157,16 +159,21 @@ public sealed class BattleMatchmakingService
 
             var member = RegisterTeamMember(userId, userName, kickerId, costumeId, team.BattleRuleId, deck, teamId,
                 isDiag, team.BattleMatchType, team.BattleRuleType);
-            team.MembersByUserId.Add(userId, member);
+            AddMember(team, member);
             return new TeamMemberEntry(member.BattleEntryId, member.TicketId, team.MatchmakingTeamId);
         }
     }
 
     /// <summary>
-    /// Re-attaches a user to the team lobby their existing battle entry belongs to (client /battle/teamRejoin after a
-    /// reconnect). Null when the entry is unknown, owned by someone else, or its team no longer exists.
+    /// Re-attaches a user to the team lobby their existing battle entry belongs to (client /battle/teamRejoin, the
+    /// result screen's button). Before the team's battle is over this echoes the same entry. Once the team has been
+    /// reopened (<see cref="ReopenTeamAfterBattle"/>) a played entry is spent, so the user gets a fresh entry and
+    /// ticket in the same team. Null when the entry is unknown, owned by someone else, has no team, or the team is
+    /// full or already started again without the user.
     /// </summary>
-    public TeamMemberEntry? RejoinTeam(string battleEntryId, string userId)
+    public TeamMemberEntry? RejoinTeam(
+        string battleEntryId, string userId, int? kickerId = null, int? costumeId = null, List<int>? deck = null,
+        bool isDiag = false)
     {
         lock (_teamLock)
         {
@@ -174,11 +181,74 @@ public sealed class BattleMatchmakingService
                 || !_entriesByBattleEntryId.TryGetValue(battleEntryId, out var entry)
                 || entry.UserId != userId
                 || entry.PartyId is not { } teamId
-                || !_teamsById.TryGetValue(teamId, out var team)
-                || !team.MembersByUserId.TryGetValue(userId, out var member)
-                || member.BattleEntryId != battleEntryId)
+                || !_teamsById.TryGetValue(teamId, out var team))
                 return null;
+
+            var played = entry.AssignedBattleId is not null;
+            if (team.MembersByUserId.TryGetValue(userId, out var member))
+            {
+                return member.BattleEntryId == battleEntryId || played
+                    ? new TeamMemberEntry(member.BattleEntryId, member.TicketId, team.MatchmakingTeamId)
+                    : null;
+            }
+
+            if (!played || team.IsStarted || team.MembersByUserId.Count >= MaxPerTeam) return null;
+            member = RegisterTeamMember(userId, entry.UserName, kickerId ?? entry.KickerId,
+                costumeId ?? entry.KickerCostumeId, team.BattleRuleId, deck ?? entry.DeckDiscs, teamId,
+                isDiag, team.BattleMatchType, team.BattleRuleType);
+            AddMember(team, member);
             return new TeamMemberEntry(member.BattleEntryId, member.TicketId, team.MatchmakingTeamId);
+        }
+    }
+
+    /// <summary>
+    /// Returns a started team to recruiting once its battle is over, signalled by a member's /battle/result. Members
+    /// are cleared (they come back through teamRejoin or teamJoin, so nobody who left keeps a seat); their old
+    /// entries stay in memory for result retries and assignment replays. Entries from an earlier battle are no
+    /// longer members, so a late retry cannot reopen a team that has started again.
+    /// </summary>
+    public bool ReopenTeamAfterBattle(string battleEntryId)
+    {
+        lock (_teamLock)
+        {
+            if (!_entriesByBattleEntryId.TryGetValue(battleEntryId, out var entry)
+                || entry.AssignedBattleId is null
+                || entry.PartyId is not { } teamId
+                || !_teamsById.TryGetValue(teamId, out var team)
+                || !team.IsStarted
+                || !team.MembersByUserId.TryGetValue(entry.UserId, out var member)
+                || !ReferenceEquals(member, entry))
+                return false;
+
+            team.MembersByUserId.Clear();
+            team.SelectedUserIds.Clear();
+            team.IsStarted = false;
+            team.HostUserId = "";
+            team.Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            _logger.LogInformation("Team {TeamId} reopened after battle {BattleId}", teamId, entry.AssignedBattleId);
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// The first member back in a reopened team recreates the Photon room, so the client makes them its master.
+    /// </summary>
+    private static void AddMember(TeamLobby team, BattleEntrySession member)
+    {
+        team.MembersByUserId.Add(member.UserId, member);
+        if (team.HostUserId.Length == 0) team.HostUserId = member.UserId;
+    }
+
+    /// <summary>
+    /// /battle/teamUpdate is sent by the Photon room master when a player enters, so its sender is the host. This
+    /// corrects the arrival-order guess when two members return at almost the same time.
+    /// </summary>
+    public void SetTeamHost(string teamId, string userId)
+    {
+        lock (_teamLock)
+        {
+            if (_teamsById.TryGetValue(teamId, out var team) && team.MembersByUserId.ContainsKey(userId))
+                team.HostUserId = userId;
         }
     }
 
@@ -787,7 +857,8 @@ public sealed class BattleMatchmakingService
 
         // Team tickets can be returned while members are still recruiting. Do not let an early client poll
         // create or join a battle room until the host's /battle/teamEntry commits the selected roster.
-        var teamStart = GetTeamStartTask(playerSession.PartyId);
+        // An entry already assigned to a battle skips the gate: its team may since have been reopened.
+        var teamStart = playerSession.AssignedBattleId is null ? GetTeamStartTask(playerSession.PartyId) : null;
         if (teamStart is not null)
         {
             await teamStart.WaitAsync(cancellationToken);

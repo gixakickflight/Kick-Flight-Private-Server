@@ -1274,6 +1274,11 @@ public sealed partial class DemoSessionApi : IDisposable
             return await HandleTeamRejoinAsync(context, state, key);
         }
 
+        if (path == "/battle/teamUpdate")
+        {
+            return await HandleTeamUpdateAsync(context, state, key);
+        }
+
         if (path == "/battle/teamEntry")
         {
             return await HandleTeamEntryAsync(context, state, key);
@@ -2148,8 +2153,9 @@ public sealed partial class DemoSessionApi : IDisposable
     /// <summary>
     /// /battle/teamRejoin: request {battleEntryId, userPingList}; response BattleTeamRejoinResponseData
     /// {battleEntryId, matchmakingTeamId, battleEntryTicketId, assetList, campaignList}. Echoes the caller's existing
-    /// team entry; an unknown entry/team is a status error (client CallbackTeamRejoinFailed) instead of the old
-    /// catch-all {} that left assetList null and crashed RejoinTeamDirect.
+    /// team entry, or issues a fresh one once the team's battle is over; an unknown entry/team is a status error
+    /// (client CallbackTeamRejoinFailed) instead of the old catch-all {} that left assetList null and crashed
+    /// RejoinTeamDirect.
     /// </summary>
     private async Task<IResult?> HandleTeamRejoinAsync(HttpContext context, SessionState state, byte[] key)
     {
@@ -2161,8 +2167,19 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
-        var entry = _matchmaking.RejoinTeam(battleEntryId, state.UserId);
+        NormalizeCostume(state);
+        var deck = state.Decks.GetValueOrDefault(state.ActiveDeckNumber) ?? [3010001, 3010002, 3010003, 3010004];
+        var entry = _matchmaking.RejoinTeam(
+            battleEntryId, state.UserId, state.KickerId, state.KickerCostumeId, deck, isDiag: IsDiagClient(context));
         if (entry is null) return StatusError(context, key);
+        if (entry.BattleEntryId != battleEntryId)
+        {
+            SetRosterProfile(state, entry.BattleEntryId);
+            var rejoinedRule = _matchmaking.GetBattleResultEntry(entry.BattleEntryId);
+            _ops.RecordEntry(state.UserId, entry.BattleEntryId, entry.TicketId, rejoinedRule?.BattleRuleId ?? 0,
+                rejoinedRule?.MatchType, state.KickerId, state.KickerCostumeId, IsDiagClient(context),
+                OpsClientInfo.FromRequest(context));
+        }
 
         var response = new
         {
@@ -2179,15 +2196,34 @@ public sealed partial class DemoSessionApi : IDisposable
         return BinaryJson(JsonSerializer.Serialize(response), key);
     }
 
+    /// <summary>
+    /// /battle/teamUpdate {matchmakingTeamId, userIdList}: only the room master sends it. Always succeeds with {},
+    /// because a failure makes the client broadcast a network error to the whole room.
+    /// </summary>
+    private async Task<IResult?> HandleTeamUpdateAsync(HttpContext context, SessionState state, byte[] key)
+    {
+        using var request = await ReadTeamRequestAsync(context, state, key);
+        if (request is not null && TryReadString(request.RootElement, "matchmakingTeamId", out var teamId))
+            _matchmaking.SetTeamHost(teamId, state.UserId);
+
+        context.Response.Headers["x-app-status-code"] = "0";
+        context.Response.Headers["x-kickflight-fixture"] = "dynamic-battle-team-update";
+        return BinaryJson("{}", key);
+    }
+
     private async Task<IResult?> HandleTeamEntryAsync(HttpContext context, SessionState state, byte[] key)
     {
         using var request = await ReadTeamRequestAsync(context, state, key);
         if (request is null
             || !TryReadString(request.RootElement, "matchmakingTeamId", out var teamId)
             || string.IsNullOrWhiteSpace(teamId)
-            || !TryReadStringList(request.RootElement, "userIdList", out var userIds)
-            || !_matchmaking.StartTeam(teamId, state.UserId, userIds))
+            || !TryReadStringList(request.RootElement, "userIdList", out var userIds))
         {
+            return StatusError(context, key);
+        }
+        if (!_matchmaking.StartTeam(teamId, state.UserId, userIds))
+        {
+            _logger.LogWarning("Rejected team entry {TeamId} from {UserId}", teamId, state.UserId);
             return StatusError(context, key);
         }
 
@@ -2642,6 +2678,9 @@ public sealed partial class DemoSessionApi : IDisposable
         BadgeBattleStatReport? statReport = null;
         if (ownedEntry is not null)
         {
+            // The battle is over: the team room it came from can be joined and started again.
+            _matchmaking.ReopenTeamAfterBattle(battleEntryId);
+
             statReport = BadgeBattleStatEvaluator.Evaluate(
                 resultBodyJson, _matchmaking.GetBadgeBattleContext(battleEntryId), _timeProvider.GetUtcNow(), _kothEnabled);
             if (!statReport.CreditStats)
