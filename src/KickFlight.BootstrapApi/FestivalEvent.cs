@@ -175,6 +175,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         yield return ("battleSummary.festivalEmpty", "No festivals yet");
         yield return ("battleSummary.festivalPoint", "Your points");
         yield return ("battleSummary.festivalTeam", "Your team");
+        yield return ("battleSummary.festivalTeamRate", "{0} players"); // {0} is a team
     }
 
     private static JsonArray Rows(IDictionary<string, string> tables, string name) =>

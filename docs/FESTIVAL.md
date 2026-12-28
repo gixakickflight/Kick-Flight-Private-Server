@@ -1,0 +1,49 @@
+# Festival ("Flying Fes")
+
+The original game's team event: pick one of two teams, play festival matches, and the team with more points wins. The
+client still has every screen of it; the server and the event's pictures were missing. Off by default.
+
+## Turning it on
+
+1. Edit `config/festival_settings.json`, or put a file of that name in the masters override directory (it wins).
+2. Set `KF_FESTIVAL_ENABLED=true` in the NAS `deploy/.env` and recreate the API. The VPS compose file does not pass it.
+3. The log says `Festival <event_id> enabled`, or `stays OFF` with the reason. A bad file never stops the server.
+
+Settings are read at startup. A change reaches the app as a small data update at its next title screen.
+
+| Setting | Meaning |
+|---|---|
+| `event_id` | Identifies the event in player saves. **Use a new one for every event**, or old teams and points carry over |
+| `start`, `end` | Team choice and matches. Dates need their UTC offset: the client reads a bare date in the phone's own zone |
+| `result_at`, `result_until` | Results open; everything disappears. Between `end` and `result_at` the client shows "Counting points" |
+| `fields` | Arenas: 102, 302 and 402 are the ones with a 100-crystal layout |
+| `crystals` | 1 to 100 |
+| `win_points`, `loss_points` | Our numbers. The original's are not known. A draw pays `loss_points` |
+| `teams`, `theme`, `rules` | Two teams, one line of theme, five explanation pages |
+
+Team names, points and the crystal count are also drawn into the pictures. After changing them:
+
+    python scripts/make-festival-art.py <folder with RoGSanSrfStd-UB.ttf> assets/generated/festival
+    python scripts/build-festival-bundles.py --regenerate-catalog
+
+## How it works
+
+- Battle rule 6 (`matchType` 4) is the festival rule. `FestivalEvent.ApplyTo` writes the event over the served tables.
+- S rank and up. The client hides the match below S; the server also refuses the choice, and an entry without a team.
+- A player's team and points are in their saved document (`Festival`). Team totals are the sum over all players.
+- A match counts once per entry, and only when the server accepted its result. Rank points never move.
+- `/home/index` opens the team choice (`festivalMatchTeamSelectionNotificationFlag`) and, once per player, the results
+  (`festivalMatchResultNotification`). The client has no "seen" request, so the results count as seen when sent.
+- Shares in the results are percentages, 0 to 100.
+- `/festival/follow` lists the players the caller follows; `/battleSummary/festival` is the history tab, newest event only.
+
+## Not done
+
+- Rewards: the results window can list them (`festivalRewardList`), nothing is paid or shown.
+- The per-match point multiplier (`lotteryFestivalPointId`) and festival missions.
+- Pictures exist in English only. Other client languages show the windows without them.
+- The pictures are new. None of the original event's art was preserved.
+- iOS is untested.
+
+Tested on 2026-12-28 with the 2.11.900 Android client against NAS staging: all five pages, team choice, full matches in 302
+and 102 and a match started in 402, points, counting, results, replays and history.
