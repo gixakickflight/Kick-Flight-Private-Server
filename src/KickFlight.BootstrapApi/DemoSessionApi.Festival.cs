@@ -1,0 +1,266 @@
+using System.Text;
+using System.Text.Json;
+using KickFlight.BootstrapApi.Otomo;
+
+namespace KickFlight.BootstrapApi;
+
+// The festival (FestivalEvent): off unless Harness:EnableFestival is set and festival_settings.json is a usable event.
+//
+// The client runs the event from four things: the festival battle rule's dates, a flag on /home/index that opens the
+// team choice, the player's festivalPoint on every result, and a result block on /home/index once counting is over.
+// Which team a player chose and what they earned is game state, so it is in their saved document; the team totals are
+// the sum over those documents. Rank points are not touched: the festival rule is neither ranked nor regular.
+public sealed partial class DemoSessionApi
+{
+    private const int MaxRememberedFestivalBattles = 20;
+
+    private FestivalEvent? _festival;
+
+    private FestivalPhase FestivalPhaseNow() => _festival?.PhaseAt(_timeProvider.GetUtcNow()) ?? FestivalPhase.Over;
+
+    // Called from the constructor, after the tables are loaded.
+    private void EnableFestival()
+    {
+        try
+        {
+            var festival = FestivalEvent.Load(_contentRoot, _mastersOverrides.Directory);
+            WithFestival(_encryptedMasters, festival);
+            _festival = festival;
+            _battleRuleTypeById[FestivalEvent.RuleId] = FestivalEvent.BattleRuleType;
+            _battleMatchTypeById[FestivalEvent.RuleId] = FestivalEvent.MatchType;
+            _matchmaking.SetRuleFields(FestivalEvent.RuleId, festival.Fields);
+            _logger.LogInformation("Festival {EventId} enabled: {Start:O} to {End:O}, results {ResultAt:O} to {ResultUntil:O}",
+                festival.EventId, festival.Start, festival.End, festival.ResultAt, festival.ResultUntil);
+        }
+        catch (Exception error)
+        {
+            _logger.LogError("The festival is enabled but stays OFF: {Error}", error.Message);
+        }
+    }
+
+    // The served tables with the festival's rows. Throws when they cannot carry it.
+    private static Dictionary<string, byte[]> WithFestival(IReadOnlyDictionary<string, byte[]> masters, FestivalEvent festival)
+    {
+        var key = Encoding.ASCII.GetBytes(CommonCode);
+        var tables = FestivalEvent.Tables.Where(masters.ContainsKey).ToDictionary(name => name,
+            name => Encoding.UTF8.GetString(D2CCodec.Decode(masters[name], key)), StringComparer.Ordinal);
+        festival.ApplyTo(tables);
+        var served = new Dictionary<string, byte[]>(masters, StringComparer.Ordinal);
+        foreach (var (name, json) in tables) served[name] = EncryptMaster(json);
+        return served;
+    }
+
+    private FestivalEntry? FestivalEntryOf(SessionState state) =>
+        _festival is { } festival && state.Festival is { TeamId: > 0 } entry && entry.EventId == festival.EventId ? entry : null;
+
+    private object UserFestivalTeam(SessionState state)
+    {
+        var entry = FestivalEntryOf(state);
+        return new { battleRuleId = FestivalEvent.RuleId, festivalTeamId = entry?.TeamId ?? 0, festivalPoint = entry?.Points ?? 0 };
+    }
+
+    // The client opens the choice whenever the flag is set, without looking at the rank, but shows the match only from S.
+    private bool FestivalTeamChoiceOpen(SessionState state, IReadOnlyList<BattleRankLine> ranks) =>
+        FestivalPhaseNow() == FestivalPhase.Open && FestivalEntryOf(state) is null && IsFestivalRank(ranks);
+
+    private static bool IsFestivalRank(IReadOnlyList<BattleRankLine> ranks) =>
+        ranks.Any(line => line.Rank >= FestivalEvent.MinimumRank);
+
+    // True for every other rule; for the festival's, only a player who has a team may enter, and only while it is open.
+    private bool FestivalAdmits(SessionState state, int battleRuleId)
+    {
+        if (battleRuleId != FestivalEvent.RuleId || _festival is null) return true;
+        if (FestivalPhaseNow() == FestivalPhase.Open && FestivalEntryOf(state) is not null) return true;
+        _logger.LogInformation("Rejected festival entry for {UserId}: phase {Phase}, team {TeamId}", state.UserId,
+            FestivalPhaseNow(), FestivalEntryOf(state)?.TeamId ?? 0);
+        return false;
+    }
+
+    private async Task<IResult?> TryHandleFestivalAsync(string path, HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
+    {
+        if (_festival is not { } festival) return null;
+        switch (path)
+        {
+            case "/festival/select":
+                return await HandleFestivalSelectAsync(festival, context, ticket, state, key);
+            case "/festival/result":
+                return OkJson(context, key, JsonSerializer.Serialize(new
+                {
+                    battleRuleId = FestivalEvent.RuleId,
+                    userFestivalTeam = UserFestivalTeam(state),
+                    festivalTeamResultList = FestivalTeamResults(festival),
+                    festivalRewardList = Array.Empty<object>()
+                }));
+            case "/festival/follow":
+                // The caller's own row only: other players' festival points are not listed yet.
+                return OkJson(context, key, JsonSerializer.Serialize(new
+                {
+                    festivalPlayerList = Array.Empty<object>(),
+                    festivalPlayer = await OwnFestivalPlayerAsync(ticket, state, context.RequestAborted),
+                    appFestivalMatchResult = AppFestivalMatchResult()
+                }));
+            case "/battleSummary/festival":
+                var ended = FestivalPhaseNow() is FestivalPhase.Results or FestivalPhase.Over && FestivalEntryOf(state) is not null;
+                return OkJson(context, key, JsonSerializer.Serialize(new
+                {
+                    festivalMatchResultList = ended
+                        ? new object[]
+                        {
+                            new
+                            {
+                                battleRuleId = FestivalEvent.RuleId,
+                                userFestivalTeam = UserFestivalTeam(state),
+                                festivalTeamResultList = FestivalTeamResults(festival)
+                            }
+                        }
+                        : []
+                }));
+            default:
+                return null;
+        }
+    }
+
+    private async Task<IResult> HandleFestivalSelectAsync(FestivalEvent festival, HttpContext context,
+        KfIdentityTicket ticket, SessionState state, byte[] key)
+    {
+        int teamId;
+        try
+        {
+            using var document = JsonDocument.Parse(D2CCodec.Decode(await ReadBodyAsync(context.Request), key));
+            teamId = document.RootElement.GetProperty("festivalTeamId").GetInt32();
+        }
+        catch (Exception exception) when (exception is System.Security.Cryptography.CryptographicException or JsonException
+                                              or InvalidOperationException or KeyNotFoundException or FormatException or ArgumentException)
+        {
+            _logger.LogWarning("Could not decode a festival choice of {UserId}: {Error}", state.UserId, exception.Message);
+            return StatusError(context, key);
+        }
+
+        IReadOnlyList<BattleRankLine> ranks;
+        try
+        {
+            ranks = await ReadOwnBattleRanksAsync(ticket, context.RequestAborted);
+        }
+        catch (Exception exception) when (exception is OtomoRankException or OtomoIdentityException)
+        {
+            return SocialUnavailable(context, "/festival/select", exception);
+        }
+
+        lock (state)
+        {
+            // A repeated request is answered with the team already chosen: the choice is made once.
+            if (FestivalEntryOf(state) is null)
+            {
+                if (!FestivalTeamChoiceOpen(state, ranks) || festival.Teams.All(team => team.Id != teamId))
+                {
+                    _logger.LogInformation("Rejected festival team {TeamId} for {UserId}: phase {Phase}", teamId,
+                        state.UserId, FestivalPhaseNow());
+                    return StatusError(context, key);
+                }
+                state.Festival = new FestivalEntry { EventId = festival.EventId, TeamId = teamId };
+                SaveUserState(state);
+                _logger.LogInformation("{UserId} joined festival {EventId} team {TeamId}", state.UserId, festival.EventId, teamId);
+            }
+        }
+        return OkJson(context, key, JsonSerializer.Serialize(new { userFestivalTeam = UserFestivalTeam(state) }));
+    }
+
+    // What this battle earned its player's team. Counted once per entry, and only for a report the server accepted: an
+    // unusable or flagged one earns nothing. A match that was running when the event closed still counts until the
+    // results are out, because the totals must not move after that.
+    private int CreditFestivalBattle(SessionState state, string battleEntryId, int? battleRuleId, BadgeBattleStatReport? report)
+    {
+        if (_festival is not { } festival || battleRuleId != FestivalEvent.RuleId) return 0;
+        lock (state)
+        {
+            if (FestivalEntryOf(state) is not { } entry) return 0;
+            if (entry.Battles.TryGetValue(battleEntryId, out var earned)) return earned;
+            if (FestivalPhaseNow() is not (FestivalPhase.Open or FestivalPhase.Counting)) return 0;
+            if (report is not { CreditStats: true, CallerFlagged: false }) return 0;
+            earned = report.Outcome switch
+            {
+                BadgeBattleOutcome.Win => festival.WinPoints,
+                BadgeBattleOutcome.Loss or BadgeBattleOutcome.Tie => festival.LossPoints,
+                _ => 0
+            };
+            while (entry.Battles.Count >= MaxRememberedFestivalBattles) entry.Battles.Remove(entry.Battles.Keys.First());
+            entry.Battles[battleEntryId] = earned;
+            entry.Points += earned;
+            SaveUserState(state);
+            _logger.LogInformation("Festival {EventId}: {UserId} earned {Points} for team {TeamId} (total {Total})",
+                festival.EventId, state.UserId, earned, entry.TeamId, entry.Points);
+            return earned;
+        }
+    }
+
+    // Both teams in the event's order, which is the windows' left and right. The rates are fractions of 1.
+    private object[] FestivalTeamResults(FestivalEvent festival)
+    {
+        var totals = _playerStore.FestivalTotals(festival.EventId).ToDictionary(total => total.TeamId);
+        FestivalTeamTotal Of(FestivalTeam team) => totals.GetValueOrDefault(team.Id) ?? new FestivalTeamTotal(team.Id, 0, 0);
+        var (left, right) = (Of(festival.Teams[0]), Of(festival.Teams[1]));
+        object Row(FestivalTeamTotal own, FestivalTeamTotal other) => new
+        {
+            festivalTeamId = own.TeamId,
+            festivalPoint = (int)Math.Min(own.Points, int.MaxValue),
+            festivalPointRate = Share(own.Points, other.Points),
+            userCountRate = Share(own.Players, other.Players),
+            // FestivalResultType: 1 win, 2 lose, 3 draw.
+            festivalResultType = own.Points == other.Points ? 3 : own.Points > other.Points ? 1 : 2
+        };
+        return [Row(left, right), Row(right, left)];
+    }
+
+    private static double Share(long own, long other) => own + other == 0 ? 0.5 : (double)own / (own + other);
+
+    // The dates behind the client's "counting" state. Null outside the event, as without a festival.
+    private object? AppFestivalMatchResult() =>
+        _festival is { } festival && FestivalPhaseNow() is not (FestivalPhase.Before or FestivalPhase.Over)
+            ? new
+            {
+                battleRuleId = FestivalEvent.RuleId,
+                resultDatetime = FestivalEvent.Wire(festival.ResultAt),
+                rewardReceiptStartDatetime = FestivalEvent.Wire(festival.ResultAt),
+                rewardReceiptEndDatetime = FestivalEvent.Wire(festival.ResultUntil)
+            }
+            : null;
+
+    // The results window, once per player: the client has no request that says it was seen, so it is spent when sent.
+    private object? TakeFestivalResultNotification(SessionState state)
+    {
+        if (_festival is not { } festival || FestivalPhaseNow() != FestivalPhase.Results) return null;
+        lock (state)
+        {
+            if (FestivalEntryOf(state) is not { ResultShown: false } entry) return null;
+            var notification = new
+            {
+                battleRuleId = FestivalEvent.RuleId,
+                userFestivalTeam = UserFestivalTeam(state),
+                festivalTeamResultList = FestivalTeamResults(festival),
+                festivalRewardList = Array.Empty<object>()
+            };
+            entry.ResultShown = true;
+            SaveUserState(state);
+            return notification;
+        }
+    }
+
+    private async Task<object> OwnFestivalPlayerAsync(KfIdentityTicket ticket, SessionState state, CancellationToken cancellationToken)
+    {
+        var entry = FestivalEntryOf(state);
+        return new
+        {
+            userId = state.UserId,
+            name = state.UserName,
+            honorId = await EquippedHonorAsync(ticket, cancellationToken),
+            kickerId = state.KickerId,
+            kickerCostumeId = state.KickerCostumeId,
+            languageCode = "en",
+            followStatus = 0,
+            rank = 1,
+            festivalTeamId = entry?.TeamId ?? 0,
+            festivalPoint = entry?.Points ?? 0
+        };
+    }
+}

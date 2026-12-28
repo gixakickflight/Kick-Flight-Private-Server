@@ -894,6 +894,7 @@ public sealed partial class DemoSessionApi : IDisposable
         _encryptedMasters["MovieCategory"] = EncryptMaster(movieCategoryJson);
 
         if (_harnessOptions.EnableKoth) EnableKoth();
+        if (_harnessOptions.EnableFestival) EnableFestival();
         PublishMasterState();
         _logger.LogInformation("Master version {MasterVersion} ({Count} tables, {Otomo} from otomo)",
             MasterVersion, _masterState.Masters.Count,
@@ -1031,6 +1032,20 @@ public sealed partial class DemoSessionApi : IDisposable
                 return;
             }
             served = overlaid;
+        }
+        if (_festival is { } festival)
+        {
+            try
+            {
+                served = WithFestival(served, festival);
+            }
+            catch (InvalidDataException error)
+            {
+                // Players already have teams, so the event cannot be withdrawn mid-run.
+                _logger.LogError("The festival is on but the new tables cannot carry it ({Error}); the previous catalogue " +
+                    "({MasterVersion}) stays served until a release that can", error.Message, MasterVersion);
+                return;
+            }
         }
         var masterVersion = ComputeMasterVersion(served);
         Volatile.Write(ref _masterState,
@@ -1398,6 +1413,12 @@ public sealed partial class DemoSessionApi : IDisposable
         // The name-entry window's submit. This is the only place a name is set on a new account, so it must
         // persist before answering: the client re-issues /startup/index the moment this returns, and that reply
         // has to carry both the name and tutorialProgressStatus = 207 or the home is left inconsistent.
+        if (path.StartsWith("/festival/", StringComparison.Ordinal) || path == "/battleSummary/festival")
+        {
+            var festival = await TryHandleFestivalAsync(path, context, ticket, state, key);
+            if (festival is not null) return festival;
+        }
+
         if (path == "/tutorial/end")
         {
             return await HandleTutorialEndAsync(context, ticket, state, key);
@@ -2219,7 +2240,9 @@ public sealed partial class DemoSessionApi : IDisposable
             kickerTrainingList,
             userPremium = new { premiumId = 0, startDatetime = "", endDatetime = "" },
             userSeasonPass = new { seasonPassId = 1, startDatetime = "2019-01-01 00:00:00", endDatetime = "2030-01-01 23:59:59" },
-            userFestivalTeam = new { battleRuleId = 5, festivalTeamId = 1, festivalPoint = 0 },
+            userFestivalTeam = _festival is null
+                ? new { battleRuleId = 5, festivalTeamId = 1, festivalPoint = 0 }
+                : UserFestivalTeam(state),
             tutorialProgressStatus = tutorialStatus,
             birthdayConfirmFlag = true,
             dataUsageAgreementConfirmFlag = true,
@@ -2392,9 +2415,9 @@ public sealed partial class DemoSessionApi : IDisposable
             userBattleReplayNotificationList = Array.Empty<object>(),
             seasonMatchBattleRankResetNotificationFlag = false,
             seasonMatchResultNotification = (object?)null,
-            festivalMatchTeamSelectionNotificationFlag = false,
-            festivalMatchResultNotification = (object?)null,
-            appFestivalMatchResult = (object?)null,
+            festivalMatchTeamSelectionNotificationFlag = FestivalTeamChoiceOpen(state, ranks),
+            festivalMatchResultNotification = TakeFestivalResultNotification(state),
+            appFestivalMatchResult = AppFestivalMatchResult(),
             photonReconnectWaitTimeList = new[] { 0.5, 1.0, 2.0 },
             battleStartWaitTime = BattleMatchmakingService.BattleStartWaitSeconds,
             battlePlayablePingThreshold = 1000,
@@ -2608,6 +2631,8 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             return StatusError(context, key);
         }
+
+        if (!FestivalAdmits(state, battleRuleId)) return StatusError(context, key);
 
         NormalizeCostume(state);
         var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/teamCreate");
@@ -2895,6 +2920,8 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
+        if (!FestivalAdmits(state, battleRuleId)) return StatusError(context, key);
+
         var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/entry");
         if (own is null) return loadoutFailure!;
         var deck = own.Loadout.ActiveDeckDiscs();
@@ -3008,7 +3035,7 @@ public sealed partial class DemoSessionApi : IDisposable
         var guardianRank = await GuardianRoomRankAsync(state, KeyFor(battleRuleId, battleRuleType), battleId, context.RequestAborted);
         var guardianId = GuardianBalance.RowId(battleRuleId, guardianRank);
         // The arena: the room's draw (same for every human in it) or a fresh draw when the room is unknown.
-        var fieldId = _matchmaking.GetRoomFieldId(battleId) ?? BattleMatchmakingService.PickRandomField();
+        var fieldId = _matchmaking.GetRoomFieldId(battleId) ?? _matchmaking.PickField(battleRuleId);
         var resp = new
         {
             fieldId,
@@ -3327,6 +3354,8 @@ public sealed partial class DemoSessionApi : IDisposable
         var capsule = await ShownBattleCapsuleAsync(ticket, state, battleEntryId, battleHonors.Fact, context.RequestAborted);
         var missionProgress = await ReadMissionProgressAfterBattleAsync(ticket, state, context.RequestAborted);
 
+        var festivalPoint = CreditFestivalBattle(state, battleEntryId, ownedEntry?.BattleRuleId, statReport);
+
         var rank = new { battleRuleType, battlePoint = after.BattlePoint, rank = after.Rank };
         var resp = new
         {
@@ -3346,8 +3375,10 @@ public sealed partial class DemoSessionApi : IDisposable
             battleWinCount = 0,
             matchmakingTeamId = "team-1",
             campaignList = Array.Empty<object>(),
-            userFestivalTeam = new { battleRuleId = 1, festivalTeamId = 0, festivalPoint = 0 },
-            festivalPoint = 0,
+            userFestivalTeam = _festival is null
+                ? new { battleRuleId = 1, festivalTeamId = 0, festivalPoint = 0 }
+                : UserFestivalTeam(state),
+            festivalPoint,
             lotteryFestivalPointId = 0
         };
 

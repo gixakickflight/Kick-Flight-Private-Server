@@ -495,6 +495,22 @@ public sealed class PostgresPlayerStore : IPlayerStore
         transaction.Commit();
     }
 
+    public IReadOnlyList<FestivalTeamTotal> FestivalTotals(string eventId)
+    {
+        using var connection = _dataSource.OpenConnection();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            select (state->'Festival'->>'TeamId')::int, count(*)::int, sum((state->'Festival'->>'Points')::bigint)::bigint
+            from players where state->'Festival'->>'EventId' = $1
+            group by 1 order by 1
+            """;
+        command.Parameters.AddWithValue(eventId);
+        var totals = new List<FestivalTeamTotal>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read()) totals.Add(new FestivalTeamTotal(reader.GetInt32(0), reader.GetInt32(1), reader.GetInt64(2)));
+        return totals;
+    }
+
     public IReadOnlyList<PushRegistration> ListPushRegistrations()
     {
         using var connection = _dataSource.OpenConnection();

@@ -68,6 +68,10 @@ public sealed class SessionState
     // per player, so this only saves the call on later startups; a lost flag pays nothing twice.
     public bool StarterDiscForcePaid { get; set; }
 
+    // The team this player chose in a festival and what they earned for it (DemoSessionApi.Festival.cs). Null until
+    // they choose one; an entry of an earlier event is replaced by the next choice.
+    public FestivalEntry? Festival { get; set; }
+
     // Capsules are not here either: a battle's capsule is an entitlement in economy, and the home's slots are built from the
     // open ones (DemoSessionApi.Capsules.cs).
 

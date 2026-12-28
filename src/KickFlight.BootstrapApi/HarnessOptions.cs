@@ -25,6 +25,10 @@ public sealed class HarnessOptions
     /// battleRuleType 10 entry from that version on. Empty (default) = never sent.
     /// </summary>
     public string KothRankMinClientVersion { get; set; } = "";
+    /// <summary>
+    /// Runs the festival described by festival_settings.json (FestivalEvent): team choice, festival matches, results.
+    /// </summary>
+    public bool EnableFestival { get; set; }
     /// <summary>Wire asset version of the staged iOS test profile. Supplied by deployment (0 = not configured).</summary>
     public int IosTestProfileAssetVersion { get; set; }
     /// <summary>Current revision of the staged iOS test profile. Supplied by deployment (0 = not configured).</summary>

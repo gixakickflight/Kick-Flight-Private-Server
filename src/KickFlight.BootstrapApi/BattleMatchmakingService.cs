@@ -414,6 +414,17 @@ public sealed class BattleMatchmakingService
         lock (_fieldRandom) return FieldPool[_fieldRandom.Next(FieldPool.Length)];
     }
 
+    // Rules with arenas of their own (the festival); every other rule draws from FieldPool.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<int, int[]> _fieldsByRule = new();
+
+    public void SetRuleFields(int battleRuleId, IEnumerable<int> fields) => _fieldsByRule[battleRuleId] = fields.ToArray();
+
+    public int PickField(int battleRuleId)
+    {
+        if (!_fieldsByRule.TryGetValue(battleRuleId, out var fields)) return PickRandomField();
+        lock (_fieldRandom) return fields[_fieldRandom.Next(fields.Length)];
+    }
+
     /// <summary>Field of an existing room (both humans of a room must load the same arena), else null.</summary>
     public int? GetRoomFieldId(string battleId)
     {
@@ -911,7 +922,7 @@ public sealed class BattleMatchmakingService
                 {
                     BattleId = $"battle-{Interlocked.Increment(ref _battleCounter)}",
                     BattleRuleId = playerSession.BattleRuleId,
-                    FieldId = PickRandomField(),
+                    FieldId = PickField(playerSession.BattleRuleId),
                     HumanPlayers = [playerSession],
                     WindowDeadline = DateTime.UtcNow + MatchWindow
                 };

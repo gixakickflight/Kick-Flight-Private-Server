@@ -227,6 +227,13 @@ public sealed class JsonPlayerStore : IPlayerStore
         }
     }
 
+    public IReadOnlyList<FestivalTeamTotal> FestivalTotals(string eventId) =>
+        Directory.EnumerateFiles(_usersDirectory, "*.json")
+            .Select(file => long.TryParse(Path.GetFileNameWithoutExtension(file), out var id) ? TryLoad(id)?.Festival : null)
+            .OfType<FestivalEntry>().Where(entry => entry.EventId == eventId)
+            .GroupBy(entry => entry.TeamId).OrderBy(team => team.Key)
+            .Select(team => new FestivalTeamTotal(team.Key, team.Count(), team.Sum(entry => (long)entry.Points))).ToList();
+
     public IReadOnlyList<PushRegistration> ListPushRegistrations()
     {
         var result = new List<PushRegistration>();

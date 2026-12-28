@@ -67,6 +67,9 @@ public interface IPlayerStore
     // The same for one game row, or null when that row has no otomo account behind it.
     OtomoPlayer? FindOtomoPlayer(long playerId);
 
+    // Players and points per team of one festival, over every saved player. A team nobody chose has no entry.
+    IReadOnlyList<FestivalTeamTotal> FestivalTotals(string eventId);
+
     // Every player with a non-empty SessionState.PushToken (id + token). Used to pick push recipients and to dedupe a
     // token registered on a second account.
     IReadOnlyList<PushRegistration> ListPushRegistrations();
