@@ -133,7 +133,7 @@ for team in (LEFT, RIGHT):
     team_plate(team, 420, 420, 58).save(f"thumbnail_team_select_{i}")
     # The results window draws it 330..640 wide with the team's share (485 at a tie) and 450 high, shows the middle 330
     # and lays the score bar over the lowest quarter of that.
-    team_plate(team, 485, 450, 58, .45).save(f"thumbnail_team_banner_{i}")
+    team_plate(team, 485, 450, 44, .47).save(f"thumbnail_team_banner_{i}")
     short = team["name"].removeprefix("Team ")
     team_plate(team, 170, 70, 30, value=short).save(f"thumbnail_team_list_{i}")
     icon = Page(100, 100)
