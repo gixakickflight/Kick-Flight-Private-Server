@@ -168,7 +168,9 @@ OUT.mkdir(parents=True, exist_ok=True)
 for team in (LEFT, RIGHT):
     i = team["id"]
     team_page(team, 420, 420, 230, .42, (40, .86)).save(f"thumbnail_team_select_{i}")
-    team_page(team, 750, 330, 215, .5).save(f"thumbnail_team_banner_{i}")
+    # The results window stretches it to 330..640 wide with the team's share (485 at a tie) and draws the score bar over
+    # the lowest quarter.
+    team_page(team, 485, 330, 190, .43).save(f"thumbnail_team_banner_{i}")
     team_page(team, 170, 70, 52, .52).save(f"thumbnail_team_list_{i}")
     icon = Page(100, 100)
     icon.oval(2, 2, 98, 98, rgb(team["color"]), 3)

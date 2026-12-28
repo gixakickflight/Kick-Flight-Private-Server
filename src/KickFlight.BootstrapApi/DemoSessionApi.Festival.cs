@@ -189,7 +189,7 @@ public sealed partial class DemoSessionApi
         }
     }
 
-    // Both teams in the event's order, which is the windows' left and right. The rates are fractions of 1.
+    // Both teams in the event's order, which is the windows' left and right. The rates are percentages, 0 to 100.
     private object[] FestivalTeamResults(FestivalEvent festival)
     {
         var totals = _playerStore.FestivalTotals(festival.EventId).ToDictionary(total => total.TeamId);
@@ -207,7 +207,7 @@ public sealed partial class DemoSessionApi
         return [Row(left, right), Row(right, left)];
     }
 
-    private static double Share(long own, long other) => own + other == 0 ? 0.5 : (double)own / (own + other);
+    private static double Share(long own, long other) => own + other == 0 ? 50 : 100d * own / (own + other);
 
     // The dates behind the client's "counting" state. Null outside the event, as without a festival.
     private object? AppFestivalMatchResult() =>

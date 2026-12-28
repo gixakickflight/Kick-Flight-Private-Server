@@ -204,8 +204,8 @@ public sealed partial class KothTests
         var teams = result.GetProperty("festivalTeamResultList").EnumerateArray().ToArray();
         Assert.Equal(new[] { 1, 2 }, teams.Select(team => team.GetProperty("festivalTeamId").GetInt32()));
         Assert.Equal(new[] { 1, 2 }, teams.Select(team => team.GetProperty("festivalResultType").GetInt32()));
-        Assert.Equal(100 / 140d, teams[0].GetProperty("festivalPointRate").GetDouble(), 6);
-        Assert.Equal(0.5, teams[1].GetProperty("userCountRate").GetDouble(), 6);
+        Assert.Equal(100 * 100 / 140d, teams[0].GetProperty("festivalPointRate").GetDouble(), 6);
+        Assert.Equal(50, teams[1].GetProperty("userCountRate").GetDouble(), 6);
         Assert.Equal(JsonValueKind.Null, (await JsonAsync(arena, 1, "/home/index", new { })).GetProperty("festivalMatchResultNotification").ValueKind);
         Assert.Equal(1, (await JsonAsync(arena, 1, "/battleSummary/festival", new { })).GetProperty("festivalMatchResultList").GetArrayLength());
 

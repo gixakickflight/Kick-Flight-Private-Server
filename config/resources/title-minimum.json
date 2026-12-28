@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 50,
+  "revision": 51,
   "fromRevisions": [
     0,
     1,
@@ -53,7 +53,8 @@
     47,
     48,
     49,
-    50
+    50,
+    51
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [
@@ -40522,7 +40523,7 @@
         "ui/localize/en/banner/festival/6/thumbnail_team_banner_1.unity3d"
       ],
       "objectName": "wDyviz",
-      "sourcePath": "content/resources/ui-festival/4177447976697A_63f2c8c5914c79707ca0cdc61a310073.bundle",
+      "sourcePath": "content/resources/ui-festival/4177447976697A_0b32813ac3bd7c715f9dfae5baa446f2.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_banner_1.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
     },
@@ -40534,7 +40535,7 @@
         "ui/localize/en/banner/festival/6/thumbnail_team_banner_2.unity3d"
       ],
       "objectName": "wGRFcU",
-      "sourcePath": "content/resources/ui-festival/41774752466355_09c316e2f6ddf9620a442a114b0c7a0d.bundle",
+      "sourcePath": "content/resources/ui-festival/41774752466355_fa1b94d4c0d3ba57ef49c8b1cd3a41dd.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_banner_2.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
     },
