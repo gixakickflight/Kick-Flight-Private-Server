@@ -60,3 +60,15 @@ def test_disc_level_up_guide_is_served_in_every_language():
     assert set(names) == {f"Unity AssetBundle ui/localize/{lang}/banner/inapp/repro_inapp_02.unity3d" for lang in languages}
     tracked = _tracked()
     assert all(e["sourcePath"] in tracked for e in names.values())
+
+
+def test_every_festival_picture_is_served_in_english():
+    # A missing one leaves its place in the festival windows empty.
+    names = {
+        e["logicalName"]: e for e in _sources("config/resources/title-minimum.json") if "banner/festival/" in e.get("logicalName", "")
+    }
+    pictures = sorted(path.stem for path in (REPO / "assets/generated/festival").glob("*.png"))
+    assert len(pictures) == 15
+    assert set(names) == {f"Unity AssetBundle ui/localize/en/banner/festival/6/{name}.unity3d" for name in pictures}
+    tracked = _tracked()
+    assert all(e["sourcePath"] in tracked for e in names.values())

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 48,
+  "revision": 49,
   "fromRevisions": [
     0,
     1,
@@ -51,7 +51,8 @@
     45,
     46,
     47,
-    48
+    48,
+    49
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [
@@ -40427,6 +40428,186 @@
       "sourcePath": "content/resources/ui-inapp/41777667744161_5a317bbc62c46c8771feaa7a88cd2d4c.bundle",
       "logicalName": "Unity AssetBundle ui/localize/zh/banner/inapp/repro_inapp_02.unity3d",
       "description": "Disc level-up guide (replacement art); built by scripts/build-inapp-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_battle_rule_1",
+      "kind": "assetBundle",
+      "octoId": 5387,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_battle_rule_1.unity3d"
+      ],
+      "objectName": "wu861H",
+      "sourcePath": "content/resources/ui-festival/41777538363148_2b9816c17845af6f37e12d07b4eac9a4.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_battle_rule_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_detail",
+      "kind": "assetBundle",
+      "octoId": 5386,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_detail.unity3d"
+      ],
+      "objectName": "w3BIdR",
+      "sourcePath": "content/resources/ui-festival/41773342496452_a18c04b9ffba99eb433e3acaa21973ab.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_detail.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_1",
+      "kind": "assetBundle",
+      "octoId": 5385,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_rule_1.unity3d"
+      ],
+      "objectName": "wa2jaj",
+      "sourcePath": "content/resources/ui-festival/417761326A616A_ff403fae7985583499a9ff22a915e050.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_2",
+      "kind": "assetBundle",
+      "octoId": 5384,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_rule_2.unity3d"
+      ],
+      "objectName": "wBzC9H",
+      "sourcePath": "content/resources/ui-festival/4177427A433948_bb2cb62e54098eafb86df015d0822dd4.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_3",
+      "kind": "assetBundle",
+      "octoId": 5383,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_rule_3.unity3d"
+      ],
+      "objectName": "wpaV0J",
+      "sourcePath": "content/resources/ui-festival/4177706156304A_3d8ab47ee25073139049b0d33757f1a7.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_3.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_4",
+      "kind": "assetBundle",
+      "octoId": 5382,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_rule_4.unity3d"
+      ],
+      "objectName": "wweeHO",
+      "sourcePath": "content/resources/ui-festival/4177776565484F_3ef6494419fc65976f7aef46209e1b76.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_4.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_5",
+      "kind": "assetBundle",
+      "octoId": 5381,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_rule_5.unity3d"
+      ],
+      "objectName": "wh0WNL",
+      "sourcePath": "content/resources/ui-festival/41776830574E4C_80683b52b0e60f6937324dd11bc5b78b.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_5.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_banner_1",
+      "kind": "assetBundle",
+      "octoId": 5380,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_team_banner_1.unity3d"
+      ],
+      "objectName": "wDyviz",
+      "sourcePath": "content/resources/ui-festival/4177447976697A_63f2c8c5914c79707ca0cdc61a310073.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_banner_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_banner_2",
+      "kind": "assetBundle",
+      "octoId": 5379,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_team_banner_2.unity3d"
+      ],
+      "objectName": "wGRFcU",
+      "sourcePath": "content/resources/ui-festival/41774752466355_09c316e2f6ddf9620a442a114b0c7a0d.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_banner_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_icon_1",
+      "kind": "assetBundle",
+      "octoId": 5378,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_team_icon_1.unity3d"
+      ],
+      "objectName": "wXRqZm",
+      "sourcePath": "content/resources/ui-festival/41775852715A6D_9ad52190e46d3dabb27f56f680f95194.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_icon_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_icon_2",
+      "kind": "assetBundle",
+      "octoId": 5377,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_team_icon_2.unity3d"
+      ],
+      "objectName": "wmRVqH",
+      "sourcePath": "content/resources/ui-festival/41776D52567148_65565571156da4d098d7f52462ba616d.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_icon_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_list_1",
+      "kind": "assetBundle",
+      "octoId": 5376,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_team_list_1.unity3d"
+      ],
+      "objectName": "wLRy7A",
+      "sourcePath": "content/resources/ui-festival/41774C52793741_c8612f36b123e5935887ad230ffb9fc0.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_list_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_list_2",
+      "kind": "assetBundle",
+      "octoId": 5375,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_team_list_2.unity3d"
+      ],
+      "objectName": "wHzgLk",
+      "sourcePath": "content/resources/ui-festival/4177487A674C6B_38e5a3adb20885c0cc69468f103bb3b2.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_list_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_select_1",
+      "kind": "assetBundle",
+      "octoId": 5374,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_team_select_1.unity3d"
+      ],
+      "objectName": "wmj84N",
+      "sourcePath": "content/resources/ui-festival/41776D6A38344E_690c267025f475e73ca9124a3adb3ced.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_select_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_select_2",
+      "kind": "assetBundle",
+      "octoId": 5373,
+      "names": [
+        "ui/localize/en/banner/festival/6/thumbnail_team_select_2.unity3d"
+      ],
+      "objectName": "w7z7e4",
+      "sourcePath": "content/resources/ui-festival/4177377A376534_34b4647ff31420c83bb080462ddd8dc6.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_select_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
     }
   ]
 }

@@ -37413,6 +37413,171 @@
       "sourcePath": "content/resources/ui-inapp/41777667744161_5a317bbc62c46c8771feaa7a88cd2d4c.bundle",
       "contentType": "application/octet-stream",
       "sha256": "91c202d3bfdf2efc2980b28c57047860f87af79c0756aee0957738fac97e8d12"
+    },
+    {
+      "id": "festival-en-6-thumbnail_battle_rule_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wu861H",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_battle_rule_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/41777538363148_2b9816c17845af6f37e12d07b4eac9a4.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "e1fd5de32cd9eb17d5b23fda8420bff59ebbc2bffc84e48f629e6f1f2c1659c8"
+    },
+    {
+      "id": "festival-en-6-thumbnail_detail",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w3BIdR",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_detail.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/41773342496452_a18c04b9ffba99eb433e3acaa21973ab.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "82b6ce689b054aa6d3eb7998f602e66cf36a4d8392438b7075caf4cd6a75e2ad"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wa2jaj",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/417761326A616A_ff403fae7985583499a9ff22a915e050.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "7710426c76e9ac2b513898ae78a91932428444011e763ded919fd09b3c0cd255"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wBzC9H",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/4177427A433948_bb2cb62e54098eafb86df015d0822dd4.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "a1fd02d497b4299e8fc3d24277f8cfc6c4c2113438f95668460aa6969f0f5758"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wpaV0J",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_3.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/4177706156304A_3d8ab47ee25073139049b0d33757f1a7.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "795f7fbad3ee63a700364d0ad94c890710c7b269256459bde1fcc046f19142d1"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wweeHO",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_4.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/4177776565484F_3ef6494419fc65976f7aef46209e1b76.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "448bff805fecf53227b15522601fbc28d0aa0b01523fdad576c2b66ffb90aa4b"
+    },
+    {
+      "id": "festival-en-6-thumbnail_rule_5",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wh0WNL",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_rule_5.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/41776830574E4C_80683b52b0e60f6937324dd11bc5b78b.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "2cd7ca2d325460c9633c96ffc0d3df20e6f0f9e758ca5cc249e19fd07ca36ad9"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_banner_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wDyviz",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_banner_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/4177447976697A_63f2c8c5914c79707ca0cdc61a310073.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "049525b63c11b1f0b02111becd30c057b8b7b4d9306b3086414c33029b5fe222"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_banner_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wGRFcU",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_banner_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/41774752466355_09c316e2f6ddf9620a442a114b0c7a0d.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "be471fd1c757a12b0e602896213860c97918fed778021e5927d658d082869bbb"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_icon_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wXRqZm",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_icon_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/41775852715A6D_9ad52190e46d3dabb27f56f680f95194.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "d247bccf053709a67a90d1e97f62664813cecdbba8d5028d51b4d2358392d1e0"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_icon_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wmRVqH",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_icon_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/41776D52567148_65565571156da4d098d7f52462ba616d.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "992a8a6709bf3867bc1612fcc9f5c2fe8569d5567771bf13701118582c62b60e"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_list_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wLRy7A",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_list_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/41774C52793741_c8612f36b123e5935887ad230ffb9fc0.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "398d4cf38c1d4bc99e88486fdcf9e2c0fab373bff544445442a8b2b39e87cab8"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_list_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wHzgLk",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_list_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/4177487A674C6B_38e5a3adb20885c0cc69468f103bb3b2.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "1aff8c285d8d9506853e3f598f80d1769c769809d014f534b73af10e8e41c71b"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_select_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wmj84N",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_select_1.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/41776D6A38344E_690c267025f475e73ca9124a3adb3ced.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "83ba51137c28d68a2b564bfa800e8ab34e7c985d33dd759cf2986f997aec9c6e"
+    },
+    {
+      "id": "festival-en-6-thumbnail_team_select_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w7z7e4",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_team_select_2.unity3d",
+      "description": "Festival picture (new art); built by scripts/build-festival-bundles.py",
+      "sourcePath": "content/resources/ui-festival/4177377A376534_34b4647ff31420c83bb080462ddd8dc6.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "41fcadb137b7916ba0754ba0c7f48a58839a91f86714d977e44bd66071f63d3d"
     }
   ]
 }

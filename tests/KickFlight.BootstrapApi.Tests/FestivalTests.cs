@@ -1,0 +1,223 @@
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using KickFlight.BootstrapApi.PlayerStore;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
+using Xunit;
+
+namespace KickFlight.BootstrapApi.Tests;
+
+/// <summary>
+/// The festival event, from team choice to results. Part of KothTests for its server, clock and two-player match helpers;
+/// King of the Hill is off here unless a test says otherwise.
+/// </summary>
+public sealed partial class KothTests
+{
+    private const int SRankPoints = 3000;
+
+    private static string FestivalSettings(DateTimeOffset start, Action<JsonObject>? change = null)
+    {
+        var json = JsonNode.Parse(File.ReadAllText(Path.Combine(RepositoryPaths.FindRoot(AppContext.BaseDirectory),
+            "config/festival_settings.json")))!.AsObject();
+        json["start"] = FestivalEvent.Wire(start);
+        json["end"] = FestivalEvent.Wire(start.AddDays(3));
+        json["result_at"] = FestivalEvent.Wire(start.AddDays(4));
+        json["result_until"] = FestivalEvent.Wire(start.AddDays(10));
+        change?.Invoke(json);
+        return json.ToJsonString();
+    }
+
+    private WebApplicationFactory<Program> FestivalServer(Clock clock, bool on = true, bool koth = false)
+    {
+        var factory = Server(koth, clock).WithWebHostBuilder(builder =>
+            builder.UseSetting("Harness:EnableFestival", on ? "true" : "false"));
+        _disposables.Add(factory);
+        return factory;
+    }
+
+    // Two S-rank players in an open festival that started a day ago.
+    private async Task<(Arena Arena, WebApplicationFactory<Program> Factory, DateTimeOffset Start)> FestivalArenaAsync(int points = SRankPoints)
+    {
+        var start = DateTimeOffset.UtcNow.AddDays(-1);
+        File.WriteAllText(Path.Combine(_overrides, FestivalEvent.SettingsFileName), FestivalSettings(start));
+        var clock = new Clock(DateTimeOffset.UtcNow);
+        var factory = FestivalServer(clock);
+        var client = factory.CreateClient();
+        var matchmaking = factory.Services.GetRequiredService<BattleMatchmakingService>();
+        matchmaking.MatchWindow = TimeSpan.FromSeconds(2);
+        matchmaking.JoinIncrementBaseSeconds = 0;
+        var arena = new Arena(clock, client, matchmaking, [await AuthAsync(client), await AuthAsync(client)]);
+        foreach (var player in arena.Players) _otomo.SeedRank(player.Account, Crystal, points);
+        return (arena, factory, start);
+    }
+
+    private static async Task<string> StatusAsync(Arena arena, int player, string path, object payload)
+    {
+        using var response = await SendAsync(arena.Client, arena.Players[player], path, payload);
+        return response.Headers.GetValues("x-app-status-code").Single();
+    }
+
+    private static async Task<JsonElement> JsonAsync(Arena arena, int player, string path, object payload)
+    {
+        using var document = await PostAsync(arena.Client, arena.Players[player], path, payload);
+        return document.RootElement.Clone();
+    }
+
+    private static (int Team, int Points) Team(JsonElement answer)
+    {
+        var team = answer.GetProperty("userFestivalTeam");
+        Assert.Equal(FestivalEvent.RuleId, team.GetProperty("battleRuleId").GetInt32());
+        return (team.GetProperty("festivalTeamId").GetInt32(), team.GetProperty("festivalPoint").GetInt32());
+    }
+
+    [Fact]
+    public async Task Festival_off_changes_no_table_and_answers_as_before()
+    {
+        var clock = new Clock(DateTimeOffset.UtcNow);
+        var plain = await ServedAsync(false);
+        var factory = FestivalServer(clock, on: false);
+        var client = factory.CreateClient();
+        var off = await ServedAsync(factory, client);
+        Assert.Equal(plain.Version, off.Version);
+
+        var player = await AuthAsync(client);
+        _otomo.SeedRank(player.Account, Crystal, SRankPoints);
+        using var home = await PostAsync(client, player, "/home/index", new { });
+        Assert.False(home.RootElement.GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, home.RootElement.GetProperty("festivalMatchResultNotification").ValueKind);
+        Assert.Equal(JsonValueKind.Null, home.RootElement.GetProperty("appFestivalMatchResult").ValueKind);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Festival_tables_carry_the_event_and_move_no_other_row(bool koth)
+    {
+        var start = new DateTimeOffset(2026, 12, 28, 0, 0, 0, TimeSpan.FromHours(9));
+        File.WriteAllText(Path.Combine(_overrides, FestivalEvent.SettingsFileName), FestivalSettings(start));
+        var off = await ServedAsync(koth);
+        var factory = FestivalServer(new Clock(start.AddHours(1)), koth: koth);
+        var on = await ServedAsync(factory, factory.CreateClient());
+
+        Assert.Equal(FestivalEvent.Tables.Order(),
+            on.Bodies.Keys.Where(name => !on.Bodies[name].SequenceEqual(off.Bodies[name])).Order());
+
+        var rule = on.Table("BattleRule").Single(row => Int(row, "id") == FestivalEvent.RuleId)!;
+        Assert.Equal((4, 1, 100), (Int(rule, "matchType"), Int(rule, "battleRuleType"), Int(rule, "crystalAmount")));
+        // The client compares these in JST.
+        Assert.Equal("2026-12-28 00:00:00", rule["startDatetime"]!.GetValue<string>());
+        Assert.Equal("2026-12-31 00:00:00", rule["endDatetime"]!.GetValue<string>());
+        foreach (var name in new[] { "BattleRule", "BattleRuleField" })
+        {
+            var key = name == "BattleRule" ? "id" : "battleRuleId";
+            Assert.Equal(off.Table(name).Where(row => Int(row, key) != FestivalEvent.RuleId).Select(row => row!.ToJsonString()),
+                on.Table(name).Where(row => Int(row, key) != FestivalEvent.RuleId).Select(row => row!.ToJsonString()));
+        }
+
+        Assert.Equal(new int?[] { 102, 302, 402 },
+            on.Table("BattleRuleField").Where(row => Int(row, "battleRuleId") == FestivalEvent.RuleId).Select(row => Int(row, "fieldId")));
+        var fields = on.Table("Field").ToDictionary(row => Int(row, "id")!.Value, row => Int(row, "minimapId"));
+        Assert.Equal((101, 301, 401), (fields[102], fields[302], fields[402]));
+        Assert.Equal(2, on.Table("FestivalTeam").Count);
+        foreach (var name in new[] { "BattleRuleField", "Field", "Translation" })
+        {
+            var added = on.Table(name).Count - off.Table(name).Count;
+            Assert.Equal(on.Table(name).Select(row => Int(row, "id")).Distinct().Count(),
+                off.Table(name).Select(row => Int(row, "id")).Distinct().Count() + added);
+        }
+    }
+
+    [Fact]
+    public async Task Festival_team_is_offered_to_S_rank_chosen_once_and_required_to_play()
+    {
+        var (arena, _, _) = await FestivalArenaAsync();
+        _otomo.SeedRank(arena.Players[1].Account, Crystal, 100); // below S
+
+        Assert.True((await JsonAsync(arena, 0, "/home/index", new { })).GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
+        Assert.False((await JsonAsync(arena, 1, "/home/index", new { })).GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
+        Assert.Equal((0, 0), Team(await JsonAsync(arena, 0, "/startup/index", new { })));
+        Assert.Equal("1", await StatusAsync(arena, 0, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
+
+        Assert.Equal("1", await StatusAsync(arena, 1, "/festival/select", new { festivalTeamId = 1 }));
+        Assert.Equal("1", await StatusAsync(arena, 0, "/festival/select", new { festivalTeamId = 9 }));
+        Assert.Equal((2, 0), Team(await JsonAsync(arena, 0, "/festival/select", new { festivalTeamId = 2 })));
+        // Asking again, for either team, answers the choice already made.
+        Assert.Equal((2, 0), Team(await JsonAsync(arena, 0, "/festival/select", new { festivalTeamId = 1 })));
+
+        Assert.False((await JsonAsync(arena, 0, "/home/index", new { })).GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
+        Assert.Equal((2, 0), Team(await JsonAsync(arena, 0, "/startup/index", new { })));
+        Assert.Equal("0", await StatusAsync(arena, 0, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
+        // Other rules never needed a team.
+        Assert.Equal("0", await StatusAsync(arena, 1, "/battle/entry", new { battleRuleId = 1 }));
+    }
+
+    [Fact]
+    public async Task Festival_match_pays_points_once_and_the_results_open_once()
+    {
+        var (arena, factory, start) = await FestivalArenaAsync();
+        for (var i = 0; i < 2; i++) await JsonAsync(arena, i, "/festival/select", new { festivalTeamId = i + 1 });
+
+        var match = await MatchAsync(arena, FestivalEvent.RuleId);
+        var arenas = new HashSet<int>();
+        for (var i = 0; i < 2; i++)
+            arenas.Add((await JsonAsync(arena, i, "/battle/start", new { battleId = match.BattleId, battleRuleId = FestivalEvent.RuleId }))
+                .GetProperty("fieldId").GetInt32());
+        Assert.Contains(Assert.Single(arenas), new[] { 102, 302, 402 });
+
+        arena.Clock.Now = DateTimeOffset.UtcNow.AddMinutes(5);
+        for (var attempt = 0; attempt < 2; attempt++) // the client repeats a result whose answer it lost
+        {
+            using var won = await ResultAsync(arena, match, 0, 70, 30);
+            using var lost = await ResultAsync(arena, match, 1, 30, 70);
+            Assert.Equal((1, 100), Team(won.RootElement));
+            Assert.Equal((2, 40), Team(lost.RootElement));
+            Assert.Equal((100, 40), (won.RootElement.GetProperty("festivalPoint").GetInt32(), lost.RootElement.GetProperty("festivalPoint").GetInt32()));
+        }
+        Assert.Equal((SRankPoints, SRankPoints), (Points(arena.Players[0], Crystal), Points(arena.Players[1], Crystal)));
+        Assert.Equal([new FestivalTeamTotal(1, 1, 100), new FestivalTeamTotal(2, 1, 40)],
+            factory.Services.GetRequiredService<IPlayerStore>().FestivalTotals("christmas-2026"));
+
+        // Counting: closed for play, nothing to show yet.
+        arena.Clock.Now = start.AddDays(3).AddHours(1);
+        var counting = await JsonAsync(arena, 0, "/home/index", new { });
+        Assert.Equal(JsonValueKind.Null, counting.GetProperty("festivalMatchResultNotification").ValueKind);
+        Assert.Equal(FestivalEvent.Wire(start.AddDays(4)), counting.GetProperty("appFestivalMatchResult").GetProperty("resultDatetime").GetString());
+        Assert.Equal("1", await StatusAsync(arena, 0, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
+
+        arena.Clock.Now = start.AddDays(4).AddHours(1);
+        var result = (await JsonAsync(arena, 1, "/home/index", new { })).GetProperty("festivalMatchResultNotification");
+        Assert.Equal((2, 40), Team(result));
+        var teams = result.GetProperty("festivalTeamResultList").EnumerateArray().ToArray();
+        Assert.Equal(new[] { 1, 2 }, teams.Select(team => team.GetProperty("festivalTeamId").GetInt32()));
+        Assert.Equal(new[] { 1, 2 }, teams.Select(team => team.GetProperty("festivalResultType").GetInt32()));
+        Assert.Equal(100 / 140d, teams[0].GetProperty("festivalPointRate").GetDouble(), 6);
+        Assert.Equal(0.5, teams[1].GetProperty("userCountRate").GetDouble(), 6);
+        Assert.Equal(JsonValueKind.Null, (await JsonAsync(arena, 1, "/home/index", new { })).GetProperty("festivalMatchResultNotification").ValueKind);
+        Assert.Equal(1, (await JsonAsync(arena, 1, "/battleSummary/festival", new { })).GetProperty("festivalMatchResultList").GetArrayLength());
+
+        arena.Clock.Now = start.AddDays(11);
+        Assert.Equal(JsonValueKind.Null, (await JsonAsync(arena, 0, "/home/index", new { })).GetProperty("festivalMatchResultNotification").ValueKind);
+    }
+
+    [Theory]
+    [InlineData("teams", "[]")]
+    [InlineData("fields", "[]")]
+    [InlineData("fields", "[552]")] // no arena 501 to base it on
+    [InlineData("crystals", "101")]
+    [InlineData("end", "\"2001-01-01 00:00:00\"")]
+    [InlineData("start", "\"tomorrow\"")]
+    public async Task An_unusable_festival_stays_off(string key, string value)
+    {
+        File.WriteAllText(Path.Combine(_overrides, FestivalEvent.SettingsFileName),
+            FestivalSettings(DateTimeOffset.UtcNow.AddDays(-1), json => json[key] = JsonNode.Parse(value)));
+        var plain = await ServedAsync(false);
+        var factory = FestivalServer(new Clock(DateTimeOffset.UtcNow));
+        var client = factory.CreateClient();
+        Assert.Equal(plain.Version, (await ServedAsync(factory, client)).Version);
+        var player = await AuthAsync(client);
+        _otomo.SeedRank(player.Account, Crystal, SRankPoints);
+        using var home = await PostAsync(client, player, "/home/index", new { });
+        Assert.False(home.RootElement.GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
+    }
+}
