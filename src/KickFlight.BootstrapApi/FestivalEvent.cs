@@ -86,7 +86,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
     private static readonly JsonSerializerOptions Json = new() { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     /// <summary>Tables ApplyTo reads and replaces.</summary>
-    public static readonly string[] Tables = ["BattleRule", "BattleRuleField", "Field", "Festival", "FestivalTeam", "Translation"];
+    public static readonly string[] Tables = ["BattleRule", "BattleRuleField", "BattleRuleParameter", "Field", "Festival", "FestivalTeam", "Translation"];
 
     /// <summary>Writes this event into the served tables (name to plain JSON). Rows of other rules never move.</summary>
     public void ApplyTo(IDictionary<string, string> tables)
@@ -109,6 +109,11 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         foreach (var field in Fields)
             ruleFields.Add((JsonNode)new JsonObject { ["id"] = ++nextId, ["battleRuleId"] = RuleId, ["fieldId"] = field, ["ratio"] = 16 });
 
+        // The line under the event's name on the home card.
+        var parameters = Rows(tables, "BattleRuleParameter");
+        foreach (var row in parameters.OfType<JsonObject>().Where(row => Int(row, "battleRuleId") == RuleId))
+            row["subRuleName"] = "Crystal Scramble";
+
         // A seasonal arena is its base arena's id + 1 and has no minimap of its own; the client maps its layout the
         // same way (FieldObjectInfo.GetConversionFieldId).
         var fields = Rows(tables, "Field");
@@ -128,6 +133,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
 
         tables["BattleRule"] = rules.ToJsonString(Json);
         tables["BattleRuleField"] = ruleFields.ToJsonString(Json);
+        tables["BattleRuleParameter"] = parameters.ToJsonString(Json);
         tables["Field"] = fields.ToJsonString(Json);
         tables["Translation"] = translation.ToJsonString(Json);
         tables["Festival"] = JsonSerializer.Serialize(new[] { new { id = 1, battleRuleId = RuleId, theme = Theme } }, Json);
@@ -152,8 +158,13 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         yield return ("festival.joinTeam", "Your team");
         yield return ("festival.aggregate", "Counting points");
         yield return ("festival.aggregateClose", "Counting points");
-        yield return ("festival.detailTeam", "Teams");
-        yield return ("festival.detailEmpty", "No festival right now");
+        // {0} is the theme. The list below it is the players this one follows.
+        yield return ("festival.detailTeam", "{0}");
+        yield return ("festival.detailEmpty", "No friends have joined yet");
+        yield return ("matching.festivalFixedLevelDescription", "Disc levels are fixed in festival matches");
+        // The client formats both of these (days left; start and end) and the served texts have no place for the values.
+        yield return ("common.lastDay", "{0} days left");
+        yield return ("season.termFormat", "{0} - {1}");
         // One line on the results window; {0} is the winning team's name.
         yield return ("festival.resultMessage", "{0} wins!");
         yield return ("festival.resultDraw", "It's a draw!");

@@ -148,6 +148,10 @@ public sealed partial class KothTests
         Assert.False((await JsonAsync(arena, 0, "/home/index", new { })).GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
         Assert.Equal((2, 0), Team(await JsonAsync(arena, 0, "/startup/index", new { })));
         Assert.Equal("0", await StatusAsync(arena, 0, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
+        // Nor can a player without a team come in through someone else's party.
+        var party = (await JsonAsync(arena, 0, "/battle/teamCreate", new { battleRuleId = FestivalEvent.RuleId, code = "1234" }))
+            .GetProperty("matchmakingTeamId").GetString();
+        Assert.Equal("1", await StatusAsync(arena, 1, "/battle/teamJoin", new { matchmakingTeamId = party }));
         // Other rules never needed a team.
         Assert.Equal("0", await StatusAsync(arena, 1, "/battle/entry", new { battleRuleId = 1 }));
     }
@@ -177,6 +181,15 @@ public sealed partial class KothTests
         Assert.Equal((SRankPoints, SRankPoints), (Points(arena.Players[0], Crystal), Points(arena.Players[1], Crystal)));
         Assert.Equal([new FestivalTeamTotal(1, 1, 100), new FestivalTeamTotal(2, 1, 40)],
             factory.Services.GetRequiredService<IPlayerStore>().FestivalTotals("christmas-2026"));
+
+        _otomo.Follow(arena.Players[1].Account, arena.Players[0].Account);
+        var friends = await JsonAsync(arena, 1, "/festival/follow", new { battleRuleId = FestivalEvent.RuleId });
+        var friend = Assert.Single(friends.GetProperty("festivalPlayerList").EnumerateArray());
+        Assert.Equal((arena.Players[0].PlayerId.ToString(), 1, 1, 100, 1), (friend.GetProperty("userId").GetString(),
+            friend.GetProperty("rank").GetInt32(), friend.GetProperty("festivalTeamId").GetInt32(),
+            friend.GetProperty("festivalPoint").GetInt32(), friend.GetProperty("followStatus").GetInt32()));
+        var own = friends.GetProperty("festivalPlayer");
+        Assert.Equal((2, 2, 40), (own.GetProperty("rank").GetInt32(), own.GetProperty("festivalTeamId").GetInt32(), own.GetProperty("festivalPoint").GetInt32()));
 
         // Counting: closed for play, nothing to show yet.
         arena.Clock.Now = start.AddDays(3).AddHours(1);

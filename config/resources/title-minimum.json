@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 49,
+  "revision": 50,
   "fromRevisions": [
     0,
     1,
@@ -52,7 +52,8 @@
     46,
     47,
     48,
-    49
+    49,
+    50
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [
@@ -40449,7 +40450,7 @@
         "ui/localize/en/banner/festival/6/thumbnail_detail.unity3d"
       ],
       "objectName": "w3BIdR",
-      "sourcePath": "content/resources/ui-festival/41773342496452_a18c04b9ffba99eb433e3acaa21973ab.bundle",
+      "sourcePath": "content/resources/ui-festival/41773342496452_2592cb77a4d5afe6f789677397e6b83b.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/festival/6/thumbnail_detail.unity3d",
       "description": "Festival picture (new art); built by scripts/build-festival-bundles.py"
     },

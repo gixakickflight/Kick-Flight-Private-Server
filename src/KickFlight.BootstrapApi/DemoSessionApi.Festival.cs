@@ -13,6 +13,7 @@ namespace KickFlight.BootstrapApi;
 public sealed partial class DemoSessionApi
 {
     private const int MaxRememberedFestivalBattles = 20;
+    private const int MaxFestivalFollowRows = 100;
 
     private FestivalEvent? _festival;
 
@@ -93,13 +94,7 @@ public sealed partial class DemoSessionApi
                     festivalRewardList = Array.Empty<object>()
                 }));
             case "/festival/follow":
-                // The caller's own row only: other players' festival points are not listed yet.
-                return OkJson(context, key, JsonSerializer.Serialize(new
-                {
-                    festivalPlayerList = Array.Empty<object>(),
-                    festivalPlayer = await OwnFestivalPlayerAsync(ticket, state, context.RequestAborted),
-                    appFestivalMatchResult = AppFestivalMatchResult()
-                }));
+                return OkJson(context, key, await FestivalFollowJsonAsync(ticket, state, path, context.RequestAborted));
             case "/battleSummary/festival":
                 var ended = FestivalPhaseNow() is FestivalPhase.Results or FestivalPhase.Over && FestivalEntryOf(state) is not null;
                 return OkJson(context, key, JsonSerializer.Serialize(new
@@ -246,21 +241,42 @@ public sealed partial class DemoSessionApi
         }
     }
 
-    private async Task<object> OwnFestivalPlayerAsync(KfIdentityTicket ticket, SessionState state, CancellationToken cancellationToken)
+    // The event window's list: the players the caller follows (or is friends with) who chose a team, by points, and the
+    // caller's own row with their place among them. A follow relation that cannot be read leaves the caller alone.
+    private async Task<string> FestivalFollowJsonAsync(KfIdentityTicket ticket, SessionState state, string path,
+        CancellationToken cancellationToken)
     {
-        var entry = FestivalEntryOf(state);
-        return new
+        var marks = await ReadFollowMarksAsync(ticket, path, cancellationToken);
+        var players = marks.Followed.Union(marks.Friends).Where(id => id != state.PlayerId).Take(MaxFestivalFollowRows)
+            .Select(id => _statesByPlayer.TryGetValue(id, out var live) ? live : _playerStore.TryLoad(id))
+            .OfType<SessionState>().Where(player => FestivalEntryOf(player) is not null)
+            .OrderByDescending(player => FestivalEntryOf(player)!.Points).ThenBy(player => player.PlayerId).ToList();
+        var honors = await HonorsOfAsync(ticket, state, players.Select(player => player.PlayerId).Append(state.PlayerId), cancellationToken);
+        var ownPoints = FestivalEntryOf(state)?.Points ?? 0;
+
+        object Row(SessionState player, int rank)
         {
-            userId = state.UserId,
-            name = state.UserName,
-            honorId = await EquippedHonorAsync(ticket, cancellationToken),
-            kickerId = state.KickerId,
-            kickerCostumeId = state.KickerCostumeId,
-            languageCode = "en",
-            followStatus = 0,
-            rank = 1,
-            festivalTeamId = entry?.TeamId ?? 0,
-            festivalPoint = entry?.Points ?? 0
-        };
+            var entry = FestivalEntryOf(player);
+            return new
+            {
+                userId = player.UserId,
+                name = player.UserName,
+                honorId = honors.GetValueOrDefault(player.PlayerId, BadgeCatalog.DefaultHonorId),
+                kickerId = player.KickerId,
+                kickerCostumeId = player.KickerCostumeId,
+                languageCode = "en",
+                followStatus = marks.StatusOf(state.PlayerId, player.PlayerId),
+                rank,
+                festivalTeamId = entry?.TeamId ?? 0,
+                festivalPoint = entry?.Points ?? 0
+            };
+        }
+
+        return JsonSerializer.Serialize(new
+        {
+            festivalPlayerList = players.Select((player, index) => Row(player, index + 1)),
+            festivalPlayer = Row(state, 1 + players.Count(player => FestivalEntryOf(player)!.Points > ownPoints)),
+            appFestivalMatchResult = AppFestivalMatchResult()
+        });
     }
 }

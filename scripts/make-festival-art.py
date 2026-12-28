@@ -176,9 +176,10 @@ for team in (LEFT, RIGHT):
     icon.save(f"thumbnail_team_icon_{i}")
 
 header = Page(910, 307, NIGHT)
-versus(header, 0, 307, 190)
-header.slab(215, 10, 695, 76, INK, 24)
-header.text(455, 43, EVENT["name"].upper(), 44, YELLOW, width=400)
+versus(header, 0, 256, 165)
+header.slab(235, 6, 675, 62, INK, 22)
+header.text(455, 34, EVENT["name"].upper(), 38, YELLOW, width=360)
+header.rect(0, 256, 910, 307, INK)  # the client writes the dates here, in white
 header.save("thumbnail_detail")
 
 W, H = 770, 1010

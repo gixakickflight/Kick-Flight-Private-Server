@@ -2679,6 +2679,8 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             return StatusError(context, key);
         }
+        if (_matchmaking.GetTeams([teamId]).FirstOrDefault() is { } team && !FestivalAdmits(state, team.BattleRuleId))
+            return StatusError(context, key);
 
         NormalizeCostume(state);
         var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/teamJoin");
