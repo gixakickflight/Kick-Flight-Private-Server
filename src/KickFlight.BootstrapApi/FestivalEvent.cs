@@ -14,7 +14,8 @@ public enum FestivalPhase { Before, Open, Counting, Results, Over }
 
 /// <summary>
 /// One festival (the original game's "Flying Fes"): two teams, festival matches on their own arenas, a team result.
-/// Read from festival_settings.json. The client compares event dates in JST, so the file's dates are JST.
+/// Read from festival_settings.json, whose dates carry their UTC offset. The client reads a date without one in the phone's
+/// own time zone, which would open the event at a different moment in every country, so the served dates carry it too.
 /// </summary>
 public sealed record FestivalEvent(string EventId, string Name, string Theme, DateTimeOffset Start, DateTimeOffset End,
     DateTimeOffset ResultAt, DateTimeOffset ResultUntil, int Crystals, int WinPoints, int LossPoints,
@@ -27,8 +28,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
     /// <summary>Rank S. The client opens a festival only to players whose best rank is at least this.</summary>
     public const int MinimumRank = 7;
     public const string SettingsFileName = "festival_settings.json";
-    private const string DateFormat = "yyyy-MM-dd HH:mm:ss";
-    private static readonly TimeSpan Jst = TimeSpan.FromHours(9);
+    private const string DateFormat = "yyyy-MM-ddTHH:mm:sszzz";
 
     public FestivalPhase PhaseAt(DateTimeOffset now) =>
         now < Start ? FestivalPhase.Before
@@ -38,7 +38,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         : FestivalPhase.Over;
 
     public static string Wire(DateTimeOffset value) =>
-        value.ToOffset(Jst).ToString(DateFormat, CultureInfo.InvariantCulture);
+        value.ToString(DateFormat, CultureInfo.InvariantCulture);
 
     /// <summary>The override directory's file wins over config/. Throws when it is missing or not a usable event.</summary>
     public static FestivalEvent Load(string contentRoot, string overrideDir)
@@ -54,7 +54,7 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         var root = document.RootElement;
         string Text(JsonElement from, string name) => from.GetProperty(name).GetString() is { Length: > 0 } value
             ? value : throw new InvalidDataException($"{name} is empty");
-        DateTimeOffset Date(string name) => new(DateTime.ParseExact(Text(root, name), DateFormat, CultureInfo.InvariantCulture), Jst);
+        DateTimeOffset Date(string name) => DateTimeOffset.ParseExact(Text(root, name), DateFormat, CultureInfo.InvariantCulture);
 
         var parsed = new FestivalEvent(Text(root, "event_id"), Text(root, "name"), Text(root, "theme"),
             Date("start"), Date("end"), Date("result_at"), Date("result_until"),
@@ -158,8 +158,8 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         yield return ("festival.joinTeam", "Your team");
         yield return ("festival.aggregate", "Counting points");
         yield return ("festival.aggregateClose", "Counting points");
-        // {0} is the theme. The list below it is the players this one follows.
-        yield return ("festival.detailTeam", "{0}");
+        // {0} is the player's team. The list below it is the players this one follows.
+        yield return ("festival.detailTeam", "Your team: {0}");
         yield return ("festival.detailEmpty", "No friends have joined yet");
         yield return ("matching.festivalFixedLevelDescription", "Disc levels are fixed in festival matches");
         // The client formats both of these (days left; start and end) and the served texts have no place for the values.

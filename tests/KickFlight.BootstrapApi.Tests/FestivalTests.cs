@@ -105,9 +105,9 @@ public sealed partial class KothTests
 
         var rule = on.Table("BattleRule").Single(row => Int(row, "id") == FestivalEvent.RuleId)!;
         Assert.Equal((4, 1, 100), (Int(rule, "matchType"), Int(rule, "battleRuleType"), Int(rule, "crystalAmount")));
-        // The client compares these in JST.
-        Assert.Equal("2026-12-28 00:00:00", rule["startDatetime"]!.GetValue<string>());
-        Assert.Equal("2026-12-31 00:00:00", rule["endDatetime"]!.GetValue<string>());
+        // With the offset: the client reads a bare date in the phone's own time zone.
+        Assert.Equal("2026-12-28T00:00:00+09:00", rule["startDatetime"]!.GetValue<string>());
+        Assert.Equal("2026-12-31T00:00:00+09:00", rule["endDatetime"]!.GetValue<string>());
         foreach (var name in new[] { "BattleRule", "BattleRuleField" })
         {
             var key = name == "BattleRule" ? "id" : "battleRuleId";
@@ -218,8 +218,9 @@ public sealed partial class KothTests
     [InlineData("fields", "[]")]
     [InlineData("fields", "[552]")] // no arena 501 to base it on
     [InlineData("crystals", "101")]
-    [InlineData("end", "\"2001-01-01 00:00:00\"")]
+    [InlineData("end", "\"2001-01-01T00:00:00+09:00\"")]
     [InlineData("start", "\"tomorrow\"")]
+    [InlineData("start", "\"2026-12-28 00:00:00\"")] // no offset
     public async Task An_unusable_festival_stays_off(string key, string value)
     {
         File.WriteAllText(Path.Combine(_overrides, FestivalEvent.SettingsFileName),
