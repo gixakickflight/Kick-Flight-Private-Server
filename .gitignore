@@ -39,6 +39,7 @@ logs/
 # exact runtime dependencies in source control; the wider game-asset bundles stay ignored.
 !content/resources/ui-kicker-skin-thumbnails/*.bundle
 !content/resources/fenix-localize/*.bundle
+!content/resources/english-stamps/*.bundle
 !content/resources/fenix-home/*.bundle
 !content/resources/ui-koth/*.bundle
 !content/resources/actioneditor/41616564303032_dee54a556d81fcda9d315a76db8890b7.bundle

@@ -30,6 +30,40 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     }
 
     [Fact]
+    public async Task Startup_grants_every_master_stamp_once_to_new_and_returning_players()
+    {
+        var expected = LoadMasterIds("masters_stamp.json");
+        var session = await CreateSessionAsync();
+
+        // First call is the brand-new player, the second the same player once stored.
+        for (var call = 0; call < 2; call++)
+        {
+            var stamps = (await PostAsync(session, "/startup/index", null)).GetProperty("userStampList").EnumerateArray().ToList();
+            var ids = stamps.Select(stamp => stamp.GetProperty("stampId").GetInt32()).ToList();
+
+            Assert.Equal(expected.Count, ids.Count);
+            Assert.Equal(expected.Order(), ids.Order());
+            Assert.All(stamps, stamp => Assert.False(string.IsNullOrEmpty(stamp.GetProperty("registerDatetime").GetString())));
+        }
+    }
+
+    [Fact]
+    public async Task Every_sticker_has_one_kicker_and_situation_rows_so_the_picker_can_list_it()
+    {
+        var stickers = (await ReadMasterAsync("Stamp"))
+            .Where(row => !row.GetProperty("defaultFlag").GetBoolean())
+            .Select(row => row.GetProperty("id").GetInt32()).Order().ToList();
+        var kickerRows = await ReadMasterAsync("KickerStamp");
+        var situated = (await ReadMasterAsync("StampSituation"))
+            .Select(row => row.GetProperty("stampId").GetInt32()).ToHashSet();
+        var kickers = LoadMasterIds("masters_kicker.json").ToHashSet();
+
+        Assert.Equal(stickers, kickerRows.Select(row => row.GetProperty("stampId").GetInt32()).Order());
+        Assert.All(kickerRows, row => Assert.Contains(row.GetProperty("kickerId").GetInt32(), kickers));
+        Assert.All(stickers, id => Assert.Contains(id, situated));
+    }
+
+    [Fact]
     public async Task Startup_lists_the_eight_items_with_the_round_c_stocks_at_9999()
     {
         var session = await CreateSessionAsync();
