@@ -44,17 +44,19 @@ public sealed class OnboardingEndToEndTests : IDisposable
         Assert.Contains($"\"key\":\"starter.disc_force:{session.Account}\"", grant.Body);
     }
 
+    // A player from before the move to otomo has a name and an empty economy, so the name does not withhold it.
     [Fact]
-    public async Task An_account_that_already_has_a_name_is_not_paid_the_starter()
+    public async Task An_account_that_already_has_a_name_is_paid_the_starter_once()
     {
         var host = Host_(ladder: false);
         var session = await CreateSessionAsync(host);
         await PostAsync(session, "/tutorial/end", new { name = "Veteran" });
 
         var startup = await PostAsync(session, "/startup/index", null);
+        await PostAsync(session, "/startup/index", null);
 
-        Assert.Equal(0, ItemAmount(startup, EconomyCatalog.DiscForceItemId));
-        Assert.Empty(StarterGrantsFor(session.Account));
+        Assert.Equal(FakeOtomoEconomy.StarterDiscForce, ItemAmount(startup, EconomyCatalog.DiscForceItemId));
+        Assert.Single(StarterGrantsFor(session.Account));
     }
 
     // A row main's server wrote: a name, a kicker and no otomo account.

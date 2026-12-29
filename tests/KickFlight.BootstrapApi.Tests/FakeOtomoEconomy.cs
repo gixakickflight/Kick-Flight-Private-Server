@@ -904,6 +904,8 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
         ["level.up"] = [new Grant("kicker_ticket", null, 1)],
         // What a battle pays, win or loss: experience and Disc Force (kf-otomo economy.rules).
         ["match.reward.win"] = [new Grant("player_exp", null, MatchExpWin), new Grant("disc_force", null, MatchDiscForceWin)],
+        // One badge class, for the legacy honor import.
+        ["badge.6010002"] = [new Grant(null, "honor:6010002", 1)],
         ["match.reward.loss"] = [new Grant("player_exp", null, MatchExpLoss), new Grant("disc_force", null, MatchDiscForceLoss)]
     };
 

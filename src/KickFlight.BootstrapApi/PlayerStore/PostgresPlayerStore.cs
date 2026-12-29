@@ -18,7 +18,11 @@ namespace KickFlight.BootstrapApi.PlayerStore;
 // client's protocol requires.
 //
 // Migrations are embedded rather than run by hand so a fresh database reaches the current schema by starting
-// the API once. `schema_meta` records which have been applied, so applying is idempotent and additive.
+// the API once. `schema_meta` records which have been applied, so applying is idempotent.
+//
+// Nothing a migration removes is lost: versions 4-9 copy every table and column they drop into a legacy_archive_*
+// table first, in the same transaction. deploy/sql/rollback-otomo-schema.sql restores the version 3 schema from
+// those copies, and LoadLegacy reads them for the one-time import (DemoSessionApi.LegacyImport.cs).
 public sealed class PostgresPlayerStore : IPlayerStore
 {
     private const int SchemaVersion = 9;
@@ -150,6 +154,10 @@ public sealed class PostgresPlayerStore : IPlayerStore
             -- ResolveGamePlayer: the first otomo account that presents the device takes the row over, keeping its
             -- name, rank, inventory and friends. A player who never connects again stays unmapped - reported by
             -- the query in docs/OTOMO_IDENTITY.md, never guessed.
+            -- Every original row, documents included, as it was before the server first wrote to it.
+            create table if not exists legacy_archive_players as table players;
+            create table if not exists legacy_archive_sessions as table sessions;
+
             alter table players rename column uuid to legacy_device_uuid;
             alter table players add column otomo_player_id text unique;
 
@@ -160,8 +168,9 @@ public sealed class PostgresPlayerStore : IPlayerStore
         (5, """
             -- The economy moved to otomo: a balance, a ticket and a disc are no longer this table's. The four
             -- counters are dropped rather than left to drift, because a column nothing reads is a column that
-            -- will be read again by mistake. A save document written before this version still carries the old
-            -- keys; they are ignored on read and gone on the next write.
+            -- will be read again by mistake. They are copied to the archive first.
+            create table if not exists legacy_archive_player_items as
+                select id, item_jet_coins, item_paid_jet_coins, item_disc_force, item_kick_points from players;
             alter table players
                 drop column if exists item_jet_coins,
                 drop column if exists item_paid_jet_coins,
@@ -173,8 +182,10 @@ public sealed class PostgresPlayerStore : IPlayerStore
             -- used to be a token here. The three tables are dropped rather than left to drift, because every write to
             -- them is gone and a table nothing writes is a table something reads by mistake.
             --
-            -- Nothing is copied anywhere: no live player data migrates, every player starts fresh on otomo, so there
-            -- is no backfill and no compatibility path for an old follow or an old friend token.
+            -- The old rows are kept in the archive.
+            create table if not exists legacy_archive_player_follows as table player_follows;
+            create table if not exists legacy_archive_real_friend_tokens as table real_friend_tokens;
+            create table if not exists legacy_archive_player_real_friends as table player_real_friends;
             drop table if exists player_follows;
             drop table if exists real_friend_tokens;
             drop table if exists player_real_friends;
@@ -184,19 +195,18 @@ public sealed class PostgresPlayerStore : IPlayerStore
             -- session's, and the adapter translates units and keeps nothing. The table is dropped rather than left to
             -- drift, because every read and write of it is gone.
             --
-            -- Nothing is copied: no live player data migrates, every player starts fresh on otomo, so there is no
-            -- backfill of points and no compatibility path for an old save's rank.
+            -- The old standings are kept in the archive.
+            create table if not exists legacy_archive_player_ranks as table player_ranks;
             drop table if exists player_ranks;
             """),
         (8, """
             -- The loadout moved to otomo's session service: a player's decks, active deck, costume gears and pending gear
             -- roll are the ext of their session card (ext.session.player), and capsules are economy entitlements. The
             -- active deck column is dropped rather than left to drift, because every read and write of it is gone; the
-            -- `state` document keys for decks, gears and capsules simply stop being written, and an old document that still
-            -- carries them is ignored on read.
-            --
-            -- Nothing is copied: no live player data migrates, every player starts fresh on otomo, so there is no
-            -- backfill of decks or gears and no compatibility path for an old save's loadout.
+            -- `state` document keys for decks, gears and capsules simply stop being written. The column is copied to
+            -- the archive first; the original documents are in legacy_archive_players.
+            create table if not exists legacy_archive_player_active_deck as
+                select id, active_deck_number from players;
             alter table players drop column if exists active_deck_number;
             """),
         (9, """
@@ -206,16 +216,21 @@ public sealed class PostgresPlayerStore : IPlayerStore
             -- session display slot. The four tables are dropped rather than left to drift, because every read and
             -- write of them is gone and a table nothing writes is a table something reads by mistake. The `state`
             -- document keys for honors, counters, login days and the processed-battle ledger simply stop being
-            -- written, and an old document that still carries them is ignored on read.
-            --
-            -- Nothing is copied: no live player data migrates, every player starts fresh on otomo, so there is no
-            -- backfill of counters or honors and no compatibility path for an old save's badges.
+            -- written. The tables are copied to the archive first.
+            create table if not exists legacy_archive_player_badge_ledger as table player_badge_ledger;
+            create table if not exists legacy_archive_player_badge_counters as table player_badge_counters;
+            create table if not exists legacy_archive_player_badge_streaks as table player_badge_streaks;
+            create table if not exists legacy_archive_player_honors as table player_honors;
             drop table if exists player_badge_ledger;
             drop table if exists player_badge_counters;
             drop table if exists player_badge_streaks;
             drop table if exists player_honors;
             """)
     ];
+
+    // For the migration test, which builds main's schema from these statements.
+    public static IEnumerable<(int Version, string Sql)> MigrationsUpTo(int version) =>
+        Migrations.Where(migration => migration.Version <= version);
 
     private readonly NpgsqlDataSource _dataSource;
     private readonly ILogger<PostgresPlayerStore> _logger;
@@ -509,6 +524,50 @@ public sealed class PostgresPlayerStore : IPlayerStore
         using var reader = command.ExecuteReader();
         while (reader.Read()) totals.Add(new FestivalTeamTotal(reader.GetInt32(0), reader.GetInt32(1), reader.GetInt64(2)));
         return totals;
+    }
+
+    public LegacySave? LoadLegacy(long playerId)
+    {
+        using var connection = _dataSource.OpenConnection();
+        if (!TableExists(connection, "legacy_archive_players")) return null;
+
+        using var command = connection.CreateCommand();
+        command.CommandText = "select state::text from legacy_archive_players where id = $1";
+        command.Parameters.AddWithValue(playerId);
+        if (command.ExecuteScalar() is not string json) return null;
+
+        var document = LegacySave.ParseDocument(json);
+        if (document is null)
+        {
+            _logger.LogError("The archived document of player {PlayerId} is not readable as JSON", playerId);
+            return null;
+        }
+        return new LegacySave(document,
+            ReadLongs(connection, "legacy_archive_player_honors",
+                "select honor_id from legacy_archive_player_honors where player_id = $1", playerId)
+                .Select(id => (int)id).ToArray(),
+            ReadLongs(connection, "legacy_archive_player_follows",
+                "select followed_id from legacy_archive_player_follows where follower_id = $1", playerId));
+    }
+
+    private static bool TableExists(NpgsqlConnection connection, string table)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "select to_regclass($1) is not null";
+        command.Parameters.AddWithValue(table);
+        return command.ExecuteScalar() is true;
+    }
+
+    private static IReadOnlyList<long> ReadLongs(NpgsqlConnection connection, string table, string sql, long playerId)
+    {
+        if (!TableExists(connection, table)) return [];
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.Parameters.AddWithValue(playerId);
+        var values = new List<long>();
+        using var reader = command.ExecuteReader();
+        while (reader.Read()) values.Add(Convert.ToInt64(reader.GetValue(0)));
+        return values;
     }
 
     public IReadOnlyList<PushRegistration> ListPushRegistrations()

@@ -79,6 +79,8 @@ public sealed class SessionState
     // The last player level whose reward was paid (DemoSessionApi.LevelUp.cs). 0 until the first battle after levels
     // began to pay.
     public int LevelRewarded { get; set; }
+    // The parts of the one-time legacy import already done for this row (DemoSessionApi.LegacyImport.cs).
+    public HashSet<string> LegacyImported { get; set; } = new(StringComparer.Ordinal);
 
     // Capsules are not here either: a battle's capsule is an entitlement in economy, and the home's slots are built from the
     // open ones (DemoSessionApi.Capsules.cs).

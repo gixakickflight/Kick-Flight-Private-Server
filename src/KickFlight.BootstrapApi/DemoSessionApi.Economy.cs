@@ -278,14 +278,15 @@ public sealed partial class DemoSessionApi
 
     private const string StarterDiscForceClass = "starter.disc_force";
 
-    // The starter Disc Force, once per account, for an account still in onboarding (no name yet): what a new player
-    // walks the tutorial's build-up lesson with. The key is the player, so a retry, a lost save flag or a second
-    // device is economy's replay and pays nothing more. A grant that cannot be made is logged and tried again on the
+    // The starter grant, once per account whatever its name: a new player walks the tutorial with it, and a player
+    // from before the move to otomo starts with an empty economy and needs the same deck to be able to fight. The key
+    // is the player, so a retry, a concurrent login, a lost save flag or a second device is economy's replay and pays
+    // nothing more. A grant that cannot be made is logged and tried again on the
     // next startup; the startup itself still answers, because the wallet read after this is what it shows.
     private async Task PayStarterDiscForceAsync(KfIdentityTicket ticket, SessionState state, string path,
         CancellationToken cancellationToken)
     {
-        if (state.HasName || state.StarterDiscForcePaid) return;
+        if (state.StarterDiscForcePaid) return;
         try
         {
             // Everything a brand-new player must hold before the tutorial's first screen: the whole

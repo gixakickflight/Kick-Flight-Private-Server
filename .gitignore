@@ -26,6 +26,8 @@ logs/
 *.db-wal
 # Maintenance switch (MaintenanceState), written under the API content root
 **/data/maintenance.json*
+# Player saves written by a running server (already tracked fixtures stay tracked)
+**/data/users/
 
 # Android packages and protected game assets
 *.apk

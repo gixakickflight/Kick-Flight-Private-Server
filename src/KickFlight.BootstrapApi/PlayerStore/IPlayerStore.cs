@@ -15,6 +15,24 @@ public sealed record PlayerProfile(long PlayerId, string DisplayName, int Kicker
 // and are read from session's answer each time they are shown.
 public sealed record OtomoPlayer(long PlayerId, string OtomoPlayerId);
 
+// What a save held before the move to otomo: the original document, plus the honors and follows that lived in their
+// own tables. Read only, for the one-time import.
+public sealed record LegacySave(System.Text.Json.Nodes.JsonObject Document, IReadOnlyList<int> HonorIds,
+    IReadOnlyList<long> FollowedPlayerIds)
+{
+    public static System.Text.Json.Nodes.JsonObject? ParseDocument(string json)
+    {
+        try
+        {
+            return System.Text.Json.Nodes.JsonNode.Parse(json) as System.Text.Json.Nodes.JsonObject;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+}
+
 // Where player state lives.
 //
 // Two implementations, chosen by whether a connection string is configured (see PlayerStoreFactory):
@@ -44,6 +62,9 @@ public interface IPlayerStore
 
     // The player's state, or null if that id has never been seen.
     SessionState? TryLoad(long playerId);
+
+    // The pre-otomo data kept for this row, or null when there is none.
+    LegacySave? LoadLegacy(long playerId);
 
     // Upsert. Also records the uuid -> player id mapping when the state carries one (see SessionState).
     void Save(SessionState state, string? uuid = null);

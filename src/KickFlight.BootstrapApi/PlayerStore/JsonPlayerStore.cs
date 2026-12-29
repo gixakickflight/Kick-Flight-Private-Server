@@ -164,7 +164,12 @@ public sealed class JsonPlayerStore : IPlayerStore
             if (_playerIdByOtomoPlayer.TryGetValue(otomoPlayerId, out var existing)) return existing;
 
             long playerId;
-            if (!string.IsNullOrEmpty(legacyDeviceUuid) && _playerIdByUuid.TryGetValue(legacyDeviceUuid, out var adopted))
+            var hasDeviceRow = false;
+            var adopted = 0L;
+            if (!string.IsNullOrEmpty(legacyDeviceUuid)) hasDeviceRow = _playerIdByUuid.TryGetValue(legacyDeviceUuid, out adopted);
+            // A row another account already owns is never adopted a second time: two accounts would write over each
+            // other's save.
+            if (hasDeviceRow && !_playerIdByOtomoPlayer.ContainsValue(adopted))
             {
                 playerId = adopted;
                 _logger.LogInformation("otomo player {OtomoPlayerId} adopted the existing row {PlayerId} of device {Device}",
@@ -197,9 +202,10 @@ public sealed class JsonPlayerStore : IPlayerStore
             {
                 if (candidate > highest) highest = candidate;
             }
-            foreach (var file in Directory.EnumerateFiles(_usersDirectory, "*.json"))
+            // "*.json*" so a quarantined save (<id>.json.corrupt-...) keeps its id reserved.
+            foreach (var file in Directory.EnumerateFiles(_usersDirectory, "*.json*"))
             {
-                var name = Path.GetFileNameWithoutExtension(file);
+                var name = Path.GetFileName(file).Split('.')[0];
                 if (long.TryParse(name, out var id) && id > highest) highest = id;
             }
             _idHighWaterMark = highest + 1;
@@ -213,18 +219,62 @@ public sealed class JsonPlayerStore : IPlayerStore
         if (!File.Exists(file)) return null;
         try
         {
+            // An I/O or permission failure is not caught: answering "no save" for a file that is still there would let
+            // the caller write defaults over it.
             var loaded = JsonSerializer.Deserialize<SessionState>(File.ReadAllText(file));
-            if (loaded is null) return null;
+            if (loaded is null)
+            {
+                Quarantine(file, playerId, "the document is null");
+                return null;
+            }
             loaded.UserId = playerId.ToString();
             loaded.ItemAmounts ??= new Dictionary<int, int>();
             loaded.Discs ??= new Dictionary<int, UserDiscState>();
             return loaded;
         }
-        catch (Exception ex)
+        catch (JsonException ex)
         {
-            _logger.LogWarning("Error loading user state for {PlayerId}: {Error}", playerId, ex.Message);
+            Quarantine(file, playerId, ex.Message);
             return null;
         }
+        catch (FileNotFoundException)
+        {
+            return null;
+        }
+    }
+
+    // Keeps an unreadable save under a new name so that nothing overwrites it. A failed rename throws, for the
+    // same reason.
+    private void Quarantine(string file, long playerId, string reason)
+    {
+        var kept = $"{file}.corrupt-{DateTime.UtcNow:yyyyMMddHHmmssfff}";
+        File.Move(file, kept);
+        _logger.LogError("Unreadable save for player {PlayerId} kept as {Path}: {Reason}", playerId, kept, reason);
+    }
+
+    // A save written before the move to otomo holds fields this code no longer writes. It is copied aside before the
+    // first write over it; a failed copy throws, so the write does not happen.
+    private static void KeepLegacyCopy(string file)
+    {
+        var copy = file + ".pre-otomo";
+        if (File.Exists(copy) || !File.Exists(file)) return;
+        if (LegacySave.ParseDocument(File.ReadAllText(file)) is { } document && document.ContainsKey("Decks"))
+            File.Copy(file, copy);
+    }
+
+    public LegacySave? LoadLegacy(long playerId)
+    {
+        var file = Path.Combine(_usersDirectory, $"{playerId}.json");
+        var copy = file + ".pre-otomo";
+        var source = File.Exists(copy) ? copy : file;
+        if (!File.Exists(source)) return null;
+        var document = LegacySave.ParseDocument(File.ReadAllText(source));
+        if (document is null || !document.ContainsKey("Decks")) return null;
+        var honors = document["UserHonorIds"] is System.Text.Json.Nodes.JsonArray array
+            ? array.Select(node => node!.GetValue<int>()).ToArray()
+            : [];
+        // Follows lived outside the save file and are not read from this store.
+        return new LegacySave(document, honors, []);
     }
 
     public IReadOnlyList<FestivalTeamTotal> FestivalTotals(string eventId) =>
@@ -274,6 +324,7 @@ public sealed class JsonPlayerStore : IPlayerStore
             }
 
             var file = Path.Combine(_usersDirectory, $"{state.PlayerId}.json");
+            KeepLegacyCopy(file);
             var json = JsonSerializer.Serialize(state, new JsonSerializerOptions { WriteIndented = true });
             // Write-then-rename so a crash or a concurrent reader never sees a truncated save file.
             var temporary = file + "." + Guid.NewGuid().ToString("N") + ".tmp";

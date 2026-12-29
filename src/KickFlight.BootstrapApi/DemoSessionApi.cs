@@ -1477,6 +1477,9 @@ public sealed partial class DemoSessionApi : IDisposable
             // tutorial's build-up button from them, and nothing later in onboarding repeats the item list.
             await WelcomeReturningPlayerAsync(ticket, state, path, context.RequestAborted);
             await PayStarterDiscForceAsync(ticket, state, path, context.RequestAborted);
+            // After the grant, so imported decks can be checked against owned discs; before the first loadout read,
+            // which would otherwise save the starter decks.
+            await ImportLegacyAsync(ticket, state, context.RequestAborted);
             // Badges first, so a login honor is part of the list this answer carries.
             var newLoginHonors = await RecordBadgeLoginDayAsync(ticket, _timeProvider.GetUtcNow(), context.RequestAborted);
             var economy = await ReadPlayerEconomyAsync(ticket,
