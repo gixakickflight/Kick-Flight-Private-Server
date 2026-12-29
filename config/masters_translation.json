@@ -22,7 +22,7 @@
   {
     "id": 5,
     "key": "common.dataSize",
-    "text": "Data Size: {0}"
+    "text": "Data size"
   },
   {
     "id": 6,
@@ -3167,7 +3167,7 @@
   {
     "id": 634,
     "key": "common.copy",
-    "text": "Copy"
+    "text": "©Fenix"
   },
   {
     "id": 635,
