@@ -38,7 +38,10 @@ public sealed partial class DemoSessionApi
     // The gear in a kicker list's slots is the loadout's, which the caller passes in when the answer carries a kicker
     // list (the loadout is session's, so this method cannot fetch it); without one every slot reads as empty.
     private EconomyPayloads Payloads(SessionState state, Loadout? loadout = null) =>
-        new(_costumeKicker, costumeId => loadout?.GearSlots(costumeId) ?? new int[3], _discIdList, _logger);
+        new(_costumeKicker, costumeId => loadout?.GearSlots(costumeId) ?? new int[3], _discIdList, _logger)
+        {
+            LegacyCurrencyRows = _economy.LegacyCurrencyRows
+        };
 
     // One round of reads, on the player's own token.
     //

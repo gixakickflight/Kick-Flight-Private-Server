@@ -213,6 +213,8 @@ services:
       Otomo__Economy__Enabled: "true"
       Otomo__Economy__BaseUrl: http://otomo-gateway:8080
       Otomo__Economy__ProgressEnabled: "true"
+      # Cutover only: players whose app stayed open across it read the currencies under the old Item ids.
+      Otomo__Economy__LegacyCurrencyRows: "true"
       Otomo__Economy__InternalBaseUrl: http://otomo-economy:8081
       Otomo__Economy__ServiceKeyFile: /run/secrets/otomo/economy_gameserver.key
       Otomo__Social__Enabled: "true"

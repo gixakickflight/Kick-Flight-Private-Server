@@ -1,14 +1,19 @@
 """Apply publishes to Otomo before it restarts the API, and only once the deployed API reads from Otomo."""
 from __future__ import annotations
 
+import importlib.util
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import server  # noqa: E402
+# Loaded by path under its own name: tools/badges also has a server.py, and whichever is imported first would win.
+_HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(_HERE))
+_spec = importlib.util.spec_from_file_location("balance_server_apply", _HERE / "server.py")
+server = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(server)
 
 
 class ApplyPublishTests(unittest.TestCase):

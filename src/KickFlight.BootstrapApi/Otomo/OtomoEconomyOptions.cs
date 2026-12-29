@@ -38,6 +38,10 @@ public sealed class OtomoEconomyOptions
     // tutorial's reward steps answer the economy-unavailable error.
     public bool ProgressEnabled { get; set; }
 
+    // Also send the currency counters under the pre-otomo Item ids 1-4, for clients that stayed open across the
+    // cutover (EconomyPayloads.LegacyCurrencyRows).
+    public bool LegacyCurrencyRows { get; set; }
+
     // The capsule odds, timers and disc levels (EconomyTuning). Relative paths resolve against the repository root;
     // empty means config/economy-tuning.json, and a missing file means the published defaults.
     public string TuningFile { get; set; } = "";

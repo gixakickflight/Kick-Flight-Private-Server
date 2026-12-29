@@ -65,6 +65,30 @@ public sealed class EconomyPayloadsTests
         Assert.All(rows, row => Assert.Equal(new[] { "itemId", "amount" }, row.EnumerateObject().Select(p => p.Name).ToArray()));
     }
 
+    // A client that stayed open across the cutover still asks for the currency rows by the old server's ids.
+    [Fact]
+    public void Legacy_currency_rows_repeat_the_counters_under_the_pre_otomo_ids_only_when_asked()
+    {
+        var snapshot = new EconomySnapshot(
+            [new EconomyBalance("jetcoin", 300), new EconomyBalance("disc_force", 2000)], [], [], []);
+        var payloads = new EconomyPayloads(CostumeKicker, _ => new[] { 0, 0, 0 }, KnownDiscs, NullLogger.Instance)
+        {
+            LegacyCurrencyRows = true
+        };
+
+        var plain = Payload(Build().BuildUserItemList(snapshot)).EnumerateArray().ToList();
+        var rows = Payload(payloads.BuildUserItemList(snapshot)).EnumerateArray().ToList();
+
+        Assert.DoesNotContain(plain, row => row.GetProperty("itemId").GetInt32() < 10);
+        Assert.Equal(plain.Count + 4, rows.Count);
+        Assert.Equal(300, Amount(rows, 1010001));
+        Assert.Equal(2000, Amount(rows, 3020001));
+        Assert.Equal(300, Amount(rows, 1));
+        Assert.Equal(0, Amount(rows, 2));
+        Assert.Equal(2000, Amount(rows, 3));
+        Assert.Equal(0, Amount(rows, 4));
+    }
+
     [Fact]
     public void A_currency_the_adapter_has_no_row_for_is_left_out_rather_than_guessed()
     {

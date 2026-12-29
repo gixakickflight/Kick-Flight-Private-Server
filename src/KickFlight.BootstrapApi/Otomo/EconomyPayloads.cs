@@ -50,6 +50,21 @@ public sealed class EconomyPayloads
         _logger = logger;
     }
 
+    // Cutover shim (Otomo:Economy:LegacyCurrencyRows). The server before otomo numbered the currency Item rows 1-4,
+    // and the client looks an item id up once per process and keeps it (GoodsUtil's static id cache). A client that
+    // was running when the servers were swapped therefore still reads rows 1-4 after signing in again and showed
+    // 0 coins and 0 Disc Force until it was restarted. Repeating those four counters under the old ids fixes that
+    // session; a freshly started client never asks for them. Turn off once no pre-cutover process can be left.
+    public bool LegacyCurrencyRows { get; init; }
+
+    private static readonly (int LegacyId, int ItemId)[] LegacyCurrencyIds =
+    [
+        (1, EconomyCatalog.JetCoinItemId),
+        (2, EconomyCatalog.PaidJetCoinItemId),
+        (3, EconomyCatalog.DiscForceItemId),
+        (4, EconomyCatalog.KickPointItemId)
+    ];
+
     // ResponseUserItem[]: the client's eight Item master rows, in id order, whether or not the player holds any.
     public object[] BuildUserItemList(EconomySnapshot snapshot)
     {
@@ -84,10 +99,15 @@ public sealed class EconomyPayloads
         // Row 6 is the DiscFragment counter, and the Discs tab draws its fragment-conversion block from it. Nothing
         // here converts fragments, so a zero row is only an empty banner; it is left out so the block has no count
         // to render against.
-        return EconomyCatalog.ItemMasterIds
+        var rows = EconomyCatalog.ItemMasterIds
             .Where(itemId => itemId != EconomyCatalog.DiscFragmentItemId || amounts.GetValueOrDefault(EconomyCatalog.DiscFragmentItemId) != 0)
-            .Select(itemId => (object)new { itemId, amount = amounts.GetValueOrDefault(itemId) })
-            .ToArray();
+            .Select(itemId => (object)new { itemId, amount = amounts.GetValueOrDefault(itemId) });
+        if (LegacyCurrencyRows)
+        {
+            rows = rows.Concat(LegacyCurrencyIds.Select(row =>
+                (object)new { itemId = row.LegacyId, amount = amounts.GetValueOrDefault(row.ItemId) }));
+        }
+        return rows.ToArray();
     }
 
     // ResponseUserDisc[]: the discs the player owns, by Disc master row id, as standingOf says they stand. The

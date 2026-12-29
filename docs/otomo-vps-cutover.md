@@ -48,6 +48,25 @@ Things to know:
 - `publish.sh --dry-run` lists some balance namespaces as "would cut a version" even when nothing changed; the real run
   answers "already serves this content".
 
+## What players see at the cutover
+
+Observed on two emulators with the published 2.11.900 APK (not on phones or iOS).
+
+- **App open:** local screens keep working until the next server call, which answers 401. The app returns to the title
+  screen by itself; one tap signs in again, then it may ask to download game data. No restart is needed. The download
+  prompt of that one session can show a literal `{0}`.
+- **What an existing player keeps:** name and account. **What is reset:** level, currencies, disc levels, selected
+  kicker and ranked rank (Ranked Match needs rank S again). `KF_LEGACY_IMPORT` is off.
+- **Still-open app, disc level-up:** the Disc Force spent is charged but the header keeps the old number until the app
+  is restarted (that answer carries a single item row, under the new id).
+
+### Temporary shim: `Otomo__Economy__LegacyCurrencyRows`
+
+The old server numbered the currency items 1 to 4 and the client looks those ids up once per process, so an app left
+open across the cutover showed 0 coins and 0 Disc Force. `deploy/docker-compose.vps.yml` turns the shim on. Remove it,
+and the code behind it, in a release after the cutover, once no app process started before it can still be running (a
+week is ample).
+
 ## Before the merge
 
 1. The VPS deploy uses `main`: everything must be on the PR branch before the merge.
@@ -100,7 +119,12 @@ ls -l /usr/local/sbin/kf-otomo-publish /etc/sudoers.d/kf-otomo-publish
 docker exec deploy-postgres-1 psql -U kickflight -d kickflight -Atc 'select max(version) from schema_meta'   # 9
 docker logs --since 10m deploy-api-1 2>&1 | grep -ciE 'otomo.*(fail|unavailable|401|403)'
 docker stats --no-stream; free -m
+docker logs deploy-api-1 2>&1 | grep 'King of the Hill enabled'   # must print; see below
 ```
+
+King of the Hill is on in production (`KF_KOTH_ENABLED=true`). After the cutover it also needs otomo's published
+`session.rank` to list `king_of_the_hill`. If that line is missing, or the tables did not load at start, the mode turns
+off with only a log message and players lose it. It is read at API start: fix the publish, then recreate the API.
 
 Then, with the release client on a phone or emulator (do not wipe its data):
 

@@ -67,6 +67,8 @@ public sealed class OtomoEconomy : IOtomoEconomy, IDisposable
 
     public bool Enabled => _options.Enabled;
 
+    public bool LegacyCurrencyRows => _options.LegacyCurrencyRows;
+
     // A report needs both the switch and a readable key. Reading the key here rather than caching it is what lets
     // an operator rotate it without a restart; the read is a file of a few dozen bytes, once per battle.
     public bool ProgressEnabled => _options.Enabled && _options.ProgressEnabled && !string.IsNullOrEmpty(ReadServiceKey());

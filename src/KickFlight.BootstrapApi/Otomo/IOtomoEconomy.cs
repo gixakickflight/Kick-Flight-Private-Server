@@ -418,6 +418,9 @@ public interface IOtomoEconomy
     // True when the progress report is configured: the switch is on and a service key is readable.
     bool ProgressEnabled { get; }
 
+    // OtomoEconomyOptions.LegacyCurrencyRows.
+    bool LegacyCurrencyRows => false;
+
     Task<EconomyWallet> GetWalletAsync(string accessToken, CancellationToken cancellationToken);
 
     Task<EconomyInventory> GetInventoryAsync(string accessToken, CancellationToken cancellationToken);
