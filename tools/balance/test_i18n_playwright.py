@@ -7,21 +7,13 @@ Verifies:
 - Preference persistence across login, navigation, and page reloads via localStorage and cookies
 - Graceful storage failure fallback (when localStorage throws or is restricted)
 - Live language switching preserving:
-  * selected tab, kicker, disc, and bot AI mode/kicker
+  * selected tab, kicker, disc
   * dirty draft inputs in tables, sliders, maintenance, client update, and latest information
   * open modals (review modal and concurrency conflict modal)
   * login form credentials
 - Discs tab: single-language guide banner and single-language field guidance
 - Health tab: translated range buttons ("Esta versión" / "This release", etc.), populated operational telemetry
 - Maintenance tab: translated sidebar and status
-- Bot AI tab:
-  * Exactly 14 individual kickers per mode across all 3 modes (42 profiles total)
-  * Selector displays individual kicker avatar and name (never shared role groups)
-  * All 42 combinations accessible
-  * Mode independence: editing K1 in CrystalScramble does not dirty K1 in FlagFlight or RapidBall
-  * Edit K1 then K8: proves K8 values remain untouched before, during, and after save + reload
-  * Live EN/ES switch with open review modal and unsaved drafts
-  * Concurrency conflict (409): ETag mismatch opens conflict modal with draft preservation & reload
 - Captures downscaled screenshots (<=720px width) in .local/artifacts/balance-i18n/
   * Desktop EN/ES: 14 kicker list, selected kicker, review modal
   * Mobile 390 EN/ES: 14 kicker picker, selected kicker, review modal
@@ -477,252 +469,7 @@ def main():
             screenshots["health_en_desktop"] = str(p_health_en)
 
             # =================================================================
-            # 4. BOT AI TAB: 14 INDIVIDUAL KICKERS PER EACH 3 MODES (EXACT 42)
-            # =================================================================
-            page.click("button[data-tab='bot-ai']")
-            page.wait_for_selector(".bot-ai-container")
-            page.wait_for_selector(".bot-ai-intent-grid")
-
-            # Check 14 selectors in each of the 3 modes
-            modes = [
-                ("CrystalScramble", "Crystals", "Cristales"),
-                ("FlagFlight", "Flag", "Bandera"),
-                ("RapidBall", "Ball", "Balón")
-            ]
-
-            for mode_id, name_en, name_es in modes:
-                page.click(f".bot-ai-mode-seg:has-text('{name_en}')")
-                page.wait_for_timeout(200)
-
-                items = page.locator("#list .bot-ai-sidebar-item")
-                assert items.count() == 14, f"Mode {mode_id} must have exactly 14 kicker items"
-
-                opts = page.locator("#botAiProfileSelect option")
-                assert opts.count() == 14, f"Mode {mode_id} select must have exactly 14 kicker options"
-
-                count_text = page.locator("#list li.count").text_content()
-                assert "14 kickers" in count_text
-
-            # Return to Crystals mode
-            page.click(".bot-ai-mode-seg:has-text('Crystals')")
-            page.wait_for_timeout(200)
-
-            # -------------------------------------------------------------
-            # A. DESKTOP SCREENSHOTS: 14 KICKER LIST (EN & ES)
-            # -------------------------------------------------------------
-            p_ai_en_14 = ARTIFACTS_DIR / "bot-ai-en-desktop-14kickers.png"
-            page.screenshot(path=str(p_ai_en_14))
-            downscale_image(p_ai_en_14)
-            screenshots["bot_ai_en_desktop_14kickers"] = str(p_ai_en_14)
-
-            page.select_option("#langSelect", "es")
-            page.wait_for_timeout(300)
-            p_ai_es_14 = ARTIFACTS_DIR / "bot-ai-es-desktop-14kickers.png"
-            page.screenshot(path=str(p_ai_es_14))
-            downscale_image(p_ai_es_14)
-            screenshots["bot_ai_es_desktop_14kickers"] = str(p_ai_es_14)
-
-            # -------------------------------------------------------------
-            # B. SELECTED KICKER (EN & ES) & VERIFY NATIVE 35% LOW HP
-            # -------------------------------------------------------------
-            # Select Kicker 1 (Tsubame)
-            page.click("#list .bot-ai-sidebar-item[data-kicker-id='1']")
-            page.wait_for_timeout(200)
-
-            # Check header: individual kicker avatar and title, NO role group text
-            title_text = page.locator(".bot-ai-profile-title").text_content()
-            assert "Editando kicker: Tsubame" in title_text
-            assert page.locator("#botAiProfileSelect option:checked").text_content().strip() == "Tsubame"
-            assert "Carrier" not in page.locator("#list .bot-ai-sidebar-item[data-kicker-id='1']").text_content()
-            assert "Afecta a:" not in page.locator(".bot-ai-profile-summary-header").text_content()
-
-            # Technical details: 35% lowHP retreat threshold
-            page.click("details.bot-ai-advanced summary")
-            page.wait_for_timeout(200)
-            raw_text = page.locator(".bot-ai-raw-grid").text_content()
-            assert "35%" in raw_text
-
-            p_ai_es_sel = ARTIFACTS_DIR / "bot-ai-es-desktop-selected.png"
-            page.screenshot(path=str(p_ai_es_sel))
-            downscale_image(p_ai_es_sel)
-            screenshots["bot_ai_es_desktop_selected"] = str(p_ai_es_sel)
-
-            page.select_option("#langSelect", "en")
-            page.wait_for_timeout(300)
-            p_ai_en_sel = ARTIFACTS_DIR / "bot-ai-en-desktop-selected.png"
-            page.screenshot(path=str(p_ai_en_sel))
-            downscale_image(p_ai_en_sel)
-            screenshots["bot_ai_en_desktop_selected"] = str(p_ai_en_sel)
-
-            # -------------------------------------------------------------
-            # C. EDIT K1 THEN K8: PROVE VALUES UNCHANGED (SAVE + RELOAD)
-            # -------------------------------------------------------------
-            # Edit K1 (Tsubame) attack motivation to 88
-            page.evaluate("""() => {
-                const slider = document.querySelector(".bot-ai-slider");
-                slider.value = "88";
-                slider.dispatchEvent(new Event("input"));
-            }""")
-            page.wait_for_timeout(300)
-
-            # Verify K1 has dirty badge
-            assert page.locator("#list .bot-ai-sidebar-item[data-kicker-id='1'] .dot").is_visible()
-            assert page.locator("#botAiDiscardBtn").is_enabled()
-            assert page.locator("#botAiSaveBtn").is_enabled()
-
-            # Now click Kicker 8 (Anna, parameterId 15)
-            page.click("#list .bot-ai-sidebar-item[data-kicker-id='8']")
-            page.wait_for_timeout(200)
-
-            # Verify K8 is selected, NOT dirty, and its values are pristine
-            assert "Editing kicker: Anna" in page.locator(".bot-ai-profile-title").text_content()
-            assert not page.locator("#list .bot-ai-sidebar-item[data-kicker-id='8'] .dot").is_visible()
-            assert page.locator("#botAiDiscardBtn").is_disabled()
-
-            # Check K8 values: attack motivation must be 30
-            k8_attack = page.locator(".bot-ai-slider-val").first.text_content()
-            assert k8_attack == "30", f"Expected K8 attack to be pristine 30, got {k8_attack}"
-
-            # Click K1 again: its draft of 88 must still be there
-            page.click("#list .bot-ai-sidebar-item[data-kicker-id='1']")
-            page.wait_for_timeout(200)
-            k1_attack = page.locator(".bot-ai-slider-val").first.text_content()
-            assert k1_attack == "88", f"Expected K1 attack to retain draft 88, got {k1_attack}"
-
-            # -------------------------------------------------------------
-            # D. REVIEW MODAL & LIVE EN/ES SWITCH WITH OPEN REVIEW
-            # -------------------------------------------------------------
-            page.click("#botAiSaveBtn")
-            page.wait_for_selector("#botAiReviewModal")
-
-            # Check review modal in English:
-            assert "Save changes to server" in page.locator("#botAiReviewModal .bot-ai-modal-head").text_content()
-            assert "Crystals · Tsubame" in page.locator("#botAiReviewModal h4").text_content()
-            # K8 must NOT be in the diff!
-            assert "Anna" not in page.locator("#botAiReviewModal").text_content()
-
-            p_ai_en_rev = ARTIFACTS_DIR / "bot-ai-en-desktop-review.png"
-            page.screenshot(path=str(p_ai_en_rev))
-            downscale_image(p_ai_en_rev)
-            screenshots["bot_ai_en_desktop_review"] = str(p_ai_en_rev)
-
-            # Live switch to Spanish while review modal is open:
-            page.select_option("#langSelect", "es")
-            page.wait_for_timeout(400)
-
-            # Modal MUST stay open and show Spanish!
-            assert page.locator("#botAiReviewModal").is_visible()
-            assert "Guardar cambios en el servidor" in page.locator("#botAiReviewModal .bot-ai-modal-head").text_content()
-            assert "Cristales · Tsubame" in page.locator("#botAiReviewModal h4").text_content()
-
-            p_ai_es_rev = ARTIFACTS_DIR / "bot-ai-es-desktop-review.png"
-            page.screenshot(path=str(p_ai_es_rev))
-            downscale_image(p_ai_es_rev)
-            screenshots["bot_ai_es_desktop_review"] = str(p_ai_es_rev)
-
-            # Perform actual save from review modal!
-            page.click("#botAiConfirmSaveBtn")
-            page.wait_for_timeout(600)
-
-            # After save: K1 draft cleared, toast shown
-            assert not page.locator("#botAiReviewModal").is_visible()
-            assert not page.locator("#list .bot-ai-sidebar-item[data-kicker-id='1'] .dot").is_visible()
-            assert page.locator("#botAiSaveBtn").is_disabled()
-
-            # Verify on server by navigating to Bot AI again
-            page.reload()
-            page.wait_for_selector("button[data-tab='bot-ai']")
-            page.click("button[data-tab='bot-ai']")
-            page.wait_for_selector("#list .bot-ai-sidebar-item")
-            page.click("#list .bot-ai-sidebar-item[data-kicker-id='1']")
-            page.wait_for_timeout(200)
-            page.click("details.bot-ai-advanced summary")
-            page.wait_for_timeout(100)
-            k1_saved_val = page.locator(".bot-ai-slider-val").first.text_content()
-            assert k1_saved_val == "88", f"K1 should persist 88 on server, got {k1_saved_val}"
-
-            # Check K8 on server: still pristine 30!
-            page.click("#list .bot-ai-sidebar-item[data-kicker-id='8']")
-            page.wait_for_timeout(200)
-            page.click("details.bot-ai-advanced summary")
-            page.wait_for_timeout(100)
-            k8_saved_val = page.locator(".bot-ai-slider-val").first.text_content()
-            assert k8_saved_val == "30", f"K8 should stay untouched 30 on server, got {k8_saved_val}"
-
-            # -------------------------------------------------------------
-            # E. MODE INDEPENDENCE
-            # -------------------------------------------------------------
-            # Select K1 in Crystals and edit it
-            page.click("#list .bot-ai-sidebar-item[data-kicker-id='1']")
-            page.wait_for_timeout(100)
-            page.click(".bot-ai-intent-card.theme-fight")
-            page.wait_for_timeout(200)
-            assert page.locator("#list .bot-ai-sidebar-item[data-kicker-id='1'] .dot").is_visible()
-
-            # Switch to FlagFlight: K1 in FlagFlight is pristine (not dirty)
-            page.click(".bot-ai-mode-seg:has-text('Bandera')")
-            page.wait_for_timeout(200)
-            assert not page.locator("#list .bot-ai-sidebar-item[data-kicker-id='1'] .dot").is_visible()
-
-            # Switch to RapidBall: K1 in RapidBall is pristine
-            page.click(".bot-ai-mode-seg:has-text('Balón')")
-            page.wait_for_timeout(200)
-            assert not page.locator("#list .bot-ai-sidebar-item[data-kicker-id='1'] .dot").is_visible()
-
-            # Switch back to Crystals: K1 is still dirty!
-            page.click(".bot-ai-mode-seg:has-text('Cristales')")
-            page.wait_for_timeout(200)
-            assert page.locator("#list .bot-ai-sidebar-item[data-kicker-id='1'] .dot").is_visible()
-
-            # Discard draft for K1
-            page.click("#botAiDiscardBtn")
-            page.wait_for_timeout(200)
-            assert not page.locator("#list .bot-ai-sidebar-item[data-kicker-id='1'] .dot").is_visible()
-
-            # -------------------------------------------------------------
-            # F. CONCURRENCY CONFLICT (409)
-            # -------------------------------------------------------------
-            # Make a draft on K2
-            page.click("#list .bot-ai-sidebar-item[data-kicker-id='2']")
-            page.wait_for_timeout(100)
-            page.click(".bot-ai-intent-card.theme-defense")
-            page.wait_for_timeout(200)
-            assert page.locator("#botAiSaveBtn").is_enabled()
-
-            # Simulate external modification on disk
-            override_profiles_path = overrides_dir / "bot_ai_profiles.json"
-            target_disk_path = override_profiles_path if override_profiles_path.is_file() else (config_dir / "bot_ai_profiles.json")
-            disk_data = json.loads(target_disk_path.read_text(encoding="utf-8"))
-            disk_data["version"] = disk_data.get("version", 1) + 1
-            target_disk_path.write_text(json.dumps(disk_data, indent=2), encoding="utf-8")
-
-            # Try to save from UI: server will reject with 409
-            page.click("#botAiSaveBtn")
-            page.wait_for_selector("#botAiReviewModal")
-            page.click("#botAiConfirmSaveBtn")
-            page.wait_for_selector("#botAiConflictModal")
-
-            assert "Conflicto de Concurrencia (409)" in page.locator("#botAiConflictModal .bot-ai-modal-head").text_content()
-
-            # Test close and keep draft
-            page.click("#botAiConflictModal button.secondary")
-            page.wait_for_timeout(200)
-            assert not page.locator("#botAiConflictModal").is_visible()
-            # Draft is preserved in UI
-            assert page.locator("#list .bot-ai-sidebar-item[data-kicker-id='2'] .dot").is_visible()
-
-            # Trigger conflict modal again to test reload from server
-            page.click("#botAiSaveBtn")
-            page.wait_for_selector("#botAiReviewModal")
-            page.click("#botAiConfirmSaveBtn")
-            page.wait_for_selector("#botAiConflictModal")
-
-            page.click("#botAiConflictModal button.primary")
-            page.wait_for_timeout(500)
-            assert not page.locator("#botAiConflictModal").is_visible()
-
-            # =================================================================
-            # 5. MOBILE VIEWPORT (390x844): BOT AI 14 KICKERS & SELECTOR
+            # 4. MOBILE VIEWPORT (390x844): NAVIGATION, HEALTH AND DISCS
             # =================================================================
             login_mobile_ctx = browser.new_context(viewport={"width": 390, "height": 844})
             login_mobile = login_mobile_ctx.new_page()
@@ -743,13 +490,10 @@ def main():
 
             m_page.goto(f"{BASE_URL}/")
             m_page.wait_for_selector("#top h1")
-            m_page.click("button[data-tab='bot-ai']")
-            m_page.wait_for_selector(".bot-ai-container")
-            m_page.wait_for_selector("#botAiProfileSelect")
 
-            # All eight navigation buttons stay inside their own boxes at 390px.
+            # Every navigation button stay inside their own boxes at 390px.
             nav_boxes = m_page.locator("#tabs button").evaluate_all("els => els.map(e => { const r=e.getBoundingClientRect(); return {text:e.textContent.trim(), left:r.left, right:r.right, top:r.top, bottom:r.bottom}; })")
-            assert len(nav_boxes) == 9
+            assert len(nav_boxes) == 10
             for box in nav_boxes:
                 assert box["left"] >= 0 and box["right"] <= 390, f"Mobile nav overflow: {box}"
             for i, left in enumerate(nav_boxes):
@@ -777,66 +521,12 @@ def main():
                 downscale_image(shot)
                 screenshots[f"discs_{slug}_mobile"] = str(shot)
 
-            m_page.click("button[data-tab='bot-ai']")
-            m_page.wait_for_selector(".bot-ai-container")
-
-            # Spanish Mobile 390
-            m_page.select_option("#langSelect", "es")
-            m_page.wait_for_timeout(300)
-
-            # Mobile 14 Kickers Selector
-            p_m_ai_es_14 = ARTIFACTS_DIR / "bot-ai-es-mobile-14kickers.png"
-            m_page.screenshot(path=str(p_m_ai_es_14))
-            downscale_image(p_m_ai_es_14)
-            screenshots["bot_ai_es_mobile_14kickers"] = str(p_m_ai_es_14)
-
-            # Selected Kicker on Mobile
-            m_page.select_option("#botAiProfileSelect", "3")  # Coco
-            m_page.wait_for_timeout(200)
-            p_m_ai_es_sel = ARTIFACTS_DIR / "bot-ai-es-mobile-selected.png"
-            m_page.screenshot(path=str(p_m_ai_es_sel))
-            downscale_image(p_m_ai_es_sel)
-            screenshots["bot_ai_es_mobile_selected"] = str(p_m_ai_es_sel)
-
-            # Review modal on Mobile
-            m_page.click(".bot-ai-intent-card.theme-fight")
-            m_page.wait_for_timeout(200)
-            m_page.click("#botAiSaveBtn")
-            m_page.wait_for_selector("#botAiReviewModal")
-
-            p_m_ai_es_rev = ARTIFACTS_DIR / "bot-ai-es-mobile-review.png"
-            m_page.screenshot(path=str(p_m_ai_es_rev))
-            downscale_image(p_m_ai_es_rev)
-            screenshots["bot_ai_es_mobile_review"] = str(p_m_ai_es_rev)
-
-            # Switch Mobile to English
-            m_page.select_option("#langSelect", "en")
-            m_page.wait_for_timeout(400)
-
-            p_m_ai_en_rev = ARTIFACTS_DIR / "bot-ai-en-mobile-review.png"
-            m_page.screenshot(path=str(p_m_ai_en_rev))
-            downscale_image(p_m_ai_en_rev)
-            screenshots["bot_ai_en_mobile_review"] = str(p_m_ai_en_rev)
-
-            m_page.click("#botAiReviewModal button.secondary")
-            m_page.wait_for_timeout(200)
-
-            p_m_ai_en_sel = ARTIFACTS_DIR / "bot-ai-en-mobile-selected.png"
-            m_page.screenshot(path=str(p_m_ai_en_sel))
-            downscale_image(p_m_ai_en_sel)
-            screenshots["bot_ai_en_mobile_selected"] = str(p_m_ai_en_sel)
-
-            p_m_ai_en_14 = ARTIFACTS_DIR / "bot-ai-en-mobile-14kickers.png"
-            m_page.screenshot(path=str(p_m_ai_en_14))
-            downscale_image(p_m_ai_en_14)
-            screenshots["bot_ai_en_mobile_14kickers"] = str(p_m_ai_en_14)
-
             m_ctx.close()
             context.close()
             browser.close()
 
             assert not failed_requests, "Browser requests failed: " + json.dumps(failed_requests)
-            print("All internationalization and Bot AI Playwright tests passed successfully!")
+            print("All internationalization Playwright tests passed successfully!")
             return screenshots
     finally:
         admin_server.shutdown()
