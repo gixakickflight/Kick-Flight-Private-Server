@@ -119,6 +119,8 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
             "drawableDatetime", "completedDisplayFlag", "userPresentList", "userMissionProgressList",
             "userDailyRandomMissionTaskList", "receivedRewardList", "premiumFlag");
         AssertFields(discDraw.GetProperty("dropDiscList")[0], "discId", "amount", "discForceAmount");
+        // The client loads capsule/cp_<modelId> to open the draw; there is no cp_0, and it freezes without one.
+        Assert.True(discDraw.GetProperty("modelId").GetInt32() > 0);
         Assert.False(discDraw.GetProperty("completedDisplayFlag").GetBoolean());
 
         var kickerDraw = await PostAsync(session, "/gacha/kickerDraw", new { gachaId = 1, count = 1 });

@@ -398,7 +398,9 @@ public sealed partial class DemoSessionApi
             receivedUserItemList = payloads.BuildReceivedCounters(roll.Balances, roll.Entries, roll.Items),
             userItemList = payloads.BuildUserItemList(snapshot),
             gachaDropCountRewardList = Array.Empty<object>(),
-            modelId = gacha.ModelId,
+            // Every DiscGacha row has modelId 0 and there is no capsule/cp_0 bundle: the client dereferences the
+            // missing model and freezes on the draw screen.
+            modelId = gacha.ModelId > 0 ? gacha.ModelId : TutorialCapsuleModelId,
             effectTopImageFilename = EffectOr(DiscGachaGroupId, gacha.EffectTopImageFilename),
             effectBottomImageFilename = EffectOr(DiscGachaGroupId, gacha.EffectBottomImageFilename),
             capsuleEffectType = CapsuleEffectOf(roll.Draws),
