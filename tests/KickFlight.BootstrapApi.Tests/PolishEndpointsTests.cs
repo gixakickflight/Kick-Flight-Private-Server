@@ -254,6 +254,129 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
             Assert.ThrowsAnyAsync<OperationCanceledException>(() => guestStream));
     }
 
+    // Player report: create/join a team room, play one game, then the same room can no longer be joined.
+    [Theory]
+    [InlineData(false, false, false)] // creator first; guest comes back with the result screen's rejoin button
+    [InlineData(true, false, false)] // guest comes back by entering the room again (teamJoin)
+    // The guest returns first, so the client makes them room master and gives them the start button.
+    [InlineData(false, true, false)]
+    // Both return at once, the guest's request lands first but Photon makes the creator master: teamUpdate says so.
+    [InlineData(false, true, true)]
+    public async Task Team_room_can_be_joined_and_played_again_after_a_battle(
+        bool guestUsesTeamJoin, bool guestReturnsFirst, bool creatorSendsTeamUpdate)
+    {
+        var host = await CreateSessionAsync();
+        var guest = await CreateSessionAsync();
+        var created = await PostAsync(host, "/battle/teamCreate", new
+        {
+            battleRuleId = 1,
+            code = "4821",
+            userPingList = Array.Empty<object>()
+        });
+        var teamId = created.GetProperty("matchmakingTeamId").GetString()!;
+        object join = new { matchmakingTeamId = teamId, userPingList = Array.Empty<object>() };
+        var joined = await PostAsync(guest, "/battle/teamJoin", join);
+        object start = new { matchmakingTeamId = teamId, userIdList = new[] { host.UserId, guest.UserId } };
+        var matchmaking = _factory.Services.GetRequiredService<BattleMatchmakingService>();
+        matchmaking.MatchWindow = TimeSpan.FromMilliseconds(150);
+        matchmaking.JoinIncrementBaseSeconds = 0;
+
+        await PostAsync(host, "/battle/teamEntry", start);
+        var firstBattle = await PlayTeamBattleAsync(matchmaking, created, joined);
+
+        // While the battle is still on, the team stays closed and a rejoin echoes the same entry.
+        using (var early = await RawPostAsync(guest, "/battle/teamJoin", join))
+            Assert.Equal("1", early.Headers.GetValues("x-app-status-code").Single());
+        var reconnect = await PostAsync(host, "/battle/teamRejoin", TeamRejoinBody(created));
+        Assert.Equal(created.GetProperty("battleEntryTicketId").GetString(),
+            reconnect.GetProperty("battleEntryTicketId").GetString());
+
+        object hostResult = new { battleEntryId = created.GetProperty("battleEntryId").GetString() };
+        object guestResult = new { battleEntryId = joined.GetProperty("battleEntryId").GetString() };
+        await PostAsync(host, "/battle/result", hostResult);
+        await PostAsync(guest, "/battle/result", guestResult);
+
+        var guestFirst = guestReturnsFirst
+            ? await PostAsync(guest, "/battle/teamRejoin", TeamRejoinBody(joined))
+            : default;
+        var hostAgain = await PostAsync(host, "/battle/teamRejoin", TeamRejoinBody(created));
+        var guestAgain = guestReturnsFirst
+            ? guestFirst
+            : guestUsesTeamJoin
+                ? await PostAsync(guest, "/battle/teamJoin", join)
+                : await PostAsync(guest, "/battle/teamRejoin", TeamRejoinBody(joined));
+        Assert.Equal(teamId, hostAgain.GetProperty("matchmakingTeamId").GetString());
+        Assert.Equal(teamId, guestAgain.GetProperty("matchmakingTeamId").GetString());
+        Assert.NotEqual(created.GetProperty("battleEntryTicketId").GetString(),
+            hostAgain.GetProperty("battleEntryTicketId").GetString());
+
+        // A retried rejoin with the spent entry returns the seat already taken, not a second one.
+        var retried = await PostAsync(host, "/battle/teamRejoin", TeamRejoinBody(created));
+        Assert.Equal(hostAgain.GetProperty("battleEntryId").GetString(), retried.GetProperty("battleEntryId").GetString());
+        var recruiting = await PostAsync(host, "/battle/teamRecruiting", new { matchmakingTeamIdList = new[] { teamId } });
+        Assert.Equal(2, Assert.Single(recruiting.GetProperty("matchmakingTeamList").EnumerateArray())
+            .GetProperty("kickerCostumeIdList").GetArrayLength());
+
+        if (creatorSendsTeamUpdate)
+            await PostAsync(host, "/battle/teamUpdate",
+                new { matchmakingTeamId = teamId, userIdList = new[] { host.UserId, guest.UserId } });
+        var guestIsMaster = guestReturnsFirst && !creatorSendsTeamUpdate;
+        // Neither the other member nor someone outside the team can start it.
+        foreach (var session in new[] { guestIsMaster ? host : guest, await CreateSessionAsync() })
+        {
+            using var rejected = await RawPostAsync(session, "/battle/teamEntry", start);
+            Assert.Equal("1", rejected.Headers.GetValues("x-app-status-code").Single());
+        }
+        await PostAsync(guestIsMaster ? guest : host, "/battle/teamEntry", start);
+        // A late result retry from the first battle must not reopen the team during the second one.
+        await PostAsync(guest, "/battle/result", guestResult);
+        using (var late = await RawPostAsync(await CreateSessionAsync(), "/battle/teamJoin", join))
+            Assert.Equal("1", late.Headers.GetValues("x-app-status-code").Single());
+        var secondBattle = await PlayTeamBattleAsync(matchmaking, hostAgain, guestAgain);
+        Assert.NotEqual(firstBattle, secondBattle);
+    }
+
+    [Fact]
+    public async Task First_member_back_can_start_a_reopened_team_before_the_others_return()
+    {
+        var host = await CreateSessionAsync();
+        var guest = await CreateSessionAsync();
+        var created = await PostAsync(host, "/battle/teamCreate",
+            new { battleRuleId = 1, code = "4822", userPingList = Array.Empty<object>() });
+        var teamId = created.GetProperty("matchmakingTeamId").GetString()!;
+        var joined = await PostAsync(guest, "/battle/teamJoin",
+            new { matchmakingTeamId = teamId, userPingList = Array.Empty<object>() });
+        var matchmaking = _factory.Services.GetRequiredService<BattleMatchmakingService>();
+        matchmaking.MatchWindow = TimeSpan.FromMilliseconds(150);
+        matchmaking.JoinIncrementBaseSeconds = 0;
+        await PostAsync(host, "/battle/teamEntry",
+            new { matchmakingTeamId = teamId, userIdList = new[] { host.UserId, guest.UserId } });
+        await PlayTeamBattleAsync(matchmaking, created, joined);
+        await PostAsync(guest, "/battle/result",
+            new { battleEntryId = joined.GetProperty("battleEntryId").GetString() });
+
+        var guestAgain = await PostAsync(guest, "/battle/teamRejoin", TeamRejoinBody(joined));
+        await PostAsync(guest, "/battle/teamEntry",
+            new { matchmakingTeamId = teamId, userIdList = new[] { guest.UserId } });
+        await PlayTeamBattleAsync(matchmaking, guestAgain);
+    }
+
+    private static object TeamRejoinBody(JsonElement entry) =>
+        new { battleEntryId = entry.GetProperty("battleEntryId").GetString(), userPingList = Array.Empty<object>() };
+
+    private static async Task<string> PlayTeamBattleAsync(BattleMatchmakingService matchmaking, params JsonElement[] members)
+    {
+        var cancellations = members.Select(_ => new CancellationTokenSource()).ToArray();
+        var writers = cancellations.Select(cancellation => new TeamProbeWriter(cancellation)).ToArray();
+        var streams = members.Select((member, index) => matchmaking.StreamAssignmentsAsync(
+            member.GetProperty("battleEntryTicketId").GetString()!, writers[index], cancellations[index].Token)).ToArray();
+        var finals = await Task.WhenAll(writers.Select(writer => writer.FinalAssignment.WaitAsync(TimeSpan.FromSeconds(8))));
+        foreach (var cancellation in cancellations) cancellation.Cancel();
+        foreach (var stream in streams) await Assert.ThrowsAnyAsync<OperationCanceledException>(() => stream);
+        Assert.All(finals, final => Assert.Equal(finals[0].Assignment.Connection, final.Assignment.Connection));
+        return finals[0].Assignment.Connection;
+    }
+
     [Theory]
     [InlineData(1, new[] { 2, 2, 2 })]
     [InlineData(4, new[] { 3, 2 })]

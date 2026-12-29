@@ -1457,6 +1457,7 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             // Paid before the read, so the counters this startup sends already hold it: the client prices the
             // tutorial's build-up button from them, and nothing later in onboarding repeats the item list.
+            await WelcomeReturningPlayerAsync(ticket, state, path, context.RequestAborted);
             await PayStarterDiscForceAsync(ticket, state, path, context.RequestAborted);
             // Badges first, so a login honor is part of the list this answer carries.
             var newLoginHonors = await RecordBadgeLoginDayAsync(ticket, _timeProvider.GetUtcNow(), context.RequestAborted);
@@ -1522,7 +1523,12 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (path == "/battle/teamRejoin")
         {
-            return await HandleTeamRejoinAsync(context, state, key);
+            return await HandleTeamRejoinAsync(context, ticket, state, key);
+        }
+
+        if (path == "/battle/teamUpdate")
+        {
+            return await HandleTeamUpdateAsync(context, state, key);
         }
 
         if (path == "/battle/teamEntry")
@@ -2716,10 +2722,11 @@ public sealed partial class DemoSessionApi : IDisposable
     /// <summary>
     /// /battle/teamRejoin: request {battleEntryId, userPingList}; response BattleTeamRejoinResponseData
     /// {battleEntryId, matchmakingTeamId, battleEntryTicketId, assetList, campaignList}. Echoes the caller's existing
-    /// team entry; an unknown entry/team is a status error (client CallbackTeamRejoinFailed) instead of the old
-    /// catch-all {} that left assetList null and crashed RejoinTeamDirect.
+    /// team entry, or issues a fresh one once the team's battle is over; an unknown entry/team is a status error
+    /// (client CallbackTeamRejoinFailed) instead of the old catch-all {} that left assetList null and crashed
+    /// RejoinTeamDirect.
     /// </summary>
-    private async Task<IResult?> HandleTeamRejoinAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleTeamRejoinAsync(HttpContext context, KfIdentityTicket ticket, SessionState state, byte[] key)
     {
         using var request = await ReadTeamRequestAsync(context, state, key);
         if (request is null
@@ -2729,8 +2736,24 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
-        var entry = _matchmaking.RejoinTeam(battleEntryId, state.UserId);
+        NormalizeCostume(state);
+        var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/teamRejoin");
+        if (own is null) return loadoutFailure!;
+        var deck = own.Loadout.ActiveDeckDiscs();
+        var levels = await ReadDeckLevelEconomyAsync(ticket, "/battle/teamRejoin", context);
+        if (levels.Snapshot is null) return EconomyUnavailable(context, "/battle/teamRejoin", levels.Error);
+        var entry = _matchmaking.RejoinTeam(
+            battleEntryId, state.UserId, state.KickerId, state.KickerCostumeId, deck, isDiag: IsDiagClient(context),
+            deckLevels: matchType => DeckLevelsFor(levels.Snapshot, deck, matchType));
         if (entry is null) return StatusError(context, key);
+        if (entry.BattleEntryId != battleEntryId)
+        {
+            await SetRosterProfileAsync(ticket, state, entry.BattleEntryId, context.RequestAborted);
+            var rejoinedRule = _matchmaking.GetBattleResultEntry(entry.BattleEntryId);
+            _ops.RecordEntry(state.UserId, entry.BattleEntryId, entry.TicketId, rejoinedRule?.BattleRuleId ?? 0,
+                rejoinedRule?.MatchType, state.KickerId, state.KickerCostumeId, IsDiagClient(context),
+                OpsClientInfo.FromRequest(context));
+        }
 
         var response = new
         {
@@ -2747,15 +2770,34 @@ public sealed partial class DemoSessionApi : IDisposable
         return BinaryJson(JsonSerializer.Serialize(response), key);
     }
 
+    /// <summary>
+    /// /battle/teamUpdate {matchmakingTeamId, userIdList}: only the room master sends it. Always succeeds with {},
+    /// because a failure makes the client broadcast a network error to the whole room.
+    /// </summary>
+    private async Task<IResult?> HandleTeamUpdateAsync(HttpContext context, SessionState state, byte[] key)
+    {
+        using var request = await ReadTeamRequestAsync(context, state, key);
+        if (request is not null && TryReadString(request.RootElement, "matchmakingTeamId", out var teamId))
+            _matchmaking.SetTeamHost(teamId, state.UserId);
+
+        context.Response.Headers["x-app-status-code"] = "0";
+        context.Response.Headers["x-kickflight-fixture"] = "dynamic-battle-team-update";
+        return BinaryJson("{}", key);
+    }
+
     private async Task<IResult?> HandleTeamEntryAsync(HttpContext context, SessionState state, byte[] key)
     {
         using var request = await ReadTeamRequestAsync(context, state, key);
         if (request is null
             || !TryReadString(request.RootElement, "matchmakingTeamId", out var teamId)
             || string.IsNullOrWhiteSpace(teamId)
-            || !TryReadStringList(request.RootElement, "userIdList", out var userIds)
-            || !_matchmaking.StartTeam(teamId, state.UserId, userIds))
+            || !TryReadStringList(request.RootElement, "userIdList", out var userIds))
         {
+            return StatusError(context, key);
+        }
+        if (!_matchmaking.StartTeam(teamId, state.UserId, userIds))
+        {
+            _logger.LogWarning("Rejected team entry {TeamId} from {UserId}", teamId, state.UserId);
             return StatusError(context, key);
         }
 
@@ -3277,6 +3319,9 @@ public sealed partial class DemoSessionApi : IDisposable
         BadgeBattleStatReport? statReport = null;
         if (ownedEntry is not null)
         {
+            // The battle is over: the team room it came from can be joined and started again.
+            _matchmaking.ReopenTeamAfterBattle(battleEntryId);
+
             statReport = BadgeBattleStatEvaluator.Evaluate(
                 resultBodyJson, _matchmaking.GetBadgeBattleContext(battleEntryId), _timeProvider.GetUtcNow(), _kothEnabled);
             if (!statReport.CreditStats)

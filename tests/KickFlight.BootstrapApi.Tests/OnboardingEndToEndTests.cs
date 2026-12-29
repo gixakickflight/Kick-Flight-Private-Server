@@ -57,6 +57,57 @@ public sealed class OnboardingEndToEndTests : IDisposable
         Assert.Empty(StarterGrantsFor(session.Account));
     }
 
+    // A row main's server wrote: a name, a kicker and no otomo account.
+    private static string LegacyPlayer(WebApplicationFactory<Program> host, string name)
+    {
+        var uuid = Guid.NewGuid().ToString("N");
+        var store = host.Services.GetRequiredService<IPlayerStore>();
+        var id = store.ResolvePlayerId(uuid);
+        store.Save(new SessionState { UserId = id.ToString(), UserName = name, KickerId = 5, KickerCostumeId = 2050101 }, uuid);
+        return uuid;
+    }
+
+    [Fact]
+    public async Task A_player_from_before_otomo_keeps_their_name_and_is_given_what_a_new_player_starts_with()
+    {
+        var host = Host_(ladder: true);
+        var name = "V" + Guid.NewGuid().ToString("N")[..9];
+        var session = await CreateSessionAsync(host, LegacyPlayer(host, name));
+
+        JsonElement startup = default;
+        for (var visit = 0; visit < 2; visit++) startup = await PostAsync(session, "/startup/index", null);
+
+        Assert.Equal(DemoSessionApi.TutorialStatusComplete, startup.GetProperty("tutorialProgressStatus").GetInt32());
+        Assert.Equal(FakeOtomoEconomy.StarterDiscForce, ItemAmount(startup, EconomyCatalog.DiscForceItemId));
+        Assert.Single(StarterGrantsFor(session.Account));
+        Assert.Equal(1, _economy.ItemsOf(session.Account, "disc:3010013"));
+        Assert.Equal(1, _economy.ItemsOf(session.Account, "skin:2010201"));
+        Assert.Equal(name, OtomoTestEnvironment.Social.Ensure(session.Account).DisplayName);
+        // The kicker they had selected on the old server is not theirs, so they are back on the first one.
+        var store = host.Services.GetRequiredService<IPlayerStore>();
+        Assert.Equal(1, store.TryLoad(store.ResolveGamePlayer(session.Account, ""))!.KickerId);
+        var home = await PostAsync(session, "/home/index", null);
+        Assert.Equal(name, home.GetProperty("userPlayer").GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task A_returning_player_whose_name_is_taken_chooses_another_and_still_gets_everything()
+    {
+        var host = Host_(ladder: true);
+        var name = "T" + Guid.NewGuid().ToString("N")[..9];
+        await PostAsync(await CreateSessionAsync(host), "/tutorial/end", new { name });
+        var session = await CreateSessionAsync(host, LegacyPlayer(host, name));
+
+        var startup = await PostAsync(session, "/startup/index", null);
+        Assert.Equal(DemoSessionApi.TutorialStatusInputName, startup.GetProperty("tutorialProgressStatus").GetInt32());
+        Assert.Equal(1, _economy.ItemsOf(session.Account, "disc:3010013"));
+
+        await PostAsync(session, "/tutorial/end", new { name = name + "2" });
+        var named = await PostAsync(session, "/startup/index", null);
+        Assert.Equal(DemoSessionApi.TutorialStatusComplete, named.GetProperty("tutorialProgressStatus").GetInt32());
+        Assert.Single(StarterGrantsFor(session.Account));
+    }
+
     [Fact]
     public async Task By_default_a_fresh_account_takes_the_short_onboarding_to_home()
     {
@@ -435,10 +486,10 @@ public sealed class OnboardingEndToEndTests : IDisposable
         return factory;
     }
 
-    private static async Task<DemoSession> CreateSessionAsync(WebApplicationFactory<Program> factory)
+    private static async Task<DemoSession> CreateSessionAsync(WebApplicationFactory<Program> factory, string? device = null)
     {
         var client = factory.CreateClient();
-        var uuid = Guid.NewGuid().ToString("N");
+        var uuid = device ?? Guid.NewGuid().ToString("N");
         var key = Encoding.ASCII.GetBytes("0123456789abcdef0123456789abcdef");
         var payload = JsonSerializer.Serialize(new { hash = Encoding.ASCII.GetString(key), uuid });
 

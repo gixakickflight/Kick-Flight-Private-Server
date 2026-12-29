@@ -87,6 +87,14 @@ command -v curl >/dev/null || { echo "curl is required on the VPS" >&2; exit 1; 
 
 [[ -f "$app_dir/.env" ]] || { echo "missing persistent $app_dir/.env" >&2; exit 1; }
 [[ -d "$app_dir/.local" ]] || { echo "missing persistent $app_dir/.local resource directory" >&2; exit 1; }
+# The API needs otomo on this host. Checked before anything is changed: further down, the balance overrides are merged and
+# the CDN is swapped before Compose would notice.
+otomo_keys_dir=$(sed -n 's/^KF_OTOMO_KEYS_DIR=//p' "$app_dir/.env" | tail -n 1)
+if ! grep -q '^KF_OTOMO_TOKEN_SECRET=.' "$app_dir/.env" || [[ ! -s "$otomo_keys_dir/config_gameserver.key" ]] \
+    || ! docker network inspect kf-otomo >/dev/null 2>&1; then
+  echo "otomo is not set up on this host; nothing was changed. Follow kf/RUNBOOK.md in the kf-otomo repository first" >&2
+  exit 1
+fi
 
 ci_dir="$app_dir/.ci"
 releases_dir="$ci_dir/releases"
@@ -702,7 +710,7 @@ if [[ "$ios_latch_needed" == true ]]; then
   ios_wire_floor_active=true
   echo "Latched persistent iOS wire floor at revision $ios_profile_revision; the iOS profile will remain enabled on future deployments."
 fi
-# Country geo-block (JP/CN/KR) nftables table + weekly timer; idempotent and non-fatal (see docs/GEO_BLOCK.md).
+# Country geo-block (no countries currently blocked) nftables table + weekly timer; idempotent and non-fatal (see docs/GEO_BLOCK.md).
 if [[ -f "$release_dir/scripts/kf-geoblock.py" ]]; then
   sudo -n timeout 300 python3 "$release_dir/scripts/kf-geoblock.py" install \
     || echo "WARNING: geo-block install/refresh failed; previous rules (if any) remain active" >&2
