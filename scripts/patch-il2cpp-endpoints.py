@@ -869,6 +869,87 @@ _ORIGINAL_RANGED_ATTACK_INTERVALS = {"TwoGuns": 0.8, "Gun": 0.6, "Bowgun": 1.4, 
 _ORIGINAL_SINGLE_INSN = {"Drone": bytes.fromhex("e8030232"), "RocketLauncher": bytes.fromhex("e81f0a32")}  # orr w8, wzr, #imm
 
 
+# Language choice: only English, Japanese, Spanish and Portuguese (docs/re-notes/language-choice.md).
+# GRE.LanguageType: None=-1, English=0, Japanese=1, TraditionalChinese=2, Korean=3, French=4, German=5,
+# Spanish=6, Portuguese=7. The language list is built in code (no per-language prefab buttons), so no asset change can
+# hide entries. Everything here is an in-place rewrite (no cave, no hook): these run at boot, before kfpatch slots exist.
+LANGUAGE_PATCHES_ARM64 = [
+    {
+        "description": "LanguageListWindowContent.Initialize: 4 language cells instead of 8",
+        "offset": 0x16D5528,
+        "expected": bytes.fromhex("e8031d32"),     # mov w8, #8
+        "replacement": bytes.fromhex("88008052"),  # mov w8, #4
+    },
+    {
+        # Cell 0 stays the current language. Cells 1-3 list the other allowed languages in enum order:
+        # rank = cur < 2 ? cur : cur - 4; k = d-1 < rank ? d-1 : d; language = k < 2 ? k : k + 4.
+        # The unused Singleton lookup is dropped (get_LanguageType ignores `this`); the NRE path at 0x16D57F0 stays.
+        "description": "LanguageListWindowContent.OnUpdateCell: cells 1-3 pick from en/ja/es/pt only",
+        "offset": 0x16D57B8,
+        "expected": bytes.fromhex(
+            "a86d01d0085546f9b7060051000140f9ed2c4994f60300aa560000b586faec97e00316aae1031faa45e70294ff02006b"
+            "f5b2951a"
+        ),
+        "replacement": bytes.fromhex(
+            "b70600514ee70294"  # sub w23, w21, #1; bl LocalizeManager.get_LanguageType
+            "081000511f080071"  # sub w8, w0, #4; cmp w0, #2
+            "08b0881aff02086b"  # csel w8, w0, w8, lt; cmp w23, w8
+            "f5b2951aa8120011"  # csel w21, w23, w21, lt; add w8, w21, #4
+            "bf0a0071b5b2881a"  # cmp w21, #2; csel w21, w21, w8, lt
+            "1f2003d51f2003d51f2003d5"  # nop x3
+        ),
+    },
+    {
+        # Read side only: the saved value is not rewritten, so nothing in the account or archive is lost.
+        "description": "LocalizeManager.get_LanguageType: a saved zh/ko/fr/de reads as English",
+        "offset": 0x178F550,
+        "expected": bytes.fromhex("530000b52613ea97fd7b41a9e00313aae1031faaf30742f815956914"),
+        "replacement": bytes.fromhex(
+            "608e40b9"  # ldr w0, [x19, #0x8c]   (ArchiveData._languageType)
+            "08080051"  # sub w8, w0, #2
+            "1f110071"  # cmp w8, #4
+            "e033801a"  # csel w0, wzr, w0, lo   (2..5 -> 0; None = -1 is kept)
+            "fd7b41a9f30742f8c0035fd6"  # ldp x29, x30; ldr x19; ret
+        ),
+    },
+    {
+        "description": "ColorfulManager.GetUpdateAssetBundleNames: download list uses the coerced language",
+        "offset": 0x31E8758,
+        "expected": bytes.fromhex("99300094"),     # bl ArchiveData.get_LanguageType
+        "replacement": bytes.fromhex("679b9697"),  # bl LocalizeManager.get_LanguageType
+    },
+    {
+        "description": "ColorfulManager.GetUpdateResourceNames: download list uses the coerced language",
+        "offset": 0x31E88E8,
+        "expected": bytes.fromhex("35300094"),     # bl ArchiveData.get_LanguageType
+        "replacement": bytes.fromhex("039b9697"),  # bl LocalizeManager.get_LanguageType
+    },
+    {
+        "description": "SystemLanguageExtensions.GetLanguageCode: French/Chinese device -> English (part 1)",
+        "offset": 0x1CB50E0,
+        "expected": bytes.fromhex("08751e53e9031f32"),     # lsl w8, w8, #2; mov w9, #2
+        "replacement": bytes.fromhex("0800805209008052"),  # mov w8, #0; mov w9, #0
+    },
+    {
+        "description": "SystemLanguageExtensions.GetLanguageCode: Korean device -> English",
+        "offset": 0x1CB5104,
+        "expected": bytes.fromhex("e9070032"),     # mov w9, #3
+        "replacement": bytes.fromhex("09008052"),  # mov w9, #0
+    },
+    {
+        "description": "SystemLanguageExtensions.GetLanguageCode: German device -> English",
+        "offset": 0x1CB511C,
+        "expected": bytes.fromhex("a9008052"),     # mov w9, #5
+        "replacement": bytes.fromhex("09008052"),  # mov w9, #0
+    },
+    {
+        "description": "SystemLanguageExtensions.GetLanguageCode: Chinese (Simplified/Traditional) device -> English",
+        "offset": 0x1CB5144,
+        "expected": bytes.fromhex("00791f53"),     # lsl w0, w8, #1
+        "replacement": bytes.fromhex("00008052"),  # mov w0, #0
+    },
+]
+
 def _attack_interval_patches() -> list[dict[str, object]]:
     import struct as _struct
     out = []
@@ -2776,6 +2857,7 @@ NATIVE_PATCHES: dict[str, list[dict[str, object]]] = {
             "expected": bytes.fromhex("e10342ade20fc03de0030091e1031faa"),
             "replacement": bytes.fromhex("e00313aae1031f2a3f0000941c000014"),
         },
+        *LANGUAGE_PATCHES_ARM64,
         *_attack_interval_patches(),
         # Diagnostics: KF_DIAG=1 installs the full KFDIAG probe set (regions relocated out of LoadDeckSummonModel on
         # 2026-09-20 so disc pets still load); KF_RESULT_DIAG=1 installs only the isolated ResultManager/ResultScene
