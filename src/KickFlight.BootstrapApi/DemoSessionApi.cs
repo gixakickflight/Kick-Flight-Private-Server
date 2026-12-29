@@ -16,14 +16,18 @@ namespace KickFlight.BootstrapApi;
 public sealed partial class DemoSessionApi : IDisposable
 {
     private sealed record ApplicationAssetRevision(int platform, int revision);
-    private sealed record MasterCatalogState(FrozenDictionary<string, byte[]> Masters, string MasterVersion);
+    // Banner clients (HelpBanners) get their own Translation table, and their own version so they re-download it.
+    private sealed record MasterCatalogState(FrozenDictionary<string, byte[]> Masters, string MasterVersion,
+        byte[] BannerTranslation, string BannerMasterVersion);
+
+    private const string BannerTranslationName = "Translation.banners";
 
     private const string CommonCode = "1a837b9ee2ae11a07a0f529a4cd4b61c";
     // The client keeps its downloaded masters until this header changes, so it must follow the content:
     // a SHA-256 over every served table (see the end of the constructor). Editing any config/masters_*.json
     // and restarting the server therefore makes the client re-download on its next launch.
     public string MasterVersion => Volatile.Read(ref _masterState).MasterVersion;
-    private MasterCatalogState _masterState = new(FrozenDictionary<string, byte[]>.Empty, "demo-master-initial");
+    private MasterCatalogState _masterState = new(FrozenDictionary<string, byte[]>.Empty, "demo-master-initial", [], "demo-master-initial");
     private readonly object _masterLock = new();
     private string? _baseAiParamRows;
     private readonly IBotAiProfileProvider _botAiProfiles;
@@ -844,9 +848,8 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (_harnessOptions.EnableKoth) ApplyKoth(contentRoot);
 
-        var masterVersion = ComputeMasterVersion(_encryptedMasters);
-        _masterState = new MasterCatalogState(_encryptedMasters.ToFrozenDictionary(StringComparer.Ordinal), masterVersion);
-        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", masterVersion, _masterState.Masters.Count);
+        _masterState = BuildMasterState(_encryptedMasters);
+        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", _masterState.MasterVersion, _masterState.Masters.Count);
     }
 
     // Runs after every table is resolved, so overrides and fallbacks are what gets copied. Only a successful overlay
@@ -902,11 +905,20 @@ public sealed partial class DemoSessionApi : IDisposable
                 dict["Translation"] = EncryptMaster(KothMasterOverlay.ApplyBotRows(translation, snapshot));
             }
 
-            var newMasterVersion = ComputeMasterVersion(dict);
-            Volatile.Write(ref _masterState, new MasterCatalogState(dict.ToFrozenDictionary(StringComparer.Ordinal), newMasterVersion));
+            var next = BuildMasterState(dict);
+            Volatile.Write(ref _masterState, next);
             _logger.LogInformation("Master version {MasterVersion} updated atomically after bot AI profile reload (version {ProfileVersion})",
-                newMasterVersion, snapshot.Version);
+                next.MasterVersion, snapshot.Version);
         }
+    }
+
+    private static MasterCatalogState BuildMasterState(IReadOnlyDictionary<string, byte[]> masters)
+    {
+        var translation = Encoding.UTF8.GetString(D2CCodec.Decode(masters["Translation"], Encoding.ASCII.GetBytes(CommonCode)));
+        var banner = EncryptMaster(HelpBanners.BlankPageTexts(translation));
+        var bannerMasters = new Dictionary<string, byte[]>(masters, StringComparer.Ordinal) { ["Translation"] = banner };
+        return new MasterCatalogState(masters.ToFrozenDictionary(StringComparer.Ordinal), ComputeMasterVersion(masters),
+            banner, ComputeMasterVersion(bannerMasters));
     }
 
     private static string ComputeMasterVersion(IReadOnlyDictionary<string, byte[]> masters)
@@ -1107,13 +1119,18 @@ public sealed partial class DemoSessionApi : IDisposable
     {
         var masterState = Volatile.Read(ref _masterState);
         context.Response.Headers["x-app-datetime"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-        context.Response.Headers["x-app-master-hash"] = masterState.MasterVersion;
+        var bannerClient = HelpBanners.Applies(context.Request);
+        var masterVersion = bannerClient ? masterState.BannerMasterVersion : masterState.MasterVersion;
+        context.Response.Headers["x-app-master-hash"] = masterVersion;
         var path = context.Request.Path.Value ?? "/";
 
         if (HttpMethods.IsGet(context.Request.Method) && path.StartsWith("/demo-master/", StringComparison.Ordinal))
         {
             var masterName = path["/demo-master/".Length..];
-            if (masterState.Masters.TryGetValue(masterName, out var masterBytes))
+            var masterBytes = masterName == BannerTranslationName
+                ? masterState.BannerTranslation
+                : masterState.Masters.GetValueOrDefault(masterName);
+            if (masterBytes is not null)
             {
                 context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
                 context.Response.Headers["ETag"] = $"\"{Convert.ToHexString(SHA256.HashData(masterBytes)).ToLowerInvariant()}\"";
@@ -1252,7 +1269,7 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
-            context.Response.Headers["x-app-master-hash"] = masterState.MasterVersion;
+            context.Response.Headers["x-app-master-hash"] = masterVersion;
             var json = BuildDownloadMasterJson(context.Request, masterState);
             _logger.LogInformation("Serving dynamic master list ({Count} masters)", masterState.Masters.Count);
             return BinaryJson(json, key);
@@ -1948,12 +1965,17 @@ public sealed partial class DemoSessionApi : IDisposable
             : configuredOrigin.TrimEnd('/');
         return JsonSerializer.Serialize(new
         {
-            masterDownloadList = state.Masters.Select(kvp => new
+            masterDownloadList = state.Masters.Select(kvp =>
             {
-                name = kvp.Key,
-                hash = Convert.ToHexString(SHA256.HashData(kvp.Value)).ToLowerInvariant(),
-                url = $"{origin}/demo-master/{kvp.Key}",
-                size = kvp.Value.Length
+                var banner = kvp.Key == "Translation" && HelpBanners.Applies(request);
+                var bytes = banner ? state.BannerTranslation : kvp.Value;
+                return new
+                {
+                    name = kvp.Key,
+                    hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
+                    url = $"{origin}/demo-master/{(banner ? BannerTranslationName : kvp.Key)}",
+                    size = bytes.Length
+                };
             }).ToArray()
         });
     }

@@ -1,0 +1,169 @@
+{
+  "_comment": "Rule-help pages, keyed by <battle rule type>_<page> (4 is King of the Hill, as hooks_koth_ui.c asks for it). Each language: [title, description]. None of the translations has had a native review. 2_5 and 3_6 are asked for by Japanese clients only.",
+  "1_1": {
+    "en": ["Collect crystals", "Fly through the floating crystals to pick them up."],
+    "es": ["Recoge cristales", "Atraviesa volando los cristales flotantes para recogerlos."],
+    "ja": ["クリスタルを集めよう", "浮かんでいるクリスタルを通り抜けると回収できる。"],
+    "zh": ["收集水晶", "飞过漂浮的水晶即可拾取。"],
+    "ko": ["크리스탈을 모으자", "떠 있는 크리스탈을 통과하면 획득할 수 있어요."],
+    "fr": ["Ramasse les cristaux", "Traverse les cristaux flottants en volant pour les ramasser."],
+    "de": ["Sammle Kristalle", "Fliege durch die schwebenden Kristalle, um sie aufzusammeln."],
+    "pt": ["Colete cristais", "Voe através dos cristais flutuantes para coletá-los."]
+  },
+  "1_2": {
+    "en": ["Deposit them", "Take your crystals to your team's Guardian to score points."],
+    "es": ["Deposítalos", "Lleva tus cristales al Guardián de tu equipo para sumar puntos."],
+    "ja": ["ガーディアンに届けよう", "味方のガーディアンにクリスタルを届けるとポイントになる。"],
+    "zh": ["交给守护者", "把水晶交给我方守护者即可得分。"],
+    "ko": ["가디언에게 전달하자", "우리 팀 가디언에게 크리스탈을 가져가면 득점해요."],
+    "fr": ["Dépose-les", "Apporte tes cristaux au Gardien de ton équipe pour marquer des points."],
+    "de": ["Gib sie ab", "Bringe deine Kristalle zum Wächter deines Teams, um Punkte zu holen."],
+    "pt": ["Entregue-os", "Leve seus cristais ao Guardião da sua equipe para marcar pontos."]
+  },
+  "1_3": {
+    "en": ["Don't get taken down", "Deposit your crystals before you get taken down."],
+    "es": ["Que no te derriben", "Deposita tus cristales antes de que te derriben."],
+    "ja": ["倒される前に届けよう", "倒される前にクリスタルを届けよう。"],
+    "zh": ["别被击倒", "在被击倒之前交出水晶。"],
+    "ko": ["쓰러지지 마세요", "쓰러지기 전에 크리스탈을 전달하세요."],
+    "fr": ["Ne te fais pas abattre", "Dépose tes cristaux avant de te faire abattre."],
+    "de": ["Lass dich nicht erwischen", "Gib deine Kristalle ab, bevor du ausgeschaltet wirst."],
+    "pt": ["Não seja derrubado", "Entregue seus cristais antes de ser derrubado."]
+  },
+  "1_4": {
+    "en": ["Win the match", "The team with the most crystals when the 3 minutes run out wins."],
+    "es": ["Gana la partida", "Gana el equipo con más cristales cuando se acaban los 3 minutos."],
+    "ja": ["勝利条件", "3分経過した時点でクリスタルが多いチームの勝ち。"],
+    "zh": ["胜利条件", "3分钟结束时水晶较多的队伍获胜。"],
+    "ko": ["승리 조건", "3분이 끝났을 때 크리스탈이 더 많은 팀이 승리해요."],
+    "fr": ["Gagne la partie", "L'équipe qui a le plus de cristaux à la fin des 3 minutes l'emporte."],
+    "de": ["Gewinne das Match", "Nach 3 Minuten gewinnt das Team mit den meisten Kristallen."],
+    "pt": ["Vença a partida", "Vence a equipe com mais cristais quando os 3 minutos acabam."]
+  },
+  "2_1": {
+    "en": ["Take the enemy flag", "Fly to the enemy side and pass through their flag to pick it up."],
+    "es": ["Toma la bandera rival", "Vuela al campo rival y atraviesa su bandera para cogerla."],
+    "ja": ["敵のフラッグを奪おう", "敵陣に飛び、フラッグを通り抜けて奪おう。"],
+    "zh": ["夺取敌方旗帜", "飞到敌方阵地，穿过旗帜即可拿起。"],
+    "ko": ["적의 깃발을 빼앗자", "적진으로 날아가 깃발을 통과하면 가져올 수 있어요."],
+    "fr": ["Prends le drapeau ennemi", "Vole chez l'adversaire et traverse son drapeau pour le prendre."],
+    "de": ["Hol die gegnerische Flagge", "Fliege zur Gegnerseite und durch die Flagge, um sie zu nehmen."],
+    "pt": ["Pegue a bandeira inimiga", "Voe até o lado inimigo e atravesse a bandeira para pegá-la."]
+  },
+  "2_2": {
+    "en": ["Bring it home", "Carry the flag back to your own base to score."],
+    "es": ["Llévala a casa", "Lleva la bandera a tu base para anotar."],
+    "ja": ["自陣に持ち帰ろう", "フラッグを自陣まで運ぶと得点になる。"],
+    "zh": ["带回基地", "把旗帜带回我方基地即可得分。"],
+    "ko": ["진영으로 가져오자", "깃발을 우리 진영까지 운반하면 득점해요."],
+    "fr": ["Rapporte-le", "Ramène le drapeau à ta base pour marquer."],
+    "de": ["Bring sie heim", "Trage die Flagge zu deiner Basis, um zu punkten."],
+    "pt": ["Leve para casa", "Leve a bandeira até a sua base para marcar."]
+  },
+  "2_3": {
+    "en": ["Stop the carrier", "A carrier who is taken down drops the flag."],
+    "es": ["Detén al portador", "Si derriban al portador, suelta la bandera."],
+    "ja": ["運んでいる敵を止めよう", "フラッグを持つ選手が倒されると、フラッグを落とす。"],
+    "zh": ["阻止夺旗者", "持旗者被击倒后，旗帜会掉落。"],
+    "ko": ["깃발 운반자를 막자", "깃발을 든 선수가 쓰러지면 깃발을 떨어뜨려요."],
+    "fr": ["Arrête le porteur", "Un porteur abattu lâche le drapeau."],
+    "de": ["Stoppe den Träger", "Wird der Träger ausgeschaltet, lässt er die Flagge fallen."],
+    "pt": ["Pare o portador", "Se o portador for derrubado, ele solta a bandeira."]
+  },
+  "2_4": {
+    "en": ["Win the match", "First to 3 flags wins. After 3 minutes, the team with more flags wins."],
+    "es": ["Gana la partida", "Gana quien llegue a 3 banderas. A los 3 minutos, gana quien tenga más."],
+    "ja": ["勝利条件", "先に3回得点したチームの勝ち。3分経過時は得点が多いチームの勝ち。"],
+    "zh": ["胜利条件", "先夺得3面旗帜的队伍获胜。3分钟结束时，旗帜较多者获胜。"],
+    "ko": ["승리 조건", "깃발 3개를 먼저 얻으면 승리해요. 3분이 지나면 더 많은 팀이 이겨요."],
+    "fr": ["Gagne la partie", "Le premier à 3 drapeaux gagne. Après 3 minutes, le plus de drapeaux l'emporte."],
+    "de": ["Gewinne das Match", "Wer zuerst 3 Flaggen holt, gewinnt. Nach 3 Minuten zählt die höhere Anzahl."],
+    "pt": ["Vença a partida", "Quem fizer 3 bandeiras primeiro vence. Após 3 minutos, vence quem tiver mais."]
+  },
+  "2_5": {
+    "ja": ["ガーディアンはいない", "フラッグフライトにガーディアンはいない。仲間とフラッグを守ろう。"]
+  },
+  "3_1": {
+    "en": ["Grab a ball", "Fly through a ball on the field to pick it up."],
+    "es": ["Coge un balón", "Atraviesa volando un balón del campo para cogerlo."],
+    "ja": ["ボールを取ろう", "フィールドのボールを通り抜けると拾える。"],
+    "zh": ["拿起球", "飞过场上的球即可拾取。"],
+    "ko": ["공을 잡자", "필드의 공을 통과하면 주울 수 있어요."],
+    "fr": ["Attrape une balle", "Traverse une balle du terrain en volant pour la ramasser."],
+    "de": ["Schnapp dir einen Ball", "Fliege durch einen Ball auf dem Feld, um ihn aufzuheben."],
+    "pt": ["Pegue uma bola", "Voe através de uma bola no campo para pegá-la."]
+  },
+  "3_2": {
+    "en": ["Break through the Guardian", "A Guardian protects each goal. Defeat the enemy's before you can score."],
+    "es": ["Supera al Guardián", "Cada portería tiene un Guardián. Derrota al rival antes de marcar."],
+    "ja": ["ガーディアンを倒そう", "ゴールはガーディアンが守っている。倒さないと得点できない。"],
+    "zh": ["击败守护者", "球门由守护者保护。击败敌方守护者后才能得分。"],
+    "ko": ["가디언을 쓰러뜨리자", "골은 가디언이 지켜요. 적 가디언을 쓰러뜨려야 득점할 수 있어요."],
+    "fr": ["Élimine le Gardien", "Un Gardien protège chaque but. Abats celui d'en face avant de marquer."],
+    "de": ["Besiege den Wächter", "Jedes Tor hat einen Wächter. Erst wenn er fällt, kannst du punkten."],
+    "pt": ["Derrote o Guardião", "Cada gol tem um Guardião. Derrote o inimigo antes de marcar."]
+  },
+  "3_3": {
+    "en": ["Score a goal", "Take the ball into the enemy goal."],
+    "es": ["Marca un gol", "Lleva el balón a la portería rival."],
+    "ja": ["ゴールを決めよう", "ボールを敵のゴールに入れよう。"],
+    "zh": ["射门得分", "把球送进敌方球门。"],
+    "ko": ["골을 넣자", "공을 적의 골에 넣으세요."],
+    "fr": ["Marque un but", "Envoie la balle dans le but adverse."],
+    "de": ["Erziele ein Tor", "Bring den Ball ins gegnerische Tor."],
+    "pt": ["Marque um gol", "Leve a bola até o gol inimigo."]
+  },
+  "3_4": {
+    "en": ["Guardians come back", "A defeated Guardian revives after a short while."],
+    "es": ["El Guardián vuelve", "Un Guardián derrotado revive al poco tiempo."],
+    "ja": ["ガーディアンは復活する", "倒したガーディアンは、しばらくすると復活する。"],
+    "zh": ["守护者会复活", "被击败的守护者过一段时间会复活。"],
+    "ko": ["가디언은 부활해요", "쓰러진 가디언은 잠시 후 부활해요."],
+    "fr": ["Le Gardien revient", "Un Gardien abattu réapparaît après un court instant."],
+    "de": ["Wächter kehren zurück", "Ein besiegter Wächter kehrt nach kurzer Zeit zurück."],
+    "pt": ["O Guardião volta", "Um Guardião derrotado revive depois de um tempo."]
+  },
+  "3_5": {
+    "en": ["Win the match", "The team with more points when the 3 minutes run out wins."],
+    "es": ["Gana la partida", "Gana el equipo con más puntos cuando se acaban los 3 minutos."],
+    "ja": ["勝利条件", "3分経過した時点でポイントが多いチームの勝ち。"],
+    "zh": ["胜利条件", "3分钟结束时得分较高的队伍获胜。"],
+    "ko": ["승리 조건", "3분이 끝났을 때 점수가 더 높은 팀이 승리해요."],
+    "fr": ["Gagne la partie", "L'équipe qui a le plus de points à la fin des 3 minutes l'emporte."],
+    "de": ["Gewinne das Match", "Nach 3 Minuten gewinnt das Team mit den meisten Punkten."],
+    "pt": ["Vença a partida", "Vence a equipe com mais pontos quando os 3 minutos acabam."]
+  },
+  "3_6": {
+    "ja": ["ボールを守ろう", "倒されると持っているボールを落とす。"]
+  },
+  "4_1": {
+    "en": ["Hold your zone", "Each team has its own zone. Stay inside yours to fill your percentage. It never goes down."],
+    "es": ["Defiende tu zona", "Cada equipo tiene su zona. Quédate en la tuya para subir tu porcentaje. Nunca baja."],
+    "ja": ["自分のゾーンを守ろう", "各チームに専用ゾーンがある。中にいると割合が増え、減ることはない。"],
+    "zh": ["守住你的区域", "每队有自己的区域。待在区域内即可增加百分比，且不会减少。"],
+    "ko": ["내 구역을 지키자", "팀마다 구역이 있어요. 안에 있으면 퍼센트가 차고 줄지 않아요."],
+    "fr": ["Tiens ta zone", "Chaque équipe a sa zone. Reste dans la tienne pour remplir ton pourcentage. Il ne baisse jamais."],
+    "de": ["Halte deine Zone", "Jedes Team hat eine Zone. Bleib in deiner, um deine Prozente zu füllen. Sie sinken nie."],
+    "pt": ["Segure sua zona", "Cada equipe tem sua zona. Fique na sua para encher a porcentagem. Ela nunca diminui."]
+  },
+  "4_2": {
+    "en": ["Block the enemy", "A living enemy inside your zone stops your progress. Movement is slower inside the zones."],
+    "es": ["Bloquea al rival", "Un rival vivo dentro de tu zona detiene tu avance. Dentro de las zonas te mueves más lento."],
+    "ja": ["敵を阻止しよう", "ゾーン内に生きた敵がいると進行が止まる。ゾーン内では移動が遅くなる。"],
+    "zh": ["阻挡敌人", "区域内有存活的敌人时进度停止。在区域内移动会变慢。"],
+    "ko": ["적을 막자", "구역 안에 살아 있는 적이 있으면 진행이 멈춰요. 구역 안에서는 느려져요."],
+    "fr": ["Bloque l'adversaire", "Un ennemi vivant dans ta zone stoppe ta progression. On se déplace moins vite dans les zones."],
+    "de": ["Blockiere den Gegner", "Ein lebender Gegner in deiner Zone stoppt dich. In den Zonen bewegt man sich langsamer."],
+    "pt": ["Bloqueie o inimigo", "Um inimigo vivo na sua zona para o seu progresso. Dentro das zonas o movimento é mais lento."]
+  },
+  "4_3": {
+    "en": ["Win the match", "First to 100% wins, or the higher percentage after 3 minutes. A tie goes to overtime."],
+    "es": ["Gana la partida", "Gana quien llegue al 100 % o tenga más a los 3 minutos. Si hay empate, hay prórroga."],
+    "ja": ["勝利条件", "先に100%で勝利。3分経過時は割合が高い方の勝ち。同点なら延長戦。"],
+    "zh": ["胜利条件", "先达到100%获胜，否则3分钟结束时百分比高者获胜。平局进入加时。"],
+    "ko": ["승리 조건", "먼저 100%를 채우면 승리, 아니면 3분 후 높은 쪽이 승리해요. 동점이면 연장전."],
+    "fr": ["Gagne la partie", "Le premier à 100 % gagne, sinon le plus haut après 3 minutes. Égalité : prolongation."],
+    "de": ["Gewinne das Match", "Wer zuerst 100 % erreicht, gewinnt, sonst zählt nach 3 Minuten der höhere Wert. Gleichstand: Verlängerung."],
+    "pt": ["Vença a partida", "Quem chegar a 100% vence, ou quem tiver mais após 3 minutos. Empate vai para a prorrogação."]
+  }
+}
