@@ -275,6 +275,14 @@ apply** asks for confirmation with an explicit warning that live matches are dro
 `KF_BALANCE_APPLY_CMD`, then polls `KF_BALANCE_HEALTH_CMD` until it succeeds or the timeout expires,
 and reports the probe result. It never restarts by itself.
 
+Once the deployed API reads its masters from Otomo (`Otomo__Enabled` in
+`/opt/kickflight/deploy/docker-compose.vps.yml`), Apply publishes first (`KF_BALANCE_PUBLISH_CMD`,
+default `sudo -n /usr/local/sbin/kf-otomo-publish`) and restarts only if that succeeds. A failed
+publish leaves the previous balance live and its reason is shown in the panel. The command is installed
+by the deploy (`scripts/otomo/kf_publish.py install`): a root-owned copy of the deployed release's
+masters and one sudo rule for that command without arguments. A running server takes a new release by
+itself within about 30 seconds, so a published change does not wait for the restart.
+
 ## Maintenance tab
 
 Selecting **Maintenance** shows the current mode (`off` / `warning` / `hard`), the notice title and

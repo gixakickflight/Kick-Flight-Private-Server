@@ -155,6 +155,12 @@ HEALTH_CMD = os.environ.get(
     "KF_BALANCE_HEALTH_CMD", "docker exec %s curl -fsS %s" % (API_CONTAINER, HEALTH_URL)
 )
 APPLY_TIMEOUT = float(os.environ.get("KF_BALANCE_APPLY_TIMEOUT", "120"))
+# Once the deployed API reads its masters from Otomo, an override only takes effect after it is published there. The
+# deploy installs the helper (scripts/otomo/kf_publish.py) and the sudo rule for exactly that command.
+DEPLOYED_COMPOSE = Path(os.environ.get(
+    "KF_BALANCE_COMPOSE_FILE", "/opt/kickflight/deploy/docker-compose.vps.yml"))
+PUBLISH_CMD = os.environ.get("KF_BALANCE_PUBLISH_CMD", "sudo -n /usr/local/sbin/kf-otomo-publish")
+PUBLISH_TIMEOUT = float(os.environ.get("KF_BALANCE_PUBLISH_TIMEOUT", "600"))
 HEALTH_INTERVAL = float(os.environ.get("KF_BALANCE_HEALTH_INTERVAL", "2"))
 
 # Maintenance toggle.  The game server only accepts it from its own loopback
@@ -1230,9 +1236,39 @@ def apply_status():
     return state
 
 
+def publish_command():
+    """The command Apply must run first, or None while the deployed API does not read from Otomo."""
+    try:
+        compose = DEPLOYED_COMPOSE.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    return PUBLISH_CMD if "Otomo__Enabled" in compose else None
+
+
+def publish_overrides(command):
+    """(ok, output) of publishing the overrides to Otomo."""
+    try:
+        completed = subprocess.run(
+            command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=PUBLISH_TIMEOUT,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return False, "publish command failed: %s" % error
+    return completed.returncode == 0, _combined(completed)
+
+
 def apply_changes():
-    """(status, payload) after running the restart command and waiting for health."""
+    """(status, payload) after publishing (when Otomo is in use), restarting and waiting for health."""
     started = time.time()
+    publish = publish_command()
+    published = ""
+    if publish:
+        ok, published = publish_overrides(publish)
+        if not ok:
+            return 502, {
+                "ok": False, "command": publish, "output": published,
+                "error": "not published, so the API was not restarted and keeps the previous balance: %s"
+                         % (published[-600:] or "no output"),
+            }
     # A command that exits 0 without restarting anything (a bare "docker" from an unquoted systemd
     # Environment= line did exactly that) must not report success, so compare the container start time.
     container_started_before = api_started_at()
@@ -1250,7 +1286,7 @@ def apply_changes():
     except OSError as error:
         return 502, {"ok": False, "command": APPLY_CMD, "error": "apply command failed: %s" % error}
 
-    output = _combined(completed)
+    output = "\n".join(part for part in (published, _combined(completed)) if part)
     if completed.returncode != 0:
         return 502, {
             "ok": False, "command": APPLY_CMD,
