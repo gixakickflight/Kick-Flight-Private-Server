@@ -104,7 +104,7 @@ error.message.teamTimeout|The team timed out.|チームの待機時間が終了�
 error.message.timeout|The connection timed out.|接続がタイムアウトしました|Se agotó el tiempo de conexión.|A conexão expirou.
 error.title.agreementUpdateToTitle|Terms updated|規約更新|Términos actualizados|Termos atualizados
 error.title.banToTitle|Account suspended|利用停止|Cuenta suspendida|Conta suspensa
-error.title.battleJoin|Join battle|バトル参加|Unirse a batalla|Entrar na batalha
+error.title.battleJoin|Team disbanded|チーム解散|Equipo disuelto|Equipe desfeita
 error.title.chatRoomCommentMaxLength|Chat|チャット|Chat|Chat
 error.title.chatRoomCommentMinLength|Chat|チャット|Chat|Chat
 error.title.chatRoomCommentNgWord|Chat|チャット|Chat|Chat
@@ -176,7 +176,7 @@ friendMatch.invited|Invited|招待済み|Invitado|Convidado
 friendMatch.inviting|Inviting...|招待中|Invitando...|Convidando...
 friendMatch.join|Join|参加する|Unirse|Entrar
 friendMatch.leaveTeam|Leave team|チームを抜ける|Salir del equipo|Sair da equipe
-friendMatch.noInvitation|No invitations|招待はありません|No hay invitaciones|Sem convites
+friendMatch.noInvitation|Enter a battle as a team to invite online friends.|チームでバトルに挑戦してオンラインのフレンドを招待しよう|Juega en equipo e invita a amigos en línea.|Jogue em equipe e convide amigos online.
 friendMatch.noOnlineFriend|No friends are online|現在オンラインのフレンドはいません|No hay amigos en línea|Nenhum amigo online
 friendMatch.rankerDisable|Ranked unavailable|ランカーマッチは利用できません|Rango no disponible|Ranqueada indisponível
 gacha.battleRankDiscProvisionRate||提供割合|Probabilidades|Probabilidades
@@ -195,7 +195,7 @@ gachaDetail.newDisc|New discs|〈新ディスク一覧〉|Discos nuevos|Discos n
 gachaDetail.rankAppearance|Disc rates by rank|ランク別ディスク出現率|Probabilidad por rango|Chance por ranque
 gachaDetail.rarityAppearance|Rates by rarity|レア度別出現率|Probabilidad por rareza|Chance por raridade
 gachaDetail.unlockRank|Unlocked at rank {0}|ランク{0}で解放|Se desbloquea en rango {0}|Libera no ranque {0}
-game.crystalDeposite|Deposit crystals|クリスタルを納品|Deposita cristales|Deposite cristais
+game.crystalDeposite|Deposit crystals (hold)|クリスタルを納品（長押し）|Depositar cristales (mantén)|Depositar cristais (segure)
 game.crystalLost||クリスタルを失いました|Cristales perdidos|Cristais perdidos
 game.lastMinutes1|1 minute left|残り1分|Queda 1 minuto|Falta 1 minuto
 game.lastSeconds30|30 seconds left|残り30秒|Quedan 30 segundos|Faltam 30 segundos
@@ -212,7 +212,7 @@ gear.analysisSet|Equip|装着する|Equipar|Equipar
 gear.bonus||シンクロ効果|Bono de engranajes|Bônus de engrenagem
 gear.bonusDescription||シンクロ効果による上昇値|Los engranajes del mismo color\notorgan un bono.|Engrenagens da mesma cor\ndão bônus.
 gear.deleteDescription||解析したギアを破棄します|¿Eliminar este engranaje?|Excluir esta engrenagem?
-gear.notPossession|Not owned|未所持|No obtenido|Não possui
+gear.notPossession|You don't own this gear.|このギアは未所持です|No tienes este engranaje.|Você não tem esta engrenagem.
 gear.notSetDesripction|No gear equipped|ギアが装着されていません|Sin engranaje equipado|Nenhuma engrenagem equipada
 gear.overrideDescription||上書きされたギアは破棄されます|¿Reemplazar el engranaje equipado?|Substituir a engrenagem equipada?
 gear.setConfirm||こちらでよろしいですか？|¿Equipar este engranaje?|Equipar esta engrenagem?

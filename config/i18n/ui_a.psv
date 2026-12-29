@@ -179,11 +179,11 @@ common.kickerTicket||キッカーチケット|Boleto de Kicker|Ingresso de Kicke
 common.lackJetCoinText|Not enough Jet Coins|ジェットコインが足りません|Jet Coins insuficientes|Jet Coins insuficientes
 common.lackKickPoint|Not enough Kick Points|キックポイントが足りません|Kick Points insuficientes|Kick Points insuficientes
 common.lackTicket|Not enough tickets|チケットが足りません|Boletos insuficientes|Ingressos insuficientes
-common.last|Remaining|残り|Restante|Restante
-common.lastDay|Last day|最終日|Último día|Último dia
-common.lastHour||残り{0}時間|Quedan {0} h|Restam {0} h
-common.lastMinute||残り{0}分|Quedan {0} min|Restam {0} min
-common.lastSecond||残り{0}秒|Quedan {0} s|Restam {0} s
+common.last|Remaining: {0}|残り{0}|Quedan: {0}|Restam: {0}
+common.lastDay|{0} days left|残り{0}日|Quedan {0} días|Restam {0} dias
+common.lastHour|{0} h left|残り{0}時間|Quedan {0} h|Restam {0} h
+common.lastMinute|{0} min left|残り{0}分|Quedan {0} min|Restam {0} min
+common.lastSecond|{0} s left|残り{0}秒|Quedan {0} s|Restam {0} s
 common.levelTitle||Lv|Nv|Nv
 common.levelUp||Lv UP！|¡Subes de nivel!|Subiu de nível!
 common.levelUpBonus|Level-up bonus|レベルアップボーナス|Bono de nivel|Bônus de nível
@@ -281,5 +281,35 @@ common.userIdTitleFormat||ユーザーID: {0:D12}|ID de usuario: {0:D12}|ID do u
 common.watchAr||ARで見る|Ver en RA|Ver em RA
 common.watching||視聴する|Ver|Assistir
 common.winReward||勝利報酬|Premios por ganar|Prêmios de vitória
-battleRule.openRuleText2|Unlocks later|今後開放されます|Se desbloquea más adelante|Libera mais adiante
-battleRule.openRuleText3|Available soon|まもなく開催|Disponible pronto|Disponível em breve
+battleRule.openRuleText2|Carry the flag to the goal and score!|フラッグをゴールまで運んで得点しよう！|¡Lleva la bandera a la meta y anota!|Leve a bandeira até o gol e marque!
+battleRule.openRuleText3|Grab the ball and shoot to score!|ボールを手に入れてシュートを決めよう！|¡Toma el balón, lanza y anota!|Pegue a bola, arremesse e marque!
+battleRuleDescription.scramble1Title|Crystal Scramble|クリスタルスクランブル|Crystal Scramble|Crystal Scramble
+battleRuleDescription.scramble1|Collect the crystals on the stage.|ステージのクリスタルを集めよう|Reúne los cristales del escenario.|Colete os cristais do cenário.
+battleRuleDescription.scramble2Title|Crystal Scramble|クリスタルスクランブル|Crystal Scramble|Crystal Scramble
+battleRuleDescription.scramble2|Take the crystals to your team's guardian to score.|クリスタルを味方のガーディアンに納品してポイントを獲得しよう|Lleva los cristales a tu guardián para sumar puntos.|Leve os cristais ao seu guardião para marcar pontos.
+battleRuleDescription.scramble3Title|Crystal Scramble|クリスタルスクランブル|Crystal Scramble|Crystal Scramble
+battleRuleDescription.scramble3|Deposit your crystals before you get taken down.|倒される前に納品しよう|Deposita antes de que te derriben.|Deposite antes de ser derrubado.
+battleRuleDescription.scramble4Title|Crystal Scramble|クリスタルスクランブル|Crystal Scramble|Crystal Scramble
+battleRuleDescription.scramble4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.
+battleRuleDescription.flagBattle1Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle1|Take the flag.|フラッグを手に入れよう|Toma la bandera.|Pegue a bandeira.
+battleRuleDescription.flagBattle2Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle2|Carry the flag to the goal to score.|フラッグをゴールまで運んで得点しよう|Lleva la bandera a la meta para anotar.|Leve a bandeira até o gol para marcar.
+battleRuleDescription.flagBattle3Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle3|Goals, takedowns and carrying the flag add to your score.|ゴール・撃破・フラッグの運搬でスコアが増える|Goles, bajas y llevar la bandera suman puntuación.|Gols, abates e carregar a bandeira somam pontuação.
+battleRuleDescription.flagBattle4Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.
+battleRuleDescription.flagBattle5Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle5|Carry the flag to the goal to score.|フラッグをゴールまで運んで得点しよう|Lleva la bandera a la meta para anotar.|Leve a bandeira até o gol para marcar.
+battleRuleDescription.ballShoot1Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot1|Grab the ball.|ボールを手に入れよう|Toma el balón.|Pegue a bola.
+battleRuleDescription.ballShoot2Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot2|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.
+battleRuleDescription.ballShoot3Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot3|Grabbing and shooting the ball add to your score.|ボールの獲得やシュートでスコアが増える|Tomar y lanzar el balón suma puntuación.|Pegar e arremessar a bola soma pontuação.
+battleRuleDescription.ballShoot4Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.
+battleRuleDescription.ballShoot5Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot5|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.
+battleRuleDescription.ballShoot6Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot6|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.

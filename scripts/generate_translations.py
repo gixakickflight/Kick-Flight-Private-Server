@@ -242,6 +242,13 @@ def i18n_english() -> dict:
     return texts
 
 
+def intentional_blanks() -> set:
+    """Keys listed in config/i18n/intentional_blank.txt: blank on purpose, never refilled."""
+    path = I18N / "intentional_blank.txt"
+    lines = path.read_text(encoding="utf-8").split("\n") if path.exists() else []
+    return {line.strip() for line in lines if line.strip() and not line.startswith("#")}
+
+
 def main() -> None:
     rows = json.loads(MASTER.read_text(encoding="utf-8"))
     by_key = {r["key"]: r for r in rows}
@@ -255,6 +262,7 @@ def main() -> None:
             if re.match(r"^[a-z][A-Za-z0-9]*\.[A-Za-z0-9_]+$", lit) and lit.split(".")[0] in sections:
                 wanted.add(lit)
     wanted = {k for k in wanted if not k.startswith("koth.")}  # those live in koth_translation.json
+    keep_blank = {k for k in intentional_blanks() if k in by_key and by_key[k]["text"] == ""}
     added = fixed = 0
     next_id = max(r["id"] for r in rows) + 1
     for key in sorted(wanted | set(by_key)):
@@ -277,6 +285,8 @@ def main() -> None:
             rows.append(row); by_key[key] = row; added += 1
         elif by_key[key]["text"] != text:
             by_key[key]["text"] = text; fixed += 1
+    for key in keep_blank:
+        by_key[key]["text"] = ""
     write_rows(MASTER, rows)
     print(f"masters_translation.json: {len(rows)} rows ({added} added, {fixed} placeholders replaced)")
     generate_koth()

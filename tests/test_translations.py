@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
 """Every player-visible text exists in ja/es/pt, keeps its placeholders and tags, and is not a stub."""
+import contextlib
+import importlib.util
+import io
 import json
 import re
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -10,8 +15,8 @@ I18N = ROOT / "config" / "i18n"
 LANGUAGES = ("ja", "es", "pt")
 TOKEN = re.compile(r"\{\d+(?::[^}]*)?\}|</?(?:color|size|b|i)(?:=[^>]*)?>")
 
-# Keys whose real meaning is not known (rule help pages with no original text); they stay as generated English.
-UNRESOLVED = re.compile(r"^(battleRuleDescription\..*|error\.message\.invalidSpd|remainDateTimeFormat\..*|replay\.zip|tutorial\.usm)$")
+# Keys whose real meaning is not known (help pages of modes nobody can open); they stay as generated English.
+UNRESOLVED = re.compile(r"^(battleRuleDescription\.(festival.*|flagBattle|scramble50.*)|error\.message\.invalidSpd|remainDateTimeFormat\..*|replay\.zip|tutorial\.usm)$")
 
 # Master columns the server translates; proper names (discs) and ids (stamps, ranks, fields) are not listed.
 MASTER_COLUMNS = {
@@ -32,6 +37,13 @@ MASTER_COLUMNS = {
     "masters_gacha_group": ("name", "informationText", "noticeText"),
 }
 INTERNAL_SKILL = re.compile(r"Guardian\.skillId")
+
+
+def generator():
+    spec = importlib.util.spec_from_file_location("generate_translations", ROOT / "scripts" / "generate_translations.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def load(name):
@@ -91,7 +103,7 @@ class UiTextTest(unittest.TestCase):
     def test_no_stub_text(self):
         for key, text in self.english.items():
             # Rule help pages may be blanked on purpose where a banner replaces them.
-            if not key.startswith("battleRuleDescription."):
+            if key not in generator().intentional_blanks():
                 self.assertTrue(text.strip(), key)
             self.assertNotEqual(text.strip().lower(), "text", key)
         for key in ("common.possession", "battleRule.openRuleText2", "battleRule.openRuleText3"):
@@ -129,6 +141,28 @@ class MasterTextTest(unittest.TestCase):
             for text in translated:
                 self.assertTrue(text.strip(), english)
                 self.assertEqual(tokens(text), tokens(english), english)
+
+
+class IntentionalBlankTest(unittest.TestCase):
+    def test_generator_keeps_listed_blank_rows_blank(self):
+        module = generator()
+        listed = "battleRuleDescription.scramble1"
+        unlisted = "common.copy"
+        self.assertIn(listed, module.intentional_blanks())
+        with tempfile.TemporaryDirectory() as temp:
+            master, koth = Path(temp, "masters_translation.json"), Path(temp, "koth_translation.json")
+            rows = load("masters_translation")
+            for row in rows:
+                if row["key"] in (listed, unlisted):
+                    row["text"] = ""
+            master.write_text(json.dumps(rows), encoding="utf-8")
+            shutil.copy(module.KOTH_MASTER, koth)
+            module.MASTER, module.KOTH_MASTER = master, koth
+            with contextlib.redirect_stdout(io.StringIO()):
+                module.main()
+            texts = {r["key"]: r["text"] for r in json.loads(master.read_text(encoding="utf-8"))}
+        self.assertEqual(texts[listed], "")
+        self.assertNotEqual(texts[unlisted], "")
 
 
 if __name__ == "__main__":

@@ -607,7 +607,7 @@
  {
   "id": 122,
   "key": "gear.notPossession",
-  "text": "Not owned"
+  "text": "You don't own this gear."
  },
  {
   "id": 123,
@@ -627,7 +627,7 @@
  {
   "id": 126,
   "key": "shop.discFreePop",
-  "text": "FREE disc"
+  "text": "Remaining"
  },
  {
   "id": 127,
@@ -872,7 +872,7 @@
  {
   "id": 175,
   "key": "error.title.battleJoin",
-  "text": "Join battle"
+  "text": "Team disbanded"
  },
  {
   "id": 176,
@@ -1687,27 +1687,27 @@
  {
   "id": 338,
   "key": "common.last",
-  "text": "Remaining"
+  "text": "Remaining: {0}"
  },
  {
   "id": 339,
   "key": "common.lastDay",
-  "text": "Last day"
+  "text": "{0} days left"
  },
  {
   "id": 340,
   "key": "common.lastHour",
-  "text": "Last {0} h"
+  "text": "{0} h left"
  },
  {
   "id": 341,
   "key": "common.lastMinute",
-  "text": "Last {0} min"
+  "text": "{0} min left"
  },
  {
   "id": 342,
   "key": "common.lastSecond",
-  "text": "Last {0}s"
+  "text": "{0} s left"
  },
  {
   "id": 343,
@@ -1737,12 +1737,12 @@
  {
   "id": 348,
   "key": "battleRule.openRuleText2",
-  "text": "Unlocks later"
+  "text": "Carry the flag to the goal and score!"
  },
  {
   "id": 349,
   "key": "battleRule.openRuleText3",
-  "text": "Available soon"
+  "text": "Grab the ball and shoot to score!"
  },
  {
   "id": 350,
@@ -1797,7 +1797,7 @@
  {
   "id": 360,
   "key": "game.crystalDeposite",
-  "text": "Deposit crystals"
+  "text": "Deposit crystals (hold)"
  },
  {
   "id": 361,
@@ -2802,62 +2802,62 @@
  {
   "id": 561,
   "key": "battleRuleDescription.ballShoot1",
-  "text": "Ball Shoot1"
+  "text": "Grab the ball."
  },
  {
   "id": 562,
   "key": "battleRuleDescription.ballShoot1Title",
-  "text": "Ball Shoot1"
+  "text": "Rapid Ball"
  },
  {
   "id": 563,
   "key": "battleRuleDescription.ballShoot2",
-  "text": "Ball Shoot2"
+  "text": "Shoot the ball to score."
  },
  {
   "id": 564,
   "key": "battleRuleDescription.ballShoot2Title",
-  "text": "Ball Shoot2"
+  "text": "Rapid Ball"
  },
  {
   "id": 565,
   "key": "battleRuleDescription.ballShoot3",
-  "text": "Ball Shoot3"
+  "text": "Grabbing and shooting the ball add to your score."
  },
  {
   "id": 566,
   "key": "battleRuleDescription.ballShoot3Title",
-  "text": "Ball Shoot3"
+  "text": "Rapid Ball"
  },
  {
   "id": 567,
   "key": "battleRuleDescription.ballShoot4",
-  "text": "Ball Shoot4"
+  "text": "A match lasts 3 minutes."
  },
  {
   "id": 568,
   "key": "battleRuleDescription.ballShoot4Title",
-  "text": "Ball Shoot4"
+  "text": "Rapid Ball"
  },
  {
   "id": 569,
   "key": "battleRuleDescription.ballShoot5",
-  "text": "Ball Shoot5"
+  "text": "Shoot the ball to score."
  },
  {
   "id": 570,
   "key": "battleRuleDescription.ballShoot5Title",
-  "text": "Ball Shoot5"
+  "text": "Rapid Ball"
  },
  {
   "id": 571,
   "key": "battleRuleDescription.ballShoot6",
-  "text": "Ball Shoot6"
+  "text": "Shoot the ball to score."
  },
  {
   "id": 572,
   "key": "battleRuleDescription.ballShoot6Title",
-  "text": "Ball Shoot6"
+  "text": "Rapid Ball"
  },
  {
   "id": 573,
@@ -2922,92 +2922,92 @@
  {
   "id": 585,
   "key": "battleRuleDescription.flagBattle1",
-  "text": "Flag Battle1"
+  "text": "Take the flag."
  },
  {
   "id": 586,
   "key": "battleRuleDescription.flagBattle1Title",
-  "text": "Flag Battle1"
+  "text": "Flag Flight"
  },
  {
   "id": 587,
   "key": "battleRuleDescription.flagBattle2",
-  "text": "Flag Battle2"
+  "text": "Carry the flag to the goal to score."
  },
  {
   "id": 588,
   "key": "battleRuleDescription.flagBattle2Title",
-  "text": "Flag Battle2"
+  "text": "Flag Flight"
  },
  {
   "id": 589,
   "key": "battleRuleDescription.flagBattle3",
-  "text": "Flag Battle3"
+  "text": "Goals, takedowns and carrying the flag add to your score."
  },
  {
   "id": 590,
   "key": "battleRuleDescription.flagBattle3Title",
-  "text": "Flag Battle3"
+  "text": "Flag Flight"
  },
  {
   "id": 591,
   "key": "battleRuleDescription.flagBattle4",
-  "text": "Flag Battle4"
+  "text": "A match lasts 3 minutes."
  },
  {
   "id": 592,
   "key": "battleRuleDescription.flagBattle4Title",
-  "text": "Flag Battle4"
+  "text": "Flag Flight"
  },
  {
   "id": 593,
   "key": "battleRuleDescription.flagBattle5",
-  "text": "Flag Battle5"
+  "text": "Carry the flag to the goal to score."
  },
  {
   "id": 594,
   "key": "battleRuleDescription.flagBattle5Title",
-  "text": "Flag Battle5"
+  "text": "Flag Flight"
  },
  {
   "id": 595,
   "key": "battleRuleDescription.scramble1",
-  "text": "Scramble1"
+  "text": "Collect the crystals on the stage."
  },
  {
   "id": 596,
   "key": "battleRuleDescription.scramble1Title",
-  "text": "Scramble1"
+  "text": "Crystal Scramble"
  },
  {
   "id": 597,
   "key": "battleRuleDescription.scramble2",
-  "text": "Scramble2"
+  "text": "Take the crystals to your team's guardian to score."
  },
  {
   "id": 598,
   "key": "battleRuleDescription.scramble2Title",
-  "text": "Scramble2"
+  "text": "Crystal Scramble"
  },
  {
   "id": 599,
   "key": "battleRuleDescription.scramble3",
-  "text": "Scramble3"
+  "text": "Deposit your crystals before you get taken down."
  },
  {
   "id": 600,
   "key": "battleRuleDescription.scramble3Title",
-  "text": "Scramble3"
+  "text": "Crystal Scramble"
  },
  {
   "id": 601,
   "key": "battleRuleDescription.scramble4",
-  "text": "Scramble4"
+  "text": "A match lasts 3 minutes."
  },
  {
   "id": 602,
   "key": "battleRuleDescription.scramble4Title",
-  "text": "Scramble4"
+  "text": "Crystal Scramble"
  },
  {
   "id": 603,
@@ -3967,7 +3967,7 @@
  {
   "id": 794,
   "key": "friendMatch.noInvitation",
-  "text": "No invitations"
+  "text": "Enter a battle as a team to invite online friends."
  },
  {
   "id": 795,
@@ -4122,12 +4122,12 @@
  {
   "id": 825,
   "key": "kickerar.manipulate",
-  "text": "Move and zoom"
+  "text": "Swipe to rotate, pinch to zoom."
  },
  {
   "id": 826,
   "key": "kickerar.tapPlane",
-  "text": "Tap a flat surface"
+  "text": "Tap where you want to place it."
  },
  {
   "id": 827,
@@ -4747,7 +4747,7 @@
  {
   "id": 950,
   "key": "socialGiftee.dowbleChance",
-  "text": "Double chance"
+  "text": "Use 1 ticket to enter a draw for 30 drink tickets for your class (30 winners)!"
  },
  {
   "id": 951,
@@ -4782,12 +4782,12 @@
  {
   "id": 957,
   "key": "socialGiftee.message1",
-  "text": "This campaign has ended."
+  "text": "Become friends with a new player, team up and win battles!"
  },
  {
   "id": 958,
   "key": "socialGiftee.message2",
-  "text": "This campaign has ended."
+  "text": "Invite more friends for up to 3 drink tickets!"
  },
  {
   "id": 959,

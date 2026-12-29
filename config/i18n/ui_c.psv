@@ -2,8 +2,8 @@ itemExchange.message|Exchange this item?|このアイテムを交換しますか
 itemExchange.title|Item exchange|アイテム交換|Canje de objetos|Troca de itens
 kicker.ticketGetTitle|Ticket obtained|チケット獲得|Boleto obtenido|Ingresso obtido
 kickerar.detection|Detecting surface|平面を検出中|Detectando superficie|Detectando superfície
-kickerar.manipulate|Move and zoom|移動・拡大できます|Mueve y amplía|Mova e amplie
-kickerar.tapPlane|Tap a flat surface|平面をタップ|Toca una superficie|Toque numa superfície
+kickerar.manipulate|Swipe to rotate, pinch to zoom.|スワイプで回転、ピンチで拡大・縮小|Desliza para girar, pellizca para ampliar.|Deslize para girar, pince para ampliar.
+kickerar.tapPlane|Tap where you want to place it.|配置したい場所をタップ|Toca donde quieras colocarlo.|Toque onde quiser colocar.
 killLog.defeatFormat|Defeated {0}|{0}を倒した|Derribó a {0}|Derrubou {0}
 killLog.guardianFormat|{0} Guardian|{0}のガーディアン|Guardián {0}|Guardião {0}
 killLog.unknowsAttackText|Unknown attack|不明な攻撃|Ataque desconocido|Ataque desconhecido
@@ -221,7 +221,7 @@ setting.trialSettingTitle||おためし設定|Ajustes de prueba|Ajustes de teste
 setting.vibration||バイブレーション|Vibración|Vibração
 setting.voice||ボイス|Voces|Vozes
 shop.addItemMessage|Items added|アイテムを追加しました|Objetos añadidos|Itens adicionados
-shop.discFreePop|FREE disc|無料ディスク|Disco GRATIS|Disco GRÁTIS
+shop.discFreePop|Remaining|あと|Quedan|Restam
 shop.exchangeDiscFragmentDescription||欠片をディスクと交換|Canjea fragmentos por discos|Troque fragmentos por discos
 shop.exchangeDiscFragmentEmpty||ディスクの欠片がありません|No hay fragmentos|Sem fragmentos
 shop.exchangeDiscFragmentPrecautions||欠片は払い戻しできません|Los fragmentos no se reembolsan.|Fragmentos não têm reembolso.
@@ -346,7 +346,7 @@ realFriend.warning.afterRenewal|After the update|リニューアル後|Después 
 realFriend.rewardNotesFormat|Notes: {0}|注意: {0}|Notas: {0}|Notas: {0}
 socialGiftee.attention|Notes|注意事項|Avisos|Avisos
 socialGiftee.attentionTitle|Notes|注意事項|Avisos|Avisos
-socialGiftee.dowbleChance|Double chance|ダブルチャンス|Doble oportunidad|Chance dupla
+socialGiftee.dowbleChance|Use 1 ticket to enter a draw for 30 drink tickets for your class (30 winners)!|チケット1枚で、クラス全員分30枚のドリンクチケットが30名に当たる抽選に応募！|¡Con 1 boleto participas en un sorteo de 30 boletos para tu clase (30 ganadores)!|Com 1 vale, concorra a 30 vales para sua turma (30 ganhadores)!
 socialGiftee.dowbleChanceEnable|You can now enter the double chance!|ダブルチャンスへ応募可能になりました！|¡Ya puedes participar en la doble oportunidad!|Você já pode participar da chance dupla!
 socialGiftee.dowbleChanceStep|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
 socialGiftee.footer|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
@@ -354,8 +354,8 @@ socialGiftee.footerReward|This campaign has ended.|このキャンペーンは�
 socialGiftee.getStep|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
 socialGiftee.getStepTitle|How to claim|受け取り方法|Cómo reclamar|Como resgatar
 socialGiftee.lineMessage|Let's play Fenix together!|一緒にFenixで遊ぼう！|¡Juguemos juntos a Fenix!|Vamos jogar Fenix juntos!
-socialGiftee.message1|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
-socialGiftee.message2|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
+socialGiftee.message1|Become friends with a new player, team up and win battles!|新しくフレンドになった人とチームを組んでバトルに勝利しよう！|¡Hazte amigo de un jugador nuevo, forma equipo y gana batallas!|Faça um novo amigo, formem equipe e vençam batalhas!
+socialGiftee.message2|Invite more friends for up to 3 drink tickets!|さらにフレンドを誘えば最大3枚のドリンクチケット！|¡Invita a más amigos y gana hasta 3 boletos de bebida!|Convide mais amigos e ganhe até 3 vales-bebida!
 socialGiftee.qr|Scan a QR code to become in-game friends!|QRコードを読み取るだけでゲーム内フレンドになれます！|¡Escanea un código QR y sean amigos en el juego!|Leia um código QR e virem amigos no jogo!
 socialGiftee.rewardButton|Claim|受け取る|Recibir|Receber
 socialGiftee.rewardButtonEnd|Ended|終了しました|Finalizado|Encerrado

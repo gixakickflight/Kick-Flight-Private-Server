@@ -60,10 +60,13 @@ public sealed class MasterLocalization
         }
     }
 
-    /// <summary>The language served for a client's x-app-language value; anything unsupported is English.</summary>
+    /// <summary>
+    /// The language served for a client's x-app-language value. Regional codes (es-419, pt_BR, ja-JP) use their
+    /// language; anything unsupported or missing is English.
+    /// </summary>
     public static string Normalize(string? header)
     {
-        var value = header?.Trim().ToLowerInvariant();
+        var value = header?.Trim().ToLowerInvariant().Split('-', '_')[0];
         return value is not null && Array.IndexOf(Languages, value) >= 0 ? value : English;
     }
 
@@ -123,7 +126,9 @@ public sealed class MasterLocalization
         {
             if (translation)
             {
-                if (Str(row["key"]) is { } key && byKey.TryGetValue(key, out var text) && Str(row["text"]) != text)
+                // A blank row is deliberate (rule help pages covered by banner images): keep it blank.
+                if (Str(row["key"]) is { } key && byKey.TryGetValue(key, out var text) && Str(row["text"]) is { Length: > 0 } current
+                    && current != text)
                 {
                     row["text"] = text;
                     changed = true;
