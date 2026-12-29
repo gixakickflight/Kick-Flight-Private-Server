@@ -202,6 +202,13 @@ tar -xzf "$archive" --no-same-owner --no-same-permissions -C "$release_dir"
 [[ -f "$release_dir/.kf-managed-files" ]] || { echo "release archive is missing its file manifest" >&2; exit 1; }
 ln -s "$app_dir/.local" "$release_dir/.local"
 
+# A release whose compose file turns Otomo on must not replace the API unless Otomo is configured and answering.
+# Nothing on the host has been changed yet, so a failure here leaves the running server as it is.
+if [[ "$deploy_api" == true || "$full_deploy" == true ]] && \
+   grep -q 'Otomo__Enabled' "$release_dir/deploy/docker-compose.vps.yml" 2>/dev/null; then
+  python3 "$release_dir/scripts/deploy-vps-preflight.py" --env-file "$app_dir/.env" || exit 1
+fi
+
 # The requested profile identity (assetVersion, revision) comes from the release pin, never from this script.
 ios_latch_needed=false
 if [[ "$activate_ios_profile_requested" == true ]]; then

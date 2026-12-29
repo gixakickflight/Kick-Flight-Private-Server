@@ -231,6 +231,8 @@ services:
       Tutorial__Ladder: "true"
       # The festival event of config/festival_settings.json (docs/FESTIVAL.md).
       Harness__EnableFestival: ${KF_FESTIVAL_ENABLED:-false}
+      # One-time carry-over of pre-otomo player data: off, dryrun (counts in the log) or apply.
+      Harness__LegacyImport: ${KF_LEGACY_IMPORT:-off}
       Push__Enabled: "true"
       Push__CredentialsPath: /srv/repo/.local/secrets/fcm-service-account.json
       # Reader language for chat translation (docs/CHAT_TRANSLATION.md): DB-IP country mmdb kept fresh by the geoip-db

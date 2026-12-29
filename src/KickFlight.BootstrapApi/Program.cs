@@ -127,6 +127,16 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
+// With identity on, the access token handed to the client is signed with this secret. Left empty, the key is random per
+// process and every restart signs every player out, so outside Development that is refused at boot.
+if (!app.Environment.IsDevelopment() &&
+    app.Configuration.GetValue<bool>($"{OtomoOptions.SectionName}:Enabled") &&
+    string.IsNullOrWhiteSpace(app.Configuration[$"{OtomoOptions.SectionName}:TokenSecret"]))
+{
+    throw new InvalidOperationException(
+        "Otomo:TokenSecret must be set to a stable, non-empty value when Otomo:Enabled is true outside Development.");
+}
+
 // Resolve the player store here rather than on the first request. Its constructor is what applies the schema
 // migrations and opens the connection pool, so a database that is unreachable has to fail the start loudly: if
 // this were left lazy, the first request would throw and /health/ready - which never touches the store - would
