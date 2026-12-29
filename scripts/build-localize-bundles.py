@@ -105,8 +105,8 @@ def source_entries(document: dict[str, Any]) -> list[dict[str, Any]]:
         entry
         for entry in document["entries"]
         if not entry.get("id", "").startswith(ENTRY_ID_PREFIX) and is_localize_entry(entry)
-        # Committed in every language already (build-inapp-bundles.py), so not a capture to clone.
-        and not entry["sourcePath"].startswith("content/resources/ui-inapp/")
+        # Made here and committed for the languages it has (level-up guide, festival), so not a capture to clone.
+        and not entry["sourcePath"].startswith(("content/resources/ui-inapp/", "content/resources/ui-festival/"))
     ]
 
 
