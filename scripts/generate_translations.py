@@ -25,6 +25,9 @@ translations are never touched. Rerun after editing TEXTS:
 
     python scripts/generate_translations.py
 
+Japanese, Spanish and Portuguese live in config/i18n/*.psv (key|en|ja|es|pt); their `en` column, when filled, is
+copied into the English table here. The server overlays the other three per client language (MasterLocalization).
+
 The same run writes the KotH texts to config/koth_translation.json (never into the main table, which is served
 even with KotH switched off).
 """
