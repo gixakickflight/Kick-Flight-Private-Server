@@ -5,7 +5,7 @@ import subprocess
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-COMMITTED_DIR = "content/resources/fenix-localize/"
+COMMITTED_DIRS = ("content/resources/fenix-localize/", "content/resources/english-stamps/")
 
 
 def _sources(path):
@@ -33,12 +33,12 @@ def _tracked():
 
 def test_committed_bundles_never_point_to_local():
     tracked = _tracked()
-    committed = {Path(f).name for f in tracked if f.startswith(COMMITTED_DIR) and f.endswith(".bundle")}
+    committed = {Path(f).name: f for f in tracked if f.startswith(COMMITTED_DIRS) and f.endswith(".bundle")}
     for cfg in ("config/resources/catalog.json", "config/resources/title-minimum.json"):
         for e in _sources(cfg):
             sp = e["sourcePath"]
             if Path(sp).name in committed:
-                assert sp == COMMITTED_DIR + Path(sp).name, f"{cfg}: {e.get('requestPath', e.get('id'))} -> {sp}"
+                assert sp == committed[Path(sp).name], f"{cfg}: {e.get('requestPath', e.get('id'))} -> {sp}"
                 if "sha256" in e:
                     assert hashlib.sha256((REPO / sp).read_bytes()).hexdigest() == e["sha256"], sp
 

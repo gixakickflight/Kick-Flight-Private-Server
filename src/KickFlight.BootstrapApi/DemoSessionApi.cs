@@ -135,6 +135,7 @@ public sealed partial class DemoSessionApi : IDisposable
     private readonly List<int> _gearIdList = [];                 // Gear master row ids (boot-time; the roll reads _gearRolls)
     private volatile GearRollTable _gearRolls = GearRollTable.Empty; // what gear/create rolls from, rebuilt per release
     private volatile IReadOnlyList<(int KickerId, int ItemId)> _gearMaterials = []; // KickerGearMaterial rows
+    private readonly List<int> _stampIdList = [];                // Stamp master row ids, all owned by every player
     private readonly ILogger<DemoSessionApi> _logger;
     private readonly BattleMatchmakingService _matchmaking;
     private readonly BattleReplayService _replays;
@@ -711,6 +712,20 @@ public sealed partial class DemoSessionApi : IDisposable
             _logger.LogWarning("Error parsing gear master json: {Error}", ex.Message);
         }
 
+        // Every stamp is unlocked for every player: the owned list is derived from the served Stamp master.
+        try
+        {
+            using var stampDoc = JsonDocument.Parse(LoadJson(contentRoot, "config/masters_stamp.json", "[]"));
+            foreach (var el in stampDoc.RootElement.EnumerateArray())
+            {
+                _stampIdList.Add(el.GetProperty("id").GetInt32());
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning("Error parsing stamp master json: {Error}", ex.Message);
+        }
+
         _encryptedMasters["Disc"] = EncryptMaster(ApplyObscuredOffsets("Disc", discJson));
         _encryptedMasters["Skill"] = EncryptMaster(ApplyObscuredOffsets("Skill", skillJson));
         _encryptedMasters["DiscGrow"] = EncryptMaster(discGrowJson);
@@ -764,6 +779,9 @@ public sealed partial class DemoSessionApi : IDisposable
             // List.get_Item(0) threw ArgumentOutOfRangeException on every result screen.
             ("Stamp", "masters_stamp.json"),
             ("StampSituation", "masters_stamp_situation.json"),
+            // Sticker -> kicker: the chat picker builds one tab per kicker from the owned stamps found here
+            // (StampListInfo.Reflesh), and lists a sticker only for the situations it has a StampSituation row for.
+            ("KickerStamp", "masters_kicker_stamp.json"),
             // Chat tabs (ChatView.Initialize iterates MasterManager.ChatRoomMaster); experimental, see docs/re-notes/chat.md.
             ("ChatRoom", "masters_chat_room.json"),
         })
@@ -2234,7 +2252,7 @@ public sealed partial class DemoSessionApi : IDisposable
                 kickerId = pendingGear.GearId != 0 ? pendingGear.KickerId : state.KickerId,
                 gearId = pendingGear.GearId
             },
-            userStampList = Array.Empty<object>(),
+            userStampList = _stampIdList.Select(stampId => new { stampId, registerDatetime = "2026-09-01 00:00:00" }).ToArray(),
             // Economy's tracks, as the mission masters name them (Otomo/EconomyMissions.cs), for a client that loads
             // those masters with this answer (DemoSessionApi.Missions.cs).
             userMissionProgressList = MissionRows(state, economy.Tracks),

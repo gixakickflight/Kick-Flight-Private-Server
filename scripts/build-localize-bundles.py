@@ -105,6 +105,8 @@ def source_entries(document: dict[str, Any]) -> list[dict[str, Any]]:
         entry
         for entry in document["entries"]
         if not entry.get("id", "").startswith(ENTRY_ID_PREFIX) and is_localize_entry(entry)
+        # Committed in every language already (build-inapp-bundles.py), so not a capture to clone.
+        and not entry["sourcePath"].startswith("content/resources/ui-inapp/")
     ]
 
 
@@ -399,6 +401,14 @@ def _create_entries(document: dict[str, Any], write: bool) -> tuple[list[dict[st
     if len(source_entries(document)) != 95:
         raise ValueError(f"expected 95 localize captures, found {len(source_entries(document))}")
 
+    # Replacement bundles committed under content/resources/ (Fenix logo, English stamps) are the served
+    # source of their entry; regenerating must not point them back at a .local clone of the Chinese capture.
+    committed = {
+        entry["id"]: entry
+        for entry in document["entries"]
+        if entry.get("id", "").startswith(ENTRY_ID_PREFIX) and entry["sourcePath"].startswith("content/resources/")
+    }
+
     base_entries: list[dict[str, Any]] = []
     for entry in document["entries"]:
         if entry.get("id", "").startswith(ENTRY_ID_PREFIX):
@@ -454,11 +464,15 @@ def _create_entries(document: dict[str, Any], write: bool) -> tuple[list[dict[st
         file_name = f"{('A' + object_name).encode('ascii').hex().upper()}_{hashlib.md5(cloned).hexdigest()}.bundle"
         relative_path = Path(".local/localize-bundles") / file_name
         output_path = ROOT / relative_path
-        if write:
+        kept = committed.get(entry_id)
+        if kept:
+            relative_path = Path(kept["sourcePath"])
+        elif write:
             output_path.parent.mkdir(parents=True, exist_ok=True)
             if not output_path.is_file() or output_path.read_bytes() != cloned:
                 output_path.write_bytes(cloned)
         generated.append({
+            **(kept or {}),  # keeps extra fields of a committed entry (sha256)
             "id": entry_id,
             "kind": "assetBundle",
             "octoId": octo_id,
@@ -466,7 +480,7 @@ def _create_entries(document: dict[str, Any], write: bool) -> tuple[list[dict[st
             "objectName": object_name,
             "sourcePath": relative_path.as_posix(),
             "logicalName": f"Unity AssetBundle {spec['logical_name']}",
-            "description": (
+            "description": kept["description"] if kept else (
                 f"Physically independent {spec['lang']} localize bundle cloned from {spec['source_name']}; "
                 f"CAB and container keys are unique; built by scripts/build-localize-bundles.py"
             ),
