@@ -184,11 +184,11 @@ public sealed partial class DemoSessionApi
         try
         {
             var accessToken = (await _identity.GetSessionForDeviceIdAsync(ticket.DeviceId, context.RequestAborted)).AccessToken;
-            // A fresh key per accepted request: economy answers a replay for a key it has seen, and this decision has
-            // not been made before. What the key protects is the adapter's own resend of *this* request, which
-            // OtomoEconomy does with the same key (see its retry).
-            purchase = await _economy.PurchaseAsync(accessToken, offerId, count, Guid.NewGuid().ToString(),
-                context.RequestAborted);
+            // Keyed like a draw: a client retry of this request carries the same x-app-response-cache-id, and
+            // economy answers it as a replay instead of charging a second time.
+            var cacheId = ProgressKeyPart(context.Request.Headers["x-app-response-cache-id"].ToString());
+            purchase = await _economy.PurchaseAsync(accessToken, offerId, count,
+                cacheId.Length > 0 ? $"goods:{cacheId}" : Guid.NewGuid().ToString(), context.RequestAborted);
         }
         catch (OtomoIdentityException ex)
         {

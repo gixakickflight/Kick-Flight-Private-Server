@@ -278,8 +278,12 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
                 return Error(context, StatusCodes.Status404NotFound, "unknown_offer", "the shop does not sell that offer");
             }
 
+            var purchaseKey = root.TryGetProperty("idempotency_key", out var keyProp)
+                ? $"purchase:{account}:{keyProp.GetString()}" : null;
             lock (_lock)
             {
+                // A key already seen is answered as a replay of the first purchase and moves nothing.
+                if (purchaseKey is not null && _internalReplies.TryGetValue(purchaseKey, out var first)) return Replay(first);
                 var player = _players.GetOrAdd(account, _ => new PlayerEconomy());
                 foreach (var cost in offer.Cost)
                 {
@@ -309,7 +313,7 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
                     }
                 }
 
-                return Results.Json(new
+                var reply = new
                 {
                     player_id = account,
                     offer_id = offerId,
@@ -317,7 +321,8 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
                     balances = player.Balances.Select(pair => new { currency = pair.Key, balance = pair.Value }).ToArray(),
                     items = moved,
                     replayed = false
-                });
+                };
+                return purchaseKey is null ? Results.Json(reply) : Remember(purchaseKey, reply);
             }
         });
 

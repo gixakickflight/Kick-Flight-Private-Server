@@ -3281,8 +3281,8 @@ public sealed partial class DemoSessionApi : IDisposable
     {
         var battleEntryId = "";
         string? resultBodyJson = null;
-        // The two counters the client reports that economy keeps: kills and the MVP flag. Both are the client's
-        // word, which is the same trust level as the ranked result this handler already applies.
+        // The one counter the client reports outside userScoreList. It is the client's word, so it is bounded by the
+        // same per-match limit the stat evaluator applies before it reaches economy.
         var killCount = 0;
         try
         {
@@ -3297,7 +3297,7 @@ public sealed partial class DemoSessionApi : IDisposable
                 if (document.RootElement.TryGetProperty("killCount", out var killProp) &&
                     killProp.ValueKind == JsonValueKind.Number && killProp.TryGetInt32(out var reportedKills))
                 {
-                    killCount = reportedKills;
+                    killCount = (int)Math.Clamp(reportedKills, 0, BadgeStatLimits.MaxKills);
                 }
             }
         }
@@ -3388,9 +3388,15 @@ public sealed partial class DemoSessionApi : IDisposable
                 state.UserId, battleEntryId);
             return SocialUnavailable(context, "/battle/result", exception);
         }
+        // Only a match pays: an entry this server issued to this player that was matched into a room with the player
+        // on its roster. An invented id, another player's entry or an entry that never reached a room earns nothing.
+        // There is no server-side proof that the match was played to the end, so no time floor is applied here: it
+        // would withhold a short legitimate result. Each payout below is keyed by the entry and happens once.
+        var playedMatch = ownedEntry is not null && _matchmaking.GetBadgeBattleContext(battleEntryId)
+            is { RoomFinalizedUtc: not null, OwnTeamType: not null };
         // The battle goes to economy as a declared fact, once per verified battle (keyed by the entry); the tenant's
         // tracks decide what it earns, and the rungs it reached are claimed here so the result can say so.
-        var battleHonors = ownedEntry is null || statReport is null
+        var battleHonors = !playedMatch || statReport is null
             ? (Honors: (IReadOnlyList<int>)[], Fact: (EconomyFact?)null)
             : await RecordBadgeBattleAsync(ticket, battleEntryId, statReport, progressionKey,
                 applyProgression ? (int)progressionKey : 0, applyProgression ? after.Rank : -1, context.RequestAborted);
@@ -3403,12 +3409,15 @@ public sealed partial class DemoSessionApi : IDisposable
         var creditedReport = statReport is { CreditStats: true } ? statReport : null;
         var wonBattle = RankWinFor(creditedReport, out _) == true;
         var mvpBattle = creditedReport is not null && creditedReport.Stats.GetValueOrDefault(BadgeStatNames.Mvp) > 0;
-        await ReportBattleProgressAsync(ticket, battleEntryId, wonBattle, killCount, mvpBattle,
-            context.RequestAborted);
+        if (playedMatch)
+        {
+            await ReportBattleProgressAsync(ticket, battleEntryId, wonBattle, killCount, mvpBattle,
+                context.RequestAborted);
+        }
 
         // The battle's reward (experience, Disc Force, whatever the tenant's class pays): one class per issued battle
         // (win or loss), keyed by the entry, so a retry pays once.
-        var reward = ownedEntry is null
+        var reward = !playedMatch
             ? new BattleReward(await ReadPlayerExpAsync(ticket, "/battle/result", context.RequestAborted), [])
             : await PayBattleRewardAsync(ticket, battleEntryId, wonBattle, context.RequestAborted);
         var userExp = reward.UserExp;
