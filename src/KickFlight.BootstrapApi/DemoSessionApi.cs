@@ -16,7 +16,14 @@ namespace KickFlight.BootstrapApi;
 public sealed partial class DemoSessionApi : IDisposable
 {
     private sealed record ApplicationAssetRevision(int platform, int revision);
-    private sealed record MasterCatalogState(FrozenDictionary<string, byte[]> Masters, string MasterVersion);
+    // Localized holds one catalog per non-English language whose text differs; each has its own master hash, so a
+    // client re-downloads exactly the tables of its language.
+    private sealed record MasterCatalogState(FrozenDictionary<string, byte[]> Masters, string MasterVersion,
+        IReadOnlyDictionary<string, MasterCatalogState>? Localized = null)
+    {
+        public MasterCatalogState For(string language) =>
+            Localized is not null && Localized.TryGetValue(language, out var state) ? state : this;
+    }
 
     private const string CommonCode = "1a837b9ee2ae11a07a0f529a4cd4b61c";
     // The client keeps its downloaded masters until this header changes, so it must follow the content:
@@ -25,6 +32,7 @@ public sealed partial class DemoSessionApi : IDisposable
     public string MasterVersion => Volatile.Read(ref _masterState).MasterVersion;
     private MasterCatalogState _masterState = new(FrozenDictionary<string, byte[]>.Empty, "demo-master-initial");
     private readonly object _masterLock = new();
+    private readonly MasterLocalization _localization;
     private string? _baseAiParamRows;
     private readonly IBotAiProfileProvider _botAiProfiles;
     private const string AccessToken = "demo-access-token-0000000000000000000000000000";
@@ -143,6 +151,7 @@ public sealed partial class DemoSessionApi : IDisposable
         _contentRoot = environment.ContentRootPath;
         _grpcPort = configuration.GetValue("GrpcPort", 18081);
         _mastersOverrides = new MasterOverrides(configuration[MasterOverrides.ConfigurationKey], environment.ContentRootPath);
+        _localization = MasterLocalization.Load(environment.ContentRootPath, logger);
         InitializeMasters(environment.ContentRootPath);
         _botAiProfiles.ProfilesReloaded += OnBotAiProfilesReloaded;
 
@@ -844,9 +853,8 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (_harnessOptions.EnableKoth) ApplyKoth(contentRoot);
 
-        var masterVersion = ComputeMasterVersion(_encryptedMasters);
-        _masterState = new MasterCatalogState(_encryptedMasters.ToFrozenDictionary(StringComparer.Ordinal), masterVersion);
-        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", masterVersion, _masterState.Masters.Count);
+        _masterState = CreateMasterState(_encryptedMasters);
+        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", _masterState.MasterVersion, _masterState.Masters.Count);
     }
 
     // Runs after every table is resolved, so overrides and fallbacks are what gets copied. Only a successful overlay
@@ -902,12 +910,41 @@ public sealed partial class DemoSessionApi : IDisposable
                 dict["Translation"] = EncryptMaster(KothMasterOverlay.ApplyBotRows(translation, snapshot));
             }
 
-            var newMasterVersion = ComputeMasterVersion(dict);
-            Volatile.Write(ref _masterState, new MasterCatalogState(dict.ToFrozenDictionary(StringComparer.Ordinal), newMasterVersion));
+            var next = CreateMasterState(dict);
+            var newMasterVersion = next.MasterVersion;
+            Volatile.Write(ref _masterState, next);
             _logger.LogInformation("Master version {MasterVersion} updated atomically after bot AI profile reload (version {ProfileVersion})",
                 newMasterVersion, snapshot.Version);
         }
     }
+
+    private MasterCatalogState CreateMasterState(IReadOnlyDictionary<string, byte[]> english)
+    {
+        var key = Encoding.ASCII.GetBytes(CommonCode);
+        var decoded = english.ToDictionary(t => t.Key,
+            t => Encoding.UTF8.GetString(D2CCodec.Decode(t.Value, key)), StringComparer.Ordinal);
+        var localized = new Dictionary<string, MasterCatalogState>(StringComparer.Ordinal);
+        foreach (var language in MasterLocalization.Languages)
+        {
+            var tables = new Dictionary<string, byte[]>(english, StringComparer.Ordinal);
+            var changed = false;
+            foreach (var (name, json) in decoded)
+            {
+                if (_localization.Localize(language, name, json) is not { } text) continue;
+                tables[name] = EncryptMaster(text);
+                changed = true;
+            }
+            if (changed)
+            {
+                localized[language] = new MasterCatalogState(tables.ToFrozenDictionary(StringComparer.Ordinal),
+                    ComputeMasterVersion(tables));
+            }
+        }
+        return new MasterCatalogState(english.ToFrozenDictionary(StringComparer.Ordinal), ComputeMasterVersion(english), localized);
+    }
+
+    private static string RequestLanguage(HttpContext context) =>
+        MasterLocalization.Normalize(context.Request.Headers[MasterLocalization.HeaderName]);
 
     private static string ComputeMasterVersion(IReadOnlyDictionary<string, byte[]> masters)
     {
@@ -1105,15 +1142,25 @@ public sealed partial class DemoSessionApi : IDisposable
 
     public async Task<IResult?> TryHandleAsync(HttpContext context)
     {
-        var masterState = Volatile.Read(ref _masterState);
+        var catalog = Volatile.Read(ref _masterState);
+        var language = RequestLanguage(context);
+        var masterState = catalog.For(language);
         context.Response.Headers["x-app-datetime"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
         context.Response.Headers["x-app-master-hash"] = masterState.MasterVersion;
         var path = context.Request.Path.Value ?? "/";
 
         if (HttpMethods.IsGet(context.Request.Method) && path.StartsWith("/demo-master/", StringComparison.Ordinal))
         {
+            // The client downloads these with a plain GET (no x-app-language), so the language is in the URL.
             var masterName = path["/demo-master/".Length..];
-            if (masterState.Masters.TryGetValue(masterName, out var masterBytes))
+            var fileState = catalog;
+            var slash = masterName.IndexOf('/');
+            if (slash >= 0)
+            {
+                fileState = catalog.For(masterName[..slash]);
+                masterName = masterName[(slash + 1)..];
+            }
+            if (fileState.Masters.TryGetValue(masterName, out var masterBytes))
             {
                 context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
                 context.Response.Headers["ETag"] = $"\"{Convert.ToHexString(SHA256.HashData(masterBytes)).ToLowerInvariant()}\"";
@@ -1253,7 +1300,8 @@ public sealed partial class DemoSessionApi : IDisposable
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
             context.Response.Headers["x-app-master-hash"] = masterState.MasterVersion;
-            var json = BuildDownloadMasterJson(context.Request, masterState);
+            var json = BuildDownloadMasterJson(context.Request, masterState,
+                ReferenceEquals(masterState, catalog) ? "" : language + "/");
             _logger.LogInformation("Serving dynamic master list ({Count} masters)", masterState.Masters.Count);
             return BinaryJson(json, key);
         }
@@ -1272,7 +1320,7 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
-            var json = BuildHomeJson(state, IncludesKothRank(context.Request));
+            var json = BuildHomeJson(state, IncludesKothRank(context.Request), RequestLanguage(context));
             _logger.LogInformation("Serving dynamic home index (active kickerId={KickerId}, costumeId={CostumeId}, activeDeck={Deck})", state.KickerId, state.KickerCostumeId, state.ActiveDeckNumber);
             return BinaryJson(json, key);
         }
@@ -1805,7 +1853,8 @@ public sealed partial class DemoSessionApi : IDisposable
             isIos ? "iOS" : "Android",
             string.IsNullOrWhiteSpace(clientVersion) ? "(missing)" : clientVersion);
         context.Response.Headers["x-app-status-code"] = "1";
-        return Results.Text(_clientUpdate.BuildForcedUpdateJson(), "application/json", Encoding.UTF8,
+        var language = RequestLanguage(context);
+        return Results.Text(_clientUpdate.BuildForcedUpdateJson(text => _localization.Text(language, text)), "application/json", Encoding.UTF8,
             StatusCodes.Status200OK);
     }
 
@@ -1845,7 +1894,8 @@ public sealed partial class DemoSessionApi : IDisposable
         }
 
         _logger.LogInformation("Maintenance: refused {Path} with 503", path);
-        return Results.Text(_maintenance.BuildHardErrorJson(), "application/json", Encoding.UTF8,
+        var language = RequestLanguage(context);
+        return Results.Text(_maintenance.BuildHardErrorJson(text => _localization.Text(language, text)), "application/json", Encoding.UTF8,
             StatusCodes.Status503ServiceUnavailable);
     }
 
@@ -1855,7 +1905,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
     // KF_CHAT_EXP=1: serve a non-empty chat connection id so the client attempts Firebase chat setup (experiment only).
 
-    private string BuildHomeJson(SessionState state, bool includeKothRank)
+    private string BuildHomeJson(SessionState state, bool includeKothRank, string language = MasterLocalization.English)
     {
         NormalizeCostume(state);
 
@@ -1933,13 +1983,13 @@ public sealed partial class DemoSessionApi : IDisposable
             teamBattleCampaign = (object?)null,
             userTeamBattleCampaignList = Array.Empty<object>(),
             // One notice window per entry, shown each time Home is entered: the maintenance warning, when it is on.
-            userNoticeList = _maintenance.BuildUserNoticeList()
+            userNoticeList = _maintenance.BuildUserNoticeList(text => _localization.Text(language, text))
         };
 
         return JsonSerializer.Serialize(data);
     }
 
-    private string BuildDownloadMasterJson(HttpRequest request, MasterCatalogState state)
+    private string BuildDownloadMasterJson(HttpRequest request, MasterCatalogState state, string languagePath)
     {
         var configuredOrigin = _harnessOptions.MasterDownloadOriginsByHost.FirstOrDefault(pair =>
             string.Equals(pair.Key, request.Host.Host, StringComparison.OrdinalIgnoreCase)).Value;
@@ -1952,7 +2002,7 @@ public sealed partial class DemoSessionApi : IDisposable
             {
                 name = kvp.Key,
                 hash = Convert.ToHexString(SHA256.HashData(kvp.Value)).ToLowerInvariant(),
-                url = $"{origin}/demo-master/{kvp.Key}",
+                url = $"{origin}/demo-master/{languagePath}{kvp.Key}",
                 size = kvp.Value.Length
             }).ToArray()
         });

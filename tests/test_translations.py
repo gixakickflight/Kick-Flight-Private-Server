@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Every player-visible text exists in ja/es/pt, keeps its placeholders and tags, and is not a stub."""
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+I18N = ROOT / "config" / "i18n"
+LANGUAGES = ("ja", "es", "pt")
+TOKEN = re.compile(r"\{\d+(?::[^}]*)?\}|</?(?:color|size|b|i)(?:=[^>]*)?>")
+
+# Keys whose real meaning is not known (rule help pages with no original text); they stay as generated English.
+UNRESOLVED = re.compile(r"^(battleRuleDescription\..*|error\.message\.invalidSpd|remainDateTimeFormat\..*|replay\.zip|tutorial\.usm)$")
+
+# Master columns the server translates; proper names (discs) and ids (stamps, ranks, fields) are not listed.
+MASTER_COLUMNS = {
+    "masters_kicker": ("name", "shortName", "nameSpelling", "voiceActorName", "cv"),
+    "masters_kicker_costume": ("costumeName",),
+    "masters_kicker_detail": (
+        "kickerIntroductionText", "profileText", "profile",
+        "kickerSkillName", "kickerSkillShortText", "kickerSkillLongText", "kickerSkillDescription",
+        "specialSkillName", "specialSkillShortText", "specialSkillLongText", "specialSkillDescription",
+        "kickerAbilityName", "kickerAbilityShortText", "kickerAbilityLongText", "abilityName", "abilityDescription"),
+    "masters_battle_rule": ("name", "seasonName", "festivalName"),
+    "masters_battle_rule_parameter": ("description", "subRuleName"),
+    "masters_battle_replay_channel": ("name",),
+    "masters_chat_room": ("name",),
+    "masters_gear": ("name",),
+    "masters_gear_skill": ("name",),
+    "masters_skill": ("description",),
+    "masters_gacha_group": ("name", "informationText", "noticeText"),
+}
+INTERNAL_SKILL = re.compile(r"Guardian\.skillId")
+
+
+def load(name):
+    return json.loads((ROOT / "config" / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def psv(pattern, width):
+    rows = []
+    for path in sorted(I18N.glob(pattern)):
+        for number, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
+            if not line or line.startswith("# "):
+                continue
+            cells = line.split("|")
+            assert len(cells) == width, f"{path.name}:{number}: {len(cells)} columns"
+            rows.append([c.replace("\\n", "\n") for c in cells])
+    return rows
+
+
+def tokens(text):
+    return sorted(TOKEN.findall(text))
+
+
+class UiTextTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rows = psv("ui*.psv", 5) + psv("official.psv", 5)
+        cls.rows = {r[0]: r[1:] for r in rows}
+        assert len(cls.rows) == len(rows), "a key appears twice"
+        cls.english = {r["key"]: r["text"] for r in load("masters_translation")}
+        cls.koth = {r["key"]: r["text"] for r in load("koth_translation")}
+
+    def test_every_key_is_translated(self):
+        missing = [k for k in [*self.english, *self.koth]
+                   if not UNRESOLVED.match(k) and (k not in self.rows or not all(self.rows[k][1:]))]
+        self.assertEqual(missing, [])
+
+    def test_english_master_matches_the_tables(self):
+        stale = [k for k, r in self.rows.items() if r[0] and not k.startswith("koth.") and self.english.get(k) != r[0]]
+        self.assertEqual(stale, [], "rerun scripts/generate_translations.py")
+
+    def test_placeholders_and_tags_match_english(self):
+        bad = []
+        for key, (_, *translated) in self.rows.items():
+            english = self.english.get(key, self.koth.get(key))
+            if english is None or key.startswith("datetimeFormat.") or key.startswith("leftDatetimeFormat."):
+                continue
+            for language, text in zip(LANGUAGES, translated):
+                # The game's own translations sometimes drop or add a tag; only ours are held to English.
+                if tokens(text) != tokens(english) and key not in self.official_keys():
+                    bad.append((key, language, english, text))
+        self.assertEqual(bad, [])
+
+    @staticmethod
+    def official_keys():
+        return {r[0] for r in psv("official.psv", 5)}
+
+    def test_no_stub_text(self):
+        for key, text in self.english.items():
+            self.assertTrue(text.strip(), key)
+            self.assertNotEqual(text.strip().lower(), "text", key)
+        for key in ("common.possession", "battleRule.openRuleText2", "battleRule.openRuleText3"):
+            for text in [self.english[key], *self.rows[key][1:]]:
+                self.assertNotIn("{0}", text, key)
+
+    def test_brand_strings(self):
+        self.assertEqual(self.english["common.copy"], "©Fenix")
+        self.assertEqual(self.english["common.dataSize"], "Data size")
+
+
+class MasterTextTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rows = psv("masters.psv", 4)
+        cls.rows = {r[0]: r[1:] for r in rows}
+        assert len(cls.rows) == len(rows), "an English text appears twice"
+
+    def test_every_master_text_is_translated(self):
+        missing = set()
+        for table, columns in MASTER_COLUMNS.items():
+            for row in load(table):
+                for column in columns:
+                    text = row.get(column)
+                    if isinstance(text, str) and text and not INTERNAL_SKILL.search(text):
+                        if not re.fullmatch(r"STP\d+", text) and text not in self.rows:
+                            missing.add((table, text))
+        for entry in load("badge_rule_catalog")["entries"]:
+            if entry.get("name") and entry["name"] not in self.rows:
+                missing.add(("badge", entry["name"]))
+        self.assertEqual(sorted(missing), [])
+
+    def test_translations_are_complete_and_keep_placeholders(self):
+        for english, translated in self.rows.items():
+            for text in translated:
+                self.assertTrue(text.strip(), english)
+                self.assertEqual(tokens(text), tokens(english), english)
+
+
+if __name__ == "__main__":
+    unittest.main()

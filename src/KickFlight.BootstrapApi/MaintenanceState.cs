@@ -129,8 +129,9 @@ public sealed class MaintenanceState
     }
 
     /// <summary>The ResponseUserNotice list /home/index sends: one entry in Warning, none otherwise.</summary>
-    public object[] BuildUserNoticeList()
+    public object[] BuildUserNoticeList(Func<string, string>? translate = null)
     {
+        translate ??= static text => text;
         var current = Current;
         if (current.Mode != MaintenanceMode.Warning) return [];
         return
@@ -138,8 +139,8 @@ public sealed class MaintenanceState
             new
             {
                 userNoticeId = current.NoticeId,
-                title = current.Title,
-                message = current.Message,
+                title = translate(current.Title),
+                message = translate(current.Message),
                 // Same "yyyy-MM-dd HH:mm:ss" wall-clock format as every other datetime the API serves.
                 sentDatetime = current.ChangedAtUtc.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)
             }
@@ -147,11 +148,12 @@ public sealed class MaintenanceState
     }
 
     /// <summary>Plaintext (not D2C-encrypted) error body the client turns into TitleMaintenanceWindow.</summary>
-    public string BuildHardErrorJson()
+    public string BuildHardErrorJson(Func<string, string>? translate = null)
     {
+        translate ??= static text => text;
         var current = Current;
         // "1000" opens the maintenance window; never "1999", which makes the client retry.
-        return JsonSerializer.Serialize(new { error = new { code = "1000", title = current.Title, message = current.Message } });
+        return JsonSerializer.Serialize(new { error = new { code = "1000", title = translate(current.Title), message = translate(current.Message) } });
     }
 
     private void Load()

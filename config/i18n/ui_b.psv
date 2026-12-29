@@ -1,0 +1,260 @@
+conditionType.attackRate||攻撃力変化|Cambio de ATQ|Mudança de ATQ
+conditionType.attackSpeedRate||攻撃速度|Vel. de ataque|Vel. de ataque
+conditionType.autoMove||自動移動|Movimiento automático|Movimento automático
+conditionType.blowoffCollider||吹き飛ばし|Lanzamiento|Arremesso
+conditionType.boostHealSpeedRate||ブースト回復|Recuperación de boost|Recuperação de boost
+conditionType.burn||やけど|Quemadura|Queimadura
+conditionType.confusion||混乱|Confusión|Confusão
+conditionType.damageRate||ダメージカット|Reducción de daño|Redução de dano
+conditionType.defenseRate||防御力変化|Cambio de DEF|Mudança de DEF
+conditionType.dot|Damage over time|継続ダメージ|Daño continuo|Dano contínuo
+conditionType.drain||ドレイン|Drenaje|Dreno
+conditionType.gravity||重力|Gravedad|Gravidade
+conditionType.inhale||吸い込み|Vórtice|Vórtice
+conditionType.none||なし|Ninguno|Nenhum
+conditionType.oneShotKiller||一撃必殺|Golpe letal|Golpe fatal
+conditionType.panda||パンダ|Panda|Panda
+conditionType.paralysis||麻痺|Parálisis|Paralisia
+conditionType.poison||毒|Veneno|Veneno
+conditionType.prison||拘束|Prisión|Prisão
+conditionType.pullIn|Pull in|引き寄せ|Atracción|Atração
+conditionType.regeneration||リジェネ|Regeneración|Regeneração
+conditionType.restraint|Restraint|拘束|Inmovilización|Imobilização
+conditionType.restrainted|Restrained|拘束中|Inmovilizado|Imobilizado
+conditionType.rocketLauncherTarget|Rocket lock-on|ロケット照準|Apuntado por cohete|Mira do foguete
+conditionType.shieldAll||シールド|Escudo|Escudo
+conditionType.shieldForward||前方シールド|Escudo frontal|Escudo frontal
+conditionType.silent||スキル封印|Disco bloqueado|Disco selado
+conditionType.smog|Smoke|煙幕|Humo|Fumaça
+conditionType.smogDisturb|Smoke interference|煙幕妨害|Interferencia de humo|Interferência da fumaça
+conditionType.smogProtection|Smoke immunity|煙幕耐性|Inmune al humo|Imune à fumaça
+conditionType.specialSkillGaugeRate||SSゲージ|Barra de SS|Barra de SS
+conditionType.speedRate||移動速度変化|Cambio de velocidad|Mudança de velocidade
+conditionType.stealth||ステルス|Sigilo|Furtividade
+conditionType.stun||スタン|Aturdimiento|Atordoamento
+custom.challenge||挑戦|Desafiar|Desafiar
+custom.join|Join Battle|バトルに参加|Unirse a batalla|Entrar na batalha
+custom.search|Find players|参加者を検索|Buscar jugadores|Buscar jogadores
+customMatch.addAi|Add AI when short of players|メンバー不足時のAI追加|Añadir IA si faltan jugadores|Adicionar IA se faltar jogador
+customMatch.challenge||挑戦|Desafiar|Desafiar
+customMatch.changeTeamTitle|Change team|チーム変更|Cambiar equipo|Trocar equipe
+customMatch.createBattle|Create battle|バトルを作成|Crear batalla|Criar batalha
+customMatch.createBattleSpectator|Create as spectator|観戦者として作成|Crear como espectador|Criar como espectador
+customMatch.disableGear|Gear effects off|ギア効果無効|Sin efectos de engranaje|Sem efeitos de engrenagem
+customMatch.fixDiscLevel|Fix disc Lv. 5|ディスクLv.5固定|Discos fijos en Nv. 5|Discos fixos no Nv. 5
+customMatch.inGameSecret|Hide Kicker info while watching|観戦中キッカー情報非表示|Ocultar Kickers al observar|Ocultar Kickers ao assistir
+customMatch.invite||招待|Invitar|Convidar
+customMatch.join||参加|Unirse|Entrar
+customMatch.joinBlue||ブルーに参加|Unirse al azul|Entrar no azul
+customMatch.joinEither||どちらかに参加|Cualquier equipo|Qualquer equipe
+customMatch.joinRed||レッドに参加|Unirse al rojo|Entrar no vermelho
+customMatch.search||参加者を検索|Buscar jugadores|Buscar jogadores
+customMatch.secret|Hide Kicker|キッカー非表示|Ocultar Kicker|Ocultar Kicker
+customMatch.spectatorTitle||観戦者|Espectadores|Espectadores
+customMatch.watch||観戦|Observar|Assistir
+dataTransfer.loginButtonText|Transfer from another device|他の端末から引き継ぐ|Importar de otro dispositivo|Importar de outro aparelho
+dataTransfer.notices|Notes|注意事項|Avisos|Avisos
+dataTransfer.noticesDescription|The ID and password are valid for 24 hours.\nIf they expire or you forget them,\nyou can set them up again.|IDとパスワードの有効期間は24時間です\n有効期限が過ぎたり、IDやパスワードを\n忘れてしまった場合は再設定が可能です|El ID y la contraseña valen 24 horas.\nSi vencen o los olvidas,\npuedes configurarlos de nuevo.|O ID e a senha valem por 24 horas.\nSe expirarem ou você esquecer,\npoderá configurá-los de novo.
+dataTransfer.purchaseIncompleteDescription|There is an unfinished purchase.|未完了の購入があります|Hay una compra sin completar.|Há uma compra não concluída.
+dataTransfer.register|Register data transfer|データ引き継ぎ登録|Registrar transferencia|Registrar transferência
+dataTransfer.registerButtonText|Transfer to another device|他の端末へ引き継ぐ|Pasar a otro dispositivo|Passar para outro aparelho
+dataTransfer.registerDescription|Register to transfer the data\nplayed on this device.|この端末で遊んだデータを\n引き継ぐための登録を行います|Regístrate para transferir los\ndatos de este dispositivo.|Registre para transferir os\ndados deste aparelho.
+dataTransfer.registerExecuteDescription|Register data transfer?|引き継ぎ登録を行いますか？|¿Registrar la transferencia?|Registrar a transferência?
+dataTransfer.registerFinished|Registration complete|データ引き継ぎ登録完了|Registro completado|Registro concluído
+dataTransfer.registerFinishedDescription|Data transfer is registered.|引き継ぎ登録が完了しました|Transferencia registrada.|Transferência registrada.
+dataTransfer.registerIdDescription|(Issued after you set a password)|(パスワードを設定後、自動的に発行されます)|(Se crea al definir la contraseña)|(Gerado após definir a senha)
+dataTransfer.registerSelectDescription|Choose a registration method|引き継ぎのための登録方法を選択してください|Elige un método de registro|Escolha o método de registro
+dataTransfer.registerSelectGameCenter|Game Center|Game Center|Game Center|Game Center
+dataTransfer.registerSelectGooglePlay|Google Play|Google Play|Google Play|Google Play
+dataTransfer.registerSelectIdPassword|Register with ID and password|IDとパスワードで登録|Registrar con ID y contraseña|Registrar com ID e senha
+dataTransfer.registerSelectWarning|To move to a device with another OS,\nregister a data transfer.|OSが異なる端末に引き継ぐ場合には\n引き継ぎ登録を行なってください|Para pasar a otro sistema operativo,\nregistra una transferencia.|Para mudar para outro sistema,\nregistre uma transferência.
+dataTransfer.registerSettingDescription|Create a password\nto transfer your data.|データを引き継ぐための\nパスワードを作成してください|Crea una contraseña para\ntransferir tus datos.|Crie uma senha para\ntransferir seus dados.
+dataTransfer.resetDescription|Data transfer is already set up.|すでにデータ引き継ぎ設定が完了しています|La transferencia ya está configurada.|A transferência já está configurada.
+dataTransfer.resetWarning|Resetting voids the previous one.\nRegister again?|再設定すると以前の登録は無効になります\n再登録しますか？|Al restablecer se anula el anterior.\n¿Registrar otra vez?|Redefinir anula o anterior.\nRegistrar novamente?
+dataTransfer.resultCopy|Copy ID and password|IDとパスワードをコピー|Copiar ID y contraseña|Copiar ID e senha
+dataTransfer.resultOnceOnly|The ID and password work only once.\nSet them up again for another transfer.|IDとパスワードは1度のみ有効です\nもう一度引き継ぎされる場合は\n再度設定を行なってください|El ID y la contraseña sirven una vez.\nPara otra transferencia,\nconfigúralos de nuevo.|O ID e a senha valem uma só vez.\nPara outra transferência,\nconfigure de novo.
+dataTransfer.selectGameCenter|Link with Game Center|Game Centerと連携|Vincular con Game Center|Vincular ao Game Center
+disc.drawFreeTitle|Free draw|無料抽選|Sorteo gratis|Sorteio grátis
+disc.nextDropRewardTitleFormat||次のドロップ報酬: {0}|Próximo premio: {0}|Próximo prêmio: {0}
+disc.set||ディスク|Disco|Disco
+disc.sort|Sort|ソート|Ordenar|Ordenar
+disc.swapTitle||ディスクを入れ替え|Cambiar discos|Trocar discos
+error.agreement.forceUpdate|Update required|アップデートが必要です|Actualización necesaria|Atualização necessária
+error.maintenanceDescription||サーバーはメンテナンス中です\n数分後にもう一度お試しください|El servidor está en mantenimiento.\nInténtalo en unos minutos.|O servidor está em manutenção.\nTente novamente em alguns minutos.
+error.message.agreementUpdateToTitle|The terms have been updated.\nReturning to the title screen.|規約が更新されました\nタイトルに戻ります|Los términos cambiaron.\nVolverás a la pantalla de inicio.|Os termos mudaram.\nVoltando à tela inicial.
+error.message.banToTitle|This account has been suspended.\nReturning to the title screen.|このアカウントは利用停止されています\nタイトルに戻ります|Esta cuenta está suspendida.\nVolverás a la pantalla de inicio.|Esta conta foi suspensa.\nVoltando à tela inicial.
+error.message.blueRoomPlayerOver|The blue team is full.|ブルーチームは満員です|El equipo azul está lleno.|A equipe azul está cheia.
+error.message.chatRoomCommentMaxLength|Your message is too long.|メッセージが長すぎます|El mensaje es demasiado largo.|A mensagem é longa demais.
+error.message.chatRoomCommentMinLength|Your message is too short.|メッセージが短すぎます|El mensaje es demasiado corto.|A mensagem é curta demais.
+error.message.chatRoomCommentNgWord|Your message contains blocked words.|使用できない言葉が含まれています|El mensaje tiene palabras no permitidas.|A mensagem contém palavras bloqueadas.
+error.message.codeNothing|No room matches that code.|コードに該当するルームがありません|No hay sala con ese código.|Não há sala com esse código.
+error.message.forceUpdateToTitle||新しいバージョンがあります。kick-flight-fenix.us.ciからダウンロードしてインストールしてください。|Hay una versión nueva de Fenix. Descárgala en kick-flight-fenix.us.ci e instálala para seguir jugando.|Há uma nova versão do Fenix. Baixe em kick-flight-fenix.us.ci e instale para continuar jogando.
+error.message.matchingError|Matchmaking failed.|マッチングに失敗しました|Error al buscar partida.|Falha ao buscar partida.
+error.message.pingAlert|Your connection is unstable.|通信環境が不安定です|Tu conexión es inestable.|Sua conexão está instável.
+error.message.purchaseInit|The store could not be started.|ストアに接続できませんでした|No se pudo iniciar la tienda.|Não foi possível iniciar a loja.
+error.message.purchaseMonthlyLimit|You reached the monthly purchase limit.|今月の購入上限に達しました|Alcanzaste el límite mensual de compra.|Você atingiu o limite mensal de compras.
+error.message.reconnectFailed|Could not reconnect.|再接続に失敗しました|No se pudo reconectar.|Não foi possível reconectar.
+error.message.reconnectRoomFailed|Could not rejoin the battle.|バトルに再接続できませんでした|No se pudo volver a la batalla.|Não foi possível voltar à batalha.
+error.message.reconnecting|Reconnecting...|再接続中...|Reconectando...|Reconectando...
+error.message.redRoomPlayerOver|The red team is full.|レッドチームは満員です|El equipo rojo está lleno.|A equipe vermelha está cheia.
+error.message.roomEnd|The room has closed.|ルームは解散しました|La sala se cerró.|A sala foi encerrada.
+error.message.roomPlayerOver|The room is full.|ルームは満員です|La sala está llena.|A sala está cheia.
+error.message.teamDissolution|The team was disbanded.|チームが解散されました|El equipo se disolvió.|A equipe foi desfeita.
+error.message.teamTimeout|The team timed out.|チームの待機時間が終了しました|Se agotó el tiempo del equipo.|O tempo da equipe esgotou.
+error.message.timeout|The connection timed out.|接続がタイムアウトしました|Se agotó el tiempo de conexión.|A conexão expirou.
+error.title.agreementUpdateToTitle|Terms updated|規約更新|Términos actualizados|Termos atualizados
+error.title.banToTitle|Account suspended|利用停止|Cuenta suspendida|Conta suspensa
+error.title.battleJoin|Join battle|バトル参加|Unirse a batalla|Entrar na batalha
+error.title.chatRoomCommentMaxLength|Chat|チャット|Chat|Chat
+error.title.chatRoomCommentMinLength|Chat|チャット|Chat|Chat
+error.title.chatRoomCommentNgWord|Chat|チャット|Chat|Chat
+error.title.forceUpdateToTitle|Update required|アップデートが必要です|Actualización necesaria|Atualização necessária
+error.title.invalidSpd|Error|エラー|Error|Erro
+error.title.matchingError|Matchmaking error|マッチングエラー|Error de emparejamiento|Erro de partida
+error.title.purchaseInit|Store error|ストアエラー|Error de tienda|Erro na loja
+error.title.purchaseMonthlyLimit|Purchase limit|購入上限|Límite de compra|Limite de compra
+error.title.reconnectFailed|Reconnection failed|再接続失敗|Error de reconexión|Falha na reconexão
+error.title.reconnecting|Reconnecting|再接続中|Reconectando|Reconectando
+error.title.teamBattle|Team Battle|チームバトル|Batalla en equipo|Batalha em equipe
+error.title.teamDissolution|Team disbanded|チーム解散|Equipo disuelto|Equipe desfeita
+error.title.timeout|Timeout|タイムアウト|Tiempo agotado|Tempo esgotado
+error.title.warning|Warning|警告|Advertencia|Aviso
+exchange.attention|Notes|注意事項|Avisos|Avisos
+exchange.end|Ended|終了|Finalizado|Encerrado
+exchange.endTime|Ends|終了日時|Termina|Termina
+exchange.limit|Limit|上限|Límite|Limite
+exchange.monthEnd|Until month end|月末まで|Hasta fin de mes|Até o fim do mês
+exchange.monthLimit|Monthly limit|月間上限|Límite mensual|Limite mensal
+exchangeComfirm.discAmount|Discs owned|所持数|Discos en posesión|Discos que possui
+exchangeComfirm.discMessage|Disc|ディスク|Disco|Disco
+exchangeConfirm.amount|Amount|数量|Cantidad|Quantidade
+exchangeConfirm.button|Exchange|交換する|Canjear|Trocar
+exchangeConfirm.message|Exchange using Kick Points?|キックポイントを使用して\n交換しますか？|¿Canjear con Kick Points?|Trocar usando Kick Points?
+exchangeConfirm.title|Exchange|交換|Canje|Troca
+exchangeInfo.attention|Notes|注意事項|Avisos|Avisos
+exchangeInfo.message|Points used to get items at the exchange.|交換所でアイテムと交換するためのポイントです。|Puntos para canjear objetos.|Pontos para trocar por itens.
+exchangeInfo.message2|Points for items in the exchange,\n<color=red>earned in the season</color>.|<color=red>シーズンで獲得出来る</color>交換所内の\nアイテムと交換するためのポイントです。|Puntos <color=red>de temporada</color>\npara canjear objetos.|Pontos <color=red>de temporada</color>\npara trocar por itens.
+exchangeInfo.message3|*The season is a monthly ranking event for players of rank S and above.|※シーズンとはSランク以上のプレイヤーが参加できる月に1回行われるランキングイベントです|*La temporada es un evento mensual de clasificación para rango S o superior.|*A temporada é um evento mensal de classificação para ranque S ou superior.
+exchangeRefresh.button|Refresh|リフレッシュする|Renovar|Renovar
+exchangeRefresh.description|Refresh the exchange lineup?|交換所を更新しますか？|¿Renovar los artículos del canje?|Renovar os itens da troca?
+exchangeRefresh.impossibleDescription|The exchange cannot be refreshed now.|今は更新できません|No se puede renovar ahora.|Não é possível renovar agora.
+exchangeRefresh.impossibleTitle|Cannot refresh|更新できません|No se puede renovar|Não é possível renovar
+exchangeRefresh.notUpdateDescription|There is nothing to update.|更新はありません|No hay cambios.|Não há atualizações.
+exchangeRefresh.notUpdateTitle|No update|更新なし|Sin cambios|Sem atualização
+exchangeRefresh.title|Refresh exchange|交換所リフレッシュ|Renovar canje|Renovar troca
+exchangeResult.direct|Added to your items|アイテムは直接付与されました|Añadido a tus objetos|Adicionado aos seus itens
+exchangeResult.message|Exchange complete|交換しました|Canje realizado|Troca concluída
+exchangeResult.present|Sent to Presents|プレゼントに送りました|Enviado a Regalos|Enviado aos Presentes
+festival.aggregate|Tallying|集計中|Contando|Apurando
+festival.aggregateClose|Tallying ended|集計終了|Recuento cerrado|Apuração encerrada
+festival.detailEmpty|No friends are in the Fes|フライングフェスに参加しているフレンドがいません|Ningún amigo participa|Nenhum amigo participando
+festival.detailTeam|Team details|チーム詳細|Detalles del equipo|Detalhes da equipe
+festival.festivalPoint|Fes Points|フェスポイント|Puntos de festival|Pontos do festival
+festival.getFestivalPoint|Fes Points earned|獲得フェスポイント|Puntos obtenidos|Pontos obtidos
+festival.joinTeam|Join team|チームに参加|Unirse al equipo|Entrar na equipe
+festival.missionValue|Progress|達成数|Progreso|Progresso
+festival.pointRatio|Point ratio|ポイント倍率|Multiplicador|Multiplicador
+festival.pointRatioIfWin|Multiplier if you win|勝利時倍率|Multiplicador al ganar|Multiplicador ao vencer
+festival.presentMessage|Your participation reward was sent to Presents.|参加報酬をプレゼントボックスにお送りしました|Tu premio fue enviado a Regalos.|Seu prêmio foi enviado aos Presentes.
+festival.rankerMatchClose|Ranked Match is closed|ランカーマッチは開催されていません|Partida de rango cerrada|Partida ranqueada fechada
+festival.resultDraw|Draw|引き分け|Empate|Empate
+festival.resultMessage|Result|結果|Resultado|Resultado
+festival.resultPoint|Your total points|あなたの総ポイント|Tus puntos totales|Seus pontos totais
+festival.resultVote|Vote results|投票率の結果|Resultado de la votación|Resultado da votação
+festival.ruleTitle|Rules|ルール|Reglas|Regras
+filter.attribute||属性|Atributo|Atributo
+filter.rarity||レア度|Rareza|Raridade
+filter.title||絞り込み|Filtrar|Filtrar
+filter.type||タイプ|Tipo|Tipo
+friendMatch.InviteAndCreateTeamTitle|Create a team with this rule\nand invite friends|このルールでチームを作成して\nフレンドを招待します|Crear equipo con esta regla\ne invitar amigos|Criar equipe com esta regra\ne convidar amigos
+friendMatch.allowAdditionalInvitation|Allow more invites|追加招待を許可|Permitir más invitaciones|Permitir mais convites
+friendMatch.invitationList|Invitations|招待一覧|Invitaciones|Convites
+friendMatch.invitationNotice|You have an invitation|招待が届いています|Tienes una invitación|Você tem um convite
+friendMatch.invite|Invite|招待する|Invitar|Convidar
+friendMatch.inviteFriend|Invite friends|フレンドを誘う|Invitar amigos|Convidar amigos
+friendMatch.invited|Invited|招待済み|Invitado|Convidado
+friendMatch.inviting|Inviting...|招待中|Invitando...|Convidando...
+friendMatch.join|Join|参加する|Unirse|Entrar
+friendMatch.leaveTeam|Leave team|チームを抜ける|Salir del equipo|Sair da equipe
+friendMatch.noInvitation|No invitations|招待はありません|No hay invitaciones|Sem convites
+friendMatch.noOnlineFriend|No friends are online|現在オンラインのフレンドはいません|No hay amigos en línea|Nenhum amigo online
+friendMatch.rankerDisable|Ranked unavailable|ランカーマッチは利用できません|Rango no disponible|Ranqueada indisponível
+gacha.battleRankDiscProvisionRate||提供割合|Probabilidades|Probabilidades
+gacha.dailyLimitMessage|Daily limit reached|1日の上限に達しました|Límite diario alcanzado|Limite diário atingido
+gacha.discFragmentGet||ディスクの欠片を獲得|Fragmentos de disco obtenidos|Fragmentos de disco obtidos
+gacha.discPurchaseConfirm|Do you wish to confirm your purchase?|購入しますか？|¿Confirmar la compra?|Confirmar a compra?
+gacha.limitCount|Remaining draws: {0}|残り{0}回|Tiradas restantes: {0}|Sorteios restantes: {0}
+gacha.limitMessage|Limit reached|上限に達しました|Límite alcanzado|Limite atingido
+gacha.paidOnlyMessage|Paid Jet Coins only|有償ジェットコイン限定|Solo Jet Coins de pago|Apenas Jet Coins pagas
+gachaDetail.attension|Notes|注意事項|Avisos|Avisos
+gachaDetail.discForce|Disc Force earned|ディスクフォース獲得量|Disc Force obtenida|Disc Force obtida
+gachaDetail.enableGetKicker|Kickers you can scout|スカウト可能キッカー|Kickers disponibles|Kickers disponíveis
+gachaDetail.getDiscRank|Disc Rank {0}|ディスクランク {0}|Rango de disco {0}|Ranque do disco {0}
+gachaDetail.getKickerTitle|Featured Kickers|登場キッカー|Kickers incluidos|Kickers incluídos
+gachaDetail.newDisc|New discs|〈新ディスク一覧〉|Discos nuevos|Discos novos
+gachaDetail.rankAppearance|Disc rates by rank|ランク別ディスク出現率|Probabilidad por rango|Chance por ranque
+gachaDetail.rarityAppearance|Rates by rarity|レア度別出現率|Probabilidad por rareza|Chance por raridade
+gachaDetail.unlockRank|Unlocked at rank {0}|ランク{0}で解放|Se desbloquea en rango {0}|Libera no ranque {0}
+game.crystalDeposite|Deposit crystals|クリスタルを納品|Deposita cristales|Deposite cristais
+game.crystalLost||クリスタルを失いました|Cristales perdidos|Cristais perdidos
+game.lastMinutes1|1 minute left|残り1分|Queda 1 minuto|Falta 1 minuto
+game.lastSeconds30|30 seconds left|残り30秒|Quedan 30 segundos|Faltam 30 segundos
+game.skillDescriptionAttributeChange|Attribute changes|属性が変化|Cambia el atributo|Muda o atributo
+game.skillDescriptionAttributeChanged|Attribute changed|属性が変化しました|Atributo cambiado|Atributo alterado
+gameReady.ruleBallShoot|Score by shooting balls!|ボールをシュートしよう！|¡Anota lanzando balones!|Marque lançando bolas!
+gameReady.ruleFlagBattle|Capture the flag!|フラッグを奪え！|¡Captura la bandera!|Capture a bandeira!
+gameReady.ruleScramble50|Collect the crystals!|クリスタルを集めろ！|¡Reúne cristales!|Colete cristais!
+gameReady.ruleTitle|Rules|ルール|Reglas|Regras
+gear.analysis|Activate Gear|ギア起動|Activar engranaje|Ativar engrenagem
+gear.analysisDetail||ギアは起動すると効果が発動します|El engranaje actúa al activarse|A engrenagem age ao ser ativada
+gear.analysisExecute|Activate|起動する|Activar|Ativar
+gear.analysisSet|Equip|装着する|Equipar|Equipar
+gear.bonus||シンクロ効果|Bono de engranajes|Bônus de engrenagem
+gear.bonusDescription||シンクロ効果による上昇値|Los engranajes del mismo color\notorgan un bono.|Engrenagens da mesma cor\ndão bônus.
+gear.deleteDescription||解析したギアを破棄します|¿Eliminar este engranaje?|Excluir esta engrenagem?
+gear.notPossession|Not owned|未所持|No obtenido|Não possui
+gear.notSetDesripction|No gear equipped|ギアが装着されていません|Sin engranaje equipado|Nenhuma engrenagem equipada
+gear.overrideDescription||上書きされたギアは破棄されます|¿Reemplazar el engranaje equipado?|Substituir a engrenagem equipada?
+gear.setConfirm||こちらでよろしいですか？|¿Equipar este engranaje?|Equipar esta engrenagem?
+gear.setCostumeTitle||コスチュームを選んでください|Elige un traje|Escolha um traje
+gear.setExecute||セット|Equipar|Equipar
+gear.setPositionTitle||セットする場所を選んでください|Elige una ranura|Escolha um espaço
+gear.setTitle|Set Gear|ギアをセットしよう|Equipa un engranaje|Equipe uma engrenagem
+gearColorType.blue||ブルー|Azul|Azul
+gearColorType.green||グリーン|Verde|Verde
+gearColorType.red||レッド|Rojo|Vermelho
+gearColorType.white||ホワイト|Blanco|Branco
+gearColorType.yellow||イエロー|Amarillo|Amarelo
+inApp.discLevelUpTitle|Disc level up|ディスクLvアップ|Disco sube de nivel|Disco sobe de nível
+inApp.trainingTitle|Training|トレーニング|Entrenamiento|Treino
+inGameTutorial.attackGuardianDescription|Attack the enemy guardian.|敵のガーディアンを攻撃しよう|Ataca al guardián rival.|Ataque o guardião inimigo.
+inGameTutorial.attackGuardianTitle|Attack the Guardian|ガーディアン攻撃|Ataca al guardián|Ataque o guardião
+inGameTutorial.attackTitle|Attack|攻撃|Ataque|Ataque
+inGameTutorial.autoAttackDescription||ロックオンした敵に近づくと自動で攻撃します|Acércate a un enemigo fijado\npara atacarlo automáticamente.|Aproxime-se de um inimigo travado\npara atacar automaticamente.
+inGameTutorial.autoAttackTitle||オート攻撃|Ataque automático|Ataque automático
+inGameTutorial.boostDashDescription||長押しで最高速度まで加速|Mantén pulsado para acelerar al máximo.|Segure para acelerar ao máximo.
+inGameTutorial.boostDashTitleFormat||ブースト加速|Aceleración con boost|Aceleração com boost
+inGameTutorial.catchCrystalTitleFormat||クリスタルを集めよう！|¡Reúne los cristales!|Colete os cristais!
+inGameTutorial.countDownMessage||バトルスタート！|¡Comienza la batalla!|A batalha começou!
+inGameTutorial.crysrtalUnit||個|cristales|cristais
+inGameTutorial.depositCrystalDescription||クリスタルを味方のガーディアンに納品して\nポイントを獲得しよう|Lleva los cristales a tu guardián\npara sumar puntos.|Leve os cristais ao seu guardião\npara marcar pontos.
+inGameTutorial.depositCrystalDescription2||倒される前に納品しよう|Deposita antes de que te derriben.|Deposite antes de ser derrubado.
+inGameTutorial.depositCrystalDescription3||時間切れ時にクリスタルが多いチームの勝ち|Gana el equipo con más cristales\nal acabar el tiempo.|Vence a equipe com mais cristais\nquando o tempo acabar.
+inGameTutorial.depositCrystalTitle||クリスタルを納品|Deposita cristales|Deposite cristais
+inGameTutorial.endDescriptionFormat|Well done! {0}|お疲れさまでした！{0}|¡Bien hecho! {0}|Muito bem! {0}
+inGameTutorial.enemyUserName||練習相手|Rival de práctica|Adversário de treino
+inGameTutorial.flipTurnTitleFormat||フリップターン|Giro rápido|Giro rápido
+inGameTutorial.hitDiscSkillDescription||装備したディスクを上にスライドして\n能力を発動しよう|Desliza el disco hacia arriba\npara usar su habilidad.|Deslize o disco para cima\npara usar a habilidade.
+inGameTutorial.hitDiscSkillTitleFormat||ディスクの使い方|Uso de discos|Uso de discos
+inGameTutorial.hitKickerSkillDescription||アイコンをタップして\nスペシャルスキルを使おう|Toca el icono para usar\ntu habilidad especial.|Toque no ícone para usar\nsua habilidade especial.
+inGameTutorial.hitKickerSkillTitleFormat||キッカースキル|Habilidad de Kicker|Habilidade do Kicker
+inGameTutorial.moveDistanceUnit||m|m|m
+inGameTutorial.moveTitle||移動|Movimiento|Movimento
+inGameTutorial.moveTitleFormat||3Dフライト|Vuelo en 3D|Voo em 3D
+inGameTutorial.specialSkillDescription||ゲージが溜まったら\nスペシャルボタンをタップ|Toca el botón especial\ncuando la barra esté llena.|Toque no botão especial\nquando a barra estiver cheia.
+inGameTutorial.specialSkillTitleFormat||スペシャルスキル|Habilidad especial|Habilidade especial
+inGameTutorial.startDescriptionFormat|Let's start! {0}|さあ始めよう！{0}|¡Empecemos! {0}|Vamos começar! {0}
+inGameTutorial.timesUnit|times|回|veces|vezes
+inGameTutorial.toBattleDescription|Time to battle!|バトルに挑もう|¡A la batalla!|Para a batalha!
+inGameTutorial.turnAvoidTitleFormat||回避|Esquiva|Esquiva
+inGameTutorial.underFlickTitleFormat||下フリック|Desliza hacia abajo|Deslize para baixo

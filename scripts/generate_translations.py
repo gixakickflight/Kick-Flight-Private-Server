@@ -36,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MASTER = ROOT / "config" / "masters_translation.json"
 KOTH_MASTER = ROOT / "config" / "koth_translation.json"
 PREFAB_KEYS = ROOT / "docs" / "localize_keys.json"
+I18N = ROOT / "config" / "i18n"
 LITERALS = ROOT.parent / "Kick-Flight-Assets" / "server_revival_analysis" / "il2cpp" / "stringliteral.json"
 
 ENUM_KEYS = {
@@ -223,6 +224,21 @@ def generate_koth() -> None:
     print(f"{KOTH_MASTER.name}: {len(order)} rows")
 
 
+def i18n_english() -> dict:
+    """English fixes and official texts: the `en` column of config/i18n/ui*.psv and official.psv."""
+    texts = {}
+    for path in sorted(I18N.glob("*.psv")):
+        if path.name == "masters.psv":
+            continue
+        for line in path.read_text(encoding="utf-8").split("\n"):
+            if not line or line.startswith("# "):
+                continue
+            key, en = line.split("|")[:2]
+            if en and not key.startswith("koth."):
+                texts[key] = en.replace("\\n", "\n")
+    return texts
+
+
 def main() -> None:
     rows = json.loads(MASTER.read_text(encoding="utf-8"))
     by_key = {r["key"]: r for r in rows}
@@ -251,6 +267,13 @@ def main() -> None:
         row = {"id": next_id, "key": key, "text": TEXTS.get(key, fallback(key))}
         next_id += 1
         rows.append(row); by_key[key] = row; added += 1
+    for key, text in i18n_english().items():
+        if key not in by_key:
+            row = {"id": next_id, "key": key, "text": text}
+            next_id += 1
+            rows.append(row); by_key[key] = row; added += 1
+        elif by_key[key]["text"] != text:
+            by_key[key]["text"] = text; fixed += 1
     write_rows(MASTER, rows)
     print(f"masters_translation.json: {len(rows)} rows ({added} added, {fixed} placeholders replaced)")
     generate_koth()

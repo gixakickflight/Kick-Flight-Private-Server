@@ -220,8 +220,8 @@ public sealed partial class DemoSessionApi
 
         var response = new
         {
-            informationText = GachaGroupText(gachaGroupId, information: true),
-            noticeText = GachaGroupText(gachaGroupId, information: false),
+            informationText = _localization.Text(RequestLanguage(context), GachaGroupText(gachaGroupId, information: true)),
+            noticeText = _localization.Text(RequestLanguage(context), GachaGroupText(gachaGroupId, information: false)),
             discGachaGroupInformationList = groups.ToArray(),
             dropDiscForceList = Array.Empty<object>(),
             lotteryDropDiscForceList = Array.Empty<object>()
@@ -254,8 +254,8 @@ public sealed partial class DemoSessionApi
         var gacha = _kickerGachaById.Values.FirstOrDefault(g => g.GachaGroupId == gachaGroupId);
         var response = new
         {
-            informationText = GachaGroupText(gachaGroupId, information: true),
-            noticeText = GachaGroupText(gachaGroupId, information: false),
+            informationText = _localization.Text(RequestLanguage(context), GachaGroupText(gachaGroupId, information: true)),
+            noticeText = _localization.Text(RequestLanguage(context), GachaGroupText(gachaGroupId, information: false)),
             boxFlag = gacha?.BoxFlag ?? false,
             sideBySideFlag = gacha?.SideBySideFlag ?? false,
             pickupFlag = false,

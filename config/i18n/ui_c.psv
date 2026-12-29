@@ -1,0 +1,369 @@
+itemExchange.message|Exchange this item?|このアイテムを交換しますか？|¿Canjear este objeto?|Trocar este item?
+itemExchange.title|Item exchange|アイテム交換|Canje de objetos|Troca de itens
+kicker.ticketGetTitle|Ticket obtained|チケット獲得|Boleto obtenido|Ingresso obtido
+kickerar.detection|Detecting surface|平面を検出中|Detectando superficie|Detectando superfície
+kickerar.manipulate|Move and zoom|移動・拡大できます|Mueve y amplía|Mova e amplie
+kickerar.tapPlane|Tap a flat surface|平面をタップ|Toca una superficie|Toque numa superfície
+killLog.defeatFormat|Defeated {0}|{0}を倒した|Derribó a {0}|Derrubou {0}
+killLog.guardianFormat|{0} Guardian|{0}のガーディアン|Guardián {0}|Guardião {0}
+killLog.unknowsAttackText|Unknown attack|不明な攻撃|Ataque desconocido|Ataque desconhecido
+language.change||言語変更|Cambiar idioma|Alterar idioma
+loading.remainCount|Remaining: {0}|残り{0}|Quedan: {0}|Restam: {0}
+localPush.gachaFree|A free capsule draw is ready!|無料カプセルが引けます！|¡Tienes una cápsula gratis!|Sua cápsula grátis está pronta!
+localPush.setupCapsule|Your capsule is ready to open!|カプセルが開封できます！|¡Tu cápsula está lista!|Sua cápsula está pronta!
+loginBonus.day|Day|日目|Día|Dia
+matchTypeDescription.custom||フレンドと自由に対戦しよう！|¡Compite libremente con amigos!|Jogue livremente com amigos!
+matchTypeDescription.ranker||Sランク同士の激しい戦い|Combates feroces entre rangos S|Batalhas intensas entre ranques S
+matchTypeDescription.regular||世界中のプレイヤーと対戦しよう|Lucha contra jugadores de todo el mundo.|Enfrente jogadores do mundo todo.
+matchTypeDescription.season||シーズン{0}|Temporada {0}|Temporada {0}
+matching.battleStart||バトル開始！|¡Comienza la batalla!|Começar batalha!
+matching.challenge||挑戦|Desafiar|Desafiar
+matching.codeTitleFormat|Room code: {0}|ルームコード: {0}|Código de sala: {0}|Código da sala: {0}
+matching.customCodeTitleFormat|Custom code: {0}|カスタムコード: {0}|Código personalizado: {0}|Código personalizado: {0}
+matching.customDiscDescription|Custom discs|ディスク設定|Discos personalizados|Discos personalizados
+matching.customKickerDescription|Custom Kicker|キッカー設定|Kicker personalizado|Kicker personalizado
+matching.festivalFixedLevelDescription|Levels are fixed in Fes battles|フェスバトルはLv固定です|Nivel fijo en el festival|Nível fixo no festival
+matching.inputCode||ロビーコードを入力|Escribe el código de sala|Digite o código da sala
+matching.inputCustomCode|Enter custom code|カスタムコードを入力|Escribe el código|Digite o código
+matching.join|Join Battle|バトルに参加|Unirse a batalla|Entrar na batalha
+matching.joinTeam||チームに参加|Unirse al equipo|Entrar na equipe
+matching.memberRecruting||メンバー募集中|Buscando miembros|Procurando membros
+matching.regulerFixedLevelDescription||通常バトルではランクが固定されます|El rango es fijo en batallas normales|Ranque fixo em batalhas normais
+matching.search|Search players|参加者を検索|Buscar jugadores|Buscar jogadores
+matching.selfDeck||デッキ: |Mazo: |Deck:
+matching.single||ソロ|Solo|Solo
+matching.team||チーム|Equipo|Equipe
+matching.teamDecide||チーム決定|Formar equipo|Definir equipe
+matching.teamListTitle||チーム一覧|Lista de equipos|Lista de equipes
+matching.teamWaitTitle||待機室|Sala de espera|Sala de espera
+matching.waitCount|Waiting: {0}|待機中: {0}|En espera: {0}|Aguardando: {0}
+matching.waitMemberTitle||参加者を待っています|Esperando participantes|Aguardando participantes
+matching.waitingMember||参加者を待っています|Esperando participantes|Aguardando participantes
+mission.clearMessage||ミッション達成！|¡Misión cumplida!|Missão concluída!
+mission.clearTitle|Mission complete|ミッション達成|Misión cumplida|Missão concluída
+mission.dailyClearTitle|Daily mission complete|デイリーミッション達成|Misión diaria cumplida|Missão diária concluída
+mission.festivalClearTitle|Fes mission complete|フェスミッション達成|Misión de festival cumplida|Missão do festival concluída
+mission.limitTitle|Time limit|期限|Plazo|Prazo
+mission.limitedClearTitle|Limited mission complete|限定ミッション達成|Misión limitada cumplida|Missão limitada concluída
+mission.recieveLimit|Claim by|受取期限|Reclamar antes de|Resgatar até
+missionListType.badge||バッジ|Insignias|Insígnias
+missionListType.daily||デイリー|Diarias|Diárias
+missionListType.festival||フェス|Festival|Festival
+missionListType.limited||期間限定|Limitadas|Limitadas
+missionListType.none||なし|Ninguna|Nenhuma
+missionListType.season||シーズン|Temporada|Temporada
+missionWindow.limitTitleFormat|Deadline: {0}|期限: {0}|Plazo: {0}|Prazo: {0}
+noInputNotification.forceDisconnectMessage|You were disconnected for inactivity.|操作がなかったため切断されました|Desconectado por inactividad.|Desconectado por inatividade.
+noInputNotification.forceDisconnectTitle|Disconnected|切断されました|Desconectado|Desconectado
+outGameTutorial.capsule1||バトルカプセルを獲得！|¡Obtuviste una cápsula de batalla!|Você ganhou uma cápsula de batalha!
+outGameTutorial.capsule2||カプセルを開けてディスクやディスクフォースを手に入れよう|Abre cápsulas para obtener discos\ny Disc Force.|Abra cápsulas para ganhar discos\ne Disc Force.
+outGameTutorial.changeKicker1||プレイスタイルに合わせてキッカーを変えよう|Cambia de Kicker según tu estilo.|Troque de Kicker conforme seu estilo.
+outGameTutorial.discGacha1||ディスクガチャでコレクションを増やそう|Usa el sorteo de discos para\nampliar tu colección.|Use o sorteio de discos para\naumentar sua coleção.
+outGameTutorial.discGacha2||強力な能力を持つ高レアディスクを手に入れよう|¡Consigue discos raros con\nhabilidades devastadoras!|Obtenha discos raros com\nhabilidades devastadoras!
+outGameTutorial.discGacha3||戦い方に合わせてデッキを編成しよう|Ajusta tus mazos a cada modo.|Ajuste seus decks a cada modo.
+outGameTutorial.growDisc1||ディスクフォースでディスクをLvアップできます|Sube de nivel tus discos con Disc Force.|Suba o nível dos discos com Disc Force.
+outGameTutorial.growDisc2||ディスクを強化してHPと攻撃力を上げよう|Mejora discos para subir vida y ataque.|Melhore discos para mais vida e ataque.
+outGameTutorial.inputName1||名前を入力してください: |Escribe tu nombre: |Digite seu nome:
+outGameTutorial.inputName2||名前は後で設定から変更できます|Puedes cambiarlo luego en Ajustes.|Você pode mudar depois em Ajustes.
+outGameTutorial.kickerScout1||キッカーチケットで新しいキッカーをスカウト|Ficha Kickers con boletos de Kicker.|Recrute Kickers com ingressos.
+pickUp.by|By|by|Por|Por
+pickUp.empty|Coming soon!|近日配信予定！|¡Próximamente!|Em breve!
+playerNameInput.placeholder|Enter player name|プレイヤー名入力|Nombre del jugador|Nome do jogador
+poseDirectionType.default||デフォルト|Normal|Padrão
+poseDirectionType.down||下|Abajo|Baixo
+poseDirectionType.left||左|Izquierda|Esquerda
+poseDirectionType.right||右|Derecha|Direita
+poseDirectionType.up||上|Arriba|Cima
+premium.capsuleSlotDescription||カプセルスロットが増えてもっと持てる|Más ranuras para guardar cápsulas.|Mais espaços para guardar cápsulas.
+premium.description|Fenix Premium Pass|フェニックスプレミアムパス|Pase Premium Fenix|Passe Premium Fenix
+premium.discForceDescription||全バトルでディスクフォース獲得量が1.5倍|50% más de Disc Force en todas\nlas batallas.|50% a mais de Disc Force em\ntodas as batalhas.
+premium.guideText|The Flight Pass is full of great perks!|フライトパスはお得な特典がたくさん！|¡El Flight Pass tiene grandes beneficios!|O Flight Pass tem ótimos benefícios!
+premium.missionDescription||限定ミッションで毎日追加報酬|Misiones exclusivas con premios\ndiarios extra.|Missões exclusivas com prêmios\ndiários extras.
+premium.missionRewardList|Daily gift list|デイリーギフト一覧|Lista de regalos diarios|Lista de presentes diários
+premium.popText|Great value!|お得！|¡Oferta!|Vale a pena!
+premium.precautionsMessage|Please read before buying.|ご購入前にご確認ください|Lee antes de comprar.|Leia antes de comprar.
+premium.precautionsTitle|Notes|注意事項|Avisos|Avisos
+premium.purchase|Buy Flight Pass|フライトパス購入|Comprar Flight Pass|Comprar Flight Pass
+premium.remainingDays|Days left|残り日数|Días restantes|Dias restantes
+premium.remainingHours|Hours left|残り時間|Horas restantes|Horas restantes
+premium.remainingMinutes|Minutes left|残り分|Minutos restantes|Minutos restantes
+premium.remainingSeconds|Seconds left|残り秒|Segundos restantes|Segundos restantes
+present.countAttention||※{0}件を超えると古いものから削除されます|Hasta {0} regalos|Até {0} presentes
+present.empty||プレゼントがありません|No hay regalos|Sem presentes
+present.limitAttention||※期限が切れたプレゼントは自動的に削除されます|Algunos regalos vencen pronto|Alguns presentes vencem em breve
+present.limitTitle|Expires|期限|Vence|Expira
+present.limitTitleLongFormat|Expires: {0}|期限: {0}|Vence: {0}|Expira: {0}
+present.receiveDay|Received|受取日|Recibido|Recebido
+present.receiveDayLongFormat|Received: {0}|受取日: {0}|Recibido: {0}|Recebido: {0}
+presentListType.history||履歴|Historial|Histórico
+presentListType.limited||期限あり|Con plazo|Com prazo
+presentListType.none||なし|Ninguno|Nenhum
+presentListType.unlimited||期限なし|Sin plazo|Sem prazo
+purchaseAlert.button|Buy|購入する|Comprar|Comprar
+purchaseAlert.message|Please check before purchasing.|購入前にご確認ください|Revisa antes de comprar.|Verifique antes de comprar.
+qr.attention|*The QR code is valid for <color=red>5 minutes</color>.\n*It expires if you leave this page.|※QRコードの有効時間は<color=red>5分</color>です\n※このページを離れると無効になります|*El código QR vale <color=red>5 minutos</color>.\n*Se anula si sales de la página.|*O código QR vale <color=red>5 minutos</color>.\n*Expira se você sair da página.
+qr.create|Create\nQR code|QRコードを\n発行する|Crear\ncódigo QR|Criar\ncódigo QR
+qr.description|Have a friend scan this code\nto become real-life friends.|このQRコードを読み取ってもらうと\nリアフレになれます|Si escanean este código,\nserán amigos presenciales.|Ao escanearem este código,\nvocês viram amigos presenciais.
+qr.readQR|Scan\nQR code|QRコードを\n読み取る|Escanear\ncódigo QR|Ler\ncódigo QR
+qr.readerDescription|Scan a QR code with the camera\nto become real-life friends.|QRコードをカメラモードで読み取ると\nリアフレになれます|Escanea un código QR con la cámara\npara ser amigos presenciales.|Leia um código QR com a câmera\npara virar amigos presenciais.
+qr.readerTitle|Align the QR code with the screen|QRコードを画面に合わせてください|Centra el código QR|Enquadre o código QR
+qr.selectDescription|Scan QR codes with nearby friends\nto become real-life friends!|近くにいる友達とQRコードを読み取って\nリアフレになろう！|¡Escaneen códigos QR con amigos\ncercanos!|Escaneiem códigos QR com amigos\npor perto!
+rankerMatch.open|Ranked Match unlocked|ランカーマッチが解放されました|Partida de rango desbloqueada|Partida ranqueada liberada
+rankerMatch.ruleUpdate|The battle schedule changed|バトルスケジュールが更新されました|El horario de batallas cambió|A agenda de batalhas mudou
+rankerMatch.warning|After unlocking Ranked Match,\nRegular Match no longer raises rank.|ランカーマッチ解放後は\nレギュラーマッチでランクが上がりません|Tras desbloquear la de rango,\nla normal no sube tu rango.|Após liberar a ranqueada,\na normal não aumenta o ranque.
+ranking.aggregate|Tallying|集計中|Contando|Apurando
+ranking.buttonReward|Details|詳細を見る|Ver detalles|Ver detalhes
+ranking.empty|No rankings yet|ランキングはまだありません|Aún no hay clasificación|Ainda sem classificação
+ranking.finish|Finished|終了|Finalizado|Encerrado
+ranking.follow|Following|フォロー|Seguidos|Seguindo
+ranking.followEmpty|You are not following anyone|フォローしているプレイヤーはいません|No sigues a nadie|Você não segue ninguém
+ranking.local|Local|ローカル|Local|Local
+ranking.localEmpty|No local ranking|ローカルランキングはありません|Sin clasificación local|Sem classificação local
+ranking.personal|You|自分|Tú|Você
+ranking.rank|Rank|順位|Puesto|Posição
+ranking.world|TOP100|TOP100|TOP100|TOP100
+rankingResult.buttonRanking|Go to ranking|ランキングへ|Ver clasificación|Ver classificação
+rankingResult.message|Rewards were sent to Presents|報酬はプレゼントに送られました|Premios enviados a Regalos|Prêmios enviados aos Presentes
+rankingReward.attentionMessage|Get rewards based on your division\nand ranking after the season!\nLimited badges, emblems,\nKick Points and more!|シーズン終了後のディビジョンとランキング\nに応じて報酬をゲット！\n限定バッジ・限定エンブレムや\n「キックポイント」などがもらえるぞ！|¡Gana premios según tu división\ny puesto al acabar la temporada!\n¡Insignias y emblemas limitados,\nKick Points y más!|Ganhe prêmios conforme divisão\ne posição ao fim da temporada!\nInsígnias e emblemas limitados,\nKick Points e mais!
+rankingReward.attentionTitle|Notes|注意事項|Avisos|Avisos
+rankingReward.buttonPoint|About Kick Points|キックポイントとは|Sobre Kick Points|Sobre Kick Points
+rankingReward.getTitle|Rewards earned|獲得した報酬|Premios obtenidos|Prêmios obtidos
+rankingReward.message|Get rewards based on your division\nand ranking after the season!\nLimited badges, emblems,\nKick Points and more!|シーズン終了後のディビジョンとランキング\nに応じて報酬をゲット！\n限定バッジ・限定エンブレムや\n「キックポイント」などがもらえるぞ！|¡Gana premios según tu división\ny puesto al acabar la temporada!\n¡Insignias y emblemas limitados,\nKick Points y más!|Ganhe prêmios conforme divisão\ne posição ao fim da temporada!\nInsígnias e emblemas limitados,\nKick Points e mais!
+rankingReward.pointMessage|A season-only point!\nTrade it for limited Kicker costumes\nand many other items!|シーズン限定で獲得できるポイントだ！\n限定キッカーコスチュームをはじめ\n色々なアイテムと交換できるぞ！|¡Puntos exclusivos de temporada!\n¡Cámbialos por trajes limitados\ny muchos objetos!|Pontos exclusivos de temporada!\nTroque por trajes limitados\ne muitos itens!
+rankingReward.rankFormat|Rank {0}|{0}位|Puesto {0}|Posição {0}
+rankingReward.title|Season rewards|シーズン報酬|Premios de temporada|Prêmios da temporada
+rarity.all||すべて|Todo|Tudo
+realFriend.captionTitle|How to get rewards|報酬をGETするには|Cómo ganar premios|Como ganhar prêmios
+realFriend.detailDescription|Team up with friends and win to get up to 3000 JC!\nInvite nearby friends and both earn Friend Battle rewards!|フレンドとチームを組んでバトルに勝利すると最大3000JCがもらえる！\n近くの友だちを誘って一緒にプレイし、お互いにフレンドバトル報酬をGETしよう！|¡Gana en equipo con amigos y consigue hasta 3000 JC!\n¡Invita amigos cercanos y ganen ambos premios!|Vença em equipe com amigos e ganhe até 3000 JC!\nConvide amigos próximos e ganhem os prêmios!
+realFriend.rewardGetTitle|Friend Battle rewards|フレンドバトル報酬GET数|Premios de batalla con amigos|Prêmios de batalha com amigos
+realFriend.rewardNumberFormat|Reward {0}|報酬{0}|Premio {0}|Prêmio {0}
+realFriend.rewardProgressFormat|Progress: {0}|進捗: {0}|Progreso: {0}|Progresso: {0}
+realFriend.warningDescription|<color=red>*</color>Follow each other or scan a QR code to become friends. Friends get a friend icon.|<color=red>◆</color>お互いにフォローし合うか、QRコードを読み取ってもらうことでフレンドになれます。フレンドになるとフレンドアイコンが付きます。|<color=red>◆</color>Síganse mutuamente o escaneen un código QR para ser amigos. Los amigos tienen un icono.|<color=red>◆</color>Sigam um ao outro ou leiam um código QR para virar amigos. Amigos ganham um ícone.
+realFriend.warningTitle|Notes|注意事項|Avisos|Avisos
+replay.channelUpdateTimeAnnounce|Channels update periodically|チャンネルは定期的に更新されます|Los canales se actualizan periódicamente|Os canais são atualizados periodicamente
+replay.empty||視聴できるリプレイはありません|No hay repeticiones|Não há replays
+replay.invalidVersionAnnounce||別のバージョンで記録されたリプレイです|Repetición de otra versión.|Replay gravado em outra versão.
+replay.localDataAnnounce|Replays are saved on this device|リプレイは端末に保存されます|Se guardan en este dispositivo|Salvos neste aparelho
+replay.publishEndAttention|This replay is no longer published|このリプレイの公開は終了しました|Esta repetición ya no está publicada|Este replay não está mais publicado
+replayReward.attention|Notes|注意事項|Avisos|Avisos
+replayReward.honorific|Congratulations!|おめでとうございます！|¡Felicidades!|Parabéns!
+replayReward.messageKicker|Your Kicker replay was featured|キッカーのリプレイが掲載されました|Tu repetición de Kicker fue destacada|Seu replay de Kicker foi destacado
+replayReward.messageKickerMvp|Your MVP replay was featured|MVPリプレイが掲載されました|Tu repetición MVP fue destacada|Seu replay MVP foi destacado
+replayReward.messagePickup|Your replay was picked up|ピックアップに掲載されました|Tu repetición salió en Destacados|Seu replay saiu em Destaques
+replayReward.messageRank|Your rank replay was featured|ランク部門に掲載されました|Tu repetición de rango fue destacada|Seu replay de ranque foi destacado
+replayReward.publishChannel|Featured channel|掲載チャンネル|Canal de publicación|Canal de publicação
+replayReward.publishReward|Feature reward|掲載報酬|Premio por publicación|Prêmio de publicação
+replayReward.publishTerm|Feature period|掲載期間|Periodo de publicación|Período de publicação
+replayReward.subMessage|The reward was sent to Presents|掲載報酬をプレゼントボックスにお送りしました|Premio enviado a Regalos|Prêmio enviado aos Presentes
+result.regularEndRankMessage||シーズン終了時のランク|Rango al terminar la temporada|Ranque no fim da temporada
+review.androidButton||レビューする|Valorar en Google Play|Avaliar no Google Play
+review.androidMessage1||Fenixをプレイしていただき\nありがとうございます！|¿Te gusta Fenix?|Está curtindo o Fenix?
+review.androidMessage2||レビューでの応援をお願いいたします！|¡Una reseña nos ayudaría mucho!|Uma avaliação nos ajudaria muito!
+roleType.attack||アタック|Ataque|Ataque
+roleType.speed||スピード|Velocidad|Velocidade
+roleType.support||サポート|Apoyo|Suporte
+roleType.tank||タンク|Tanque|Tanque
+rule|Rules|ルール|Reglas|Regras
+rules|Rules|ルール|Reglas|Regras
+season.termFormat|Period: {0}|期間 {0}|Periodo: {0}|Período: {0}
+seasonEnd.message|Your battle rank was reset\nfor the new season.|シーズンが開催されたため\nバトルランクがリセットされています|Tu rango se reinició por\nla nueva temporada.|Seu ranque foi reiniciado pela\nnova temporada.
+seasonPassDetail.attention|Season pass notes|シーズンパス注意事項|Avisos del pase de temporada|Avisos do passe de temporada
+seasonPassDetail.message|Season pass details|シーズンパス説明|Detalles del pase de temporada|Detalhes do passe de temporada
+seasonPassGuide.button|Get Season Pass|シーズンパス購入へ|Obtener el pase|Obter o passe
+seasonPassGuide.message|The Season Pass is full of great perks!|シーズンパスはお得な特典がたくさん！|¡El pase tiene grandes beneficios!|O passe tem ótimos benefícios!
+seasonPassMission.empty|No missions|ミッションがありません|No hay misiones|Sem missões
+seasonPassMission.endMessage|This season pass has ended.|シーズンパスは終了しました|El pase ha terminado.|O passe terminou.
+seasonPassMission.endTitle|Ended|終了|Finalizado|Encerrado
+seasonPassMission.lockMessage|Buy the Season Pass to unlock|シーズンパス購入で解放|Desbloquea con el pase|Libere com o passe
+seasonPassMission.value|Progress|達成数|Progreso|Progresso
+setting.assistKickTurn||壁キック設定|Asistencia de giro en pared|Assistência de giro na parede
+setting.battle||バトル|Batalla|Batalha
+setting.battleControlDefault||標準|Normal|Padrão
+setting.battleControlReverse||反転|Invertido|Invertido
+setting.bgm||BGM|Música|Música
+setting.dominantHand||利き手|Mano dominante|Mão dominante
+setting.dominantLeftHand||左|Zurdo|Canhoto
+setting.dominantRightHand||右|Diestro|Destro
+setting.enemySpMax||敵のSPを最大にする|SP rival al máximo|SP inimigo no máximo
+setting.execute||設定する|Aplicar|Aplicar
+setting.exit||終了する|Salir|Sair
+setting.exitReplay||リプレイを終了します|Salir de la repetición|Sair do replay
+setting.exitReplayTitle||リプレイ終了|¿Salir de la repetición?|Sair do replay?
+setting.exitTraining||トレーニングを終了します|Salir del entrenamiento|Sair do treino
+setting.exitTrainingTitle||トレーニング終了|¿Salir del entrenamiento?|Sair do treino?
+setting.exitTrial||お試しを終了します|Salir de la prueba|Sair do teste
+setting.exitTrialTitle||お試し終了|¿Salir de la prueba?|Sair do teste?
+setting.exitTutorial||チュートリアルを終了します|Salir del tutorial|Sair do tutorial
+setting.exitTutorialTitle||チュートリアル終了|¿Salir del tutorial?|Sair do tutorial?
+setting.flickSensitivity||フリック感度|Sensibilidad de flick|Sensibilidade do flick
+setting.graphics||画質|Gráficos|Gráficos
+setting.graphicsAntiAliasing||アンチエイリアス|Antialiasing|Antialiasing
+setting.graphicsBloom||ブルーム|Resplandor|Brilho
+setting.graphicsBlur||ブラー|Desenfoque|Desfoque
+setting.graphicsCustom||カスタム|Personal.|Personal.
+setting.graphicsDof||被写界深度|Profundidad de campo|Profundidade de campo
+setting.graphicsResolutin||解像度|Resolución|Resolução
+setting.graphicsShadow||影|Sombras|Sombras
+setting.graphicsStencil||ステンシルマスク|Máscara de esténcil|Máscara de estêncil
+setting.infinitySkill||スキル無制限|Sin enfriamiento|Sem recarga
+setting.moveAttackFreeCurve||突進スキルで常に旋回受け付け|Giro en cargas|Giro nas investidas
+setting.reverseHorizontalFlick||フリック操作(左右)反転|Invertir flick horizontal|Inverter flick horizontal
+setting.reverseHorizontalSwipe||スワイプ操作(左右)反転|Invertir deslizado horizontal|Inverter deslize horizontal
+setting.reverseVerticalFlick||フリック操作(上下)反転|Invertir flick vertical|Inverter flick vertical
+setting.reverseVerticalSwipe||スワイプ操作(上下)反転|Invertir deslizado vertical|Inverter deslize vertical
+setting.se||SE|Efectos|Efeitos
+setting.sound||サウンド|Sonido|Som
+setting.swipeSensitivity||操作感度|Sensibilidad de deslizado|Sensibilidade do deslize
+setting.tapLockOn||キッカータップでロックオン|Fijar al tocar|Travar ao tocar
+setting.textChat||テキストチャット|Chat de texto|Chat de texto
+setting.title||設定|Ajustes|Ajustes
+setting.trialSettingTitle||おためし設定|Ajustes de prueba|Ajustes de teste
+setting.vibration||バイブレーション|Vibración|Vibração
+setting.voice||ボイス|Voces|Vozes
+shop.addItemMessage|Items added|アイテムを追加しました|Objetos añadidos|Itens adicionados
+shop.discFreePop|FREE disc|無料ディスク|Disco GRATIS|Disco GRÁTIS
+shop.exchangeDiscFragmentDescription||欠片をディスクと交換|Canjea fragmentos por discos|Troque fragmentos por discos
+shop.exchangeDiscFragmentEmpty||ディスクの欠片がありません|No hay fragmentos|Sem fragmentos
+shop.exchangeDiscFragmentPrecautions||欠片は払い戻しできません|Los fragmentos no se reembolsan.|Fragmentos não têm reembolso.
+shop.gachaTutorialPack|Tutorial draw pack|チュートリアルパック|Pack de tutorial|Pacote do tutorial
+shop.limitAttentionMessage||期間限定|Oferta por tiempo limitado|Oferta por tempo limitado
+shop.lockRankPackDescription|Unlocked by rank|ランクで解放|Se desbloquea por rango|Liberado por ranque
+shop.purchaseDiscForce||ディスクフォース購入|Comprar Disc Force|Comprar Disc Force
+shop.stampGet||スタンプを入手しました|Sticker obtenido|Figurinha obtida
+shop.unlockRankFormat|Unlocks at rank {0}|ランク{0}で解放|Se desbloquea en rango {0}|Libera no ranque {0}
+shopProduct.detail|Details|詳細|Detalles|Detalhes
+shopProduct.notices|Notes|注意事項|Avisos|Avisos
+skillActionType.aroundAttackDetail|Area attack|周囲攻撃|Ataque en área|Ataque em área
+skillActionType.frontAttackDetail|Short-range frontal attack|前方の近距離攻撃|Ataque frontal cercano|Ataque frontal curto
+skillActionType.moveAttackDetail|Charging attack|突進攻撃|Ataque en embestida|Ataque em investida
+skillActionType.shotAttackDetail|Guided long-range shot|誘導する遠距離攻撃|Disparo guiado a distancia|Disparo guiado à distância
+skillCategoryType.attack||ATK|ATQ|ATQ
+skillCategoryType.buff||BUFF|MEJORA|BUFF
+skillCategoryType.heal||HEAL|CURA|CURA
+skillCategoryType.move||MOVE|MOVER|MOVER
+skillCategoryType.trap||TRAP|TRAMPA|ARMAD.
+skillCategoryType.warp||WARP|SALTO|SALTO
+social.accountMessage|Account linking|アカウント連携|Vincular cuenta|Vincular conta
+social.facebookAuth|Facebook login|Facebook認証|Acceso con Facebook|Entrar com Facebook
+social.facebookAuthDescription|Log in with Facebook to find friends|Facebookで友達を探そう|Entra con Facebook para buscar amigos|Entre com o Facebook para achar amigos
+social.facebookFriendSettingDisconnectExecute|Unlink Facebook|Facebook連携を解除|Desvincular Facebook|Desvincular Facebook
+social.facebookFriendSettingLinkExecute|Link Facebook|Facebook連携|Vincular Facebook|Vincular Facebook
+social.facebookListEmpty|No Facebook friends|Facebookの友達がいません|Sin amigos de Facebook|Sem amigos do Facebook
+social.followNum|Following|フォロー数|Siguiendo|Seguindo
+social.followerNum|Followers|フォロワー数|Seguidores|Seguidores
+social.friendSettingDescription|Link social accounts|友達SNS連携|Vincular redes sociales|Vincular redes sociais
+social.inviteFriend|Invite friends|友だちを誘う|Invitar amigos|Convidar amigos
+social.inviteLine|Invite with LINE|LINEで誘う|Invitar por LINE|Convidar pelo LINE
+social.inviteLineMessage|Let's play Fenix together!|一緒にFenixで遊ぼう！|¡Juguemos juntos a Fenix!|Vamos jogar Fenix juntos!
+social.twitterAccountDisconnectExecute|Unlink Twitter|Twitter連携を解除|Desvincular Twitter|Desvincular Twitter
+social.twitterAccountLinkDescription|Linking shows your Twitter\nlink on your profile|連携するとプロフィールに\nTwitterへのリンクを表示できます|Al vincular, tu perfil mostrará\nun enlace a Twitter|Ao vincular, seu perfil mostra\num link do Twitter
+social.twitterAccountLinkExecute|Link|連携|Vincular|Vincular
+social.twitterAccountLinkTitle|Link Twitter|Twitter連携|Vincular Twitter|Vincular Twitter
+social.twitterAuth|Twitter login|Twitter認証|Acceso con Twitter|Entrar com Twitter
+social.twitterAuthDescription|Log in with Twitter to find friends|Twitterで友達を探そう|Entra con Twitter para buscar amigos|Entre com o Twitter para achar amigos
+social.twitterFriendSettingDisconnectExecute|Unlink Twitter friends|Twitter連携を解除|Desvincular Twitter|Desvincular Twitter
+social.twitterFriendSettingLinkExecute|Link Twitter friends|Twitter連携|Vincular Twitter|Vincular Twitter
+social.twitterListEmpty|No Twitter friends|Twitterの友達がいません|Sin amigos de Twitter|Sem amigos do Twitter
+sort.amount||所持数|Cantidad|Quantidade
+sort.attack||ATK|ATQ|ATQ
+sort.default||標準|Normal|Padrão
+sort.displayOrder||表示順|Orden|Ordem
+sort.hp||体力|HP|HP
+sort.level||Lv|Nv|Nv
+sort.rarity||レア度|Rareza|Raridade
+sort.switchTitle||ソート|Ordenar|Ordenar
+sortType.amount||所持数|Cantidad|Quantidade
+sortType.attack||ATK|ATQ|ATQ
+sortType.coolTime||クールタイム|Enfriamiento|Recarga
+sortType.default||標準|Normal|Padrão
+sortType.get||入手順|Obtención|Obtenção
+sortType.hp||HP|HP|HP
+sortType.kickerCompatibility||キッカー相性|Afinidad|Afinidade
+sortType.level||Lv|Nv|Nv
+sortType.rarity||レア度|Rareza|Raridade
+stamp.empty|No stamps|スタンプがありません|No hay stickers|Sem figurinhas
+training.allClearDescription|All Normal training cleared!\nHard is now available.|Normalのトレーニングを全てクリア！\nHardが挑戦可能になりました|¡Entrenamiento Normal completo!\nYa puedes jugar en Difícil.|Treino Normal completo!\nDifícil liberado.
+training.allClearMessage|All cleared!|全てクリア！|¡Todo completado!|Tudo concluído!
+training.homeRankerDisable|Ranked is unavailable|ランカーマッチは利用できません|Rango no disponible|Ranqueada indisponível
+training.nextAvailable|Clear all to try the next level|全てクリアで次の難易度が挑戦可能|Complétalo todo para el siguiente nivel|Conclua tudo para o próximo nível
+training.resultRankerDisable|Ranked is unavailable|ランカーマッチは利用できません|Rango no disponible|Ranqueada indisponível
+trial.title||おためし|Prueba|Teste
+tutorial.defaultPlayerName||パイロット|Piloto|Piloto
+tutorialMovie.button|Watch video|動画でチェック|Ver video|Ver vídeo
+tutorialMovie.replay|Play again|もう一度再生する|Ver de nuevo|Rever
+type.all||ALL|TODO|TUDO
+type.attack||ATK|ATQ|ATQ
+type.buff||BUFF|MEJORA|BUFF
+type.heal||HEAL|CURA|CURA
+type.move||MOVE|MOVER|MOVER
+type.trap||TRAP|TRAMPA|ARMAD.
+type.warp||WARP|SALTO|SALTO
+weaponType.bat||バット|Bate|Taco
+weaponType.bowgun||ボウガン|Ballesta|Besta
+weaponType.drone||ドローン|Dron|Drone
+weaponType.gun||銃|Pistola|Pistola
+weaponType.hammer||ハンマー|Martillo|Martelo
+weaponType.japaneseSword||刀|Katana|Katana
+weaponType.laser||レーザー|Láser|Laser
+weaponType.nunchaku||ヌンチャク|Nunchaku|Nunchaku
+weaponType.punchGlove||ガントレット|Guanteletes|Manoplas
+weaponType.rocketLauncher||ロケットランチャー|Lanzacohetes|Lança-foguetes
+weaponType.shield||盾|Escudo|Escudo
+weaponType.sword||剣|Espada|Espada
+weaponType.throwingStar||手裏剣|Shuriken|Shuriken
+weaponType.twoGuns||二丁拳銃|Pistolas dobles|Pistolas duplas
+{0}pt||{0}pt|{0} pt|{0} pt
+# KotH rows (config/koth_translation.json, overlaid on Translation when KotH is enabled)
+koth.name||キング・オブ・ザ・ヒル|Rey de la colina|Rei da colina
+koth.description||自陣ゾーンを確保せよ。敵が中にいると進行が止まる。先に100%、または時間切れ時に割合が高いチームの勝利。|Mantén tu zona; los enemigos dentro la bloquean. Gana quien llegue a 100% o tenga más al acabar.|Defenda sua zona; inimigos dentro a bloqueiam. Vence quem chegar a 100% ou tiver mais no fim.
+koth.contested||争奪中|DISPUTADA|DISPUTADA
+koth.overtime||延長戦|TIEMPO EXTRA|PRORROGAÇÃO
+koth.captured||ゾーン制圧|ZONA CAPTURADA|ZONA CAPTURADA
+koth.rule1Title||自陣を守れ|Defiende tu zona|Defenda sua zona
+koth.rule1||各チームに専用ゾーンがあります。中に留まると割合が増え、減ることはありません。|Cada equipo tiene su zona. Quédate en la tuya para sumar porcentaje. Nunca baja.|Cada equipe tem sua zona. Fique na sua para encher a porcentagem. Ela nunca diminui.
+koth.rule2Title||敵を妨害せよ|Bloquea al rival|Bloqueie o rival
+koth.rule2||自陣に生存中の敵がいると進行が止まります。ゾーン内では移動が遅くなります。|Un enemigo vivo en tu zona detiene tu avance. En las zonas te mueves más lento.|Um inimigo vivo na sua zona para seu avanço. Dentro das zonas o movimento é mais lento.
+koth.rule3Title||勝利条件|Gana la partida|Vença a partida
+koth.rule3||先に100%で勝利。時間切れなら割合が高いチームの勝ち。同点は延長戦。|Gana quien llegue a 100%, o quien tenga más al acabar el tiempo. Empate: tiempo extra.|Vence quem chegar a 100% ou tiver mais quando o tempo acabar. Empate vai à prorrogação.
+koth.openRule||自陣を守り、敵を近づけるな。|Defiende tu zona y mantén fuera al rival.|Defenda sua zona e mantenha o rival fora.
+# Keys the game only shipped in Japanese (refund notice, campaigns): ja is official, the others are ours
+campaign.capsuleMessage|Capsule setup time {0}/{1}!|獲得カプセルのセットアップ時間{0}/{1}！|¡Tiempo de cápsula {0}/{1}!|Tempo de cápsula {0}/{1}!
+campaign.discForceMessage|{0}x Disc Force for wins!|勝利時獲得ディスクフォース{0}倍！|¡Disc Force x{0} al ganar!|Disc Force x{0} ao vencer!
+common.paid|Paid|有償|De pago|Pago
+rebate.amountOfPaidJetCoin|Paid Jet Coins owned|有償ジェットコイン所持数|Jet Coins de pago|Jet Coins pagas
+rebate.buttonText|Refund request form|払戻し申出専用フォームへ|Formulario de reembolso|Formulário de reembolso
+rebate.infoCopy|Copy ID and amount|IDと所持数をコピー|Copiar ID y cantidad|Copiar ID e quantidade
+rebate.message1|The original game's Jet Coin refund period has ended.|『キックフライト』の「ジェットコイン」払戻し受付は終了しました。|El plazo de reembolso de Jet Coins del juego original terminó.|O prazo de reembolso de Jet Coins do jogo original terminou.
+rebate.message3|Refunds are no longer accepted.|払戻しの受付は終了しました。|Ya no se aceptan reembolsos.|Reembolsos não são mais aceitos.
+rebate.noUserId|No user information|ユーザ情報がありません|Sin datos de usuario|Sem dados do usuário
+rebate.userId|User ID|ユーザID|ID de usuario|ID do usuário
+setting.activeGuardian|Guardian|ガーディアン起動|Guardián|Guardião
+# Old campaigns of the original game (friend rewards, drink ticket); not reachable on Fenix
+realFriend.rewardDetail.beforeRenewal|Before the update|リニューアル前|Antes de la renovación|Antes da renovação
+realFriend.rewardDetail.afterRenewal|After the update|リニューアル後|Después de la renovación|Depois da renovação
+realFriend.warning.beforeRenewal|Before the update|リニューアル前|Antes de la renovación|Antes da renovação
+realFriend.warning.afterRenewal|After the update|リニューアル後|Después de la renovación|Depois da renovação
+realFriend.rewardNotesFormat|Notes: {0}|注意: {0}|Notas: {0}|Notas: {0}
+socialGiftee.attention|Notes|注意事項|Avisos|Avisos
+socialGiftee.attentionTitle|Notes|注意事項|Avisos|Avisos
+socialGiftee.dowbleChance|Double chance|ダブルチャンス|Doble oportunidad|Chance dupla
+socialGiftee.dowbleChanceEnable|You can now enter the double chance!|ダブルチャンスへ応募可能になりました！|¡Ya puedes participar en la doble oportunidad!|Você já pode participar da chance dupla!
+socialGiftee.dowbleChanceStep|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
+socialGiftee.footer|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
+socialGiftee.footerReward|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
+socialGiftee.getStep|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
+socialGiftee.getStepTitle|How to claim|受け取り方法|Cómo reclamar|Como resgatar
+socialGiftee.lineMessage|Let's play Fenix together!|一緒にFenixで遊ぼう！|¡Juguemos juntos a Fenix!|Vamos jogar Fenix juntos!
+socialGiftee.message1|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
+socialGiftee.message2|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
+socialGiftee.qr|Scan a QR code to become in-game friends!|QRコードを読み取るだけでゲーム内フレンドになれます！|¡Escanea un código QR y sean amigos en el juego!|Leia um código QR e virem amigos no jogo!
+socialGiftee.rewardButton|Claim|受け取る|Recibir|Receber
+socialGiftee.rewardButtonEnd|Ended|終了しました|Finalizado|Encerrado
+socialGiftee.title1|Drink ticket 1|ドリンクチケット1枚目|Boleto de bebida 1|Vale-bebida 1
+socialGiftee.title2|Drink tickets 2 and 3|ドリンクチケット2、3枚目|Boletos de bebida 2 y 3|Vales-bebida 2 e 3
+socialGiftee.topMessage|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
+socialGiftee.topMessageEnd|This campaign has ended.|このキャンペーンは終了しました|Esta campaña ha terminado.|Esta campanha terminou.
+socialGiftee.tweetAttention|*Only one tweet per account counts|※ツイートは1アカウントにつき1回のみ有効です|*Solo cuenta un tuit por cuenta|*Só vale um tuíte por conta
+socialGiftee.tweetButton|Tweet to enter|ツイートして応募|Tuitea para participar|Tuíte para participar
+socialGiftee.tweetTag|#KickFlight|#KickFlight|#KickFlight|#KickFlight
+socialGiftee.tweetText|I'm playing Kick Flight Fenix!|Kick Flight Fenixをプレイ中！|¡Estoy jugando Kick Flight Fenix!|Estou jogando Kick Flight Fenix!
