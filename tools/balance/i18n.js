@@ -1,5 +1,5 @@
 /**
- * Kick-Flight Balance UI - Shared Internationalization (i18n) Module
+ * Kick Flight Fenix Balance UI - Shared Internationalization (i18n) Module
  *
  * Vanilla JavaScript module supporting Spanish ('es', default) and English ('en').
  * - Serves correctly at /balance and root.
@@ -26,7 +26,7 @@
   const DICTIONARIES = {
     es: {
       common: {
-        appName: "Kick-Flight Balance",
+        appName: "Kick Flight Fenix Balance",
         loading: "Cargando…",
         close: "Cerrar",
         cancel: "Cancelar",
@@ -57,7 +57,7 @@
         itemsCount: "{shown} de {total} mostrados"
       },
       header: {
-        title: "Kick-Flight Balance",
+        title: "Kick Flight Fenix Balance",
         topHintMasters: "las modificaciones se guardan en <code>.local/masters-overrides</code> (nunca en <code>config/</code>) &mdash; reinicia la API para cargarlas",
         currentUser: "Usuario: {user}",
         logout: "Cerrar sesión",
@@ -117,8 +117,8 @@
         noPendingOverrides: "Sin modificaciones pendientes: la API ha cargado todas las modificaciones"
       },
       login: {
-        title: "Iniciar sesión · Kick-Flight Balance",
-        heading: "Kick-Flight Balance",
+        title: "Iniciar sesión · Kick Flight Fenix Balance",
+        heading: "Kick Flight Fenix Balance",
         langLabel: "Idioma",
         usernameLabel: "Usuario",
         usernamePlaceholder: "Nombre de usuario",
@@ -179,7 +179,7 @@
       },
       latestInformation: {
         title: "Última información",
-        meta: "Edita la página de avisos que se abre en Kick-Flight desde Avisos → Última información.",
+        meta: "Edita la página de avisos que se abre en Fenix desde Avisos → Última información.",
         announcementSection: "Página de anuncio",
         savedAt: "Guardado {time}",
         modeSection: "Modo de anuncio",
@@ -347,7 +347,7 @@
     },
     en: {
       common: {
-        appName: "Kick-Flight Balance",
+        appName: "Kick Flight Fenix Balance",
         loading: "Loading…",
         close: "Close",
         cancel: "Cancel",
@@ -378,7 +378,7 @@
         itemsCount: "{shown} of {total} shown"
       },
       header: {
-        title: "Kick-Flight Balance",
+        title: "Kick Flight Fenix Balance",
         topHintMasters: "saves write <code>.local/masters-overrides</code> (never <code>config/</code>) &mdash; restart the API to load them",
         currentUser: "User: {user}",
         logout: "Log out",
@@ -438,8 +438,8 @@
         noPendingOverrides: "No pending overrides: the API has loaded every override"
       },
       login: {
-        title: "Sign in · Kick-Flight Balance",
-        heading: "Kick-Flight Balance",
+        title: "Sign in · Kick Flight Fenix Balance",
+        heading: "Kick Flight Fenix Balance",
         langLabel: "Language",
         usernameLabel: "Username",
         usernamePlaceholder: "Username",
@@ -500,7 +500,7 @@
       },
       latestInformation: {
         title: "Latest information",
-        meta: "Edit the announcement page opened in Kick-Flight from Notices → Latest information.",
+        meta: "Edit the announcement page opened in Fenix from Notices → Latest information.",
         announcementSection: "Announcement page",
         savedAt: "Saved {time}",
         modeSection: "Announcement mode",

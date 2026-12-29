@@ -1,15 +1,20 @@
 # Fenix branding
 
-App icon and website mark: a single yellow "F" (Barlow Condensed Black, glyph converted to path) with a dark offset shadow.
-The wordmark and flame were retired; the in-game logo (title, loading, home) was removed in 2.11.807.
+App icon and favicon: the black Phoenix on yellow (`fenix-icon-1024.png`, what the client build ships).
+Website header and social image: the "Kick-Flight Fenix" logo (`fenix-title-logo.png`, also used in game).
 
 ## Files
 | File | Use |
 | --- | --- |
-| `fenix-icon.svg`, `fenix-icon-{1024,512,192,180,64,32,16}.png`, `favicon.ico` | Launcher icon (all densities, round, adaptive background), PWA/apple-touch icons, favicon |
-| `fenix-f.svg`, `fenix-f-1024.png` | Transparent F mark: adaptive-icon foreground, notification silhouette source, website header mark |
+| `fenix-icon-1024.png` | Launcher and notification icon source |
+| `fenix-icon-{512,192,180,64,32,16}.png`, `favicon.ico` | Resized from `fenix-icon-1024.png`: web icons and favicon |
+| `fenix-title-logo.png` | Title/loading logo; source of the site header logo and `og:image` |
+| `fenix-f-1024.png` | Transparent mark used by the adaptive-icon foreground and notification silhouette |
+| `fenix-icon.svg`, `fenix-f.svg` | Retired "F" mark; do not regenerate icons from these |
 
-Site copies: `deploy/site/assets/fenix-f.png` (header, ~130x240, size by height in CSS), `deploy/site/favicon.ico`, `deploy/site/fenix-icon-{180,192,512}.png`.
+Site copies, all in `deploy/site/assets/` (nginx only serves `/assets/` from this folder): `fenix-logo.png` (600x257),
+`fenix-og.png` (1200x630), `favicon.ico`, `fenix-icon-{180,192,512}.png`. `fenix-f.png` and `kick-flight-logo.png`
+are legacy URLs that now hold the current logo, because pages saved in the server state still link them.
 
 ## Regenerating
-`magick -background none -density 300 fenix-icon.svg -resize WxH out.png` (same for `fenix-f.svg`). The SVGs are self-contained paths.
+Resize only, e.g. `magick fenix-icon-1024.png -resize 180x180 fenix-icon-180.png`.
