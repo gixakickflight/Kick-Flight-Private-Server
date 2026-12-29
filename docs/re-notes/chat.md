@@ -203,3 +203,11 @@ Screenshot evidence: scratchpad t3.png (3 messages rendered incl. live append); 
   (persistence), other-user message renders name + badge, tapping its icon opens the profile (POST /user/detail, userId from the message).
 Remaining unknowns: client langCode source; Team/Friend/Beginner semantics (all open); old-client behaviour (untested); Postgres is not used for chat
 (JSON files under data/, which must be on a persistent volume in prod); message `name` is the session name at write time; honorId->title mapping.
+
+## Stamp textures (English replacements)
+
+- Slots: `ui/localize/<lang>/stamp/thumbnail_stamp_<id>.unity3d`; 6051001-015 text reactions (260x127), 6052001-063 stickers (~260x260). ASTC 6x6, one texture + one sprite, texture in `.resS`.
+- Stamp sprites are tight meshes cut to the original outline; new art needs a full-rect quad or it gets clipped.
+- Build: `scripts/build-english-stamp-bundles.py` (mapping inside) -> `content/resources/english-stamps/`. Android only.
+- No stamp with Chinese text is left on Android. Not replaced: 6051012, 6052058 (already English), 6052014, 6052027, 6052056 (no text). The text tab icon (`stamp/tab/thumbnail_text`) uses the 6051001 English art.
+- Ownership: the server grants every `Stamp` master id in `/startup/index` `userStampList` (`{stampId, registerDatetime}`); it is computed per response, not stored. The picker also needs `KickerStamp` (`config/masters_kicker_stamp.json`, one kicker tab per kicker with owned stickers; stamps without a row are skipped) and `StampSituation` rows (6052xxx: types 1-3).

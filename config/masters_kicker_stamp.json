@@ -1,0 +1,317 @@
+[
+ {
+  "id": 1,
+  "stampId": 6052001,
+  "kickerId": 1
+ },
+ {
+  "id": 2,
+  "stampId": 6052002,
+  "kickerId": 2
+ },
+ {
+  "id": 3,
+  "stampId": 6052003,
+  "kickerId": 3
+ },
+ {
+  "id": 4,
+  "stampId": 6052004,
+  "kickerId": 10
+ },
+ {
+  "id": 5,
+  "stampId": 6052005,
+  "kickerId": 1
+ },
+ {
+  "id": 6,
+  "stampId": 6052006,
+  "kickerId": 1
+ },
+ {
+  "id": 7,
+  "stampId": 6052007,
+  "kickerId": 2
+ },
+ {
+  "id": 8,
+  "stampId": 6052008,
+  "kickerId": 2
+ },
+ {
+  "id": 9,
+  "stampId": 6052009,
+  "kickerId": 3
+ },
+ {
+  "id": 10,
+  "stampId": 6052010,
+  "kickerId": 3
+ },
+ {
+  "id": 11,
+  "stampId": 6052011,
+  "kickerId": 6
+ },
+ {
+  "id": 12,
+  "stampId": 6052012,
+  "kickerId": 6
+ },
+ {
+  "id": 13,
+  "stampId": 6052013,
+  "kickerId": 8
+ },
+ {
+  "id": 14,
+  "stampId": 6052014,
+  "kickerId": 9
+ },
+ {
+  "id": 15,
+  "stampId": 6052015,
+  "kickerId": 12
+ },
+ {
+  "id": 16,
+  "stampId": 6052016,
+  "kickerId": 13
+ },
+ {
+  "id": 17,
+  "stampId": 6052017,
+  "kickerId": 4
+ },
+ {
+  "id": 18,
+  "stampId": 6052018,
+  "kickerId": 4
+ },
+ {
+  "id": 19,
+  "stampId": 6052019,
+  "kickerId": 5
+ },
+ {
+  "id": 20,
+  "stampId": 6052020,
+  "kickerId": 5
+ },
+ {
+  "id": 21,
+  "stampId": 6052021,
+  "kickerId": 7
+ },
+ {
+  "id": 22,
+  "stampId": 6052022,
+  "kickerId": 7
+ },
+ {
+  "id": 23,
+  "stampId": 6052023,
+  "kickerId": 10
+ },
+ {
+  "id": 24,
+  "stampId": 6052024,
+  "kickerId": 10
+ },
+ {
+  "id": 25,
+  "stampId": 6052025,
+  "kickerId": 4
+ },
+ {
+  "id": 26,
+  "stampId": 6052026,
+  "kickerId": 7
+ },
+ {
+  "id": 27,
+  "stampId": 6052027,
+  "kickerId": 5
+ },
+ {
+  "id": 28,
+  "stampId": 6052028,
+  "kickerId": 6
+ },
+ {
+  "id": 29,
+  "stampId": 6052029,
+  "kickerId": 8
+ },
+ {
+  "id": 30,
+  "stampId": 6052030,
+  "kickerId": 8
+ },
+ {
+  "id": 31,
+  "stampId": 6052031,
+  "kickerId": 9
+ },
+ {
+  "id": 32,
+  "stampId": 6052032,
+  "kickerId": 9
+ },
+ {
+  "id": 33,
+  "stampId": 6052033,
+  "kickerId": 11
+ },
+ {
+  "id": 34,
+  "stampId": 6052034,
+  "kickerId": 11
+ },
+ {
+  "id": 35,
+  "stampId": 6052035,
+  "kickerId": 12
+ },
+ {
+  "id": 36,
+  "stampId": 6052036,
+  "kickerId": 12
+ },
+ {
+  "id": 37,
+  "stampId": 6052037,
+  "kickerId": 13
+ },
+ {
+  "id": 38,
+  "stampId": 6052038,
+  "kickerId": 13
+ },
+ {
+  "id": 39,
+  "stampId": 6052039,
+  "kickerId": 5
+ },
+ {
+  "id": 40,
+  "stampId": 6052040,
+  "kickerId": 8
+ },
+ {
+  "id": 41,
+  "stampId": 6052041,
+  "kickerId": 10
+ },
+ {
+  "id": 42,
+  "stampId": 6052042,
+  "kickerId": 11
+ },
+ {
+  "id": 43,
+  "stampId": 6052043,
+  "kickerId": 1
+ },
+ {
+  "id": 44,
+  "stampId": 6052044,
+  "kickerId": 2
+ },
+ {
+  "id": 45,
+  "stampId": 6052045,
+  "kickerId": 3
+ },
+ {
+  "id": 46,
+  "stampId": 6052046,
+  "kickerId": 4
+ },
+ {
+  "id": 47,
+  "stampId": 6052047,
+  "kickerId": 5
+ },
+ {
+  "id": 48,
+  "stampId": 6052048,
+  "kickerId": 6
+ },
+ {
+  "id": 49,
+  "stampId": 6052049,
+  "kickerId": 7
+ },
+ {
+  "id": 50,
+  "stampId": 6052050,
+  "kickerId": 8
+ },
+ {
+  "id": 51,
+  "stampId": 6052051,
+  "kickerId": 9
+ },
+ {
+  "id": 52,
+  "stampId": 6052052,
+  "kickerId": 10
+ },
+ {
+  "id": 53,
+  "stampId": 6052053,
+  "kickerId": 11
+ },
+ {
+  "id": 54,
+  "stampId": 6052054,
+  "kickerId": 12
+ },
+ {
+  "id": 55,
+  "stampId": 6052055,
+  "kickerId": 13
+ },
+ {
+  "id": 56,
+  "stampId": 6052056,
+  "kickerId": 2
+ },
+ {
+  "id": 57,
+  "stampId": 6052057,
+  "kickerId": 9
+ },
+ {
+  "id": 58,
+  "stampId": 6052058,
+  "kickerId": 12
+ },
+ {
+  "id": 59,
+  "stampId": 6052059,
+  "kickerId": 13
+ },
+ {
+  "id": 60,
+  "stampId": 6052060,
+  "kickerId": 1
+ },
+ {
+  "id": 61,
+  "stampId": 6052061,
+  "kickerId": 2
+ },
+ {
+  "id": 62,
+  "stampId": 6052062,
+  "kickerId": 3
+ },
+ {
+  "id": 63,
+  "stampId": 6052063,
+  "kickerId": 6
+ }
+]
