@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffe243">
-  <meta name="description" content="Fenix. Descarga la APK para Android y vuelve a la arena.">
-  <title>Fenix</title>
+  <meta name="description" content="Kick Flight Fenix. Descarga la APK para Android y vuelve a la arena.">
+  <title>Kick Flight Fenix</title>
   <style>
     :root {
       color-scheme: light;
@@ -28,14 +28,20 @@
     .wrap { width: min(var(--max), calc(100% - 36px)); margin-inline: auto; }
     .topbar {
       position: relative;
+      z-index: 20;
       background-color: var(--yellow);
       background-image: repeating-linear-gradient(135deg, rgba(23,23,25,.10) 0 2px, transparent 2px 11px);
       border-bottom: 4px solid var(--black);
     }
     .topbar-inner { min-height: 84px; display: flex; align-items: center; justify-content: space-between; }
     .brand { display: inline-flex; align-items: center; padding: 7px 10px; background: var(--black); text-decoration: none; }
-    .brand img { display: block; height: clamp(46px, 7vw, 62px); width: auto; }
-    .menu-mark { width: 44px; height: 44px; display: grid; place-content: center; gap: 6px; border: 2px solid var(--black); background: var(--yellow); transform: rotate(-4deg); }
+    .brand img { display: block; width: clamp(118px, 22vw, 160px); height: auto; }
+    .menu-mark { width: 44px; height: 44px; padding: 0; display: grid; place-content: center; gap: 6px; flex: none; border: 2px solid var(--black); color: var(--black); background: var(--yellow); transform: rotate(-4deg); cursor: pointer; }
+    .menu-mark:focus-visible, .site-menu a:focus-visible { outline: 3px solid var(--black); outline-offset: 3px; }
+    .site-menu { position: absolute; top: 100%; right: max(18px, calc((100% - var(--max)) / 2)); min-width: min(280px, calc(100% - 36px)); margin-top: 8px; padding: 6px 0; background: var(--white); border: 3px solid var(--black); box-shadow: 6px 6px 0 var(--black); }
+    .site-menu[hidden] { display: none; }
+    .site-menu a { display: block; padding: 11px 18px; font: 900 .85rem/1.2 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; }
+    .site-menu a:hover { color: var(--white); background: var(--black); }
     .menu-mark span { display: block; width: 21px; height: 3px; background: var(--black); }
     .topbar-actions { display: flex; align-items: center; gap: 14px; }
     .language-picker { display: inline-flex; border: 2px solid var(--black); background: var(--white); }
@@ -53,8 +59,8 @@
     .visuals { padding: 8px 0 42px; }
     .visuals-intro { margin: -7px 0 18px; font: 600 .91rem/1.5 system-ui, sans-serif; }
     .official-showcase { display: grid; grid-template-columns: minmax(0,1fr); justify-items: center; }
-    .title-shot { margin: 0 auto; width: min(100%,320px); padding: 8px; background: var(--black); box-shadow: 6px 6px 0 var(--white); }
-    .title-shot img { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: cover; object-position: center; background: var(--black); }
+    .title-shot { margin: 0 auto; width: min(100%,276px); padding: 8px; background: var(--black); box-shadow: 6px 6px 0 var(--white); }
+    .title-shot img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 2; object-fit: cover; object-position: center; background: var(--black); }
     .title-shot figcaption { padding: 8px 4px 1px; color: var(--white); font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-align: center; text-transform: uppercase; }
     .ai-content { padding: 8px 0 45px; }
     .ai-disclaimer { margin: -7px 0 18px; padding: 12px 14px; border-left: 5px solid var(--black); background: var(--white); font: 600 .87rem/1.5 system-ui, sans-serif; }
@@ -93,7 +99,7 @@
       .hero-kicker { font-size: .68rem; letter-spacing: .14em; }
       h1 { font-size: clamp(2.45rem, 12vw, 4.2rem); }
       h1 span:last-child { font-size: .57em; }
-      .hero-cta { margin-top: 22px; }
+      .hero-cta { margin-top: 22px; padding-inline: 15px; }
       .hero-cta .button { width: min(100%, 430px); }
       .band { margin-bottom: 17px; padding: 8px 15px; }
       .visuals { padding-bottom: 34px; }
@@ -122,126 +128,151 @@
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *,*::before,*::after { transition-duration: .01ms !important; } }
   </style>
-  <link rel="icon" href="/favicon.ico" sizes="any">
-  <link rel="apple-touch-icon" href="/fenix-icon-180.png">
+  <link rel="icon" href="/assets/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" href="/assets/fenix-icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="/assets/fenix-icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kick Flight Fenix">
+  <meta property="og:description" content="Kick Flight Fenix. Descarga la APK para Android y vuelve a la arena.">
+  <meta property="og:url" content="https://kick-flight-fenix.us.ci/">
+  <meta property="og:image" content="https://kick-flight-fenix.us.ci/assets/fenix-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kick Flight Fenix">
+  <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="#inicio" aria-label="Fenix, inicio" data-i18n-aria="brandAria"><img src="/assets/fenix-f.png" alt="Fenix" data-i18n-alt="logoAlt"></a>
+      <a class="brand" href="#inicio" aria-label="Kick Flight Fenix, inicio" data-i18n-aria="brandAria"><img src="/assets/fenix-logo.png" alt="Kick Flight Fenix" width="600" height="257" data-i18n-alt="logoAlt"></a>
       <div class="topbar-actions">
         <div class="language-picker" role="group" aria-label="Language / Idioma" data-i18n-aria="languagePickerAria">
           <button type="button" data-language="es" aria-pressed="true">ES</button>
           <button type="button" data-language="en" aria-pressed="false">EN</button>
         </div>
-        <div class="menu-mark" aria-hidden="true"><span></span><span></span><span></span></div>
+        <button type="button" class="menu-mark" id="menu-button" aria-expanded="false" aria-controls="site-menu" aria-label="Menú" data-i18n-aria="menuAria"><span></span><span></span><span></span></button>
       </div>
     </div>
+    <nav class="site-menu" id="site-menu" aria-label="Menú" data-i18n-aria="menuAria" hidden>
+      <a href="#news" data-i18n="newsTitle">Novedades</a>
+      <a href="#imagenes" data-i18n="visualsTitle">Imágenes del juego</a>
+      <a href="#contenido-ia" data-i18n="aiTitle">Contenido IA</a>
+      <a href="#descargar" data-i18n="downloadTitle">Descarga</a>
+      <a href="#instalacion" data-i18n="installTitle">Instalación</a>
+      <a href="/updates" data-i18n="updatesLink">Notas del parche</a>
+      <a href="/badges" data-i18n="badgesLink">Catálogo de Insignias</a>
+    </nav>
   </header>
   <main id="inicio">
     <section class="hero" aria-labelledby="page-title">
       <p class="hero-kicker" data-i18n="heroKicker">Descarga para Android</p>
-      <h1 id="page-title"><span>Fenix</span></h1>
+      <h1 id="page-title"><span>Kick Flight</span> <span>Fenix</span></h1>
       <div class="hero-cta"><a class="button" href="/apk/Fenix-2.11.900.apk"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 16.5v2A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="heroDownload">Descargar APK para Android</span></a></div>
     </section>
     <section class="news" id="news" aria-labelledby="news-title">
       <div class="band"><h2 id="news-title" data-i18n="newsTitle">Novedades</h2></div>
       <div class="wrap">
-        <ul class="news-list" lang="en">
+        <ul class="news-list">
           <li class="news-item">
-            <p class="news-date"><time datetime="2026-11-09">2026-11-09</time></p>
-            <h3>Patch 2.11.807: Logo removed</h3>
-            <p>Removed the logo from the title, loading and home screens. The app icon and the site now use a single F. Updates Fenix in place; your account is kept.</p>
-            <a class="news-link" href="/updates-2.11.807.html">Read the full notes</a>
+            <p class="news-date"><time datetime="2026-12-26">2026-12-26</time></p>
+            <h3 data-i18n="n_900_t">Parche 2.11.900: King of the Hill</h3>
+            <p data-i18n="n_900_b">King of the Hill, un nuevo modo de juego, se une a la rotación Casual y Ranked, con un nuevo logo de Kick Flight Fenix y un icono de app con un fénix amarillo. Android: la actualización es obligatoria.</p>
+            <a class="news-link" href="/updates-2.11.900.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-11-09">2026-11-09</time></p>
-            <h3>Patch 2.11.806: Kick Flight is now Fenix</h3>
-            <p>The game is now Fenix, a new app that installs alongside the old one (accounts do not carry over; uninstall the old app afterwards). Adds a battle ping counter (toggle in Settings &rsaquo; Battle) and a longer 60 s matchmaking window.</p>
-            <a class="news-link" href="/updates-2.11.806.html">Read the full notes</a>
+            <h3 data-i18n="n_807_t">Parche 2.11.807: logo eliminado</h3>
+            <p data-i18n="n_807_b">Se eliminó el logo de las pantallas de título, carga e inicio. El icono de la app y el sitio ahora usan una sola F. Actualiza Fenix sin reinstalar; tu cuenta se conserva.</p>
+            <a class="news-link" href="/updates-2.11.807.html" data-i18n="newsRead">Leer las notas completas</a>
+          </li>
+          <li class="news-item">
+            <p class="news-date"><time datetime="2026-11-09">2026-11-09</time></p>
+            <h3 data-i18n="n_806_t">Parche 2.11.806: Kick Flight ahora es Fenix</h3>
+            <p data-i18n="n_806_b">El juego ahora es Fenix, una app nueva que se instala junto a la anterior (las cuentas no se transfieren; desinstala la app anterior después). Añade un contador de ping en batalla (se activa en Ajustes › Batalla) y una ventana de emparejamiento más larga, de 60 s.</p>
+            <a class="news-link" href="/updates-2.11.806.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-11-08">2026-11-08</time></p>
-            <h3>Patch 2.11.805: Server moved to Europe</h3>
-            <p>The server now runs in Europe and the game connects through kick-flight-fenix.us.ci. Android: older versions can no longer connect, download the latest version from this page.</p>
-            <a class="news-link" href="/updates-2.11.805.html">Read the full notes</a>
+            <h3 data-i18n="n_805_t">Parche 2.11.805: servidor trasladado a Europa</h3>
+            <p data-i18n="n_805_b">El servidor ahora está en Europa y el juego se conecta a través de kick-flight-fenix.us.ci. Android: las versiones anteriores ya no pueden conectarse; descarga la última versión desde esta página.</p>
+            <a class="news-link" href="/updates-2.11.805.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-11-06">2026-11-06</time></p>
-            <h3>Patch 2.11.804: Crash fixes, chat translation</h3>
-            <p>Fewer crashes on the Battle Start screen and in matchmaking, Owlbert and Snazzy Snail fixed, and chat messages are now translated to your language. Android: update to 2.11.804 is required.</p>
-            <a class="news-link" href="/updates-2.11.804.html">Read the full notes</a>
+            <h3 data-i18n="n_804_t">Parche 2.11.804: correcciones de cierres y traducción del chat</h3>
+            <p data-i18n="n_804_b">Menos cierres en la pantalla Battle Start y en el emparejamiento, Owlbert y Snazzy Snail corregidos, y los mensajes del chat ahora se traducen a tu idioma. Android: es obligatorio actualizar a 2.11.804.</p>
+            <a class="news-link" href="/updates-2.11.804.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-11-05">2026-11-05</time></p>
-            <h3>Patch 2.11.800: Disc 3D model fix</h3>
-            <p>The disc detail window shows the 3D model again, with drag rotation in the enlarged view.</p>
-            <a class="news-link" href="/updates-2.11.800.html">Read the full notes</a>
+            <h3 data-i18n="n_800_t">Parche 2.11.800: corrección del modelo 3D de los discos</h3>
+            <p data-i18n="n_800_b">La ventana de detalle del disco vuelve a mostrar el modelo 3D, con rotación al arrastrar en la vista ampliada.</p>
+            <a class="news-link" href="/updates-2.11.800.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-11-04">2026-11-04</time></p>
-            <h3>Patch 2.11.706: Guardian scales with rank</h3>
-            <p>Guardian HP and attack now scale with the lowest ranked rank in the room, the Rapid Ball goal guardian is fixed, and matchmaking shows real ranks and badges. Android 2.11.705 and older can no longer connect.</p>
-            <a class="news-link" href="/updates-2.11.706.html">Read the full notes</a>
+            <h3 data-i18n="n_706_t">Parche 2.11.706: el Guardian escala con el rango</h3>
+            <p data-i18n="n_706_b">La vida y el ataque del Guardian ahora escalan con el rango de ranked más bajo de la sala, el guardián de la meta de Rapid Ball está corregido y el emparejamiento muestra rangos e insignias reales. Android 2.11.705 y anteriores ya no pueden conectarse.</p>
+            <a class="news-link" href="/updates-2.11.706.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-11-03">2026-11-03</time></p>
-            <h3>Patch 2.11.7: Ranked-search notifications, fixes</h3>
-            <p>Android now sends a push notification when someone starts searching for a ranked match, plus fixes for NPC debuff removal and rejoining a team. Google Play sign-in is disabled. Android 2.11.6 and older can no longer connect.</p>
-            <a class="news-link" href="/updates-2.11.7.html">Read the full notes</a>
+            <h3 data-i18n="n_7_t">Parche 2.11.7: avisos de búsqueda ranked y correcciones</h3>
+            <p data-i18n="n_7_b">Android ahora envía una notificación push cuando alguien empieza a buscar una partida ranked, además de correcciones al quitar penalizaciones a los NPC y al volver a unirse a un equipo. El inicio de sesión con Google Play está desactivado. Android 2.11.6 y anteriores ya no pueden conectarse.</p>
+            <a class="news-link" href="/updates-2.11.7.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-11-02">2026-11-02</time></p>
-            <h3>Patch 2.11.6: Global chat is back, up to 120 FPS</h3>
-            <p>Global chat returns with chat tabs, and the frame-rate cap is raised from 30 to 120 FPS. Android 2.11.5 and older can no longer connect.</p>
-            <a class="news-link" href="/updates-2.11.6.html">Read the full notes</a>
+            <h3 data-i18n="n_6_t">Parche 2.11.6: vuelve el chat global, hasta 120 FPS</h3>
+            <p data-i18n="n_6_b">El chat global vuelve con pestañas y el límite de fotogramas sube de 30 a 120 FPS. Android 2.11.5 y anteriores ya no pueden conectarse.</p>
+            <a class="news-link" href="/updates-2.11.6.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-11-01">2026-11-01</time></p>
-            <h3>Badges Are Back</h3>
-            <p>The badge catalog is visible again with 211 badges, 131 of them earnable. Progress counts from now on; Custom and Trial matches are excluded.</p>
-            <a class="news-link" href="/badges">Open the badge catalog</a>
+            <h3 data-i18n="n_badgesBack_t">Vuelven las insignias</h3>
+            <p data-i18n="n_badgesBack_b">El catálogo de insignias vuelve a estar visible con 211 insignias, 131 de ellas obtenibles. El progreso cuenta a partir de ahora; las partidas Custom y Trial no cuentan.</p>
+            <a class="news-link" href="/badges" data-i18n="newsBadges">Abrir el catálogo de insignias</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-10-30">2026-10-30</time></p>
-            <h3>Community Badge Catalog &amp; Contributor Rewards</h3>
-            <p>Browse all 211 badges in the community catalog. Contributors receive a badge granted manually.</p>
-            <a class="news-link" href="/badges">Open the badge catalog</a>
+            <h3 data-i18n="n_catalog_t">Catálogo comunitario de insignias y recompensas para colaboradores</h3>
+            <p data-i18n="n_catalog_b">Explora las 211 insignias en el catálogo comunitario. Los colaboradores reciben una insignia otorgada manualmente.</p>
+            <a class="news-link" href="/badges" data-i18n="newsBadges">Abrir el catálogo de insignias</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-10-19">2026-10-19</time></p>
-            <h3>Patch 2.11.5: New server endpoints</h3>
-            <p>Android now connects to the new server address for the API and Photon, replacing the retired dynamic-DNS host.</p>
-            <a class="news-link" href="/updates-2.11.5.html">Read the full notes</a>
+            <h3 data-i18n="n_5_t">Parche 2.11.5: nuevos endpoints del servidor</h3>
+            <p data-i18n="n_5_b">Android ahora se conecta a la nueva dirección del servidor para la API y Photon, que sustituye al host de DNS dinámico retirado.</p>
+            <a class="news-link" href="/updates-2.11.5.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-10-19">2026-10-19</time></p>
-            <h3>Patch 2.11.4: Scramble AI roles</h3>
-            <p>Experimental Scramble AI roles and low-HP carrier deposit behavior. Requires the new APK.</p>
-            <a class="news-link" href="/updates-2.11.4.html">Read the full notes</a>
+            <h3 data-i18n="n_4_t">Parche 2.11.4: roles de IA en Scramble</h3>
+            <p data-i18n="n_4_b">Roles de IA experimentales en Scramble y nuevo comportamiento de depósito de los portadores con poca vida. Requiere la nueva APK.</p>
+            <a class="news-link" href="/updates-2.11.4.html" data-i18n="newsRead">Leer las notas completas</a>
           </li>
           <li class="news-item">
             <p class="news-date"><time datetime="2026-10-19">2026-10-19</time></p>
-            <h3>New matchmaking and more bot variety</h3>
-            <p>Role-based team assignment and bot fill for more varied matches. Combat AI is unchanged.</p>
+            <h3 data-i18n="n_matchmaking_t">Nuevo emparejamiento y más variedad de bots</h3>
+            <p data-i18n="n_matchmaking_b">Asignación de equipos según el rol y relleno con bots para partidas más variadas. La IA de combate no cambia.</p>
           </li>
         </ul>
         <p class="news-all"><a href="/updates" data-i18n="newsAll">Ver todas las actualizaciones</a></p>
       </div>
     </section>
-    <section class="visuals" aria-labelledby="visuals-title">
+    <section class="visuals" id="imagenes" aria-labelledby="visuals-title">
       <div class="band"><h2 id="visuals-title" data-i18n="visualsTitle">Imágenes del juego</h2></div>
       <div class="wrap">
-        <p class="visuals-intro" data-i18n="visualsIntro">Captura de la pantalla de título, versión 2.11.0.</p>
+        <p class="visuals-intro" data-i18n="visualsIntro">Captura de la pantalla de título, versión 2.11.900.</p>
         <div class="official-showcase">
-          <figure class="title-shot"><img src="/assets/fenix-title-screen.png" alt="Captura real de la pantalla de título, versión 2.11.0" data-i18n-alt="titleScreenAlt" loading="lazy"><figcaption data-i18n="titleScreenCaption">Pantalla de título · Versión 2.11.0</figcaption></figure>
+          <figure class="title-shot"><img src="/assets/fenix-title-2.11.900.jpg" width="260" height="520" alt="Captura real de la pantalla de título, versión 2.11.900" data-i18n-alt="titleScreenAlt" loading="lazy"><figcaption data-i18n="titleScreenCaption">Pantalla de título · Versión 2.11.900</figcaption></figure>
         </div>
       </div>
     </section>
-    <section class="ai-content" aria-labelledby="ai-title">
-      <div class="band"><h2 id="ai-title" data-i18n="aiTitle">Contenido AI</h2></div>
+    <section class="ai-content" id="contenido-ia" aria-labelledby="ai-title">
+      <div class="band"><h2 id="ai-title" data-i18n="aiTitle">Contenido IA</h2></div>
       <div class="wrap">
-        <p class="ai-disclaimer" data-i18n="aiDisclaimer">Estos 11 retratos para skins faltantes se generaron con IA a partir de referencias del juego. Son recreaciones de la comunidad. Este es un proyecto fan no oficial.</p>
+        <p class="ai-disclaimer" data-i18n="aiDisclaimer">Estos 11 retratos para aspectos faltantes se generaron con IA a partir de referencias del juego. Son recreaciones de la comunidad. Este es un proyecto fan no oficial.</p>
         <div class="ai-grid" aria-label="Retratos de personajes generados con IA" data-i18n-aria="aiGridAria">
           <figure class="ai-card"><img src="/assets/ai-thumbnail_pc_001_022.png" alt="Retrato generado con IA de Tsubame con traje navideño" data-i18n-alt="aiTsubameAlt" loading="lazy"><figcaption data-i18n="aiTsubame">Tsubame · traje 22</figcaption></figure>
           <figure class="ai-card"><img src="/assets/ai-thumbnail_pc_002_022.png" alt="Retrato generado con IA de Ruriha con traje de reno" data-i18n-alt="aiRurihaAlt" loading="lazy"><figcaption data-i18n="aiRuriha">Ruriha · traje 22</figcaption></figure>
@@ -261,7 +292,7 @@
       <div class="band"><h2 id="download-title" data-i18n="downloadTitle">Descarga</h2></div>
       <div class="wrap download-card">
         <div>
-          <p class="project-name">Fenix</p>
+          <p class="project-name">Kick Flight Fenix</p>
           <h3 data-i18n="downloadHeadline">Vuelve a volar.</h3>
           <p class="download-info" data-i18n="downloadInfo">Android · Versión 2.11.900 · ≈150 MB</p>
           <p class="download-info"><a href="/updates" data-i18n="updatesLink">Notas del parche</a> · <a href="/badges" data-i18n="badgesLink">Catálogo de Insignias</a></p>
@@ -272,21 +303,52 @@
         </a>
       </div>
     </section>
-    <section class="install" aria-labelledby="install-title">
+    <section class="install" id="instalacion" aria-labelledby="install-title">
       <div class="band"><h2 id="install-title" data-i18n="installTitle">Instalación</h2></div>
       <div class="wrap install-card"><p data-i18n="installCopy">La APK es el único archivo que necesitas. <strong data-i18n="installImportant">Conéctate a internet en el primer inicio</strong> para que el juego descargue sus recursos desde el CDN.</p></div>
     </section>
   </main>
-  <footer><div class="wrap"><span data-i18n="footerProject">Proyecto comunitario no oficial · Fenix</span><br><span data-i18n="footerCredits">Créditos a: Gixarde3 y TanukiFurHire.</span><br><a class="geo-credit" href="https://db-ip.com" rel="noopener noreferrer">IP Geolocation by DB-IP</a></div></footer>
+  <footer><div class="wrap"><span data-i18n="footerProject">Proyecto comunitario no oficial · Kick Flight Fenix</span><br><span data-i18n="footerCredits">Créditos a: Fenix Team.</span><br><a class="geo-credit" href="https://db-ip.com" rel="noopener noreferrer">IP Geolocation by DB-IP</a></div></footer>
   <script>
     const translations = {
       es: {
-        description: "Fenix. Descarga la APK para Android y vuelve a la arena.",
-        brandAria: "Fenix, inicio", logoAlt: "Fenix", languagePickerAria: "Idioma / Language",
+        menuAria: "Menú",
+        n_900_t: "Parche 2.11.900: King of the Hill",
+        n_900_b: "King of the Hill, un nuevo modo de juego, se une a la rotación Casual y Ranked, con un nuevo logo de Kick Flight Fenix y un icono de app con un fénix amarillo. Android: la actualización es obligatoria.",
+        newsRead: "Leer las notas completas",
+        n_807_t: "Parche 2.11.807: logo eliminado",
+        n_807_b: "Se eliminó el logo de las pantallas de título, carga e inicio. El icono de la app y el sitio ahora usan una sola F. Actualiza Fenix sin reinstalar; tu cuenta se conserva.",
+        n_806_t: "Parche 2.11.806: Kick Flight ahora es Fenix",
+        n_806_b: "El juego ahora es Fenix, una app nueva que se instala junto a la anterior (las cuentas no se transfieren; desinstala la app anterior después). Añade un contador de ping en batalla (se activa en Ajustes › Batalla) y una ventana de emparejamiento más larga, de 60 s.",
+        n_805_t: "Parche 2.11.805: servidor trasladado a Europa",
+        n_805_b: "El servidor ahora está en Europa y el juego se conecta a través de kick-flight-fenix.us.ci. Android: las versiones anteriores ya no pueden conectarse; descarga la última versión desde esta página.",
+        n_804_t: "Parche 2.11.804: correcciones de cierres y traducción del chat",
+        n_804_b: "Menos cierres en la pantalla Battle Start y en el emparejamiento, Owlbert y Snazzy Snail corregidos, y los mensajes del chat ahora se traducen a tu idioma. Android: es obligatorio actualizar a 2.11.804.",
+        n_800_t: "Parche 2.11.800: corrección del modelo 3D de los discos",
+        n_800_b: "La ventana de detalle del disco vuelve a mostrar el modelo 3D, con rotación al arrastrar en la vista ampliada.",
+        n_706_t: "Parche 2.11.706: el Guardian escala con el rango",
+        n_706_b: "La vida y el ataque del Guardian ahora escalan con el rango de ranked más bajo de la sala, el guardián de la meta de Rapid Ball está corregido y el emparejamiento muestra rangos e insignias reales. Android 2.11.705 y anteriores ya no pueden conectarse.",
+        n_7_t: "Parche 2.11.7: avisos de búsqueda ranked y correcciones",
+        n_7_b: "Android ahora envía una notificación push cuando alguien empieza a buscar una partida ranked, además de correcciones al quitar penalizaciones a los NPC y al volver a unirse a un equipo. El inicio de sesión con Google Play está desactivado. Android 2.11.6 y anteriores ya no pueden conectarse.",
+        n_6_t: "Parche 2.11.6: vuelve el chat global, hasta 120 FPS",
+        n_6_b: "El chat global vuelve con pestañas y el límite de fotogramas sube de 30 a 120 FPS. Android 2.11.5 y anteriores ya no pueden conectarse.",
+        n_badgesBack_t: "Vuelven las insignias",
+        n_badgesBack_b: "El catálogo de insignias vuelve a estar visible con 211 insignias, 131 de ellas obtenibles. El progreso cuenta a partir de ahora; las partidas Custom y Trial no cuentan.",
+        newsBadges: "Abrir el catálogo de insignias",
+        n_catalog_t: "Catálogo comunitario de insignias y recompensas para colaboradores",
+        n_catalog_b: "Explora las 211 insignias en el catálogo comunitario. Los colaboradores reciben una insignia otorgada manualmente.",
+        n_5_t: "Parche 2.11.5: nuevos endpoints del servidor",
+        n_5_b: "Android ahora se conecta a la nueva dirección del servidor para la API y Photon, que sustituye al host de DNS dinámico retirado.",
+        n_4_t: "Parche 2.11.4: roles de IA en Scramble",
+        n_4_b: "Roles de IA experimentales en Scramble y nuevo comportamiento de depósito de los portadores con poca vida. Requiere la nueva APK.",
+        n_matchmaking_t: "Nuevo emparejamiento y más variedad de bots",
+        n_matchmaking_b: "Asignación de equipos según el rol y relleno con bots para partidas más variadas. La IA de combate no cambia.",
+        description: "Kick Flight Fenix. Descarga la APK para Android y vuelve a la arena.",
+        brandAria: "Kick Flight Fenix, inicio", logoAlt: "Kick Flight Fenix", languagePickerAria: "Idioma / Language",
         heroKicker: "Descarga para Android", heroDownload: "Descargar APK para Android",
-        newsTitle: "Novedades", newsAll: "Ver todas las actualizaciones", visualsTitle: "Imágenes del juego", visualsIntro: "Captura de la pantalla de título, versión 2.11.0.",
-        titleScreenAlt: "Captura real de la pantalla de título, versión 2.11.0", titleScreenCaption: "Pantalla de título · Versión 2.11.0",
-        aiTitle: "Contenido AI", aiDisclaimer: "Estos 11 retratos para skins faltantes se generaron con IA a partir de referencias del juego. Son recreaciones de la comunidad. Este es un proyecto fan no oficial.",
+        newsTitle: "Novedades", newsAll: "Ver todas las actualizaciones", visualsTitle: "Imágenes del juego", visualsIntro: "Captura de la pantalla de título, versión 2.11.900.",
+        titleScreenAlt: "Captura real de la pantalla de título, versión 2.11.900", titleScreenCaption: "Pantalla de título · Versión 2.11.900",
+        aiTitle: "Contenido IA", aiDisclaimer: "Estos 11 retratos para aspectos faltantes se generaron con IA a partir de referencias del juego. Son recreaciones de la comunidad. Este es un proyecto fan no oficial.",
         aiGridAria: "Retratos de personajes generados con IA",
         aiTsubameAlt: "Retrato generado con IA de Tsubame con traje navideño", aiTsubame: "Tsubame · traje 22",
         aiRurihaAlt: "Retrato generado con IA de Ruriha con traje de reno", aiRuriha: "Ruriha · traje 22",
@@ -301,14 +363,45 @@
         aiSid51Alt: "Retrato generado con IA de Sid, traje 51", aiSid51: "Sid · traje 51",
         downloadTitle: "Descarga", downloadHeadline: "Vuelve a volar.", downloadInfo: "Android · Versión 2.11.900 · ≈150 MB", downloadButton: "Descargar APK", updatesLink: "Notas del parche", badgesLink: "Catálogo de Insignias",
         installTitle: "Instalación", installCopy: "La APK es el único archivo que necesitas. Conéctate a internet en el primer inicio para que el juego descargue sus recursos desde el CDN.", installImportant: "Conéctate a internet en el primer inicio",
-        footerProject: "Proyecto comunitario no oficial · Fenix", footerCredits: "Créditos a: Gixarde3 y TanukiFurHire."
+        footerProject: "Proyecto comunitario no oficial · Kick Flight Fenix", footerCredits: "Créditos a: Fenix Team."
       },
       en: {
-        description: "Fenix. Download the Android APK and return to the arena.",
-        brandAria: "Fenix, home", logoAlt: "Fenix", languagePickerAria: "Language / Idioma",
+        menuAria: "Menu",
+        n_900_t: "Patch 2.11.900: King of the Hill",
+        n_900_b: "King of the Hill, a new game mode, joins the Casual and Ranked rotation, with a new Kick Flight Fenix logo and a yellow Phoenix app icon. Android: update required.",
+        newsRead: "Read the full notes",
+        n_807_t: "Patch 2.11.807: Logo removed",
+        n_807_b: "Removed the logo from the title, loading and home screens. The app icon and the site now use a single F. Updates Fenix in place; your account is kept.",
+        n_806_t: "Patch 2.11.806: Kick Flight is now Fenix",
+        n_806_b: "The game is now Fenix, a new app that installs alongside the old one (accounts do not carry over; uninstall the old app afterwards). Adds a battle ping counter (toggle in Settings › Battle) and a longer 60 s matchmaking window.",
+        n_805_t: "Patch 2.11.805: Server moved to Europe",
+        n_805_b: "The server now runs in Europe and the game connects through kick-flight-fenix.us.ci. Android: older versions can no longer connect, download the latest version from this page.",
+        n_804_t: "Patch 2.11.804: Crash fixes, chat translation",
+        n_804_b: "Fewer crashes on the Battle Start screen and in matchmaking, Owlbert and Snazzy Snail fixed, and chat messages are now translated to your language. Android: update to 2.11.804 is required.",
+        n_800_t: "Patch 2.11.800: Disc 3D model fix",
+        n_800_b: "The disc detail window shows the 3D model again, with drag rotation in the enlarged view.",
+        n_706_t: "Patch 2.11.706: Guardian scales with rank",
+        n_706_b: "Guardian HP and attack now scale with the lowest ranked rank in the room, the Rapid Ball goal guardian is fixed, and matchmaking shows real ranks and badges. Android 2.11.705 and older can no longer connect.",
+        n_7_t: "Patch 2.11.7: Ranked-search notifications, fixes",
+        n_7_b: "Android now sends a push notification when someone starts searching for a ranked match, plus fixes for NPC debuff removal and rejoining a team. Google Play sign-in is disabled. Android 2.11.6 and older can no longer connect.",
+        n_6_t: "Patch 2.11.6: Global chat is back, up to 120 FPS",
+        n_6_b: "Global chat returns with chat tabs, and the frame-rate cap is raised from 30 to 120 FPS. Android 2.11.5 and older can no longer connect.",
+        n_badgesBack_t: "Badges Are Back",
+        n_badgesBack_b: "The badge catalog is visible again with 211 badges, 131 of them earnable. Progress counts from now on; Custom and Trial matches are excluded.",
+        newsBadges: "Open the badge catalog",
+        n_catalog_t: "Community Badge Catalog & Contributor Rewards",
+        n_catalog_b: "Browse all 211 badges in the community catalog. Contributors receive a badge granted manually.",
+        n_5_t: "Patch 2.11.5: New server endpoints",
+        n_5_b: "Android now connects to the new server address for the API and Photon, replacing the retired dynamic-DNS host.",
+        n_4_t: "Patch 2.11.4: Scramble AI roles",
+        n_4_b: "Experimental Scramble AI roles and low-HP carrier deposit behavior. Requires the new APK.",
+        n_matchmaking_t: "New matchmaking and more bot variety",
+        n_matchmaking_b: "Role-based team assignment and bot fill for more varied matches. Combat AI is unchanged.",
+        description: "Kick Flight Fenix. Download the Android APK and return to the arena.",
+        brandAria: "Kick Flight Fenix, home", logoAlt: "Kick Flight Fenix", languagePickerAria: "Language / Idioma",
         heroKicker: "Download for Android", heroDownload: "Download Android APK",
-        newsTitle: "News", newsAll: "See all updates", visualsTitle: "In-game image", visualsIntro: "Title-screen capture from version 2.11.0.",
-        titleScreenAlt: "Real capture of the title screen, version 2.11.0", titleScreenCaption: "Title screen · Version 2.11.0",
+        newsTitle: "News", newsAll: "See all updates", visualsTitle: "In-game image", visualsIntro: "Title-screen capture from version 2.11.900.",
+        titleScreenAlt: "Real capture of the title screen, version 2.11.900", titleScreenCaption: "Title screen · Version 2.11.900",
         aiTitle: "AI Content", aiDisclaimer: "These 11 portraits for missing skins were generated with AI from game references. They are community recreations. This is an unofficial fan project.",
         aiGridAria: "AI-generated character portraits",
         aiTsubameAlt: "AI-generated portrait of Tsubame in a holiday outfit", aiTsubame: "Tsubame · outfit 22",
@@ -324,14 +417,14 @@
         aiSid51Alt: "AI-generated portrait of Sid, outfit 51", aiSid51: "Sid · outfit 51",
         downloadTitle: "Download", downloadHeadline: "Fly again.", downloadInfo: "Android · Version 2.11.900 · ≈150 MB", downloadButton: "Download APK", updatesLink: "Patch notes", badgesLink: "Badge Catalog",
         installTitle: "Installation", installCopy: "The APK is the only file you need. Connect to the internet on first launch so the game can download its resources from the CDN.", installImportant: "Connect to the internet on first launch",
-        footerProject: "Unofficial community project · Fenix", footerCredits: "Credits to: Gixarde3 and TanukiFurHire."
+        footerProject: "Unofficial community project · Kick Flight Fenix", footerCredits: "Credits to: Fenix Team."
       }
     };
     function setLanguage(language, persist = true) {
       const lang = language === "en" ? "en" : "es";
       const copy = translations[lang];
       document.documentElement.lang = lang;
-      document.title = "Fenix";
+      document.title = "Kick Flight Fenix";
       document.querySelector('meta[name="description"]').content = copy.description;
       document.querySelectorAll("[data-i18n]").forEach(node => {
         const key = node.dataset.i18n;
@@ -345,6 +438,18 @@
       if (persist) { try { localStorage.setItem("kickflight-language", lang); } catch (_) {} }
     }
     document.querySelectorAll("[data-language]").forEach(button => button.addEventListener("click", () => setLanguage(button.dataset.language)));
+    const menuButton = document.getElementById("menu-button");
+    const siteMenu = document.getElementById("site-menu");
+    function setMenu(open) {
+      siteMenu.hidden = !open;
+      menuButton.setAttribute("aria-expanded", String(open));
+    }
+    menuButton.addEventListener("click", () => setMenu(siteMenu.hidden));
+    siteMenu.addEventListener("click", event => { if (event.target.closest("a")) setMenu(false); });
+    document.addEventListener("click", event => { if (!siteMenu.contains(event.target) && !menuButton.contains(event.target)) setMenu(false); });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !siteMenu.hidden) { setMenu(false); menuButton.focus(); }
+    });
     function browserFallbackLanguage() {
       const browserLanguage = (navigator.languages && navigator.languages[0]) || navigator.language || "es";
       return browserLanguage.toLowerCase().startsWith("en") ? "en" : "es";

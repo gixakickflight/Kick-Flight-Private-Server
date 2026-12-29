@@ -7,7 +7,7 @@ La instancia pública corre en una VM de OCI. Docker Compose levanta la API, Pho
 ## Instancia pública
 
 - Sitio y descarga: [kick-flight-fenix.us.ci](https://kick-flight-fenix.us.ci/)
-- APK Android 2.11.807: [descargar](https://kick-flight-fenix.us.ci/apk/Fenix-2.11.807.apk)
+- APK Android 2.11.900: [descargar](https://kick-flight-fenix.us.ci/apk/Fenix-2.11.900.apk)
 - Estado de la API: [health/ready](https://kick-flight-fenix.us.ci/health/ready)
 
 La APK ya apunta a esta instancia. Tras instalarla, el primer inicio requiere internet para bajar los recursos del juego desde el CDN. Las partidas usan Photon; la API y Photon son servicios separados dentro de la pila.

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffe243">
+  <meta name="description" content="Kick Flight Fenix 2.11.900 Update - King of the Hill and a new visual look">
+  <title>Kick Flight Fenix 2.11.900 Update</title>
+  <style>
+    :root { color-scheme: light; --yellow: #ffe243; --black: #171719; --white: #fffdf6; --max: 820px; }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px; margin: 0; color: var(--black); background: var(--yellow);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.5;
+    }
+    a { color: inherit; text-underline-offset: 2px; }
+    .wrap { width: min(var(--max), calc(100% - 32px)); margin-inline: auto; }
+    .topbar {
+      background-color: var(--yellow);
+      background-image: repeating-linear-gradient(135deg, rgba(23,23,25,.10) 0 2px, transparent 2px 11px);
+      border-bottom: 4px solid var(--black);
+    }
+    .topbar-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand { display: inline-flex; padding: 7px 10px; background: var(--black); text-decoration: none; }
+    .brand img { display: block; width: clamp(118px, 22vw, 150px); height: auto; }
+    .nav-links { display: flex; align-items: center; gap: 16px; font-weight: 900; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; }
+    h1 {
+      margin: 30px 0 22px; font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(2.2rem, 8vw, 3.6rem); font-style: italic; line-height: .95; text-transform: uppercase;
+    }
+    .patch {
+      margin: 0 0 26px; padding: clamp(16px, 4vw, 26px); background: var(--white);
+      border: 3px solid var(--black); box-shadow: 6px 6px 0 var(--black);
+    }
+    .patch-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 14px; }
+    .patch h2 {
+      margin: 0; font-family: Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif;
+      font-size: clamp(1.5rem, 5vw, 2rem); font-style: italic; text-transform: uppercase;
+    }
+    .patch time { font-size: .82rem; font-weight: 800; }
+    .patch .headline { margin: 8px 0 0; font-weight: 800; font-size: 1.05rem; }
+    .patch h3 {
+      display: inline-block; margin: 18px 0 6px; padding: 3px 10px; color: var(--white); background: var(--black);
+      font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+    }
+    .patch ul { margin: 0; padding-left: 1.2em; }
+    .patch li { margin: 4px 0; }
+    .download-box {
+      margin-top: 24px; padding: 18px; background: var(--yellow); border: 2px solid var(--black);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .download-btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; background: var(--black);
+      color: var(--white); text-decoration: none; font-weight: 900; font-size: .9rem; text-transform: uppercase;
+    }
+    .download-btn:hover { background: #333; }
+    footer { padding: 6px 0 28px; font-size: .85rem; font-weight: 600; text-align: center; }
+  </style>
+  <link rel="icon" href="https://kick-flight-fenix.us.ci/assets/favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" type="image/png" href="https://kick-flight-fenix.us.ci/assets/fenix-icon-192.png" sizes="192x192">
+  <link rel="apple-touch-icon" href="https://kick-flight-fenix.us.ci/assets/fenix-icon-180.png">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Kick Flight Fenix 2.11.900 Update">
+  <meta property="og:description" content="Kick Flight Fenix 2.11.900 Update - King of the Hill and a new visual look">
+  <meta property="og:url" content="https://kick-flight-fenix.us.ci/updates-2.11.900.html">
+  <meta property="og:image" content="https://kick-flight-fenix.us.ci/assets/fenix-og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kick Flight Fenix">
+  <meta name="twitter:card" content="summary_large_image">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="https://kick-flight-fenix.us.ci/" aria-label="Kick Flight Fenix home"><img src="https://kick-flight-fenix.us.ci/assets/fenix-logo.png" alt="Kick Flight Fenix" width="600" height="257"></a>
+      <nav class="nav-links">
+        <a href="/updates">&larr; Back to Updates</a>
+        <a href="https://kick-flight-fenix.us.ci/">Download</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <h1>Patch 2.11.900</h1>
+
+    <article class="patch">
+      <div class="patch-head">
+        <h2>Release 2.11.900 Announcement</h2>
+        <time datetime="2026-12-26">2026-12-26</time>
+      </div>
+      <p class="headline">King of the Hill, the first brand-new game mode in Kick-Flight's history, plus a fresh visual look.</p>
+
+      <h3>New mode: King of the Hill</h3>
+      <ul>
+        <li>Now live in the <strong>Casual &amp; Ranked</strong> rotation.</li>
+        <li>Capture and hold the hill for <strong>90 seconds</strong> to reach 100% progress.</li>
+        <li>Progress never drops once earned.</li>
+        <li><strong>Contested blocking:</strong> living enemies inside the zone pause capture progress.</li>
+        <li>Enlarged zone halo and movement slowdown while contesting inside the hill.</li>
+        <li><strong>Overtime</strong> extends the match up to 60 seconds on a 180 s tie.</li>
+        <li>Custom capture HUD, mode alerts, logo, banner, results table with percentages, and dedicated KotH rank.</li>
+        <li>Objective-playing bots updated to fight around, capture, and contest the hill.</li>
+      </ul>
+
+      <h3>Visual refresh</h3>
+      <ul>
+        <li>New <strong>Kick Flight Fenix</strong> logo on the Title screen, Home transition, and Loading screen.</li>
+        <li>New yellow Phoenix app icon.</li>
+      </ul>
+
+      <h3>Update required</h3>
+      <ul>
+        <li>Installs over your current Fenix app without losing data (package <code>world.global.fenix</code>).</li>
+      </ul>
+
+      <div class="download-box">
+        <div>
+          <strong>Latest version: Kick Flight Fenix 2.11.900</strong>
+          <div>Android &middot; Build 2.11.900 &middot; Updates Fenix in place</div>
+        </div>
+        <a class="download-btn" href="/apk/Fenix-2.11.900.apk">Download APK</a>
+      </div>
+
+      <p style="margin-top: 20px;"><a href="/updates">&larr; Return to All Updates</a></p>
+    </article>
+  </main>
+  <footer class="wrap">
+    Thank you for playing Kick Flight Fenix! Join our official Discord at
+    <a href="https://discord.gg/nmrKeKh">discord.gg/nmrKeKh</a> for more resources and help.
+  </footer>
+</body>
+</html>
