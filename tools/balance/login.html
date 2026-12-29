@@ -4,13 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="__BALANCE_BASE_PATH__/">
-<title>Iniciar sesión · Kick-Flight Balance</title>
+<title>Iniciar sesión · Kick Flight Fenix Balance</title>
+<link rel="icon" href="/assets/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/assets/fenix-icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/fenix-icon-180.png">
 <style>
   :root { color-scheme: dark; font: 15px/1.5 system-ui, sans-serif; }
   body { min-height: 100vh; margin: 0; display: grid; place-items: center; background: #14161c; color: #e6e8ee; }
-  main { width: min(360px, calc(100vw - 40px)); padding: 28px; border: 1px solid #2e3340; border-radius: 12px; background: #1b1e26; position: relative; }
+  main { width: min(360px, calc(100vw - 98px)); padding: 28px; border: 1px solid #2e3340; border-radius: 12px; background: #1b1e26; position: relative; }
   .login-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; gap: 12px; }
   h1 { margin: 0; font-size: 20px; font-weight: 650; }
+  .brand-logo { display: block; width: 180px; height: auto; margin: 0 auto 20px; }
   .lang-select { background: #14161c; color: #e6e8ee; border: 1px solid #3a4050; border-radius: 6px; padding: 4px 8px; font: inherit; font-size: 13px; cursor: pointer; }
   .lang-select:focus { outline: 2px solid #4da3ff; outline-offset: 1px; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
@@ -24,8 +28,9 @@
 </head>
 <body>
 <main>
+  <img class="brand-logo" src="/assets/fenix-logo.png" alt="Kick Flight Fenix" width="600" height="257">
   <div class="login-top">
-    <h1 data-i18n="login.heading">Kick-Flight Balance</h1>
+    <h1 data-i18n="login.heading">Kick Flight Fenix Balance</h1>
     <div class="lang-selector-wrap">
       <label for="langSelect" class="sr-only" data-i18n="login.langLabel">Idioma</label>
       <select id="langSelect" class="lang-select" aria-label="Idioma / Language">

@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <base href="__BALANCE_BASE_PATH__/">
-<title>Kick-Flight Balance</title>
+<title>Kick Flight Fenix Balance</title>
+<link rel="icon" href="/assets/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" href="/assets/fenix-icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/fenix-icon-180.png">
 <style>
   :root {
     --bg: #14161c;
@@ -30,6 +33,7 @@
     display: flex; align-items: center; gap: 12px;
     padding: 10px 16px; background: var(--bg2); border-bottom: 1px solid var(--line);
   }
+  header#top .brand-logo { flex: none; width: auto; height: 28px; margin: -4px 0; }
   header#top h1 { margin: 0; font-size: 15px; font-weight: 600; white-space: nowrap; }
   header#top .hint { color: var(--fg2); font-size: 12px; flex: 1; min-width: 0; }
   header#top .top-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; }
@@ -558,7 +562,8 @@
 </head>
 <body>
 <header id="top">
-  <h1 data-i18n="header.title">Kick-Flight Balance</h1>
+  <img class="brand-logo" src="/assets/fenix-logo.png" alt="Kick Flight Fenix" width="600" height="257">
+  <h1 data-i18n="header.title">Kick Flight Fenix Balance</h1>
   <span id="topHint" class="hint">las modificaciones se guardan en <code>.local/masters-overrides</code> (nunca en <code>config/</code>) &mdash; reinicia la API para cargarlas</span>
   <div class="top-actions">
     <div class="lang-selector-wrap">
