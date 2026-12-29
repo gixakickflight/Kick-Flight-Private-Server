@@ -5158,5 +5158,10 @@
     "id": 1032,
     "key": "setting.voice",
     "text": "Voice"
+  },
+  {
+    "id": 1033,
+    "key": "common.newTitle",
+    "text": "NEW"
   }
 ]

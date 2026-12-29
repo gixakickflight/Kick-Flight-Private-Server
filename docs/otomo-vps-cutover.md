@@ -56,16 +56,13 @@ Observed on two emulators with the published 2.11.900 APK (not on phones or iOS)
   screen by itself; one tap signs in again, then it may ask to download game data. No restart is needed. The download
   prompt of that one session can show a literal `{0}`.
 - **What an existing player keeps:** name and account. **What is reset:** level, currencies, disc levels, selected
-  kicker and ranked rank (Ranked Match needs rank S again). `KF_LEGACY_IMPORT` is off.
-- **Still-open app, disc level-up:** the Disc Force spent is charged but the header keeps the old number until the app
-  is restarted (that answer carries a single item row, under the new id).
-
-### Temporary shim: `Otomo__Economy__LegacyCurrencyRows`
-
-The old server numbered the currency items 1 to 4 and the client looks those ids up once per process, so an app left
-open across the cutover showed 0 coins and 0 Disc Force. `deploy/docker-compose.vps.yml` turns the shim on. Remove it,
-and the code behind it, in a release after the cutover, once no app process started before it can still be running (a
-week is ample).
+  kicker and ranked rank. `KF_LEGACY_IMPORT` is off.
+- **Ranked Match:** closed to everyone until they climb back to rank S. This is a deliberate owner decision; say so in
+  the player announcement.
+- **Still-open app, currencies:** an app that stayed open across the cutover shows 0 coins and 0 Disc Force until it is
+  closed and opened again. Nothing is lost. Say "close and reopen the game" in the announcement. (The client looks the
+  currency item ids up once per process. Do not add rows under the old ids 1 to 4: they are not in the Item master, and
+  the client throws when such a row's amount goes up.)
 
 ## Before the merge
 

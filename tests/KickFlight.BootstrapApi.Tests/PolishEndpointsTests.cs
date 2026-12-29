@@ -570,6 +570,11 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         var format = row.GetProperty("text").GetString();
         Assert.Equal("User ID: {0:D12}", format);
         Assert.Equal("User ID: 000001000028", string.Format(CultureInfo.InvariantCulture, format!, 1000028L));
+
+        // The disc list's NEW badge is a black label whose text comes from this key; without the row it is drawn empty.
+        var badge = Assert.Single(document.RootElement.EnumerateArray(), entry =>
+            entry.GetProperty("key").GetString() == "common.newTitle");
+        Assert.Equal("NEW", badge.GetProperty("text").GetString());
     }
 
     // Every path of the stub table, each with a field its response must carry.
