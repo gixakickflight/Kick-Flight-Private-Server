@@ -17,6 +17,10 @@ Commands run as root on the VPS unless marked "laptop". No secret belongs in thi
 Never change `KF_OTOMO_TOKEN_SECRET`: changing it signs every player out.
 Do not run `kf/deploy/up.sh` directly on the VPS: it would build the images there and start the registry and dashboard.
 
+After the cutover the balance panel's Apply no longer changes the game on its own: the API reads the master tables
+(discs, skills, kickers and the rest listed in `deploy/docker-compose.vps.yml`) from Otomo. Run `publish.sh` after
+every balance change.
+
 ## Before the merge
 
 1. Commit and push the fixes in this branch to the PR branch, and wait for CI. The VPS deploy uses `main`, so an
@@ -107,6 +111,9 @@ for p in 5000 8090 18091 18093; do timeout 5 bash -c "</dev/tcp/<VPS address>/$p
 ```
 
 ## Rollback
+
+The migration and the rollback were rehearsed on a copy of the player database (869 players): each took under
+3 seconds, data and schema matched the original after the rollback, and the server then on `main` started on it.
 
 Use it when verification fails and cannot be fixed forward. What players did in Otomo after the cutover (balances,
 discs, rank, decks, social) does not return to the old server.
