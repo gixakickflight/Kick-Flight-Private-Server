@@ -471,6 +471,8 @@ jobs:
               "scripts/set-apk-version.py",
           }
           for path in changed:
+              if path.startswith("masters/") or path.startswith("scripts/otomo/") or path == "scripts/merge-master-overrides.py":
+                  flags["api"] = True
               if path == ".gitmodules":
                   flags["photon"] = True
               if path.startswith("src/") or path in {"Dockerfile", ".dockerignore", "Dockerfile.dockerignore"}:

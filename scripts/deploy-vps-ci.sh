@@ -100,7 +100,8 @@ ci_dir="$app_dir/.ci"
 releases_dir="$ci_dir/releases"
 mkdir -p "$releases_dir"
 exec 9>"$ci_dir/deploy.lock"
-flock -n 9 || { echo "another VPS deployment is already running" >&2; exit 1; }
+# Waits: the balance panel's Apply takes this lock while it publishes to Otomo.
+flock -w 900 9 || { echo "another VPS deployment or balance publish is still running" >&2; exit 1; }
 
 state_file="$ci_dir/current-sha"
 ios_wire_floor_file="$ci_dir/ios-wire-floor.json"
@@ -367,6 +368,39 @@ if [[ "$rebuild_farm" == true ]]; then
     --assets-root "$assets_root" --repo-root "$release_dir" --verify-all-enabled --dry-run
 fi
 
+# Masters go to Otomo here, before anything on this host changes: a failure leaves the running server as it is. The API
+# image is built first, so that a release that does not build publishes nothing. The running server picks a new release
+# up by itself, so whatever fails from here on puts the channel back.
+publish_state=""
+revert_publish() {
+  [[ -n "$publish_state" ]] || return 0
+  # Empty until a publish has succeeded; a failed one has already put the channel back itself.
+  if [[ -s "$publish_state" ]]; then
+    sudo -n python3 "$release_dir/scripts/otomo/kf_publish.py" revert "$publish_state" \
+      || echo "WARNING: could not put the Otomo channel back; see docs/otomo-vps-cutover.md" >&2
+  fi
+  rm -f -- "$publish_state"
+  publish_state=""
+}
+otomo_release=false
+if grep -q 'Otomo__Enabled' "$release_dir/deploy/docker-compose.vps.yml" 2>/dev/null; then
+  otomo_release=true
+  if [[ "$deploy_api" == true || "$full_deploy" == true ]]; then
+    build_compose="$release_dir/deploy/docker-compose.vps.yml"
+    if grep -qE "^(export )?KF_DB_MODE=[\"']?external" "$app_dir/.env"; then
+      build_compose="$release_dir/deploy/docker-compose.vps.external-db.yml"
+    fi
+    KF_ASSETS_PATH="$assets_root" KF_RELEASE_SHA="$compose_release_sha" \
+      docker compose --env-file "$app_dir/.env" --project-name deploy -f "$build_compose" build api
+  fi
+  publish_state=$(mktemp)
+  trap 'revert_publish; cleanup_upload' EXIT
+  sudo -n python3 "$release_dir/scripts/otomo/kf_publish.py" publish "$app_dir" "$release_dir" "$publish_state" || {
+    echo "Otomo publish failed; the running server was not touched" >&2
+    exit 1
+  }
+fi
+
 backup_dir="$assets_root/.cdn-rollback-$release_sha"
 activated=false
 source_sync_started=false
@@ -429,6 +463,7 @@ rollback_on_error() {
           recovery_ok=false
         fi
         compose_release_sha=$rollback_sha
+        [[ "$rollback_release" == "$release_dir" ]] || revert_publish
         if [[ "$recovery_ok" == true ]]; then
           if [[ "$full_deploy" == true ]]; then
             if ! compose_from_app up -d --build; then
@@ -449,11 +484,13 @@ rollback_on_error() {
         else
           echo "iOS wire floor remains latched; no native-only rollback was attempted" >&2
         fi
-      elif [[ "$cdn_restored" == true ]]; then
-        compose_from_app restart cdn || true
+      else
+        revert_publish
+        [[ "$cdn_restored" != true ]] || compose_from_app restart cdn || true
       fi
       exit "$status"
     fi
+    revert_publish
     if [[ "$source_sync_started" == true && -n "$previous_release" && -d "$previous_release" ]]; then
       compose_release_sha=${previous_sha:-unknown}
       if [[ "$activate_ios_profile_requested" == true ]]; then
@@ -923,6 +960,11 @@ fi
 if [[ "$previous_release" == "$releases_dir/.pre-ci-$release_sha" ]]; then
   rm -rf -- "$previous_release"
 fi
+# The panel's Apply publishes through a root-owned copy of this release, installed only once the release is healthy.
+helper_failed=false
+if [[ "$otomo_release" == true ]]; then
+  sudo -n python3 "$release_dir/scripts/otomo/kf_publish.py" install "$release_dir" || helper_failed=true
+fi
 printf '%s\n' "$release_sha" > "$state_file.tmp"
 mv -f -- "$state_file.tmp" "$state_file"
 rm -f -- "$ci_dir/latest-info-backup"
@@ -930,3 +972,5 @@ activated=false
 cleanup_upload
 trap - EXIT ERR
 echo "deployed main commit $release_sha; API/Photon/CDN/Caddy readiness and CDN checksum passed"
+[[ -z "$publish_state" ]] || rm -f -- "$publish_state"
+[[ "$helper_failed" != true ]] || { echo "the release is live, but the balance panel's publish helper was not installed" >&2; exit 1; }
