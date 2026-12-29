@@ -161,13 +161,23 @@ public sealed partial class DemoSessionApi
             var ruleType = _socialOptions.RuleTypeName((int)ProgressionKey.KingOfTheHill);
             var entry = entries.FirstOrDefault(candidate => string.Equals(candidate.RuleType, ruleType, StringComparison.Ordinal));
             if (entry is not null) lines.Add(new BattleRankLine(ProgressionKey.KingOfTheHill, entry.Points, TierRank(entry.Tier)));
+            else if (UnplayedKothStanding(ruleType) is { } unplayed)
+                lines.Add(new BattleRankLine(ProgressionKey.KingOfTheHill, unplayed.BattlePoint, unplayed.Rank));
             else _logger.LogError("Session answered no rank entry for rule type '{RuleType}', which King of the Hill needs", ruleType);
         }
         return lines;
     }
 
+    // King of the Hill is the one ladder added after players already had standings: no entry for it, while the
+    // published ladder names it, means the player has not played it. Null when the ladder does not name it.
+    private BattleRankStanding? UnplayedKothStanding(string? ruleType)
+    {
+        if (ruleType is null || CurrentLadder() is not { } ladder || !ladder.RuleTypes.Contains(ruleType)) return null;
+        return new BattleRankStanding(ladder.StartPoints, ladder.RankFor(ladder.StartPoints));
+    }
+
     // Session answers one entry per rule type its policy names, start_points for a player who has not played, so a
-    // missing entry is session breaking its contract: said out loud as an outage, never filled in with a number of ours.
+    // missing entry is session breaking its contract (except King of the Hill, above): said out loud as an outage.
     private static OtomoRankException NoEntry(string ruleType) =>
         new(OtomoRankFailure.Unavailable, $"session answered no rank entry for rule type '{ruleType}'");
 
@@ -244,9 +254,10 @@ public sealed partial class DemoSessionApi
         var accessToken = await PlayerTokenAsync(ticket, cancellationToken);
         var current = await _rank.GetOwnAsync(accessToken, cancellationToken);
         var currentEntry = current.FirstOrDefault(entry => string.Equals(entry.RuleType, ruleType, StringComparison.Ordinal));
-        var before = currentEntry is null
-            ? throw NoEntry(ruleType)
-            : new BattleRankStanding(currentEntry.Points, TierRank(currentEntry.Tier));
+        var before = currentEntry is not null
+            ? new BattleRankStanding(currentEntry.Points, TierRank(currentEntry.Tier))
+            : (progression == ProgressionKey.KingOfTheHill ? UnplayedKothStanding(ruleType) : null)
+              ?? throw NoEntry(ruleType);
 
         var award = await _rank.AwardAsync(ticket.OtomoPlayerId, ruleType,
             outcomePrefix + (won.Value ? "win" : "loss"),

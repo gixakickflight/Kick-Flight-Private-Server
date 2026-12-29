@@ -434,6 +434,11 @@ public sealed partial class FakeOtomoSocial : IAsyncDisposable
     }
 
     // The player plane's own standing, the internal plane's award and read, and the release bundle.
+    // Accounts session answers without a King of the Hill entry (a standing made before that ladder existed).
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, bool> _noKothEntry = new();
+
+    public void HideKothEntry(string accountId) => _noKothEntry[accountId] = true;
+
     private void MapRank()
     {
         // GET /api/player/session/rank: the caller's own standing, one entry per rule type the policy names, in its
@@ -445,7 +450,9 @@ public sealed partial class FakeOtomoSocial : IAsyncDisposable
             if (_readsDown.GetValueOrDefault(account.PlayerId)) return Error(context, StatusCodes.Status503ServiceUnavailable, "unavailable", "rank is down");
             lock (_lock)
             {
-                var ranks = RuleTypes.Select(rule =>
+                var shown = _noKothEntry.ContainsKey(account.PlayerId)
+                    ? RuleTypes.Where(rule => rule != "king_of_the_hill") : RuleTypes;
+                var ranks = shown.Select(rule =>
                 {
                     var played = account.Points.TryGetValue(rule, out var held);
                     var points = played ? held : StartPoints;

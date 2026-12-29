@@ -13,21 +13,27 @@ namespace KickFlight.BootstrapApi.Otomo;
 //     "tiers": [ {"key": "rank_1", "min_points": 200}, {"key": "rank_2", "min_points": 500}, ... ] }
 //
 // A tier key is always rank_<N>, where N is the client's rank number, and min_points is where the tier begins in
-// battle points. The policy fields (start_points, floor, ceiling, rules) are session's and are ignored here, since
-// session applies them. `outcomes` is read for one thing only: /battle/end shows the win outcome's value. Anything that does not fit - a key of another shape, a repeated rank, thresholds that do not rise -
+// battle points. The policy fields (floor, ceiling, rules) are session's and are ignored here, since
+// session applies them. `start_points` is read only for a player session has no King of the Hill entry for.
+// `outcomes` is read for one thing only: /battle/end shows the win outcome's value. Anything that does not fit - a key of another shape, a repeated rank, thresholds that do not rise -
 // makes the whole document unusable (Parse throws), because a ladder partly understood is a ladder invented.
 public sealed class RankLadder
 {
     private readonly SortedDictionary<int, int> _minPointsByRank;
 
-    private RankLadder(IReadOnlyList<string> ruleTypes, IReadOnlyDictionary<string, int> outcomes, SortedDictionary<int, int> minPointsByRank)
+    private RankLadder(IReadOnlyList<string> ruleTypes, IReadOnlyDictionary<string, int> outcomes,
+        SortedDictionary<int, int> minPointsByRank, int? startPoints)
     {
+        StartPoints = startPoints ?? minPointsByRank.Values.First();
         RuleTypes = ruleTypes;
         Outcomes = outcomes;
         _minPointsByRank = minPointsByRank;
     }
 
     public IReadOnlyList<string> RuleTypes { get; }
+
+    // Where an unplayed ladder stands: the published start_points, or the lowest tier when it names none.
+    public int StartPoints { get; }
 
     // The named outcomes the document declares and what each is worth. Informational: session applies them.
     public IReadOnlyDictionary<string, int> Outcomes { get; }
@@ -120,6 +126,11 @@ public sealed class RankLadder
             previous = min;
         }
 
-        return new RankLadder(ruleTypes, outcomes, minPoints);
+        int? startPoints = root.TryGetProperty("start_points", out var startElement) &&
+                           startElement.ValueKind == JsonValueKind.Number && startElement.TryGetInt32(out var start)
+            ? start
+            : null;
+
+        return new RankLadder(ruleTypes, outcomes, minPoints, startPoints);
     }
 }
