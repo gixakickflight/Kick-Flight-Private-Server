@@ -212,7 +212,7 @@ public sealed partial class DemoSessionApi
             groups.Add(new
             {
                 lotteryId = gacha.LotteryId,
-                name = _gachaGroupById.TryGetValue(gachaGroupId, out var group) ? group.Name : "",
+                name = _gachaGroupById.TryGetValue(gachaGroupId, out var group) ? _localization.Text(RequestLanguage(context), group.Name) : "",
                 lotteryDiscRarityList = rarities,
                 lotteryDropDiscList = drops
             });
@@ -445,7 +445,7 @@ public sealed partial class DemoSessionApi
 
     // ResponseGachaGroup for the home payload. ShopDiscScroller/ShopKickerScroller are fed from exactly this list,
     // so it must not be empty while the shop screen is open (see the note at the top of this file).
-    private object[] BuildHomeGachaGroupList(int gachaGroupId)
+    private object[] BuildHomeGachaGroupList(int gachaGroupId, string language)
     {
         if (!_gachaGroupById.TryGetValue(gachaGroupId, out var group)) return [];
 
@@ -472,7 +472,7 @@ public sealed partial class DemoSessionApi
             new
             {
                 gachaGroupId = group.Id,
-                name = group.Name,
+                name = _localization.Text(language, group.Name),
                 gachaType = group.GachaType,
                 bannerImageFilename = group.BannerImageFilename,
                 startDatetime = group.StartDatetime,

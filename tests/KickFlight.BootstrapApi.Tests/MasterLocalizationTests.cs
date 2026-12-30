@@ -232,6 +232,10 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
 
         var rules = (await TableAsync(list.Urls["BattleRule"])).Select(r => (string)r!["name"]!).ToHashSet();
         Assert.Superset(new HashSet<string> { scramble, flag, ball }, rules);
+
+        // The shop's gacha headers.
+        var gachas = (await TableAsync(list.Urls["GachaGroup"])).Select(r => (string)r!["name"]!).ToArray();
+        Assert.Equal(language == "en", gachas.Contains("Disc Gacha"));
     }
 
     [Fact]

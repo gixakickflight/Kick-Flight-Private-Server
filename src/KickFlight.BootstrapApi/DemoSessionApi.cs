@@ -952,6 +952,16 @@ public sealed partial class DemoSessionApi : IDisposable
             banner, ComputeMasterVersion(bannerMasters));
     }
 
+    /// <summary>A sentence of a WebView page in the browser's language, or null when it says nothing usable.</summary>
+    public string? PageText(HttpContext context, string english)
+    {
+        var header = context.Request.Headers[MasterLocalization.HeaderName].ToString();
+        if (header.Length == 0) header = context.Request.Headers.AcceptLanguage.ToString().Split(',', ';')[0];
+        var language = MasterLocalization.Normalize(header);
+        if (language == MasterLocalization.English && !header.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return null;
+        return _localization.Text(language, english);
+    }
+
     private static string RequestLanguage(HttpContext context) =>
         MasterLocalization.Normalize(context.Request.Headers[MasterLocalization.HeaderName]);
 
@@ -1963,14 +1973,14 @@ public sealed partial class DemoSessionApi : IDisposable
             // from these two lists through GachaGroupListInfo(ResponseGachaGroup[]); serving them empty left the
             // scroller with a data list shorter than the cell range EnhancedScroller._Resize walks and GetCellHeight
             // threw ArgumentOutOfRangeException (List<T>.get_Item).
-            discGachaGroupList = BuildHomeGachaGroupList(DiscGachaGroupId),
-            kickerGachaGroupList = BuildHomeGachaGroupList(KickerGachaGroupId),
+            discGachaGroupList = BuildHomeGachaGroupList(DiscGachaGroupId, language),
+            kickerGachaGroupList = BuildHomeGachaGroupList(KickerGachaGroupId, language),
             userBattleRankList = BuildBattleRankList(state, includeKothRank),
             userMissionProgressList = Array.Empty<object>(),
             // shopProductList is the real-money IAP list, which this server does not sell; the goods shop is the
             // JetCoin one and is served in full.
             shopProductList = Array.Empty<object>(),
-            goodsShopProductList = BuildGoodsShopProducts(),
+            goodsShopProductList = BuildGoodsShopProducts(language),
             // The exchange tab's own scroller (ShopExchangeScroller) stays empty: no disc fragments are converted.
             discFragmentConversionDiscIdList = Array.Empty<int>(),
             userMissionTaskStatusNotification = new { newFlagCount = 0, completionCount = 0 },
@@ -2136,7 +2146,7 @@ public sealed partial class DemoSessionApi : IDisposable
     // answers: NetworkManager.GetResponseErrorFromResponse (0x31B2AE0) JsonUtility-parses downloadHandler.text
     // without D2C-decoding it, so an encrypted body parsed to an empty code and TutorialInputNameWindow's error
     // callback (0x146F858) took the generic path (network error, tutorial closed, player left unnamed).
-    private static IResult NameRejected(HttpContext context, byte[] key, string reason)
+    private IResult NameRejected(HttpContext context, byte[] key, string reason)
     {
         context.Response.Headers["x-app-status-code"] = "2005";
         var body = JsonSerializer.Serialize(new
@@ -2144,13 +2154,14 @@ public sealed partial class DemoSessionApi : IDisposable
             error = new
             {
                 code = "2005",
-                title = "Invalid name",
+                title = _localization.Text(RequestLanguage(context), "Invalid name"),
                 message = reason switch
                 {
-                    "empty" => "Enter a name.",
-                    "too-long" => $"Names cannot be longer than {NameMaxLength} characters.",
-                    "taken" => "That name is already used by another player.",
-                    _ => "That name cannot be used."
+                    "empty" => _localization.Text(RequestLanguage(context), "Enter a name."),
+                    "too-long" => string.Format(CultureInfo.InvariantCulture,
+                        _localization.Text(RequestLanguage(context), "Names cannot be longer than {0} characters."), NameMaxLength),
+                    "taken" => _localization.Text(RequestLanguage(context), "That name is already used by another player."),
+                    _ => _localization.Text(RequestLanguage(context), "That name cannot be used.")
                 }
             }
         });
