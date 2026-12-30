@@ -185,6 +185,19 @@ public class BotAiMasterHttpTests : IDisposable
         // Parameter ID 15 must now reflect scoreMotivation == 45!
         var row15_v2 = rows2.First(r => r?["id"]?.GetValue<int>() == 15)!;
         Assert.Equal(45, row15_v2["scoreMotivation"]?.GetValue<int>());
+
+        // 6. The rebuilt catalog still carries the per-language tables
+        using var spanishReq = new HttpRequestMessage(HttpMethod.Post, "/download/master")
+        {
+            Content = new ByteArrayContent(Array.Empty<byte>())
+        };
+        spanishReq.Headers.Host = host;
+        spanishReq.Headers.Add("x-app-access-token", token);
+        spanishReq.Headers.Add(MasterLocalization.HeaderName, "es");
+        using var spanishResp = await _client.SendAsync(spanishReq);
+        var spanishList = Encoding.UTF8.GetString(D2CCodec.Decode(await spanishResp.Content.ReadAsByteArrayAsync(), Encoding.ASCII.GetBytes(_sessionKey)));
+        Assert.Contains("/demo-master/es/Translation", spanishList.Replace("\\/", "/"));
+        Assert.NotEqual(masterVersion2, spanishResp.Headers.GetValues("x-app-master-hash").Single());
     }
 
     [Fact]

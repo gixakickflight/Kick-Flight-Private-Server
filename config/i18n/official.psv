@@ -1,0 +1,113 @@
+# Official game text (APK Resources BuiltinTranslation, all four languages where the game shipped them).
+# key|en|ja|es|pt|zh   Do not reword these; common.copy is the one server override.
+ageConfirm.message|Please enter your birthday|生年月日を入力してください|Introduce tu fecha de nacimiento|Informe sua data de nascimento|請輸入您的出生日期
+ageConfirm.title|Age Verification|年齢確認|Edad|Confirmação de idade|年齡驗證
+ageConfirm.warning|* This cannot be updated later|※あとから変更できません|*No se puede cambiar luego|* Não é possível mudar depois|※之後無法進行變更
+applicationQuit.description|Leaving the game.\nAre you sure?|ゲームを終了します\nよろしいですか？|¿Quieres salir del juego?|Sair do Jogo\nVocê confirma?|即將結束遊戲\n確定嗎？
+applicationQuit.title|Confirm|確認|Sí|Confirmar|確認
+cacheClear.description|This will delete the files in your cache.\nIf those files are needed in future,they will be downloaded again.|キャッシュエリアに保存されているファイルを削除します\n削除されたファイルは必要な時に再ダウンロードされます|Los archivos guardados en caché se borrarán. Se descargarán otra vez cuando sean necesarios.|Os arquivos salvos na área de cachê serão apagados.\nOs dados apagados serão baixados novamente quando necessários.|會刪除暫存的檔案.\n需要被刪除的檔案時會再次進行下載.
+common.agree|Agree|同意する|Aceptar|Concordar|同意
+common.bug|Issue List|不具合情報|Fallos|Erro|問題
+common.bugReport|Bug Report|不具合報告|Informe de fallos|Relatório de erro|問題報告
+common.cacheClear|Clear Cache|キャッシュクリア|Borrar caché|Limpar cachê|清除暫存
+common.cancel|Cancel|キャンセル|Cancelar|Cancelar|取消
+common.copy|©Fenix|©Fenix|©Fenix|©Fenix|©Fenix
+common.dataSize|Data size|データサイズ|Tamaño de los datos|Tamanho dos dados|檔案大小
+common.dayName|Day|日|día|Dia|天
+common.disagree|Disagree|同意しない|Cancelar|Não concordar|不同意
+common.download|Download|ダウンロード|Descarga|Baixar|下載
+common.faqTitle|Frequently Asked Questions|よくあるご質問|Preguntas frecuentes|Dúvidas mais frequentes|常見問題
+common.help|Help & Support|ヘルプとサポート|Ayuda y soporte|Ajuda e suporte|幫助與支援
+common.informationTitle|Notice|お知らせ|Avisos|Aviso|公告
+common.language|Language|言語|Idioma|Idioma|語言
+common.languageChangeTitle|Change Language|言語変更|Cambiar idioma|Alterar idioma|變更語言
+common.latestInformation|Latest Info|更新情報|Novedades|Informações atualizadas|最新資訊
+common.loading|LOADING|LOADING|CARGANDO|CARREGANDO|LOADING
+common.menuTitle|Menu|メニュー|Menú|Menu|選項
+common.monthName|Month|月|mes|Mês|月
+common.officialTwitter|Twitter|公式Twitter|Twitter|Twitter|Twitter
+common.ok|OK|OK|Vale|OK|OK
+common.privacyPolicy|Privacy Policy|プライバシーポリシー|Política de privacidad|Política de Privacidade|隱私權政策
+common.privacyPolicyAgree|Agree to Privacy Policy|プライバシーポリシーに同意する|Aceptar los política de privacidad|Aceitar Política de Privacidade|同意隱私權政策
+common.question|Inquiry|お問い合わせ|Contáctanos|Contato|問題諮詢
+common.termsOfService|Terms of Service|利用規約|Términos de uso|Regras de Uso|使用條款
+common.termsOfServiceAgree|Agree to Terms of Service|利用規約に同意する|Aceptar los términos de uso|Aceitar Regras de Uso|同意使用條款
+common.termsOfServiceDescription|To play Kick-Flight, you must agree to the\nTerms of Service and Privacy Policy.\nPlease complete this and enjoy the game.|あなたは、同意するにチェックをすることによって、\n「利用規約」への同意および「プライバシーポリシー」を\n読まれた旨の承認を行ったことになります\n\n内容をご確認の上、ゲームをお楽しみください|Acepta los Términos de uso y la Política de privacidad\ny juega ya a Kick-Flight.|Ao clicar nas caixas abaixo, você estará aceitando e\nconcordando com o conteúdo do texto dos\nTermos de Uso e da Política de Privacidade.\n\nPor favor, leia-os antes de jogar.|透過勾選同意,\n代表你同意「使用條款」及已閱讀「隱私權政策」\n\n請確認內容後體驗遊戲
+common.termsOfServiceDescriptionForJapanese|To play Kick-Flight, you must agree to the\nTerms of Service and Privacy Policy.\nPlease complete this and enjoy the game.|「Kick-Flight」をご利用いただくには「利用規約」\n「プライバシーポリシー」の同意が必要になります\n\n内容をご確認の上、ゲームをお楽しみください|Acepta los Términos de uso y la Política de privacidad\ny juega ya a Kick-Flight.|Para jogar Kick-Flight, você precisa aceitar os Termos de Uso e a Política de Privacidade\n\nPor favor, leia-os antes de jogar|體驗「Kick-Flight」前必須同意「使用條款」及「隱私權政策」\n\n請確認內容後體驗遊戲
+common.tips|TIPS|TIPS|IDEAS|DICAS|TIPS
+common.yearName|Year|西暦|año|Ano|西元
+dataTransfer.error|Data Transfer Error|データ引き継ぎエラー|Error|Erro na transferência de dados|遊戲數據引繼錯誤
+dataTransfer.executeDescription|Your data will be transfered.\nContinue?|データ引き継ぎ処理を行います\nよろしいですか？|¿Quieres continuar con el proceso?|A transferência de dados será realizada\nConfirmar?|進行遊戲數據引繼\n確定嗎？
+dataTransfer.executeTitle|Initiate Data Transfer|データ引き継ぎ実行|Transferir datos|Transferir dados|執行遊戲數據引繼
+dataTransfer.executeWarning|Are you sure you want to transfer your data?\nPlease confirm again before commencing.|本当に引き継いでも良いか\n再度ご確認いただいてから操作を行って下さい|¿Quieres completar la transferencia?\nCompruébalo de nuevo antes de continuar.|Antes de prosseguir,\nverifique de novo se você realmente deseja transferir os dados|是否真的引繼遊戲數據\n請再次確認後進行操作
+dataTransfer.existDescription|Game data already exists on this device.\nDo you want to continue with data transfer?|この端末にはゲームデータが存在していますが\nデータ引き継ぎを行いますか？|Si continúas se sobreescribirá la transferencia previa. ¿Está bien?|Há dados do jogo neste dispositivo\nDeseja transferi-los?|此設備上存在遊戲數據\n要進行引繼遊戲數據嗎？
+dataTransfer.existTitle|Confirm Data Transfer|データ引き継ぎ確認|Ver transferencia|Confirmar transferência de dados|遊戲數據引繼確認
+dataTransfer.existWarning|Performing a Data Transfer will overwrite\nyour current game data.|データ引き継ぎを行うと\n現在のゲームデータに上書きされます|Si continúas se sobreescribirá la transferencia previa.|Os dados deste jogo serão substituídos\nquando a transferência de dados for realizada|引繼遊戲數據\n將覆蓋現在的遊戲數據
+dataTransfer.failed|Data transfer failed|データ引き継ぎに失敗しました|Error de transferencia|A transferência de dados falhou|遊戲數據引繼失敗
+dataTransfer.finished|Data Transfer is complete.\nReturning to Title Screen.|データ引き継ぎが完了しました\nタイトルに戻ります|¡Todo listo!\nVolverás a la pantalla de inicio.|Transferência de dados completa\nVoltando à tela inicial|遊戲數據引繼完成\n返回標題
+dataTransfer.gameCenterNotRegisted|This ID does not exist in Game Center.|Game Centerによる\n引き継ぎ登録が存在しません|No hay datos registrados en Game Center.|Não há registro de transferência pelo Game Center|尚未登錄Game Center 的遊戲數據引繼
+dataTransfer.googlePlayNotRegisted|This ID does not exist in Google Play.|Google Playによる\n引き継ぎ登録が存在しません|No hay datos registrados en Google Play.|Não há registro de transferência pelo Google Play|尚未登錄Google Play的遊戲數據引繼
+dataTransfer.id|Transfer ID|引き継ぎID|ID|ID de transferência de dados|引繼ID
+dataTransfer.idRegisterDescription|(This will be issued automatically after setting the password.)|(パスワードを設定後自動的に発行されます)|(Tu ID se creará automáticamente desde la contraseña)|(Será emitido automaticamente após definir a senha)|（設置密碼後將自動發行）
+dataTransfer.login|Perform Data Transfer|データ引き継ぎ実行|Transferir datos|Executar transferência de dados|實行遊戲數據引繼
+dataTransfer.loginDescription|Transfer registered game data\nto this device|他の端末で遊んだデータを\nこの端末に引き継ぎます|Se transferirán los datos del juego registrados a este dispositivo.|Transferir dados do jogo\nImportar para este dispositivo os dados utilizados em outro aparelho|引繼其他設備的遊戲數據到此設備
+dataTransfer.loginExecuteDescription|Your data will be transfered.\nContinue?|データ引き継ぎを行います\nよろしいですか？|¿Quieres importar los datos de transferencia?|Deseja realizar transferência de dados?|進行遊戲數據引繼\n確定嗎？
+dataTransfer.loginExecuteWarning|When Data Transfer is complete, the other device\nwill be restored to default settings|引き継ぎが完了すると元の端末のデータは\n初期状態に戻ります|Al importar los datos, el dispositivo se reiniciará.|Após concluída a transferência,\nos dados do dispositivo de origem serão reiniciados|引繼完成後原本設備的遊戲數據\n將會回到最初的狀態
+dataTransfer.loginFinished|Data Transfer is complete.\nReturning to Title Screen.|データ引き継ぎが完了しました\nタイトルに戻ります|¡Todo listo!\nVolverás a la pantalla de inicio.|A transferência de dados completa\nVoltando à tela inicial|遊戲數據引繼完成\n返回標題
+dataTransfer.loginSelectDescription|Please select a transfer method:|引き継ぎ方法を選択してください|Elige un método de transferencia|Escolha o método de transferência|請選擇引繼方式
+dataTransfer.loginSelectGameCenter|Game Center|Game Center|Game Center|Game Center|Game Center
+dataTransfer.loginSelectGooglePlay|Google Play|Google Play|Google Play|Google Play|Google Play
+dataTransfer.loginSelectIdPassword|ID and password|IDとパスワード|ID y contraseña|ID e senha|ID和密碼
+dataTransfer.loginSettingDescription|Both ID and password are required for Data Transfer.|データ引き継ぎには\n引き継ぎIDとパスワードの両方が必要です|Para transferir tus datos necesitas ID y contraseña.|Serão necessários ID e senha para a transferência de dados|遊戲數據引繼\n需要引繼ID和密碼
+dataTransfer.password|Password|パスワード|Contraseña|Senha|密碼
+dataTransfer.passwordNotice|From 8 to 16 letters and digits|半角英数字8文字-16文字|Entre 8 y 16 caracteres alfanuméricos|8 a 16 caracteres alfanuméricos|8至16個英文字或阿拉伯數字
+dataTransfer.title|Data Transfer|データ引き継ぎ|Transferencia|Transf. de dados|遊戲數據引繼
+dataUsage.buttonText|About Data Usage|データの利用について|Uso de datos|Sobre o uso de dados|對於數據的使用
+dataUsage.mainMessage|Kick-Flight (the following app)\nwill collect usage and individual information from the user,\nin accordance with the Privacy Policy.\nPlease confirm the below and agree.<color=red>* This can be changed later</color>|「Kick-Flight(以下当アプリ)」では\nプライバシーポリシーに基づく以下の目的で\nお客様のご利用データ・個人データを取得します\n以下の内容をご確認の上、同意をお願いします\n<color=red>※あとから変更できます</color>|Kick-Flight recopila tus datos personales\ny de juego siguiendo la política de privacidad.\nConfirma que estás de acuerdo.\n<color=red>*Puedes cambiarlo más tarde.</color>|No Kick-Flight (adiante, chamado de aplicativo),\nsão coletados dados dos clientes e dados pessoais,\ncom base na Política de Privacidade,\ncom os objetivos descritos abaixo.\nSolicitamos que confira o conteúdo abaixo e concorde com ele.\n<color=red>* É possível mudar depois.</color>|在「Kick-Flight（疾空對決）（以下稱為此應用程式）」中\n針對隱私權政策會基於以下目的\n取得客戶的使用數據及個人檔案\n請查看以下內容後,選擇是否同意\n<color=red>※之後可進行變更</color>
+dataUsage.privacyPolicy|Check Privacy Policy|プライバシーポリシーを確認する|Ver Política de privacidad|Confirmar a Política de Privacidade|閱讀隱私權政策
+dataUsage.subMessage|For targetted marketing purposes, \napp will pass usage info onto third-party parties.|広告配信のためお客様の\n当アプリのご利用情報を第三者に提供します|Compartir información de juego\ncon terceros para la distribución de anuncios.|São oferecidas a terceiros informações sobre o uso deste aplicativo,\nvisando o oferecimento de publicidade aos clientes.|會因進行廣告投放\n而將客戶之本應用程式使用資訊提供給第三方
+dataUsage.subTitle|Third-Party Info Sharing|第三者へのご利用情報の提供|Información de uso con terceros|Oferecimento de informações sobre o uso a terceiros|將使用資訊提供給第三方
+dataUsage.title|About Data Usage|データの利用について|Uso de datos|Sobre o uso de dados|關於數據的使用
+datetimeFormat.hour|HH:mm|HH:mm|HH:mm|HH:mm|HH:mm
+datetimeFormat.month|M/d HH:mm|M/d HH:mm|d/M HH:mm|d/M HH:mm|M/d HH:mm
+datetimeFormat.monthWithTimezone|M/d HH:mm (GMT)|M/d HH:mm|d/M HH:mm (GMT)|d/M HH:mm (GMT)|M/d HH:mm
+datetimeFormat.timezoneOffset|00:00|09:00|00:00|00:00|09:00
+datetimeFormat.year|M/d/yyyy HH:mm|yyyy/M/d HH:mm|d/M/yyyy HH:mm|d/M/yyyy HH:mm|yyyy/M/d HH:mm
+datetimeFormat.yearWithTimezone|M/d/yyyy HH:mm (GMT)|yyyy/M/d HH:mm|d/M/yyyy HH:mm (GMT)|d/M/yyyy HH:mm (GMT)|yyyy/M/d HH:mm
+disableDevice.message|Cannot play on your device|ご利用の端末ではプレイできません|Dispositivo incompatible con la aplicación.|Não é possível reproduzir no seu dispositivo|無法在此設備上遊玩
+disableDevice.title|Unsupported device|非対応端末|Dispositivo incompatible|Dispositivo não suportado|不支援的設備
+download.confirmDescription|You will need to download and update\nthe latest game data to play.\n|ゲームをプレイするための\n最新データをダウンロードします|Descargar datos de actualización|Iniciando download de atualização|開始下載更新檔案
+download.confirmTitle|Download Update|ダウンロード確認|Descarga|Confirmar download|確認下載
+download.downloading|Currently downloading game data.|ゲームデータをダウンロード中|Descargando actualización|Baixando atualização|下載更新檔案中
+download.downloadingAttention|Please download the data in an area with a good connection.\n (Download time may vary depending on your connection.)|通信環境の良いところでダウンロードしてください\n（通信状態によっては時間がかかる場合があります）|Asegúrate de tener una conexión estable\n(la duración dependerá de tu conexión)|Realize o download em um ambiente de conexão adequado.\n(A operação poderá demorar de acordo com as condições de transmissão.)|請在網路環境良好的情況下進行下載\n（根據網路環境情況,有可能會花費較長時間）
+download.recommendWifi|* We recommend downloading via Wi-Fi.|※Wi-Fi環境でのダウンロードをおすすめします|* Descargar usando Wi-Fi es recomendado.|* Recomenda-se uso de ambiente Wi-Fi para a realização do download.|※建議在Wi-Fi環境下進行下載
+endOfService.message|Thank you for playing Kick-Flight.\n\nSince the commencement of operations for Kick-Flight last year, we have endeavored to make improvements and run events that all players would be able to enjoy to the fullest. However, this has proven to be beyond our capabilities. As such, we regret to inform you that Kick-Flight will be ceasing operations on Monday, March 22, 2021 at 14:00 JST.\n\nWe are incredibly thankful for all the support that you have given Kick-Flight until now, and express our deepest apologies that we were not able to live up to your expectations. |平素より、「キックフライト」を...|Gracias por jugar a Kick-Flight.\n\nDesde que Kick-Flight comenzó a operar el año pasado, nos hemos esforzado en hacer mejoras y organizar eventos que todos los jugadores pudieran disfrutar al máximo. Sin embargo, esto ha resultado estar fuera de nuestro alcance. Por ello, lamentamos informar que Kick-Flight cesará sus operaciones el lunes 22 de marzo de 2021 a las 14:00 (JST).\n\nAgradecemos enormemente todo el apoyo que le han dado a Kick-Flight hasta ahora y les pedimos nuestras más sinceras disculpas por no haber estado a la altura de sus expectativas.|Thank you for playing Kick-Flight.\nSince the commencement of operations for Kick-Flight last year, we have endeavored to make improvements and run events that all players would be able to enjoy to the fullest. However, this has proven to be beyond our capabilities. As such, we regret to inform you that Kick-Flight will be ceasing operations on Monday, March 22, 2021 at 14:00 JST.\n\nWe are incredibly thankful for all the support that you have given Kick-Flight until now, and express our deepest apologies that we were not able to live up to your expectations.|感謝大家一直支持「Kick-Flight(疾空對決)」。
+endOfService.title|Ceasing of Operations|サービス終了のお知らせ|Cierre del servicio|Encerramento do serviço|結束營運通知
+error.codeFormat|Error Code: {0}|エラーコード:{0}|Error: {0}|QR code erro: {0}|錯誤訊息:{0}
+error.maintenanceTitle|Under Maintenance|メンテナンス中|En mantenimiento|Em manutenção|維護中
+error.message|An error has occurred|エラーが発生しました|Error|Ocorreu um erro|發生錯誤
+error.message.birthdayInvalid|Inputted text is not correct|入力内容が正しくありません|Contenido inválido|Dados informados estão incorretos|輸入的內容不正確
+error.title.birthdayInvalid|Age Verification Error|年齢確認エラー|Error|Erros na confirmação de idade|年齡確認錯誤
+error.titleDisconnectError|You have been disconnected.\nPlease try to reconnect in an area with a better signal.|切断されました\n接続環境の良い所でお試しください|Te has desconectado.\nPrueba en un lugar con mejor conexión.|Desconectado\nProcure um local com bom ambiente de conexão|遊戲已中斷\n請於網路環境穩定的地方重試
+error.titleDownloadError|Download Error|ダウンロードエラー|Error al descargar|Erro de download|下載錯誤
+error.titleError|Communication Error|通信エラー|Error de conexión|Erro de conexão|通訊錯誤
+error.titleIoStorageError|You do not have sufficient free space.\nPlease close the App and check available free space.|空き容量が不足しています\n一度アプリを終了して容量を確認してください|No hay suficiente espacio disponible.\nCrea espacio y vuelve a intentarlo.|Espaço de armazenamento insuficiente\nDesligue o aplicativo e verifique o armazenamento|容量不足\n請關閉程式後進行剩餘容量確認
+error.titleNetworkError|A communication error has occurred.|通信エラーが発生しました|Error de conexión|Ocorreu um erro de conexão|發生通訊錯誤
+error.titleReachableError|Cannot connect to network.\nPlease check your connection.|ネットワークに接続できませんでした\n接続を確認してください|No hay conexión de red.\nComprueba y vuelve a intentarlo.|Não foi possível conectar\nVerifique a conexão|無法連接網路環境\n請再次確認連接狀況
+error.titleTimeoutError|Connection has timed out.\nPlease try again in an area with a better signal.|通信環境が不安定です\n電波の良い場所でお試しください|Tu conexión es inestable.\nConéctate desde un lugar con mejor señal.|Coonexão instável \nProcure um local com bom ambiente de conexão|通訊環境不穩定\n請在信號良好的地方重試
+gacha.discSystem|DISC SYSTEM|DISC SYSTEM|SISTEMA DE DISCO|SISTEMA DE DISCO|DISC SYSTEM
+gacha.newDisc|NEW DISC|NEW DISC|NUEVO DISCO|NOVO DISCO|NEW DISC
+gacha.skip|SKIP|SKIP|SALTAR|PULAR|SKIP
+inGameTutorial.boostDashSubDescription|Accelerate with continuous taps and\nfly around exhilaratingly!|連続でタップすれば、グングン加速して\n爽快に飛び回ることができるぞ！|¡Acelera con grifos continuos\ny vuela de forma emocionante!|Você pode obter o cristal apenas se aproximando!\nVamos voar e coletar!|不斷點擊以加速並
+inGameTutorial.catchCrystalSubDescription|You can get the crystal just by approaching!\nLet's fly around and collect!|クリスタルは近づくだけで取得できる！\nビュンビュン飛び回って集めよう！|¡Puedes obtener el cristal simplemente\nacercándote! ¡Volemos y recojamos!|Você pode obter o cristal apenas se\naproximando! Vamos voar e coletar!|只需靠近即可獲得水晶！
+inGameTutorial.moveSubDescription|Continue flying even if\nyou releaseyour finger after tapping!|まっすぐ飛び続けたいときは、タップ後に\nそのまま画面から指を離してもOKだ！|¡Continúa volando incluso si sueltas\nel dedo después de tocar!|Continue voando mesmo se você\nsoltar o dedo depois de tocar!|即使點擊後鬆開手指，
+languageChangeConfirm.description|The language will be changed\nand you will be returned to the title screen.\nIs this OK?|上記の言語に変更しますか？\nOKを押すと言語設定を変更するため\nタイトルに戻ります|¿Quieres cambiar el idioma?\nAl cambiarlo volverás a la pantalla de inicio.|Alterar o idioma?\nPressione OK para retornar à página inicial \ne alterar as configurações de idioma.|要變更為上述的語言嗎？\n因為按下OK後會變更語言設定\n會回到首頁畫面
+leftDatetimeFormat.hm|hh'h'mm'm'|hh'h'mm'm'|hh'h'mm'm'|hh'h'mm'm'|hh'h'mm'm'
+leftDatetimeFormat.hms|hh'h'mm'm'ss's'|hh'h'mm'm'ss's'|hh'h'mm'm'ss's'|hh'h'mm'm'ss's'|hh'h'mm'm'ss's'
+leftDatetimeFormat.ms|mm'm'ss's'|mm'm'ss's'|mm'm'ss's'|mm'm'ss's'|mm'm'ss's'
+outGameTutorial.playerNameInputTitle|Welcome to Kick-Flight!|Kick-Flightへようこそ！|¡Te damos la bienvenida a Kick-Flight!|Bem-vindo a Kick-Flight!|歡迎來到疾空對決
+setting.graphicsHigh|High|高|Alta|Alta|高
+setting.graphicsLow|Low|低|Baja|Baixa|低
+setting.graphicsMiddle|Mid|中|Media|Média|中
+tutorial.graphicSettingDescription|Graphics Quality can be changed\nfrom the Settings menu.|画質はメニュー画面の設定から変更できます|Se puede ajustar más tarde|Você pode alterar depois\nnas configurações da tela de menu|畫質可由選單畫面中進行變更
+tutorial.graphicSettingTitle|Graphics Quality|画質設定|Calidad de imagen|Qualidade da Imagem|畫質設定

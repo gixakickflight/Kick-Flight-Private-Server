@@ -16,9 +16,16 @@ namespace KickFlight.BootstrapApi;
 public sealed partial class DemoSessionApi : IDisposable
 {
     private sealed record ApplicationAssetRevision(int platform, int revision);
-    // Banner clients (HelpBanners) get their own Translation table, and their own version so they re-download it.
+    // Localized holds one catalog per non-English language whose text differs; each has its own master hash, so a
+    // client re-downloads exactly the tables of its language. Banner clients (HelpBanners) get their own Translation
+    // table, built from that language's table, and their own version so they re-download it.
     private sealed record MasterCatalogState(FrozenDictionary<string, byte[]> Masters, string MasterVersion,
-        byte[] BannerTranslation, string BannerMasterVersion);
+        byte[] BannerTranslation, string BannerMasterVersion,
+        IReadOnlyDictionary<string, MasterCatalogState>? Localized = null)
+    {
+        public MasterCatalogState For(string language) =>
+            Localized is not null && Localized.TryGetValue(language, out var state) ? state : this;
+    }
 
     private const string BannerTranslationName = "Translation.banners";
 
@@ -29,6 +36,7 @@ public sealed partial class DemoSessionApi : IDisposable
     public string MasterVersion => Volatile.Read(ref _masterState).MasterVersion;
     private MasterCatalogState _masterState = new(FrozenDictionary<string, byte[]>.Empty, "demo-master-initial", [], "demo-master-initial");
     private readonly object _masterLock = new();
+    private readonly MasterLocalization _localization;
     private string? _baseAiParamRows;
     private readonly IBotAiProfileProvider _botAiProfiles;
     private const string AccessToken = "demo-access-token-0000000000000000000000000000";
@@ -147,6 +155,7 @@ public sealed partial class DemoSessionApi : IDisposable
         _contentRoot = environment.ContentRootPath;
         _grpcPort = configuration.GetValue("GrpcPort", 18081);
         _mastersOverrides = new MasterOverrides(configuration[MasterOverrides.ConfigurationKey], environment.ContentRootPath);
+        _localization = MasterLocalization.Load(environment.ContentRootPath, logger);
         InitializeMasters(environment.ContentRootPath);
         _botAiProfiles.ProfilesReloaded += OnBotAiProfilesReloaded;
 
@@ -168,18 +177,18 @@ public sealed partial class DemoSessionApi : IDisposable
     }
 
     // Inline fallbacks for a checkout without config/ (InitializeMasters). Public so tests can validate the rules
-    // the client receives on that path too. Rules 7 (Crystal Scramble) and 8 (Flag Flight) are the matchType-2
+    // the client receives on that path too. Rules 7 (Scramble) and 8 (Flag Flight) are the matchType-2
     // entries the hourly RankedModeRotation needs; they must stay byte-for-byte equivalent to
     // config/masters_battle_rule.json.
     public const string BattleRuleFallbackJson = """
         [
-          {"id":1,"name":"Crystal Scramble","seasonName":"Season 1","festivalName":"","matchType":1,"battleRuleType":1,"regularMatchFlag":true,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
+          {"id":1,"name":"Scramble","seasonName":"Season 1","festivalName":"","matchType":1,"battleRuleType":1,"regularMatchFlag":true,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":2,"name":"Flag Flight","seasonName":"Season 1","festivalName":"","matchType":1,"battleRuleType":2,"regularMatchFlag":true,"guardianAmount":0,"crystalAmount":0,"flagAmount":1,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":3,"name":"Rapid Ball","seasonName":"Season 1","festivalName":"","matchType":1,"battleRuleType":3,"regularMatchFlag":true,"guardianAmount":1,"crystalAmount":0,"flagAmount":0,"generalAmount":1,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":4,"name":"Rapid Ball","seasonName":"","festivalName":"","matchType":2,"battleRuleType":3,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":0,"flagAmount":0,"generalAmount":1,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
-          {"id":5,"name":"Crystal Scramble","seasonName":"Season 1","festivalName":"","matchType":3,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2020-01-01 00:00:00"},
+          {"id":5,"name":"Scramble","seasonName":"Season 1","festivalName":"","matchType":3,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2020-01-01 00:00:00"},
           {"id":6,"name":"Fenix Festival","seasonName":"","festivalName":"Fenix Festival","matchType":4,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2020-01-01 00:00:00"},
-          {"id":7,"name":"Crystal Scramble","seasonName":"","festivalName":"","matchType":2,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
+          {"id":7,"name":"Scramble","seasonName":"","festivalName":"","matchType":2,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":8,"name":"Flag Flight","seasonName":"","festivalName":"","matchType":2,"battleRuleType":2,"regularMatchFlag":false,"guardianAmount":0,"crystalAmount":0,"flagAmount":1,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"}
         ]
         """;
@@ -848,7 +857,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (_harnessOptions.EnableKoth) ApplyKoth(contentRoot);
 
-        _masterState = BuildMasterState(_encryptedMasters);
+        _masterState = CreateMasterState(_encryptedMasters);
         _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", _masterState.MasterVersion, _masterState.Masters.Count);
     }
 
@@ -905,11 +914,33 @@ public sealed partial class DemoSessionApi : IDisposable
                 dict["Translation"] = EncryptMaster(KothMasterOverlay.ApplyBotRows(translation, snapshot));
             }
 
-            var next = BuildMasterState(dict);
+            var next = CreateMasterState(dict);
+            var newMasterVersion = next.MasterVersion;
             Volatile.Write(ref _masterState, next);
             _logger.LogInformation("Master version {MasterVersion} updated atomically after bot AI profile reload (version {ProfileVersion})",
                 next.MasterVersion, snapshot.Version);
         }
+    }
+
+    private MasterCatalogState CreateMasterState(IReadOnlyDictionary<string, byte[]> english)
+    {
+        var key = Encoding.ASCII.GetBytes(CommonCode);
+        var decoded = english.ToDictionary(t => t.Key,
+            t => Encoding.UTF8.GetString(D2CCodec.Decode(t.Value, key)), StringComparer.Ordinal);
+        var localized = new Dictionary<string, MasterCatalogState>(StringComparer.Ordinal);
+        foreach (var language in MasterLocalization.Languages)
+        {
+            var tables = new Dictionary<string, byte[]>(english, StringComparer.Ordinal);
+            var changed = false;
+            foreach (var (name, json) in decoded)
+            {
+                if (_localization.Localize(language, name, json) is not { } text) continue;
+                tables[name] = EncryptMaster(text);
+                changed = true;
+            }
+            if (changed) localized[language] = BuildMasterState(tables);
+        }
+        return BuildMasterState(english) with { Localized = localized };
     }
 
     private static MasterCatalogState BuildMasterState(IReadOnlyDictionary<string, byte[]> masters)
@@ -920,6 +951,19 @@ public sealed partial class DemoSessionApi : IDisposable
         return new MasterCatalogState(masters.ToFrozenDictionary(StringComparer.Ordinal), ComputeMasterVersion(masters),
             banner, ComputeMasterVersion(bannerMasters));
     }
+
+    /// <summary>A sentence of a WebView page in the browser's language, or null when it says nothing usable.</summary>
+    public string? PageText(HttpContext context, string english)
+    {
+        var header = context.Request.Headers[MasterLocalization.HeaderName].ToString();
+        if (header.Length == 0) header = context.Request.Headers.AcceptLanguage.ToString().Split(',', ';')[0];
+        var language = MasterLocalization.Normalize(header);
+        if (language == MasterLocalization.English && !header.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return null;
+        return _localization.Text(language, english);
+    }
+
+    private static string RequestLanguage(HttpContext context) =>
+        MasterLocalization.Normalize(context.Request.Headers[MasterLocalization.HeaderName]);
 
     private static string ComputeMasterVersion(IReadOnlyDictionary<string, byte[]> masters)
     {
@@ -1117,7 +1161,9 @@ public sealed partial class DemoSessionApi : IDisposable
 
     public async Task<IResult?> TryHandleAsync(HttpContext context)
     {
-        var masterState = Volatile.Read(ref _masterState);
+        var catalog = Volatile.Read(ref _masterState);
+        var language = RequestLanguage(context);
+        var masterState = catalog.For(language);
         context.Response.Headers["x-app-datetime"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
         var bannerClient = HelpBanners.Applies(context.Request);
         var masterVersion = bannerClient ? masterState.BannerMasterVersion : masterState.MasterVersion;
@@ -1126,10 +1172,18 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (HttpMethods.IsGet(context.Request.Method) && path.StartsWith("/demo-master/", StringComparison.Ordinal))
         {
+            // The client downloads these with a plain GET (no x-app-language), so the language is in the URL.
             var masterName = path["/demo-master/".Length..];
+            var fileState = catalog;
+            var slash = masterName.IndexOf('/');
+            if (slash >= 0)
+            {
+                fileState = catalog.For(masterName[..slash]);
+                masterName = masterName[(slash + 1)..];
+            }
             var masterBytes = masterName == BannerTranslationName
-                ? masterState.BannerTranslation
-                : masterState.Masters.GetValueOrDefault(masterName);
+                ? fileState.BannerTranslation
+                : fileState.Masters.GetValueOrDefault(masterName);
             if (masterBytes is not null)
             {
                 context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
@@ -1270,7 +1324,8 @@ public sealed partial class DemoSessionApi : IDisposable
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
             context.Response.Headers["x-app-master-hash"] = masterVersion;
-            var json = BuildDownloadMasterJson(context.Request, masterState);
+            var json = BuildDownloadMasterJson(context.Request, masterState,
+                ReferenceEquals(masterState, catalog) ? "" : language + "/");
             _logger.LogInformation("Serving dynamic master list ({Count} masters)", masterState.Masters.Count);
             return BinaryJson(json, key);
         }
@@ -1289,7 +1344,7 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
-            var json = BuildHomeJson(state, IncludesKothRank(context.Request));
+            var json = BuildHomeJson(state, IncludesKothRank(context.Request), RequestLanguage(context));
             _logger.LogInformation("Serving dynamic home index (active kickerId={KickerId}, costumeId={CostumeId}, activeDeck={Deck})", state.KickerId, state.KickerCostumeId, state.ActiveDeckNumber);
             return BinaryJson(json, key);
         }
@@ -1822,7 +1877,8 @@ public sealed partial class DemoSessionApi : IDisposable
             isIos ? "iOS" : "Android",
             string.IsNullOrWhiteSpace(clientVersion) ? "(missing)" : clientVersion);
         context.Response.Headers["x-app-status-code"] = "1";
-        return Results.Text(_clientUpdate.BuildForcedUpdateJson(), "application/json", Encoding.UTF8,
+        var language = RequestLanguage(context);
+        return Results.Text(_clientUpdate.BuildForcedUpdateJson(text => _localization.Text(language, text)), "application/json", Encoding.UTF8,
             StatusCodes.Status200OK);
     }
 
@@ -1862,7 +1918,8 @@ public sealed partial class DemoSessionApi : IDisposable
         }
 
         _logger.LogInformation("Maintenance: refused {Path} with 503", path);
-        return Results.Text(_maintenance.BuildHardErrorJson(), "application/json", Encoding.UTF8,
+        var language = RequestLanguage(context);
+        return Results.Text(_maintenance.BuildHardErrorJson(text => _localization.Text(language, text)), "application/json", Encoding.UTF8,
             StatusCodes.Status503ServiceUnavailable);
     }
 
@@ -1872,7 +1929,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
     // KF_CHAT_EXP=1: serve a non-empty chat connection id so the client attempts Firebase chat setup (experiment only).
 
-    private string BuildHomeJson(SessionState state, bool includeKothRank)
+    private string BuildHomeJson(SessionState state, bool includeKothRank, string language = MasterLocalization.English)
     {
         NormalizeCostume(state);
 
@@ -1916,14 +1973,14 @@ public sealed partial class DemoSessionApi : IDisposable
             // from these two lists through GachaGroupListInfo(ResponseGachaGroup[]); serving them empty left the
             // scroller with a data list shorter than the cell range EnhancedScroller._Resize walks and GetCellHeight
             // threw ArgumentOutOfRangeException (List<T>.get_Item).
-            discGachaGroupList = BuildHomeGachaGroupList(DiscGachaGroupId),
-            kickerGachaGroupList = BuildHomeGachaGroupList(KickerGachaGroupId),
+            discGachaGroupList = BuildHomeGachaGroupList(DiscGachaGroupId, language),
+            kickerGachaGroupList = BuildHomeGachaGroupList(KickerGachaGroupId, language),
             userBattleRankList = BuildBattleRankList(state, includeKothRank),
             userMissionProgressList = Array.Empty<object>(),
             // shopProductList is the real-money IAP list, which this server does not sell; the goods shop is the
             // JetCoin one and is served in full.
             shopProductList = Array.Empty<object>(),
-            goodsShopProductList = BuildGoodsShopProducts(),
+            goodsShopProductList = BuildGoodsShopProducts(language),
             // The exchange tab's own scroller (ShopExchangeScroller) stays empty: no disc fragments are converted.
             discFragmentConversionDiscIdList = Array.Empty<int>(),
             userMissionTaskStatusNotification = new { newFlagCount = 0, completionCount = 0 },
@@ -1950,13 +2007,13 @@ public sealed partial class DemoSessionApi : IDisposable
             teamBattleCampaign = (object?)null,
             userTeamBattleCampaignList = Array.Empty<object>(),
             // One notice window per entry, shown each time Home is entered: the maintenance warning, when it is on.
-            userNoticeList = _maintenance.BuildUserNoticeList()
+            userNoticeList = _maintenance.BuildUserNoticeList(text => _localization.Text(language, text))
         };
 
         return JsonSerializer.Serialize(data);
     }
 
-    private string BuildDownloadMasterJson(HttpRequest request, MasterCatalogState state)
+    private string BuildDownloadMasterJson(HttpRequest request, MasterCatalogState state, string languagePath)
     {
         var configuredOrigin = _harnessOptions.MasterDownloadOriginsByHost.FirstOrDefault(pair =>
             string.Equals(pair.Key, request.Host.Host, StringComparison.OrdinalIgnoreCase)).Value;
@@ -1973,7 +2030,7 @@ public sealed partial class DemoSessionApi : IDisposable
                 {
                     name = kvp.Key,
                     hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
-                    url = $"{origin}/demo-master/{(banner ? BannerTranslationName : kvp.Key)}",
+                    url = $"{origin}/demo-master/{languagePath}{(banner ? BannerTranslationName : kvp.Key)}",
                     size = bytes.Length
                 };
             }).ToArray()
@@ -2089,7 +2146,7 @@ public sealed partial class DemoSessionApi : IDisposable
     // answers: NetworkManager.GetResponseErrorFromResponse (0x31B2AE0) JsonUtility-parses downloadHandler.text
     // without D2C-decoding it, so an encrypted body parsed to an empty code and TutorialInputNameWindow's error
     // callback (0x146F858) took the generic path (network error, tutorial closed, player left unnamed).
-    private static IResult NameRejected(HttpContext context, byte[] key, string reason)
+    private IResult NameRejected(HttpContext context, byte[] key, string reason)
     {
         context.Response.Headers["x-app-status-code"] = "2005";
         var body = JsonSerializer.Serialize(new
@@ -2097,13 +2154,14 @@ public sealed partial class DemoSessionApi : IDisposable
             error = new
             {
                 code = "2005",
-                title = "Invalid name",
+                title = _localization.Text(RequestLanguage(context), "Invalid name"),
                 message = reason switch
                 {
-                    "empty" => "Enter a name.",
-                    "too-long" => $"Names cannot be longer than {NameMaxLength} characters.",
-                    "taken" => "That name is already used by another player.",
-                    _ => "That name cannot be used."
+                    "empty" => _localization.Text(RequestLanguage(context), "Enter a name."),
+                    "too-long" => string.Format(CultureInfo.InvariantCulture,
+                        _localization.Text(RequestLanguage(context), "Names cannot be longer than {0} characters."), NameMaxLength),
+                    "taken" => _localization.Text(RequestLanguage(context), "That name is already used by another player."),
+                    _ => _localization.Text(RequestLanguage(context), "That name cannot be used.")
                 }
             }
         });

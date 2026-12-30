@@ -12,7 +12,7 @@
  {
   "id": 3,
   "key": "common.dataUpdateDescription",
-  "text": "New data to download"
+  "text": "There is new data to download."
  },
  {
   "id": 4,
@@ -22,32 +22,32 @@
  {
   "id": 5,
   "key": "common.dataSize",
-  "text": "Data Size: {0}"
+  "text": "Data size"
  },
  {
   "id": 6,
   "key": "common.ok",
-  "text": "Accept"
+  "text": "OK"
  },
  {
   "id": 7,
   "key": "common.changeHomeConfirmTitle",
-  "text": "Change Home Confirm"
+  "text": "Change home"
  },
  {
   "id": 8,
   "key": "common.changeHomeConfirmDescription",
-  "text": "Change Home Confirm"
+  "text": "Change your home area?"
  },
  {
   "id": 9,
   "key": "common.achievement",
-  "text": "Achievement"
+  "text": "Achievements"
  },
  {
   "id": 10,
   "key": "common.gameCenterAccountLinkTitle",
-  "text": "Game Center Account Link"
+  "text": "Link Game Center"
  },
  {
   "id": 11,
@@ -137,7 +137,7 @@
  {
   "id": 28,
   "key": "common.rankUpDiscCountDescriptionFormat",
-  "text": "Rank Up Disc Count Description {0}"
+  "text": "New discs unlocked: {0}"
  },
  {
   "id": 29,
@@ -147,12 +147,12 @@
  {
   "id": 30,
   "key": "common.lackTicket",
-  "text": "Insufficient Ticket"
+  "text": "Not enough tickets"
  },
  {
   "id": 31,
   "key": "common.purchaseJetCoin",
-  "text": "Purchase Jet Coin"
+  "text": "Buy Jet Coins"
  },
  {
   "id": 32,
@@ -167,17 +167,17 @@
  {
   "id": 34,
   "key": "common.kickerPurchaseTitle",
-  "text": "Kicker Purchase"
+  "text": "Scout Kicker"
  },
  {
   "id": 35,
   "key": "common.termsOfService",
-  "text": "Terms Of Service"
+  "text": "Terms of Service"
  },
  {
   "id": 36,
   "key": "common.characterVoiceFormat",
-  "text": "Character Voice {0}"
+  "text": "CV: {0}"
  },
  {
   "id": 37,
@@ -197,12 +197,12 @@
  {
   "id": 40,
   "key": "common.sortTypeId",
-  "text": "Sort By ID"
+  "text": "Sort by ID"
  },
  {
   "id": 41,
   "key": "common.sortTypeGet",
-  "text": "Sort By Type"
+  "text": "Sort by date obtained"
  },
  {
   "id": 42,
@@ -217,7 +217,7 @@
  {
   "id": 44,
   "key": "common.lackJetCoinText",
-  "text": "Insufficient Jet Coins"
+  "text": "Not enough Jet Coins"
  },
  {
   "id": 45,
@@ -227,52 +227,52 @@
  {
   "id": 46,
   "key": "common.purchaseCancelTitle",
-  "text": "Purchase Cancel"
+  "text": "Purchase cancelled"
  },
  {
   "id": 47,
   "key": "common.purchaseCancelText",
-  "text": "Purchase Cancel"
+  "text": "The purchase was cancelled."
  },
  {
   "id": 48,
   "key": "common.purchaseFailureTitle",
-  "text": "Purchase Failure"
+  "text": "Purchase failed"
  },
  {
   "id": 49,
   "key": "common.purchaseFailureText",
-  "text": "Purchase Failure"
+  "text": "The purchase failed."
  },
  {
   "id": 50,
   "key": "common.purchaseResultTitle",
-  "text": "Purchase Result"
+  "text": "Purchase complete"
  },
  {
   "id": 51,
   "key": "common.purchaseResultText",
-  "text": "Purchase Result"
+  "text": "Purchase complete."
  },
  {
   "id": 52,
   "key": "common.purchaseInvalidTitle",
-  "text": "Purchase Invalid"
+  "text": "Invalid purchase"
  },
  {
   "id": 53,
   "key": "common.purchaseInvalidText",
-  "text": "Purchase Invalid"
+  "text": "The purchase is invalid."
  },
  {
   "id": 54,
   "key": "common.purchaseRetryTitle",
-  "text": "Purchase Retry"
+  "text": "Retry purchase"
  },
  {
   "id": 55,
   "key": "common.purchaseRetryText",
-  "text": "Purchase Retry"
+  "text": "Retry the purchase?"
  },
  {
   "id": 56,
@@ -292,17 +292,17 @@
  {
   "id": 59,
   "key": "common.termsOfServiceDescriptionForJapanese",
-  "text": "Terms Of Service Description For Japanese"
+  "text": "To play Kick-Flight, you must agree to the\nTerms of Service and Privacy Policy.\nPlease complete this and enjoy the game."
  },
  {
   "id": 60,
   "key": "common.termsOfServiceDescription",
-  "text": "Terms Of Service"
+  "text": "To play Kick-Flight, you must agree to the\nTerms of Service and Privacy Policy.\nPlease complete this and enjoy the game."
  },
  {
   "id": 61,
   "key": "common.freePrice",
-  "text": "Free Price"
+  "text": "Free"
  },
  {
   "id": 62,
@@ -332,7 +332,7 @@
  {
   "id": 67,
   "key": "common.help",
-  "text": "Help"
+  "text": "Help & Support"
  },
  {
   "id": 68,
@@ -342,12 +342,12 @@
  {
   "id": 69,
   "key": "common.faqTitle",
-  "text": "FAQ"
+  "text": "Frequently Asked Questions"
  },
  {
   "id": 70,
   "key": "common.question",
-  "text": "Question"
+  "text": "Inquiry"
  },
  {
   "id": 71,
@@ -397,12 +397,12 @@
  {
   "id": 80,
   "key": "common.followListEmpty",
-  "text": "Follow List Empty"
+  "text": "You are not following anyone"
  },
  {
   "id": 81,
   "key": "common.followerListEmpty",
-  "text": "Follower List Empty"
+  "text": "No followers yet"
  },
  {
   "id": 82,
@@ -412,57 +412,57 @@
  {
   "id": 83,
   "key": "common.idSearchDescription",
-  "text": "ID Search"
+  "text": "Search by ID"
  },
  {
   "id": 84,
   "key": "common.idSearchUserNotFound",
-  "text": "ID Search: User Not Found"
+  "text": "Player not found"
  },
  {
   "id": 85,
   "key": "common.idSearchDialogTitle",
-  "text": "ID Search Dialog"
+  "text": "ID Search"
  },
  {
   "id": 86,
   "key": "common.arNotAvailableTitle",
-  "text": "AR Not Available"
+  "text": "AR unavailable"
  },
  {
   "id": 87,
   "key": "common.arNotAvailableDescription",
-  "text": "AR Not Available"
+  "text": "AR is not available on this device."
  },
  {
   "id": 88,
   "key": "dataTransfer.error",
-  "text": "Error"
+  "text": "Data Transfer Error"
  },
  {
   "id": 89,
   "key": "dataTransfer.failed",
-  "text": "Failed"
+  "text": "Data transfer failed"
  },
  {
   "id": 90,
   "key": "dataTransfer.gameCenterNotRegisted",
-  "text": "Game Center Not Registed"
+  "text": "This ID does not exist in Game Center."
  },
  {
   "id": 91,
   "key": "dataTransfer.googlePlayNotRegisted",
-  "text": "Google Play Not Registed"
+  "text": "This ID does not exist in Google Play."
  },
  {
   "id": 92,
   "key": "dataTransfer.id",
-  "text": "Id"
+  "text": "Transfer ID"
  },
  {
   "id": 93,
   "key": "dataTransfer.loginFinished",
-  "text": "Login Finished"
+  "text": "Data Transfer is complete.\nReturning to Title Screen."
  },
  {
   "id": 94,
@@ -472,52 +472,52 @@
  {
   "id": 95,
   "key": "dataTransfer.title",
-  "text": "Title"
+  "text": "Data Transfer"
  },
  {
   "id": 96,
   "key": "dataTransfer.purchaseIncompleteDescription",
-  "text": "Purchase Incomplete"
+  "text": "There is an unfinished purchase."
  },
  {
   "id": 97,
   "key": "dataTransfer.register",
-  "text": "Register"
+  "text": "Register data transfer"
  },
  {
   "id": 98,
   "key": "dataTransfer.registerExecuteDescription",
-  "text": "Register Execute"
+  "text": "Register data transfer?"
  },
  {
   "id": 99,
   "key": "dataTransfer.registerFinished",
-  "text": "Register Finished"
+  "text": "Registration complete"
  },
  {
   "id": 100,
   "key": "dataTransfer.registerFinishedDescription",
-  "text": "Register Finished"
+  "text": "Data transfer is registered."
  },
  {
   "id": 101,
   "key": "dataTransfer.registerSelectGameCenter",
-  "text": "Register Select Game Center"
+  "text": "Game Center"
  },
  {
   "id": 102,
   "key": "dataTransfer.registerSelectGooglePlay",
-  "text": "Register Select Google Play"
+  "text": "Google Play"
  },
  {
   "id": 103,
   "key": "dataTransfer.loginSelectGameCenter",
-  "text": "Login Select Game Center"
+  "text": "Game Center"
  },
  {
   "id": 104,
   "key": "dataTransfer.loginSelectGooglePlay",
-  "text": "Login Select Google Play"
+  "text": "Google Play"
  },
  {
   "id": 105,
@@ -547,42 +547,42 @@
  {
   "id": 110,
   "key": "kicker.ticketGetTitle",
-  "text": "Ticket Get"
+  "text": "Ticket obtained"
  },
  {
   "id": 111,
   "key": "common.getKickerTicketTitle",
-  "text": "Get Kicker Ticket"
+  "text": "Kicker Ticket obtained"
  },
  {
   "id": 112,
   "key": "capsule.setupping",
-  "text": "Setupping"
+  "text": "Setting up"
  },
  {
   "id": 113,
   "key": "capsule.setuped",
-  "text": "Setuped"
+  "text": "Ready"
  },
  {
   "id": 114,
   "key": "capsule.slotAttentionOK",
-  "text": "Slot Attention OK"
+  "text": "Battle"
  },
  {
   "id": 115,
   "key": "capsule.slotAttentionDescription",
-  "text": "Slot Attention"
+  "text": "Even if you win this battle,\nyou will not get a capsule."
  },
  {
   "id": 116,
   "key": "capsule.slotAttentionTitle",
-  "text": "Slot Attention"
+  "text": "Capsule slots are full"
  },
  {
   "id": 117,
   "key": "disc.drawFreeTitle",
-  "text": "Draw Free Title"
+  "text": "Free draw"
  },
  {
   "id": 118,
@@ -602,57 +602,57 @@
  {
   "id": 121,
   "key": "gear.analysis",
-  "text": "Analysis"
+  "text": "Activate Gear"
  },
  {
   "id": 122,
   "key": "gear.notPossession",
-  "text": "Not Possession"
+  "text": "You don't own this gear."
  },
  {
   "id": 123,
   "key": "gear.setTitle",
-  "text": "Set"
+  "text": "Set Gear"
  },
  {
   "id": 124,
   "key": "gear.notSetDesripction",
-  "text": "Not Set Desripction"
+  "text": "No gear equipped"
  },
  {
   "id": 125,
   "key": "shop.gachaTutorialPack",
-  "text": "Gacha Tutorial Pack"
+  "text": "Tutorial draw pack"
  },
  {
   "id": 126,
   "key": "shop.discFreePop",
-  "text": "Disc Free Pop"
+  "text": "Remaining"
  },
  {
   "id": 127,
   "key": "social.facebookAuth",
-  "text": "Facebook Auth"
+  "text": "Facebook login"
  },
  {
   "id": 128,
   "key": "social.twitterAuth",
-  "text": "Twitter Auth"
+  "text": "Twitter login"
  },
  {
   "id": 129,
   "key": "social.facebookAuthDescription",
-  "text": "Facebook Auth"
+  "text": "Log in with Facebook to find friends"
  },
  {
   "id": 130,
   "key": "social.twitterAuthDescription",
-  "text": "Twitter Auth"
+  "text": "Log in with Twitter to find friends"
  },
  {
   "id": 131,
   "key": "social.twitterAccountLinkTitle",
-  "text": "Twitter Account Link"
+  "text": "Link Twitter"
  },
  {
   "id": 132,
@@ -662,92 +662,92 @@
  {
   "id": 133,
   "key": "social.accountMessage",
-  "text": "Account"
+  "text": "Account linking"
  },
  {
   "id": 134,
   "key": "social.twitterAccountLinkExecute",
-  "text": "Twitter Account Link Execute"
+  "text": "Link"
  },
  {
   "id": 135,
   "key": "social.twitterAccountDisconnectExecute",
-  "text": "Twitter Account Disconnect Execute"
+  "text": "Unlink Twitter"
  },
  {
   "id": 136,
   "key": "social.facebookFriendSettingLinkExecute",
-  "text": "Facebook Friend Setting Link Execute"
+  "text": "Link Facebook"
  },
  {
   "id": 137,
   "key": "social.facebookFriendSettingDisconnectExecute",
-  "text": "Facebook Friend Setting Disconnect Execute"
+  "text": "Unlink Facebook"
  },
  {
   "id": 138,
   "key": "social.twitterFriendSettingLinkExecute",
-  "text": "Twitter Friend Setting Link Execute"
+  "text": "Link Twitter friends"
  },
  {
   "id": 139,
   "key": "social.twitterFriendSettingDisconnectExecute",
-  "text": "Twitter Friend Setting Disconnect Execute"
+  "text": "Unlink Twitter friends"
  },
  {
   "id": 140,
   "key": "social.facebookListEmpty",
-  "text": "Facebook List Empty"
+  "text": "No Facebook friends"
  },
  {
   "id": 141,
   "key": "social.twitterListEmpty",
-  "text": "Twitter List Empty"
+  "text": "No Twitter friends"
  },
  {
   "id": 142,
   "key": "present.limitTitle",
-  "text": "Limit"
+  "text": "Expires"
  },
  {
   "id": 143,
   "key": "present.receiveDay",
-  "text": "Receive Day"
+  "text": "Received"
  },
  {
   "id": 144,
   "key": "present.limitTitleLongFormat",
-  "text": "Limit Title Long {0}"
+  "text": "Expires: {0}"
  },
  {
   "id": 145,
   "key": "present.receiveDayLongFormat",
-  "text": "Receive Day Long {0}"
+  "text": "Received: {0}"
  },
  {
   "id": 146,
   "key": "mission.limitTitle",
-  "text": "Limit"
+  "text": "Time limit"
  },
  {
   "id": 147,
   "key": "mission.recieveLimit",
-  "text": "Recieve Limit"
+  "text": "Claim by"
  },
  {
   "id": 148,
   "key": "missionWindow.limitTitleFormat",
-  "text": "Limit Title {0}"
+  "text": "Deadline: {0}"
  },
  {
   "id": 149,
   "key": "applicationQuit.title",
-  "text": "Title"
+  "text": "Confirm"
  },
  {
   "id": 150,
   "key": "applicationQuit.description",
-  "text": "Description"
+  "text": "Leaving the game.\nAre you sure?"
  },
  {
   "id": 151,
@@ -762,12 +762,12 @@
  {
   "id": 153,
   "key": "matching.codeTitleFormat",
-  "text": "Code Title {0}"
+  "text": "Room code: {0}"
  },
  {
   "id": 154,
   "key": "matching.customCodeTitleFormat",
-  "text": "Custom Code Title {0}"
+  "text": "Custom code: {0}"
  },
  {
   "id": 155,
@@ -777,7 +777,7 @@
  {
   "id": 156,
   "key": "matching.festivalFixedLevelDescription",
-  "text": "Festival Fixed Lv"
+  "text": "Levels are fixed in Fes battles"
  },
  {
   "id": 157,
@@ -787,7 +787,7 @@
  {
   "id": 158,
   "key": "matching.inputCustomCode",
-  "text": "Input Custom Code"
+  "text": "Enter custom code"
  },
  {
   "id": 159,
@@ -797,72 +797,72 @@
  {
   "id": 160,
   "key": "matching.customDiscDescription",
-  "text": "Custom Disc"
+  "text": "Custom discs"
  },
  {
   "id": 161,
   "key": "game.skillDescriptionAttributeChange",
-  "text": "Skill Description Attribute Change"
+  "text": "Attribute changes"
  },
  {
   "id": 162,
   "key": "game.skillDescriptionAttributeChanged",
-  "text": "Skill Description Attribute Changed"
+  "text": "Attribute changed"
  },
  {
   "id": 163,
   "key": "gameReady.ruleTitle",
-  "text": "Rule"
+  "text": "Rules"
  },
  {
   "id": 164,
   "key": "gameReady.ruleScramble50",
-  "text": "Rulescramble50: {0}"
+  "text": "Collect the crystals!"
  },
  {
   "id": 165,
   "key": "gameReady.ruleFlagBattle",
-  "text": "Rule Flag Battle"
+  "text": "Capture the flag!"
  },
  {
   "id": 166,
   "key": "gameReady.ruleBallShoot",
-  "text": "Rule Ball Shoot"
+  "text": "Score by shooting balls!"
  },
  {
   "id": 167,
   "key": "error.titleError",
-  "text": "Title Error"
+  "text": "Communication Error"
  },
  {
   "id": 168,
   "key": "error.titleDownloadError",
-  "text": "Title Download Error"
+  "text": "Download Error"
  },
  {
   "id": 169,
   "key": "error.titleNetworkError",
-  "text": "Title Network Error"
+  "text": "A communication error has occurred."
  },
  {
   "id": 170,
   "key": "error.titleReachableError",
-  "text": "Title Reachable Error"
+  "text": "Cannot connect to network.\nPlease check your connection."
  },
  {
   "id": 171,
   "key": "error.titleTimeoutError",
-  "text": "Title Timeout Error"
+  "text": "Connection has timed out.\nPlease try again in an area with a better signal."
  },
  {
   "id": 172,
   "key": "error.titleDisconnectError",
-  "text": "Title Disconnect Error"
+  "text": "You have been disconnected.\nPlease try to reconnect in an area with a better signal."
  },
  {
   "id": 173,
   "key": "error.titleIoStorageError",
-  "text": "Title Io Storage Error"
+  "text": "You do not have sufficient free space.\nPlease close the App and check available free space."
  },
  {
   "id": 174,
@@ -872,12 +872,12 @@
  {
   "id": 175,
   "key": "error.title.battleJoin",
-  "text": "Battle Join"
+  "text": "Team disbanded"
  },
  {
   "id": 176,
   "key": "error.title.teamDissolution",
-  "text": "Team Dissolution"
+  "text": "Team disbanded"
  },
  {
   "id": 177,
@@ -887,7 +887,7 @@
  {
   "id": 178,
   "key": "error.title.banToTitle",
-  "text": "Ban To"
+  "text": "Account suspended"
  },
  {
   "id": 179,
@@ -897,12 +897,12 @@
  {
   "id": 180,
   "key": "error.title.agreementUpdateToTitle",
-  "text": "Agreement Update To"
+  "text": "Terms updated"
  },
  {
   "id": 181,
   "key": "error.title.invalidSpd",
-  "text": "Invalid Spd"
+  "text": "Error"
  },
  {
   "id": 182,
@@ -917,82 +917,82 @@
  {
   "id": 184,
   "key": "error.title.reconnectFailed",
-  "text": "Reconnect Failed"
+  "text": "Reconnection failed"
  },
  {
   "id": 185,
   "key": "error.title.purchaseInit",
-  "text": "Purchase Init"
+  "text": "Store error"
  },
  {
   "id": 186,
   "key": "error.title.purchaseMonthlyLimit",
-  "text": "Purchase Monthly Limit"
+  "text": "Purchase limit"
  },
  {
   "id": 187,
   "key": "error.title.matchingError",
-  "text": "Matching Error"
+  "text": "Matchmaking error"
  },
  {
   "id": 188,
   "key": "error.title.chatRoomCommentMinLength",
-  "text": "Chat Room Comment Min Length"
+  "text": "Chat"
  },
  {
   "id": 189,
   "key": "error.title.chatRoomCommentMaxLength",
-  "text": "Chat Room Comment Max Length"
+  "text": "Chat"
  },
  {
   "id": 190,
   "key": "error.title.chatRoomCommentNgWord",
-  "text": "Chat Room Comment Ng Word"
+  "text": "Chat"
  },
  {
   "id": 191,
   "key": "error.message",
-  "text": "Message"
+  "text": "An error has occurred"
  },
  {
   "id": 192,
   "key": "error.message.roomPlayerOver",
-  "text": "Room Player Over"
+  "text": "The room is full."
  },
  {
   "id": 193,
   "key": "error.message.blueRoomPlayerOver",
-  "text": "Blue Room Player Over"
+  "text": "The blue team is full."
  },
  {
   "id": 194,
   "key": "error.message.redRoomPlayerOver",
-  "text": "Red Room Player Over"
+  "text": "The red team is full."
  },
  {
   "id": 195,
   "key": "error.message.roomEnd",
-  "text": "Room End"
+  "text": "The room has closed."
  },
  {
   "id": 196,
   "key": "error.message.codeNothing",
-  "text": "Code Nothing"
+  "text": "No room matches that code."
  },
  {
   "id": 197,
   "key": "error.message.teamDissolution",
-  "text": "Team Dissolution"
+  "text": "The team was disbanded."
  },
  {
   "id": 198,
   "key": "error.message.timeout",
-  "text": "Timeout"
+  "text": "The connection timed out."
  },
  {
   "id": 199,
   "key": "error.message.banToTitle",
-  "text": "Ban To"
+  "text": "This account has been suspended.\nReturning to the title screen."
  },
  {
   "id": 200,
@@ -1002,47 +1002,47 @@
  {
   "id": 201,
   "key": "error.message.agreementUpdateToTitle",
-  "text": "Agreement Update To"
+  "text": "The terms have been updated.\nReturning to the title screen."
  },
  {
   "id": 202,
   "key": "error.message.purchaseInit",
-  "text": "Purchase Init"
+  "text": "The store could not be started."
  },
  {
   "id": 203,
   "key": "error.message.purchaseMonthlyLimit",
-  "text": "Purchase Monthly Limit"
+  "text": "You reached the monthly purchase limit."
  },
  {
   "id": 204,
   "key": "error.message.matchingError",
-  "text": "Matching Error"
+  "text": "Matchmaking failed."
  },
  {
   "id": 205,
   "key": "error.message.teamTimeout",
-  "text": "Team Timeout"
+  "text": "The team timed out."
  },
  {
   "id": 206,
   "key": "error.message.chatRoomCommentMinLength",
-  "text": "Chat Room Comment Min Length"
+  "text": "Your message is too short."
  },
  {
   "id": 207,
   "key": "error.message.chatRoomCommentMaxLength",
-  "text": "Chat Room Comment Max Length"
+  "text": "Your message is too long."
  },
  {
   "id": 208,
   "key": "error.message.chatRoomCommentNgWord",
-  "text": "Chat Room Comment Ng Word"
+  "text": "Your message contains blocked words."
  },
  {
   "id": 209,
   "key": "error.agreement.forceUpdate",
-  "text": "Force Update"
+  "text": "Update required"
  },
  {
   "id": 210,
@@ -1052,12 +1052,12 @@
  {
   "id": 211,
   "key": "error.codeFormat",
-  "text": "Code {0}"
+  "text": "Error Code: {0}"
  },
  {
   "id": 212,
   "key": "error.maintenanceTitle",
-  "text": "Maintenance"
+  "text": "Under Maintenance"
  },
  {
   "id": 213,
@@ -1067,37 +1067,37 @@
  {
   "id": 214,
   "key": "error.message.reconnecting",
-  "text": "Reconnecting"
+  "text": "Reconnecting..."
  },
  {
   "id": 215,
   "key": "error.message.reconnectFailed",
-  "text": "Reconnect Failed"
+  "text": "Could not reconnect."
  },
  {
   "id": 216,
   "key": "error.message.reconnectRoomFailed",
-  "text": "Reconnect Room Failed"
+  "text": "Could not rejoin the battle."
  },
  {
   "id": 217,
   "key": "error.message.pingAlert",
-  "text": "Ping Alert"
+  "text": "Your connection is unstable."
  },
  {
   "id": 218,
   "key": "killLog.unknowsAttackText",
-  "text": "Unknows Attack"
+  "text": "Unknown attack"
  },
  {
   "id": 219,
   "key": "killLog.guardianFormat",
-  "text": "Guardian {0}"
+  "text": "{0} Guardian"
  },
  {
   "id": 220,
   "key": "killLog.defeatFormat",
-  "text": "Defeat {0}"
+  "text": "Defeated {0}"
  },
  {
   "id": 221,
@@ -1107,7 +1107,7 @@
  {
   "id": 222,
   "key": "attackType.skill",
-  "text": "Ability"
+  "text": "Disc"
  },
  {
   "id": 223,
@@ -1127,12 +1127,12 @@
  {
   "id": 226,
   "key": "inGameTutorial.attackGuardianTitle",
-  "text": "Attack Guardian"
+  "text": "Attack the Guardian"
  },
  {
   "id": 227,
   "key": "inGameTutorial.attackGuardianDescription",
-  "text": "Attack Guardian"
+  "text": "Attack the enemy guardian."
  },
  {
   "id": 228,
@@ -1147,7 +1147,7 @@
  {
   "id": 230,
   "key": "inGameTutorial.timesUnit",
-  "text": "Times Unit"
+  "text": "times"
  },
  {
   "id": 231,
@@ -1162,7 +1162,7 @@
  {
   "id": 233,
   "key": "inGameTutorial.boostDashSubDescription",
-  "text": "Boost is consumed while accelerating"
+  "text": "Accelerate with continuous taps and\nfly around exhilaratingly!"
  },
  {
   "id": 234,
@@ -1172,7 +1172,7 @@
  {
   "id": 235,
   "key": "inGameTutorial.catchCrystalSubDescription",
-  "text": "Pass through the floating crystals to collect them."
+  "text": "You can get the crystal just by approaching!\nLet's fly around and collect!"
  },
  {
   "id": 236,
@@ -1202,7 +1202,7 @@
  {
   "id": 241,
   "key": "inGameTutorial.endDescriptionFormat",
-  "text": "End Description {0}"
+  "text": "Well done!"
  },
  {
   "id": 242,
@@ -1242,12 +1242,12 @@
  {
   "id": 249,
   "key": "inGameTutorial.moveSubDescription",
-  "text": "Swipe to move freely through 3D airspace."
+  "text": "Continue flying even if\nyou releaseyour finger after tapping!"
  },
  {
   "id": 250,
   "key": "inGameTutorial.startDescriptionFormat",
-  "text": "Start Description {0}"
+  "text": "Let's start!"
  },
  {
   "id": 251,
@@ -1257,7 +1257,7 @@
  {
   "id": 252,
   "key": "inGameTutorial.toBattleDescription",
-  "text": "To Battle"
+  "text": "Time to battle!"
  },
  {
   "id": 253,
@@ -1357,92 +1357,92 @@
  {
   "id": 272,
   "key": "premium.precautionsTitle",
-  "text": "Precautions"
+  "text": "Notes"
  },
  {
   "id": 273,
   "key": "premium.precautionsMessage",
-  "text": "Precautions"
+  "text": "Please read before buying."
  },
  {
   "id": 274,
   "key": "premium.purchase",
-  "text": "Purchase"
+  "text": "Buy Flight Pass"
  },
  {
   "id": 275,
   "key": "premium.missionRewardList",
-  "text": "Mission Reward List"
+  "text": "Daily gift list"
  },
  {
   "id": 276,
   "key": "premium.popText",
-  "text": "Pop"
+  "text": "Great value!"
  },
  {
   "id": 277,
   "key": "premium.remainingDays",
-  "text": "Remaining Days"
+  "text": "Days left"
  },
  {
   "id": 278,
   "key": "premium.remainingHours",
-  "text": "Remaining Hours"
+  "text": "Hours left"
  },
  {
   "id": 279,
   "key": "premium.remainingMinutes",
-  "text": "Remaining Minutes"
+  "text": "Minutes left"
  },
  {
   "id": 280,
   "key": "premium.remainingSeconds",
-  "text": "Remaining Seconds"
+  "text": "Seconds left"
  },
  {
   "id": 281,
   "key": "premium.guideText",
-  "text": "Guide"
+  "text": "The Flight Pass is full of great perks!"
  },
  {
   "id": 282,
   "key": "shop.lockRankPackDescription",
-  "text": "Lock Rank Pack"
+  "text": "Unlocked by rank"
  },
  {
   "id": 283,
   "key": "shop.addItemMessage",
-  "text": "Add Item"
+  "text": "Items added"
  },
  {
   "id": 284,
   "key": "shopProduct.detail",
-  "text": "Detail"
+  "text": "Details"
  },
  {
   "id": 285,
   "key": "shopProduct.notices",
-  "text": "Notices"
+  "text": "Notes"
  },
  {
   "id": 286,
   "key": "localPush.setupCapsule",
-  "text": "Setup Capsule"
+  "text": "Your capsule is ready to open!"
  },
  {
   "id": 287,
   "key": "localPush.gachaFree",
-  "text": "Gacha Free"
+  "text": "A free capsule draw is ready!"
  },
  {
   "id": 288,
   "key": "replay.channelUpdateTimeAnnounce",
-  "text": "Channel Update Time Announce"
+  "text": "Channels update periodically"
  },
  {
   "id": 289,
   "key": "replay.localDataAnnounce",
-  "text": "Local Data Announce"
+  "text": "Replays are saved on this device"
  },
  {
   "id": 290,
@@ -1532,22 +1532,22 @@
  {
   "id": 307,
   "key": "gacha.dailyLimitMessage",
-  "text": "Daily Limit"
+  "text": "Daily limit reached"
  },
  {
   "id": 308,
   "key": "gacha.limitMessage",
-  "text": "Limit"
+  "text": "Limit reached"
  },
  {
   "id": 309,
   "key": "gacha.limitCount",
-  "text": "Limit Count {0}"
+  "text": "Remaining draws: {0}"
  },
  {
   "id": 310,
   "key": "gacha.paidOnlyMessage",
-  "text": "Paid Only"
+  "text": "Paid Jet Coins only"
  },
  {
   "id": 311,
@@ -1557,7 +1557,7 @@
  {
   "id": 312,
   "key": "battleRankDiscProvisionRate",
-  "text": "Battle Rank Disc Provision Rate"
+  "text": "Disc drop rates by rank"
  },
  {
   "id": 313,
@@ -1567,7 +1567,7 @@
  {
   "id": 314,
   "key": "gachaDetail.unlockRank",
-  "text": "Unlock Rank {0}"
+  "text": "Unlocked at rank {0}"
  },
  {
   "id": 315,
@@ -1577,42 +1577,42 @@
  {
   "id": 316,
   "key": "itemExchange.title",
-  "text": "Title"
+  "text": "Item exchange"
  },
  {
   "id": 317,
   "key": "itemExchange.message",
-  "text": "Message"
+  "text": "Exchange this item?"
  },
  {
   "id": 318,
   "key": "disableDevice.title",
-  "text": "Title"
+  "text": "Unsupported device"
  },
  {
   "id": 319,
   "key": "disableDevice.message",
-  "text": "Message"
+  "text": "Cannot play on your device"
  },
  {
   "id": 320,
   "key": "game.lastSeconds30",
-  "text": "Lastseconds30: {0}"
+  "text": "30 seconds left"
  },
  {
   "id": 321,
   "key": "game.lastMinutes1",
-  "text": "Lastminutes1: {0}"
+  "text": "1 minute left"
  },
  {
   "id": 322,
   "key": "loading.remainCount",
-  "text": "Remain Count {0}"
+  "text": "Remaining: {0}"
  },
  {
   "id": 323,
   "key": "matching.waitCount",
-  "text": "Wait Count {0}"
+  "text": "Waiting: {0}"
  },
  {
   "id": 324,
@@ -1622,92 +1622,92 @@
  {
   "id": 325,
   "key": "realFriend.rewardNumberFormat",
-  "text": "Reward Number {0}"
+  "text": "Reward {0}"
  },
  {
   "id": 326,
   "key": "realFriend.rewardProgressFormat",
-  "text": "Reward Progress {0}"
+  "text": "Progress: {0}"
  },
  {
   "id": 327,
   "key": "realFriend.rewardDetail.beforeRenewal",
-  "text": "Before Renewal"
+  "text": "Before the update"
  },
  {
   "id": 328,
   "key": "realFriend.rewardDetail.afterRenewal",
-  "text": "After Renewal"
+  "text": "After the update"
  },
  {
   "id": 329,
   "key": "realFriend.warning.beforeRenewal",
-  "text": "Before Renewal"
+  "text": "Before the update"
  },
  {
   "id": 330,
   "key": "realFriend.warning.afterRenewal",
-  "text": "After Renewal"
+  "text": "After the update"
  },
  {
   "id": 331,
   "key": "replayReward.messageKickerMvp",
-  "text": "Message Kicker Mvp"
+  "text": "Your MVP replay was featured"
  },
  {
   "id": 332,
   "key": "replayReward.messageKicker",
-  "text": "Message Kicker"
+  "text": "Your Kicker replay was featured"
  },
  {
   "id": 333,
   "key": "replayReward.messageRank",
-  "text": "Message Rank"
+  "text": "Your rank replay was featured"
  },
  {
   "id": 334,
   "key": "replayReward.messagePickup",
-  "text": "Message Pickup"
+  "text": "Your replay was picked up"
  },
  {
   "id": 335,
   "key": "replayReward.honorific",
-  "text": "Honorific"
+  "text": "Congratulations!"
  },
  {
   "id": 336,
   "key": "replayReward.publishTerm",
-  "text": "Publish Term"
+  "text": "Feature period"
  },
  {
   "id": 337,
   "key": "replay.publishEndAttention",
-  "text": "Publish End Attention"
+  "text": "This replay is no longer published"
  },
  {
   "id": 338,
   "key": "common.last",
-  "text": "Last"
+  "text": "Remaining: {0}"
  },
  {
   "id": 339,
   "key": "common.lastDay",
-  "text": "Last Day"
+  "text": "{0} days left"
  },
  {
   "id": 340,
   "key": "common.lastHour",
-  "text": "Last {0} h"
+  "text": "{0} h left"
  },
  {
   "id": 341,
   "key": "common.lastMinute",
-  "text": "Last {0} min"
+  "text": "{0} min left"
  },
  {
   "id": 342,
   "key": "common.lastSecond",
-  "text": "Last {0}s"
+  "text": "{0} s left"
  },
  {
   "id": 343,
@@ -1737,67 +1737,67 @@
  {
   "id": 348,
   "key": "battleRule.openRuleText2",
-  "text": "Unlocks in {0}"
+  "text": "Carry the flag to the goal and score!"
  },
  {
   "id": 349,
   "key": "battleRule.openRuleText3",
-  "text": "Available in {0}"
+  "text": "Grab the ball and shoot to score!"
  },
  {
   "id": 350,
   "key": "mission.dailyClearTitle",
-  "text": "Daily Clear"
+  "text": "Daily mission complete"
  },
  {
   "id": 351,
   "key": "mission.limitedClearTitle",
-  "text": "Limited Clear"
+  "text": "Limited mission complete"
  },
  {
   "id": 352,
   "key": "mission.festivalClearTitle",
-  "text": "Festival Clear"
+  "text": "Fes mission complete"
  },
  {
   "id": 353,
   "key": "mission.clearTitle",
-  "text": "Clear"
+  "text": "Mission complete"
  },
  {
   "id": 354,
   "key": "training.allClearDescription",
-  "text": "All Clear"
+  "text": "All Normal training cleared!\nHard is now available."
  },
  {
   "id": 355,
   "key": "training.allClearMessage",
-  "text": "All Clear"
+  "text": "All cleared!"
  },
  {
   "id": 356,
   "key": "training.nextAvailable",
-  "text": "Next Available"
+  "text": "Clear all to try the next level"
  },
  {
   "id": 357,
   "key": "training.homeRankerDisable",
-  "text": "Home Ranker Disable"
+  "text": "Ranked is unavailable"
  },
  {
   "id": 358,
   "key": "training.resultRankerDisable",
-  "text": "Result Ranker Disable"
+  "text": "Ranked is unavailable"
  },
  {
   "id": 359,
   "key": "shop.unlockRankFormat",
-  "text": "Unlocks at {0} Rank"
+  "text": "Unlocks at rank {0}"
  },
  {
   "id": 360,
   "key": "game.crystalDeposite",
-  "text": "Deposit Crystals"
+  "text": "Deposit crystals (hold)"
  },
  {
   "id": 361,
@@ -1812,12 +1812,12 @@
  {
   "id": 363,
   "key": "common.requestCameraAuthTitle",
-  "text": "Request Camera Auth"
+  "text": "Camera access"
  },
  {
   "id": 364,
   "key": "common.requestCameraAuthDescription",
-  "text": "Request Camera Auth"
+  "text": "Allow camera access to use this feature."
  },
  {
   "id": 365,
@@ -1827,62 +1827,62 @@
  {
   "id": 366,
   "key": "skillActionType.aroundAttackDetail",
-  "text": "Area of Effect Attack"
+  "text": "Area attack"
  },
  {
   "id": 367,
   "key": "skillActionType.moveAttackDetail",
-  "text": "Lunging forward attack"
+  "text": "Charging attack"
  },
  {
   "id": 368,
   "key": "skillActionType.frontAttackDetail",
-  "text": "Attack in a short-range in front"
+  "text": "Short-range frontal attack"
  },
  {
   "id": 369,
   "key": "challenge.badgeGet",
-  "text": "Badge Get"
+  "text": "Badge obtained"
  },
  {
   "id": 370,
   "key": "challenge.secretBadgeGet",
-  "text": "Secret Badge Get"
+  "text": "Secret badge obtained"
  },
  {
   "id": 371,
   "key": "social.followNum",
-  "text": "Follow Num"
+  "text": "Following"
  },
  {
   "id": 372,
   "key": "social.followerNum",
-  "text": "Follower Num"
+  "text": "Followers"
  },
  {
   "id": 373,
   "key": "purchaseAlert.message",
-  "text": "Message"
+  "text": "Please check before purchasing."
  },
  {
   "id": 374,
   "key": "common.ageUnder",
-  "text": "Age Under"
+  "text": "Under 18"
  },
  {
   "id": 375,
   "key": "common.ageOver",
-  "text": "Age Over"
+  "text": "18 or over"
  },
  {
   "id": 376,
   "key": "common.purchaseLimit",
-  "text": "Purchase Limit"
+  "text": "Purchase limit"
  },
  {
   "id": 377,
   "key": "common.purchaseNoLimit",
-  "text": "Purchase No Limit"
+  "text": "No limit"
  },
  {
   "id": 378,
@@ -1892,27 +1892,27 @@
  {
   "id": 379,
   "key": "campaign.discForceMessage",
-  "text": "Disc Force"
+  "text": "{0}x Disc Force for wins!"
  },
  {
   "id": 380,
   "key": "campaign.capsuleMessage",
-  "text": "Capsule"
+  "text": "Capsule setup time {0}/{1}!"
  },
  {
   "id": 381,
   "key": "campaign.capsuleDropMessage",
-  "text": "Capsule Drop"
+  "text": "Capsule drop campaign!"
  },
  {
   "id": 382,
   "key": "noInputNotification.forceDisconnectTitle",
-  "text": "Force Disconnect"
+  "text": "Disconnected"
  },
  {
   "id": 383,
   "key": "noInputNotification.forceDisconnectMessage",
-  "text": "Force Disconnect"
+  "text": "You were disconnected for inactivity."
  },
  {
   "id": 384,
@@ -1932,7 +1932,7 @@
  {
   "id": 387,
   "key": "common.possession",
-  "text": "Possessed: {0}"
+  "text": "Owned"
  },
  {
   "id": 388,
@@ -1952,7 +1952,7 @@
  {
   "id": 391,
   "key": "inApp.discLevelUpTitle",
-  "text": "Disc Lv Up"
+  "text": "Disc level up"
  },
  {
   "id": 392,
@@ -1962,27 +1962,27 @@
  {
   "id": 393,
   "key": "ranking.empty",
-  "text": "Empty"
+  "text": "No rankings yet"
  },
  {
   "id": 394,
   "key": "ranking.localEmpty",
-  "text": "Local Empty"
+  "text": "No local ranking"
  },
  {
   "id": 395,
   "key": "ranking.followEmpty",
-  "text": "Follow Empty"
+  "text": "You are not following anyone"
  },
  {
   "id": 396,
   "key": "ranking.aggregate",
-  "text": "Aggregate"
+  "text": "Tallying"
  },
  {
   "id": 397,
   "key": "ranking.finish",
-  "text": "Finish"
+  "text": "Finished"
  },
  {
   "id": 398,
@@ -1992,7 +1992,7 @@
  {
   "id": 399,
   "key": "season.termFormat",
-  "text": "Term {0}"
+  "text": "Period: {0}"
  },
  {
   "id": 400,
@@ -2007,22 +2007,22 @@
  {
   "id": 402,
   "key": "friendMatch.inviting",
-  "text": "Inviting"
+  "text": "Inviting..."
  },
  {
   "id": 403,
   "key": "friendMatch.rankerDisable",
-  "text": "Ranker Disable"
+  "text": "Ranked unavailable"
  },
  {
   "id": 404,
   "key": "friendMatch.leaveTeam",
-  "text": "Leave Team"
+  "text": "Leave team"
  },
  {
   "id": 405,
   "key": "exchange.monthLimit",
-  "text": "Month Limit"
+  "text": "Monthly limit"
  },
  {
   "id": 406,
@@ -2032,12 +2032,12 @@
  {
   "id": 407,
   "key": "exchange.monthEnd",
-  "text": "Month End"
+  "text": "Until month end"
  },
  {
   "id": 408,
   "key": "exchange.end",
-  "text": "End"
+  "text": "Ended"
  },
  {
   "id": 409,
@@ -2047,12 +2047,12 @@
  {
   "id": 410,
   "key": "exchangeComfirm.discAmount",
-  "text": "Disc Amount"
+  "text": "Discs owned"
  },
  {
   "id": 411,
   "key": "exchangeConfirm.message",
-  "text": "Message"
+  "text": "Exchange using Kick Points?"
  },
  {
   "id": 412,
@@ -2062,27 +2062,27 @@
  {
   "id": 413,
   "key": "exchangeRefresh.title",
-  "text": "Title"
+  "text": "Refresh exchange"
  },
  {
   "id": 414,
   "key": "exchangeRefresh.impossibleTitle",
-  "text": "Impossible"
+  "text": "Cannot refresh"
  },
  {
   "id": 415,
   "key": "exchangeRefresh.impossibleDescription",
-  "text": "Impossible"
+  "text": "The exchange cannot be refreshed now."
  },
  {
   "id": 416,
   "key": "exchangeRefresh.notUpdateTitle",
-  "text": "Not Update"
+  "text": "No update"
  },
  {
   "id": 417,
   "key": "exchangeRefresh.notUpdateDescription",
-  "text": "Not Update"
+  "text": "There is nothing to update."
  },
  {
   "id": 418,
@@ -2092,62 +2092,62 @@
  {
   "id": 419,
   "key": "social.inviteLineMessage",
-  "text": "Invite Line"
+  "text": "Let's play Fenix together!"
  },
  {
   "id": 420,
   "key": "socialGiftee.lineMessage",
-  "text": "Line"
+  "text": "Let's play Fenix together!"
  },
  {
   "id": 421,
   "key": "common.lackKickPoint",
-  "text": "Insufficient Kicker Points"
+  "text": "Not enough Kick Points"
  },
  {
   "id": 422,
   "key": "exchangeResult.direct",
-  "text": "Direct"
+  "text": "Added to your items"
  },
  {
   "id": 423,
   "key": "exchangeResult.present",
-  "text": "Present"
+  "text": "Sent to Presents"
  },
  {
   "id": 424,
   "key": "exchangeConfirm.title",
-  "text": "Title"
+  "text": "Exchange"
  },
  {
   "id": 425,
   "key": "challenge.empty",
-  "text": "Empty"
+  "text": "No challenges"
  },
  {
   "id": 426,
   "key": "seasonPassMission.value",
-  "text": "Value"
+  "text": "Progress"
  },
  {
   "id": 427,
   "key": "seasonPassMission.endTitle",
-  "text": "End"
+  "text": "Ended"
  },
  {
   "id": 428,
   "key": "seasonPassMission.endMessage",
-  "text": "End"
+  "text": "This season pass has ended."
  },
  {
   "id": 429,
   "key": "seasonPassMission.lockMessage",
-  "text": "Lock"
+  "text": "Buy the Season Pass to unlock"
  },
  {
   "id": 430,
   "key": "seasonPassMission.empty",
-  "text": "Empty"
+  "text": "No missions"
  },
  {
   "id": 431,
@@ -2157,12 +2157,12 @@
  {
   "id": 432,
   "key": "battleSummary.battleCount",
-  "text": "Battle Count {0}"
+  "text": "Battles: {0}"
  },
  {
   "id": 433,
   "key": "battleSummary.winCount",
-  "text": "Win Count {0}"
+  "text": "Wins: {0}"
  },
  {
   "id": 434,
@@ -2172,22 +2172,22 @@
  {
   "id": 435,
   "key": "battleSummary.goodCount",
-  "text": "Good Count {0}"
+  "text": "Likes: {0}"
  },
  {
   "id": 436,
   "key": "battleSummary.killCount",
-  "text": "Kill Count {0}"
+  "text": "KOs: {0}"
  },
  {
   "id": 437,
   "key": "battleSummary.killAssistCount",
-  "text": "Kill Assist Count {0}"
+  "text": "KOs + assists: {0}"
  },
  {
   "id": 438,
   "key": "battleSummary.assistCount",
-  "text": "Assist Count {0}"
+  "text": "Assists: {0}"
  },
  {
   "id": 439,
@@ -2207,37 +2207,37 @@
  {
   "id": 442,
   "key": "battleSummary.killedCount",
-  "text": "Killed Count {0}"
+  "text": "Times KO'd: {0}"
  },
  {
   "id": 443,
   "key": "battleSummary.acquiredCrystalCount",
-  "text": "Acquired Crystal Count {0}"
+  "text": "Crystals collected: {0}"
  },
  {
   "id": 444,
   "key": "battleSummary.releasedCrystalCount",
-  "text": "Released Crystal Count {0}"
+  "text": "Crystals dropped: {0}"
  },
  {
   "id": 445,
   "key": "battleSummary.flagGoalCount",
-  "text": "Flag Goal Count {0}"
+  "text": "Flag goals: {0}"
  },
  {
   "id": 446,
   "key": "battleSummary.enemyFlagDropCount",
-  "text": "Enemy Flag Drop Count {0}"
+  "text": "Enemy flags dropped: {0}"
  },
  {
   "id": 447,
   "key": "battleSummary.ballShootPoint",
-  "text": "Ball Shoot Point"
+  "text": "Ball points"
  },
  {
   "id": 448,
   "key": "battleSummary.ballDropCount",
-  "text": "Ball Drop Count {0}"
+  "text": "Balls dropped: {0}"
  },
  {
   "id": 449,
@@ -2257,27 +2257,27 @@
  {
   "id": 452,
   "key": "socialGiftee.rewardButton",
-  "text": "Reward Button"
+  "text": "Claim"
  },
  {
   "id": 453,
   "key": "socialGiftee.rewardButtonEnd",
-  "text": "Reward Button End"
+  "text": "Ended"
  },
  {
   "id": 454,
   "key": "socialGiftee.topMessage",
-  "text": "Top"
+  "text": "This campaign has ended."
  },
  {
   "id": 455,
   "key": "socialGiftee.topMessageEnd",
-  "text": "Top Message End"
+  "text": "This campaign has ended."
  },
  {
   "id": 456,
   "key": "socialGiftee.tweetText",
-  "text": "Tweet"
+  "text": "I'm playing Kick Flight Fenix!"
  },
  {
   "id": 457,
@@ -2347,7 +2347,7 @@
  {
   "id": 470,
   "key": "battleRule.rule",
-  "text": "Rule"
+  "text": "Rules"
  },
  {
   "id": 471,
@@ -2367,7 +2367,7 @@
  {
   "id": 474,
   "key": "rule",
-  "text": "Rule"
+  "text": "Rules"
  },
  {
   "id": 475,
@@ -2382,7 +2382,7 @@
  {
   "id": 477,
   "key": "custom.search",
-  "text": "Search for Participants"
+  "text": "Find players"
  },
  {
   "id": 478,
@@ -2397,7 +2397,7 @@
  {
   "id": 480,
   "key": "matching.search",
-  "text": "Search Participants"
+  "text": "Search players"
  },
  {
   "id": 481,
@@ -2502,7 +2502,7 @@
  {
   "id": 501,
   "key": "common.dayName",
-  "text": "d"
+  "text": "Day"
  },
  {
   "id": 502,
@@ -2517,7 +2517,7 @@
  {
   "id": 504,
   "key": "common.specialSkillCut",
-  "text": "Special Skill Cut"
+  "text": "Special Skill cut-in"
  },
  {
   "id": 505,
@@ -2552,12 +2552,12 @@
  {
   "id": 511,
   "key": "common.levelUpTitle",
-  "text": "Lv Up"
+  "text": "Level Up"
  },
  {
   "id": 512,
   "key": "common.levelUpBonus",
-  "text": "Lv Up Bonus"
+  "text": "Level-up bonus"
  },
  {
   "id": 513,
@@ -2567,12 +2567,12 @@
  {
   "id": 514,
   "key": "common.remainCount",
-  "text": "Remain Count {0}"
+  "text": "Remaining: {0}"
  },
  {
   "id": 515,
   "key": "common.remainCount8",
-  "text": "Remain Count8"
+  "text": "8 left"
  },
  {
   "id": 516,
@@ -2582,7 +2582,7 @@
  {
   "id": 517,
   "key": "common.tips",
-  "text": "Tips"
+  "text": "TIPS"
  },
  {
   "id": 518,
@@ -2627,7 +2627,7 @@
  {
   "id": 526,
   "key": "common.loading",
-  "text": "Loading"
+  "text": "LOADING"
  },
  {
   "id": 527,
@@ -2647,17 +2647,17 @@
  {
   "id": 530,
   "key": "common.info",
-  "text": "Notices"
+  "text": "i"
  },
  {
   "id": 531,
   "key": "common.informationTitle",
-  "text": "Notices"
+  "text": "Notice"
  },
  {
   "id": 532,
   "key": "common.latestInformation",
-  "text": "Latest Information"
+  "text": "Latest Info"
  },
  {
   "id": 533,
@@ -2682,27 +2682,27 @@
  {
   "id": 537,
   "key": "ageConfirm.message",
-  "text": "Message"
+  "text": "Please enter your birthday"
  },
  {
   "id": 538,
   "key": "ageConfirm.warning",
-  "text": "Warning"
+  "text": "* This cannot be updated later"
  },
  {
   "id": 539,
   "key": "arReplay.detection",
-  "text": "Detection"
+  "text": "Detecting surface"
  },
  {
   "id": 540,
   "key": "arReplay.manipulate",
-  "text": "Manipulate"
+  "text": "Move and zoom"
  },
  {
   "id": 541,
   "key": "arReplay.tapPlane",
-  "text": "Tap Plane"
+  "text": "Tap a flat surface"
  },
  {
   "id": 542,
@@ -2792,72 +2792,72 @@
  {
   "id": 559,
   "key": "battleRule.openText",
-  "text": "Open"
+  "text": "New rule unlocked"
  },
  {
   "id": 560,
   "key": "battleRule.rankerOpen",
-  "text": "Ranker Open"
+  "text": "Ranked Match always has\ntwo rules open.\nCheck the schedule and join!"
  },
  {
   "id": 561,
   "key": "battleRuleDescription.ballShoot1",
-  "text": "Ball Shoot1"
+  "text": "Grab the ball."
  },
  {
   "id": 562,
   "key": "battleRuleDescription.ballShoot1Title",
-  "text": "Ball Shoot1"
+  "text": "Rapid Ball"
  },
  {
   "id": 563,
   "key": "battleRuleDescription.ballShoot2",
-  "text": "Ball Shoot2"
+  "text": "Shoot the ball to score."
  },
  {
   "id": 564,
   "key": "battleRuleDescription.ballShoot2Title",
-  "text": "Ball Shoot2"
+  "text": "Rapid Ball"
  },
  {
   "id": 565,
   "key": "battleRuleDescription.ballShoot3",
-  "text": "Ball Shoot3"
+  "text": "Grabbing and shooting the ball add to your score."
  },
  {
   "id": 566,
   "key": "battleRuleDescription.ballShoot3Title",
-  "text": "Ball Shoot3"
+  "text": "Rapid Ball"
  },
  {
   "id": 567,
   "key": "battleRuleDescription.ballShoot4",
-  "text": "Ball Shoot4"
+  "text": "A match lasts 3 minutes."
  },
  {
   "id": 568,
   "key": "battleRuleDescription.ballShoot4Title",
-  "text": "Ball Shoot4"
+  "text": "Rapid Ball"
  },
  {
   "id": 569,
   "key": "battleRuleDescription.ballShoot5",
-  "text": "Ball Shoot5"
+  "text": "Shoot the ball to score."
  },
  {
   "id": 570,
   "key": "battleRuleDescription.ballShoot5Title",
-  "text": "Ball Shoot5"
+  "text": "Rapid Ball"
  },
  {
   "id": 571,
   "key": "battleRuleDescription.ballShoot6",
-  "text": "Ball Shoot6"
+  "text": "Shoot the ball to score."
  },
  {
   "id": 572,
   "key": "battleRuleDescription.ballShoot6Title",
-  "text": "Ball Shoot6"
+  "text": "Rapid Ball"
  },
  {
   "id": 573,
@@ -2922,92 +2922,92 @@
  {
   "id": 585,
   "key": "battleRuleDescription.flagBattle1",
-  "text": "Flag Battle1"
+  "text": "Take the flag."
  },
  {
   "id": 586,
   "key": "battleRuleDescription.flagBattle1Title",
-  "text": "Flag Battle1"
+  "text": "Flag Flight"
  },
  {
   "id": 587,
   "key": "battleRuleDescription.flagBattle2",
-  "text": "Flag Battle2"
+  "text": "Carry the flag to the goal to score."
  },
  {
   "id": 588,
   "key": "battleRuleDescription.flagBattle2Title",
-  "text": "Flag Battle2"
+  "text": "Flag Flight"
  },
  {
   "id": 589,
   "key": "battleRuleDescription.flagBattle3",
-  "text": "Flag Battle3"
+  "text": "Goals, takedowns and carrying the flag add to your score."
  },
  {
   "id": 590,
   "key": "battleRuleDescription.flagBattle3Title",
-  "text": "Flag Battle3"
+  "text": "Flag Flight"
  },
  {
   "id": 591,
   "key": "battleRuleDescription.flagBattle4",
-  "text": "Flag Battle4"
+  "text": "A match lasts 3 minutes."
  },
  {
   "id": 592,
   "key": "battleRuleDescription.flagBattle4Title",
-  "text": "Flag Battle4"
+  "text": "Flag Flight"
  },
  {
   "id": 593,
   "key": "battleRuleDescription.flagBattle5",
-  "text": "Flag Battle5"
+  "text": "Carry the flag to the goal to score."
  },
  {
   "id": 594,
   "key": "battleRuleDescription.flagBattle5Title",
-  "text": "Flag Battle5"
+  "text": "Flag Flight"
  },
  {
   "id": 595,
   "key": "battleRuleDescription.scramble1",
-  "text": "Scramble1"
+  "text": "Collect the crystals on the stage."
  },
  {
   "id": 596,
   "key": "battleRuleDescription.scramble1Title",
-  "text": "Scramble1"
+  "text": "Scramble"
  },
  {
   "id": 597,
   "key": "battleRuleDescription.scramble2",
-  "text": "Scramble2"
+  "text": "Take the crystals to your team's guardian to score."
  },
  {
   "id": 598,
   "key": "battleRuleDescription.scramble2Title",
-  "text": "Scramble2"
+  "text": "Scramble"
  },
  {
   "id": 599,
   "key": "battleRuleDescription.scramble3",
-  "text": "Scramble3"
+  "text": "Deposit your crystals before you get taken down."
  },
  {
   "id": 600,
   "key": "battleRuleDescription.scramble3Title",
-  "text": "Scramble3"
+  "text": "Scramble"
  },
  {
   "id": 601,
   "key": "battleRuleDescription.scramble4",
-  "text": "Scramble4"
+  "text": "A match lasts 3 minutes."
  },
  {
   "id": 602,
   "key": "battleRuleDescription.scramble4Title",
-  "text": "Scramble4"
+  "text": "Scramble"
  },
  {
   "id": 603,
@@ -3022,7 +3022,7 @@
  {
   "id": 605,
   "key": "battleRuleType.scramble50",
-  "text": "Crystal Scramble"
+  "text": "Scramble"
  },
  {
   "id": 606,
@@ -3042,32 +3042,32 @@
  {
   "id": 609,
   "key": "battleSummary.festivalEmpty",
-  "text": "Festival Empty"
+  "text": "You are not in the Flying Fes"
  },
  {
   "id": 610,
   "key": "battleSummary.festivalLog",
-  "text": "Festival Log"
+  "text": "Fes Log"
  },
  {
   "id": 611,
   "key": "battleSummary.festivalPoint",
-  "text": "Festival Point"
+  "text": "Your Fes Points"
  },
  {
   "id": 612,
   "key": "battleSummary.festivalTeam",
-  "text": "Festival Team"
+  "text": "Your team"
  },
  {
   "id": 613,
   "key": "battleSummary.festivalTeamRate",
-  "text": "Festival Team Rate"
+  "text": "Team rate"
  },
  {
   "id": 614,
   "key": "battleSummary.seasonEmpty",
-  "text": "Season Empty"
+  "text": "You are not in this season"
  },
  {
   "id": 615,
@@ -3077,22 +3077,22 @@
  {
   "id": 616,
   "key": "battleSummary.useKickerTitle",
-  "text": "Use Kicker"
+  "text": "Most used"
  },
  {
   "id": 617,
   "key": "battleSummary.winRate",
-  "text": "Win Rate"
+  "text": "Win rate"
  },
  {
   "id": 618,
   "key": "birthdayRegistration.button",
-  "text": "Button"
+  "text": "Register"
  },
  {
   "id": 619,
   "key": "birthdayRegistration.confirmButton",
-  "text": "Confirm Button"
+  "text": "Register"
  },
  {
   "id": 620,
@@ -3102,17 +3102,17 @@
  {
   "id": 621,
   "key": "cacheClear.description",
-  "text": "Delete the downloaded game data. It will be downloaded again the next time you play."
+  "text": "This will delete the files in your cache.\nIf those files are needed in future,they will be downloaded again."
  },
  {
   "id": 622,
   "key": "capsule.setupInstantOpen",
-  "text": "Setup Instant Open"
+  "text": "Open now"
  },
  {
   "id": 623,
   "key": "capsule.setupUntilOpen",
-  "text": "Setup Until Open"
+  "text": "Opens in"
  },
  {
   "id": 624,
@@ -3122,17 +3122,17 @@
  {
   "id": 625,
   "key": "chat.commentAttention",
-  "text": "Comment Attention"
+  "text": "Please be respectful in chat."
  },
  {
   "id": 626,
   "key": "chat.consecutivePostsAttentionDescription",
-  "text": "Consecutive Posts Attention"
+  "text": "You are posting too quickly.\nPlease wait a moment."
  },
  {
   "id": 627,
   "key": "chat.consecutivePostsAttentionTitle",
-  "text": "Consecutive Posts Attention"
+  "text": "Too many posts"
  },
  {
   "id": 628,
@@ -3157,7 +3157,7 @@
  {
   "id": 632,
   "key": "common.cacheClear",
-  "text": "Clear cache"
+  "text": "Clear Cache"
  },
  {
   "id": 633,
@@ -3167,7 +3167,7 @@
  {
   "id": 634,
   "key": "common.copy",
-  "text": "Copy"
+  "text": "©Fenix"
  },
  {
   "id": 635,
@@ -3212,7 +3212,7 @@
  {
   "id": 643,
   "key": "common.languageChangeTitle",
-  "text": "Change language"
+  "text": "Change Language"
  },
  {
   "id": 644,
@@ -3227,7 +3227,7 @@
  {
   "id": 646,
   "key": "common.monthName",
-  "text": "{0}"
+  "text": "Month"
  },
  {
   "id": 647,
@@ -3262,7 +3262,7 @@
  {
   "id": 653,
   "key": "common.officialTwitter",
-  "text": "Official Twitter"
+  "text": "Twitter"
  },
  {
   "id": 654,
@@ -3287,7 +3287,7 @@
  {
   "id": 658,
   "key": "common.privacyPolicyAgree",
-  "text": "I agree to the Privacy Policy"
+  "text": "Agree to Privacy Policy"
  },
  {
   "id": 659,
@@ -3337,7 +3337,7 @@
  {
   "id": 668,
   "key": "common.termsOfServiceAgree",
-  "text": "I agree to the Terms of Service"
+  "text": "Agree to Terms of Service"
  },
  {
   "id": 669,
@@ -3367,7 +3367,7 @@
  {
   "id": 674,
   "key": "common.yearName",
-  "text": "{0}"
+  "text": "Year"
  },
  {
   "id": 675,
@@ -3417,7 +3417,7 @@
  {
   "id": 684,
   "key": "conditionType.dot",
-  "text": "Dot"
+  "text": "Damage over time"
  },
  {
   "id": 685,
@@ -3467,7 +3467,7 @@
  {
   "id": 694,
   "key": "conditionType.pullIn",
-  "text": "Pull In"
+  "text": "Pull in"
  },
  {
   "id": 695,
@@ -3482,12 +3482,12 @@
  {
   "id": 697,
   "key": "conditionType.restrainted",
-  "text": "Restrainted"
+  "text": "Restrained"
  },
  {
   "id": 698,
   "key": "conditionType.rocketLauncherTarget",
-  "text": "Rocket Launcher Target"
+  "text": "Rocket lock-on"
  },
  {
   "id": 699,
@@ -3507,17 +3507,17 @@
  {
   "id": 702,
   "key": "conditionType.smog",
-  "text": "Smog"
+  "text": "Smoke"
  },
  {
   "id": 703,
   "key": "conditionType.smogDisturb",
-  "text": "Smog Disturb"
+  "text": "Smoke interference"
  },
  {
   "id": 704,
   "key": "conditionType.smogProtection",
-  "text": "Smog Protection"
+  "text": "Smoke immunity"
  },
  {
   "id": 705,
@@ -3542,37 +3542,37 @@
  {
   "id": 709,
   "key": "customMatch.addAi",
-  "text": "Add Ai"
+  "text": "Add AI when short of players"
  },
  {
   "id": 710,
   "key": "customMatch.changeTeamTitle",
-  "text": "Change Team"
+  "text": "Change team"
  },
  {
   "id": 711,
   "key": "customMatch.createBattle",
-  "text": "Create Battle"
+  "text": "Create battle"
  },
  {
   "id": 712,
   "key": "customMatch.createBattleSpectator",
-  "text": "Create Battle Spectator"
+  "text": "Create as spectator"
  },
  {
   "id": 713,
   "key": "customMatch.disableGear",
-  "text": "Disable Gear"
+  "text": "Gear effects off"
  },
  {
   "id": 714,
   "key": "customMatch.fixDiscLevel",
-  "text": "Fix Disc Lv"
+  "text": "Fix disc Lv. 5"
  },
  {
   "id": 715,
   "key": "customMatch.inGameSecret",
-  "text": "In Game Secret"
+  "text": "Hide Kicker info while watching"
  },
  {
   "id": 716,
@@ -3597,7 +3597,7 @@
  {
   "id": 720,
   "key": "customMatch.secret",
-  "text": "Secret"
+  "text": "Hide Kicker"
  },
  {
   "id": 721,
@@ -3612,142 +3612,142 @@
  {
   "id": 723,
   "key": "dataTransfer.idRegisterDescription",
-  "text": "Id Register"
+  "text": "(This will be issued automatically after setting the password.)"
  },
  {
   "id": 724,
   "key": "dataTransfer.loginButtonText",
-  "text": "Login Button"
+  "text": "Transfer from another device"
  },
  {
   "id": 725,
   "key": "dataTransfer.loginDescription",
-  "text": "Login"
+  "text": "Transfer registered game data\nto this device"
  },
  {
   "id": 726,
   "key": "dataTransfer.loginExecuteDescription",
-  "text": "Login Execute"
+  "text": "Your data will be transfered.\nContinue?"
  },
  {
   "id": 727,
   "key": "dataTransfer.loginExecuteWarning",
-  "text": "Login Execute Warning"
+  "text": "When Data Transfer is complete, the other device\nwill be restored to default settings"
  },
  {
   "id": 728,
   "key": "dataTransfer.loginSelectDescription",
-  "text": "Login Select"
+  "text": "Please select a transfer method:"
  },
  {
   "id": 729,
   "key": "dataTransfer.loginSelectIdPassword",
-  "text": "Login Select Id Password"
+  "text": "ID and password"
  },
  {
   "id": 730,
   "key": "dataTransfer.loginSettingDescription",
-  "text": "Login Setting"
+  "text": "Both ID and password are required for Data Transfer."
  },
  {
   "id": 731,
   "key": "dataTransfer.notices",
-  "text": "Notices"
+  "text": "Notes"
  },
  {
   "id": 732,
   "key": "dataTransfer.noticesDescription",
-  "text": "Notices"
+  "text": "The ID and password are valid for 24 hours.\nIf they expire or you forget them,\nyou can set them up again."
  },
  {
   "id": 733,
   "key": "dataTransfer.passwordNotice",
-  "text": "Password Notice"
+  "text": "From 8 to 16 letters and digits"
  },
  {
   "id": 734,
   "key": "dataTransfer.registerButtonText",
-  "text": "Register Button"
+  "text": "Transfer to another device"
  },
  {
   "id": 735,
   "key": "dataTransfer.registerDescription",
-  "text": "Register"
+  "text": "Register to transfer the data\nplayed on this device."
  },
  {
   "id": 736,
   "key": "dataTransfer.registerIdDescription",
-  "text": "Register Id"
+  "text": "(Issued after you set a password)"
  },
  {
   "id": 737,
   "key": "dataTransfer.registerSelectDescription",
-  "text": "Register Select"
+  "text": "Choose a registration method"
  },
  {
   "id": 738,
   "key": "dataTransfer.registerSelectIdPassword",
-  "text": "Register Select Id Password"
+  "text": "Register with ID and password"
  },
  {
   "id": 739,
   "key": "dataTransfer.registerSelectWarning",
-  "text": "Register Select Warning"
+  "text": "To move to a device with another OS,\nregister a data transfer."
  },
  {
   "id": 740,
   "key": "dataTransfer.registerSettingDescription",
-  "text": "Register Setting"
+  "text": "Create a password\nto transfer your data."
  },
  {
   "id": 741,
   "key": "dataTransfer.resetDescription",
-  "text": "Reset"
+  "text": "Data transfer is already set up."
  },
  {
   "id": 742,
   "key": "dataTransfer.resetWarning",
-  "text": "Reset Warning"
+  "text": "Resetting voids the previous one.\nRegister again?"
  },
  {
   "id": 743,
   "key": "dataTransfer.resultCopy",
-  "text": "Result Copy"
+  "text": "Copy ID and password"
  },
  {
   "id": 744,
   "key": "dataTransfer.resultOnceOnly",
-  "text": "Result Once Only"
+  "text": "The ID and password work only once.\nSet them up again for another transfer."
  },
  {
   "id": 745,
   "key": "dataTransfer.selectGameCenter",
-  "text": "Select Game Center"
+  "text": "Link with Game Center"
  },
  {
   "id": 746,
   "key": "dataUsage.buttonText",
-  "text": "Button"
+  "text": "About Data Usage"
  },
  {
   "id": 747,
   "key": "dataUsage.mainMessage",
-  "text": "Main"
+  "text": "Kick-Flight (the following app)\nwill collect usage and individual information from the user,\nin accordance with the Privacy Policy.\nPlease confirm the below and agree.<color=red>* This can be changed later</color>"
  },
  {
   "id": 748,
   "key": "dataUsage.privacyPolicy",
-  "text": "Privacy Policy"
+  "text": "Check Privacy Policy"
  },
  {
   "id": 749,
   "key": "dataUsage.subMessage",
-  "text": "Sub"
+  "text": "For targetted marketing purposes, \napp will pass usage info onto third-party parties."
  },
  {
   "id": 750,
   "key": "dataUsage.subTitle",
-  "text": "Sub"
+  "text": "Third-Party Info Sharing"
  },
  {
   "id": 751,
@@ -3757,142 +3757,142 @@
  {
   "id": 752,
   "key": "download.confirmDescription",
-  "text": "Download the latest game data?"
+  "text": "You will need to download and update\nthe latest game data to play.\n"
  },
  {
   "id": 753,
   "key": "download.downloading",
-  "text": "Downloading..."
+  "text": "Currently downloading game data."
  },
  {
   "id": 754,
   "key": "download.downloadingAttention",
-  "text": "Please do not close the app while downloading."
+  "text": "Please download the data in an area with a good connection.\n (Download time may vary depending on your connection.)"
  },
  {
   "id": 755,
   "key": "download.recommendWifi",
-  "text": "A Wi-Fi connection is recommended."
+  "text": "* We recommend downloading via Wi-Fi."
  },
  {
   "id": 756,
   "key": "endOfService.message",
-  "text": "Message"
+  "text": "Thank you for playing Kick-Flight.\n\nSince the commencement of operations for Kick-Flight last year, we have endeavored to make improvements and run events that all players would be able to enjoy to the fullest. However, this has proven to be beyond our capabilities. As such, we regret to inform you that Kick-Flight will be ceasing operations on Monday, March 22, 2021 at 14:00 JST.\n\nWe are incredibly thankful for all the support that you have given Kick-Flight until now, and express our deepest apologies that we were not able to live up to your expectations. "
  },
  {
   "id": 757,
   "key": "exchange.attention",
-  "text": "Attention"
+  "text": "Notes"
  },
  {
   "id": 758,
   "key": "exchange.endTime",
-  "text": "End Time"
+  "text": "Ends"
  },
  {
   "id": 759,
   "key": "exchangeConfirm.button",
-  "text": "Button"
+  "text": "Exchange"
  },
  {
   "id": 760,
   "key": "exchangeInfo.attention",
-  "text": "Attention"
+  "text": "Notes"
  },
  {
   "id": 761,
   "key": "exchangeInfo.message",
-  "text": "Message"
+  "text": "Points used to get items at the exchange."
  },
  {
   "id": 762,
   "key": "exchangeInfo.message2",
-  "text": "Message2"
+  "text": "Points for items in the exchange,\n<color=red>earned in the season</color>."
  },
  {
   "id": 763,
   "key": "exchangeInfo.message3",
-  "text": "Message3"
+  "text": "*The season is a monthly ranking event for players of rank S and above."
  },
  {
   "id": 764,
   "key": "exchangeRefresh.button",
-  "text": "Button"
+  "text": "Refresh"
  },
  {
   "id": 765,
   "key": "exchangeRefresh.description",
-  "text": "Description"
+  "text": "Refresh the exchange lineup?"
  },
  {
   "id": 766,
   "key": "exchangeResult.message",
-  "text": "Message"
+  "text": "Exchange complete"
  },
  {
   "id": 767,
   "key": "festival.aggregate",
-  "text": "Aggregate"
+  "text": "Tallying"
  },
  {
   "id": 768,
   "key": "festival.aggregateClose",
-  "text": "Aggregate Close"
+  "text": "Tallying ended"
  },
  {
   "id": 769,
   "key": "festival.detailEmpty",
-  "text": "Detail Empty"
+  "text": "No friends are in the Fes"
  },
  {
   "id": 770,
   "key": "festival.detailTeam",
-  "text": "Detail Team"
+  "text": "Team details"
  },
  {
   "id": 771,
   "key": "festival.festivalPoint",
-  "text": "Festival Point"
+  "text": "Fes Points"
  },
  {
   "id": 772,
   "key": "festival.getFestivalPoint",
-  "text": "Get Festival Point"
+  "text": "Fes Points earned"
  },
  {
   "id": 773,
   "key": "festival.joinTeam",
-  "text": "Join Team"
+  "text": "Join team"
  },
  {
   "id": 774,
   "key": "festival.missionValue",
-  "text": "Mission Value"
+  "text": "Progress"
  },
  {
   "id": 775,
   "key": "festival.pointRatio",
-  "text": "Point Ratio"
+  "text": "Point ratio"
  },
  {
   "id": 776,
   "key": "festival.pointRatioIfWin",
-  "text": "Point Ratio If Win"
+  "text": "Multiplier if you win"
  },
  {
   "id": 777,
   "key": "festival.presentMessage",
-  "text": "Present"
+  "text": "Your participation reward was sent to Presents."
  },
  {
   "id": 778,
   "key": "festival.rankerMatchClose",
-  "text": "Ranker Match Close"
+  "text": "Ranked Match is closed"
  },
  {
   "id": 779,
   "key": "festival.resultDraw",
-  "text": "Result Draw"
+  "text": "Draw"
  },
  {
   "id": 780,
@@ -3902,17 +3902,17 @@
  {
   "id": 781,
   "key": "festival.resultPoint",
-  "text": "Result Point"
+  "text": "Your total points"
  },
  {
   "id": 782,
   "key": "festival.resultVote",
-  "text": "Result Vote"
+  "text": "Vote results"
  },
  {
   "id": 783,
   "key": "festival.ruleTitle",
-  "text": "Rule"
+  "text": "Rules"
  },
  {
   "id": 784,
@@ -3937,27 +3937,27 @@
  {
   "id": 788,
   "key": "friendMatch.InviteAndCreateTeamTitle",
-  "text": "Invite And Create Team"
+  "text": "Create a team with this rule\nand invite friends"
  },
  {
   "id": 789,
   "key": "friendMatch.allowAdditionalInvitation",
-  "text": "Allow Additional Invitation"
+  "text": "Allow more invites"
  },
  {
   "id": 790,
   "key": "friendMatch.invitationList",
-  "text": "Invitation List"
+  "text": "Invitations"
  },
  {
   "id": 791,
   "key": "friendMatch.invitationNotice",
-  "text": "Invitation Notice"
+  "text": "You have an invitation"
  },
  {
   "id": 792,
   "key": "friendMatch.inviteFriend",
-  "text": "Invite Friend"
+  "text": "Invite friends"
  },
  {
   "id": 793,
@@ -3967,12 +3967,12 @@
  {
   "id": 794,
   "key": "friendMatch.noInvitation",
-  "text": "No Invitation"
+  "text": "Enter a battle as a team to invite online friends."
  },
  {
   "id": 795,
   "key": "friendMatch.noOnlineFriend",
-  "text": "No Online Friend"
+  "text": "No friends are online"
  },
  {
   "id": 796,
@@ -3987,47 +3987,47 @@
  {
   "id": 798,
   "key": "gacha.discSystem",
-  "text": "About discs"
+  "text": "DISC SYSTEM"
  },
  {
   "id": 799,
   "key": "gacha.newDisc",
-  "text": "NEW"
+  "text": "NEW DISC"
  },
  {
   "id": 800,
   "key": "gachaDetail.attension",
-  "text": "Attension"
+  "text": "Notes"
  },
  {
   "id": 801,
   "key": "gachaDetail.discForce",
-  "text": "Disc Force"
+  "text": "Disc Force earned"
  },
  {
   "id": 802,
   "key": "gachaDetail.enableGetKicker",
-  "text": "Enable Get Kicker"
+  "text": "Kickers you can scout"
  },
  {
   "id": 803,
   "key": "gachaDetail.getKickerTitle",
-  "text": "Get Kicker"
+  "text": "Featured Kickers"
  },
  {
   "id": 804,
   "key": "gachaDetail.newDisc",
-  "text": "New Disc"
+  "text": "New discs"
  },
  {
   "id": 805,
   "key": "gachaDetail.rankAppearance",
-  "text": "Rank Appearance"
+  "text": "Disc rates by rank"
  },
  {
   "id": 806,
   "key": "gachaDetail.rarityAppearance",
-  "text": "Rarity Appearance"
+  "text": "Rates by rarity"
  },
  {
   "id": 807,
@@ -4042,12 +4042,12 @@
  {
   "id": 809,
   "key": "gear.analysisExecute",
-  "text": "Analyse"
+  "text": "Activate"
  },
  {
   "id": 810,
   "key": "gear.analysisSet",
-  "text": "Analyse"
+  "text": "Equip"
  },
  {
   "id": 811,
@@ -4117,17 +4117,17 @@
  {
   "id": 824,
   "key": "kickerar.detection",
-  "text": "Detection"
+  "text": "Detecting surface"
  },
  {
   "id": 825,
   "key": "kickerar.manipulate",
-  "text": "Manipulate"
+  "text": "Swipe to rotate, pinch to zoom."
  },
  {
   "id": 826,
   "key": "kickerar.tapPlane",
-  "text": "Tap Plane"
+  "text": "Tap where you want to place it."
  },
  {
   "id": 827,
@@ -4137,7 +4137,7 @@
  {
   "id": 828,
   "key": "languageChangeConfirm.description",
-  "text": "Change the language? The game will restart."
+  "text": "The language will be changed\nand you will be returned to the title screen.\nIs this OK?"
  },
  {
   "id": 829,
@@ -4177,12 +4177,12 @@
  {
   "id": 836,
   "key": "pickUp.empty",
-  "text": "Empty"
+  "text": "Coming soon!"
  },
  {
   "id": 837,
   "key": "playerNameInput.placeholder",
-  "text": "Placeholder"
+  "text": "Enter player name"
  },
  {
   "id": 838,
@@ -4212,7 +4212,7 @@
  {
   "id": 843,
   "key": "present.countAttention",
-  "text": "Up to {0} presents"
+  "text": "Old presents are deleted when the list is full"
  },
  {
   "id": 844,
@@ -4247,67 +4247,67 @@
  {
   "id": 850,
   "key": "purchaseAlert.button",
-  "text": "Button"
+  "text": "Buy"
  },
  {
   "id": 851,
   "key": "qr.attention",
-  "text": "Attention"
+  "text": "*The QR code is valid for <color=red>5 minutes</color>.\n*It expires if you leave this page."
  },
  {
   "id": 852,
   "key": "qr.create",
-  "text": "Create"
+  "text": "Create\nQR code"
  },
  {
   "id": 853,
   "key": "qr.description",
-  "text": "Description"
+  "text": "Have a friend scan this code\nto become real-life friends."
  },
  {
   "id": 854,
   "key": "qr.readQR",
-  "text": "Read QR"
+  "text": "Scan\nQR code"
  },
  {
   "id": 855,
   "key": "qr.readerDescription",
-  "text": "Reader"
+  "text": "Scan a QR code with the camera\nto become real-life friends."
  },
  {
   "id": 856,
   "key": "qr.readerTitle",
-  "text": "Reader"
+  "text": "Align the QR code with the screen"
  },
  {
   "id": 857,
   "key": "qr.selectDescription",
-  "text": "Select"
+  "text": "Scan QR codes with nearby friends\nto become real-life friends!"
  },
  {
   "id": 858,
   "key": "rankerMatch.open",
-  "text": "Open"
+  "text": "Ranked Match unlocked"
  },
  {
   "id": 859,
   "key": "rankerMatch.ruleUpdate",
-  "text": "Rule Update"
+  "text": "The battle schedule changed"
  },
  {
   "id": 860,
   "key": "rankerMatch.warning",
-  "text": "Warning"
+  "text": "After unlocking Ranked Match,\nRegular Match no longer raises rank."
  },
  {
   "id": 861,
   "key": "ranking.buttonReward",
-  "text": "Button Reward"
+  "text": "Details"
  },
  {
   "id": 862,
   "key": "ranking.follow",
-  "text": "Follow"
+  "text": "Following"
  },
  {
   "id": 863,
@@ -4317,57 +4317,57 @@
  {
   "id": 864,
   "key": "ranking.personal",
-  "text": "Personal"
+  "text": "You"
  },
  {
   "id": 865,
   "key": "ranking.world",
-  "text": "World"
+  "text": "TOP100"
  },
  {
   "id": 866,
   "key": "rankingResult.buttonRanking",
-  "text": "Button Ranking"
+  "text": "Go to ranking"
  },
  {
   "id": 867,
   "key": "rankingResult.message",
-  "text": "Message"
+  "text": "Rewards were sent to Presents"
  },
  {
   "id": 868,
   "key": "rankingReward.attentionMessage",
-  "text": "Attention"
+  "text": "Get rewards based on your division\nand ranking after the season!\nLimited badges, emblems,\nKick Points and more!"
  },
  {
   "id": 869,
   "key": "rankingReward.attentionTitle",
-  "text": "Attention"
+  "text": "Notes"
  },
  {
   "id": 870,
   "key": "rankingReward.buttonPoint",
-  "text": "Button Point"
+  "text": "About Kick Points"
  },
  {
   "id": 871,
   "key": "rankingReward.getTitle",
-  "text": "Get"
+  "text": "Rewards earned"
  },
  {
   "id": 872,
   "key": "rankingReward.message",
-  "text": "Message"
+  "text": "Get rewards based on your division\nand ranking after the season!\nLimited badges, emblems,\nKick Points and more!"
  },
  {
   "id": 873,
   "key": "rankingReward.pointMessage",
-  "text": "Point"
+  "text": "A season-only point!\nTrade it for limited Kicker costumes\nand many other items!"
  },
  {
   "id": 874,
   "key": "rankingReward.title",
-  "text": "Title"
+  "text": "Season rewards"
  },
  {
   "id": 875,
@@ -4377,67 +4377,67 @@
  {
   "id": 876,
   "key": "realFriend.captionTitle",
-  "text": "Caption"
+  "text": "How to get rewards"
  },
  {
   "id": 877,
   "key": "realFriend.detailDescription",
-  "text": "Detail"
+  "text": "Team up with friends and win to get up to 3000 JC!\nInvite nearby friends and both earn Friend Battle rewards!"
  },
  {
   "id": 878,
   "key": "realFriend.rewardGetTitle",
-  "text": "Reward Get"
+  "text": "Friend Battle rewards"
  },
  {
   "id": 879,
   "key": "realFriend.rewardNotesFormat",
-  "text": "Reward Notes {0}"
+  "text": "Notes: {0}"
  },
  {
   "id": 880,
   "key": "realFriend.warningDescription",
-  "text": "Warning"
+  "text": "<color=red>*</color>Follow each other or scan a QR code to become friends. Friends get a friend icon."
  },
  {
   "id": 881,
   "key": "realFriend.warningTitle",
-  "text": "Warning"
+  "text": "Notes"
  },
  {
   "id": 882,
   "key": "rebate.amountOfPaidJetCoin",
-  "text": "Amount Of Paid Jet Coin"
+  "text": "Paid Jet Coins owned"
  },
  {
   "id": 883,
   "key": "rebate.buttonText",
-  "text": "Button"
+  "text": "Refund request form"
  },
  {
   "id": 884,
   "key": "rebate.infoCopy",
-  "text": "Info Copy"
+  "text": "Copy ID and amount"
  },
  {
   "id": 885,
   "key": "rebate.message1",
-  "text": "Message1"
+  "text": "The original game's Jet Coin refund period has ended."
  },
  {
   "id": 886,
   "key": "rebate.message3",
-  "text": "Message3"
+  "text": "Refunds are no longer accepted."
  },
  {
   "id": 887,
   "key": "rebate.noUserId",
-  "text": "No User Id"
+  "text": "No user information"
  },
  {
   "id": 888,
   "key": "rebate.userId",
-  "text": "User Id"
+  "text": "User ID"
  },
  {
   "id": 889,
@@ -4457,22 +4457,22 @@
  {
   "id": 892,
   "key": "replayReward.attention",
-  "text": "Attention"
+  "text": "Notes"
  },
  {
   "id": 893,
   "key": "replayReward.publishChannel",
-  "text": "Publish Channel"
+  "text": "Featured channel"
  },
  {
   "id": 894,
   "key": "replayReward.publishReward",
-  "text": "Publish Reward"
+  "text": "Feature reward"
  },
  {
   "id": 895,
   "key": "replayReward.subMessage",
-  "text": "Sub"
+  "text": "The reward was sent to Presents"
  },
  {
   "id": 896,
@@ -4517,27 +4517,27 @@
  {
   "id": 904,
   "key": "seasonEnd.message",
-  "text": "Message"
+  "text": "Your battle rank was reset\nfor the new season."
  },
  {
   "id": 905,
   "key": "seasonPassDetail.attention",
-  "text": "Attention"
+  "text": "Season pass notes"
  },
  {
   "id": 906,
   "key": "seasonPassDetail.message",
-  "text": "Message"
+  "text": "Season pass details"
  },
  {
   "id": 907,
   "key": "seasonPassGuide.button",
-  "text": "Button"
+  "text": "Get Season Pass"
  },
  {
   "id": 908,
   "key": "seasonPassGuide.message",
-  "text": "Message"
+  "text": "The Season Pass is full of great perks!"
  },
  {
   "id": 909,
@@ -4637,7 +4637,7 @@
  {
   "id": 928,
   "key": "setting.graphicsMiddle",
-  "text": "Medium"
+  "text": "Mid"
  },
  {
   "id": 929,
@@ -4717,107 +4717,107 @@
  {
   "id": 944,
   "key": "social.friendSettingDescription",
-  "text": "Friend Setting"
+  "text": "Link social accounts"
  },
  {
   "id": 945,
   "key": "social.inviteFriend",
-  "text": "Invite Friend"
+  "text": "Invite friends"
  },
  {
   "id": 946,
   "key": "social.inviteLine",
-  "text": "Invite Line"
+  "text": "Invite with LINE"
  },
  {
   "id": 947,
   "key": "social.twitterAccountLinkDescription",
-  "text": "Twitter Account Link"
+  "text": "Linking shows your Twitter\nlink on your profile"
  },
  {
   "id": 948,
   "key": "socialGiftee.attention",
-  "text": "Attention"
+  "text": "Notes"
  },
  {
   "id": 949,
   "key": "socialGiftee.attentionTitle",
-  "text": "Attention"
+  "text": "Notes"
  },
  {
   "id": 950,
   "key": "socialGiftee.dowbleChance",
-  "text": "Dowble Chance"
+  "text": "Use 1 ticket to enter a draw for 30 drink tickets for your class (30 winners)!"
  },
  {
   "id": 951,
   "key": "socialGiftee.dowbleChanceEnable",
-  "text": "Double Chance Enable"
+  "text": "You can now enter the double chance!"
  },
  {
   "id": 952,
   "key": "socialGiftee.dowbleChanceStep",
-  "text": "Double Chance Step"
+  "text": "This campaign has ended."
  },
  {
   "id": 953,
   "key": "socialGiftee.footer",
-  "text": "Footer"
+  "text": "This campaign has ended."
  },
  {
   "id": 954,
   "key": "socialGiftee.footerReward",
-  "text": "Footer Reward"
+  "text": "This campaign has ended."
  },
  {
   "id": 955,
   "key": "socialGiftee.getStep",
-  "text": "Get Step"
+  "text": "This campaign has ended."
  },
  {
   "id": 956,
   "key": "socialGiftee.getStepTitle",
-  "text": "Get Step"
+  "text": "How to claim"
  },
  {
   "id": 957,
   "key": "socialGiftee.message1",
-  "text": "Message1"
+  "text": "Become friends with a new player, team up and win battles!"
  },
  {
   "id": 958,
   "key": "socialGiftee.message2",
-  "text": "Message2"
+  "text": "Invite more friends for up to 3 drink tickets!"
  },
  {
   "id": 959,
   "key": "socialGiftee.qr",
-  "text": "QR"
+  "text": "Scan a QR code to become in-game friends!"
  },
  {
   "id": 960,
   "key": "socialGiftee.title1",
-  "text": "Title1"
+  "text": "Drink ticket 1"
  },
  {
   "id": 961,
   "key": "socialGiftee.title2",
-  "text": "Title2"
+  "text": "Drink tickets 2 and 3"
  },
  {
   "id": 962,
   "key": "socialGiftee.tweetAttention",
-  "text": "Tweet Attention"
+  "text": "*Only one tweet per account counts"
  },
  {
   "id": 963,
   "key": "socialGiftee.tweetButton",
-  "text": "Tweet Button"
+  "text": "Tweet to enter"
  },
  {
   "id": 964,
   "key": "socialGiftee.tweetTag",
-  "text": "Tweet Tag"
+  "text": "#KickFlight"
  },
  {
   "id": 965,
@@ -4907,7 +4907,7 @@
  {
   "id": 982,
   "key": "stamp.empty",
-  "text": "Empty"
+  "text": "No stamps"
  },
  {
   "id": 983,
@@ -4917,7 +4917,7 @@
  {
   "id": 984,
   "key": "tutorial.graphicSettingDescription",
-  "text": "You can change the graphics quality in Settings."
+  "text": "Graphics Quality can be changed\nfrom the Settings menu."
  },
  {
   "id": 985,
@@ -4927,12 +4927,12 @@
  {
   "id": 986,
   "key": "tutorialMovie.button",
-  "text": "Button"
+  "text": "Watch video"
  },
  {
   "id": 987,
   "key": "tutorialMovie.replay",
-  "text": "Replay"
+  "text": "Play again"
  },
  {
   "id": 988,
@@ -5158,5 +5158,140 @@
   "id": 1032,
   "key": "setting.voice",
   "text": "Voice"
+ },
+ {
+  "id": 1033,
+  "key": "ageConfirm.title",
+  "text": "Age Verification"
+ },
+ {
+  "id": 1034,
+  "key": "common.bug",
+  "text": "Issue List"
+ },
+ {
+  "id": 1035,
+  "key": "dataTransfer.executeDescription",
+  "text": "Your data will be transfered.\nContinue?"
+ },
+ {
+  "id": 1036,
+  "key": "dataTransfer.executeTitle",
+  "text": "Initiate Data Transfer"
+ },
+ {
+  "id": 1037,
+  "key": "dataTransfer.executeWarning",
+  "text": "Are you sure you want to transfer your data?\nPlease confirm again before commencing."
+ },
+ {
+  "id": 1038,
+  "key": "dataTransfer.existDescription",
+  "text": "Game data already exists on this device.\nDo you want to continue with data transfer?"
+ },
+ {
+  "id": 1039,
+  "key": "dataTransfer.existTitle",
+  "text": "Confirm Data Transfer"
+ },
+ {
+  "id": 1040,
+  "key": "dataTransfer.existWarning",
+  "text": "Performing a Data Transfer will overwrite\nyour current game data."
+ },
+ {
+  "id": 1041,
+  "key": "dataTransfer.finished",
+  "text": "Data Transfer is complete.\nReturning to Title Screen."
+ },
+ {
+  "id": 1042,
+  "key": "dataTransfer.login",
+  "text": "Perform Data Transfer"
+ },
+ {
+  "id": 1043,
+  "key": "dataUsage.title",
+  "text": "About Data Usage"
+ },
+ {
+  "id": 1044,
+  "key": "datetimeFormat.hour",
+  "text": "HH:mm"
+ },
+ {
+  "id": 1045,
+  "key": "datetimeFormat.month",
+  "text": "M/d HH:mm"
+ },
+ {
+  "id": 1046,
+  "key": "datetimeFormat.monthWithTimezone",
+  "text": "M/d HH:mm (GMT)"
+ },
+ {
+  "id": 1047,
+  "key": "datetimeFormat.timezoneOffset",
+  "text": "00:00"
+ },
+ {
+  "id": 1048,
+  "key": "datetimeFormat.year",
+  "text": "M/d/yyyy HH:mm"
+ },
+ {
+  "id": 1049,
+  "key": "datetimeFormat.yearWithTimezone",
+  "text": "M/d/yyyy HH:mm (GMT)"
+ },
+ {
+  "id": 1050,
+  "key": "download.confirmTitle",
+  "text": "Download Update"
+ },
+ {
+  "id": 1051,
+  "key": "endOfService.title",
+  "text": "Ceasing of Operations"
+ },
+ {
+  "id": 1052,
+  "key": "error.message.birthdayInvalid",
+  "text": "Inputted text is not correct"
+ },
+ {
+  "id": 1053,
+  "key": "error.title.birthdayInvalid",
+  "text": "Age Verification Error"
+ },
+ {
+  "id": 1054,
+  "key": "gacha.skip",
+  "text": "SKIP"
+ },
+ {
+  "id": 1055,
+  "key": "leftDatetimeFormat.hm",
+  "text": "hh'h'mm'm'"
+ },
+ {
+  "id": 1056,
+  "key": "leftDatetimeFormat.hms",
+  "text": "hh'h'mm'm'ss's'"
+ },
+ {
+  "id": 1057,
+  "key": "leftDatetimeFormat.ms",
+  "text": "mm'm'ss's'"
+ },
+ {
+  "id": 1058,
+  "key": "outGameTutorial.playerNameInputTitle",
+  "text": "Welcome to Kick-Flight!"
+ },
+ {
+  "id": 1059,
+  "key": "tutorial.graphicSettingTitle",
+  "text": "Graphics Quality"
  }
 ]

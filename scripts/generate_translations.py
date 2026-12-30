@@ -25,6 +25,9 @@ translations are never touched. Rerun after editing TEXTS:
 
     python scripts/generate_translations.py
 
+Japanese, Spanish and Portuguese live in config/i18n/*.psv (key|en|ja|es|pt); their `en` column, when filled, is
+copied into the English table here. The server overlays the other three per client language (MasterLocalization).
+
 The same run writes the KotH texts to config/koth_translation.json (never into the main table, which is served
 even with KotH switched off).
 """
@@ -36,6 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MASTER = ROOT / "config" / "masters_translation.json"
 KOTH_MASTER = ROOT / "config" / "koth_translation.json"
 PREFAB_KEYS = ROOT / "docs" / "localize_keys.json"
+I18N = ROOT / "config" / "i18n"
 LITERALS = ROOT.parent / "Kick-Flight-Assets" / "server_revival_analysis" / "il2cpp" / "stringliteral.json"
 
 ENUM_KEYS = {
@@ -79,7 +83,7 @@ TEXTS = {
     "weaponType.throwingStar": "Shuriken", "weaponType.drone": "Drone", "weaponType.rocketLauncher": "Rocket launcher",
     "weaponType.gun": "Gun", "weaponType.punchGlove": "Gauntlets", "weaponType.bowgun": "Bowgun", "weaponType.shield": "Shield",
     "weaponType.bat": "Bat", "weaponType.nunchaku": "Nunchaku", "weaponType.japaneseSword": "Katana", "weaponType.laser": "Laser",
-    "battleRuleType.scramble50": "Crystal Scramble", "battleRuleType.flagBattle": "Flag Flight",
+    "battleRuleType.scramble50": "Scramble", "battleRuleType.flagBattle": "Flag Flight",
     "battleRuleType.ballShoot": "Rapid Ball", "battleRuleType.trial": "Trial",
     "sortType.default": "Default", "sortType.level": "Lv", "sortType.rarity": "Rarity", "sortType.attack": "ATK",
     "sortType.hp": "HP", "sortType.amount": "Owned", "sortType.get": "Obtained", "sortType.kickerCompatibility": "Kicker match",
@@ -147,7 +151,7 @@ TEXTS = {
     "disc.swapTitle": "Swap discs", "game.crystalLost": "Crystals lost", "battle.continueBattle": "Continue",
     "result.regularEndRankMessage": "Rank at the end of the season", "boost.empty": "No boost", "trial.title": "Trial",
     "mission.clearMessage": "Mission complete!", "challenge.addReward": "Bonus reward", "badge.set": "Set badge",
-    "present.empty": "No presents", "present.limitAttention": "Some presents expire soon", "present.countAttention": "Up to {0} presents",
+    "present.empty": "No presents", "present.limitAttention": "Some presents expire soon", "present.countAttention": "Old presents are deleted when the list is full",
     "download.downloading": "Downloading...", "download.downloadingAttention": "Please do not close the app while downloading.",
     "download.confirmDescription": "Download the latest game data?", "download.recommendWifi": "A Wi-Fi connection is recommended.",
     "gacha.newDisc": "NEW", "gacha.discSystem": "About discs", "gacha.discFragmentGet": "Disc fragments obtained",
@@ -223,6 +227,28 @@ def generate_koth() -> None:
     print(f"{KOTH_MASTER.name}: {len(order)} rows")
 
 
+def i18n_english() -> dict:
+    """English fixes and official texts: the `en` column of config/i18n/ui*.psv and official.psv."""
+    texts = {}
+    for path in sorted(I18N.glob("*.psv")):
+        if path.name == "masters.psv":
+            continue
+        for line in path.read_text(encoding="utf-8").split("\n"):
+            if not line or line.startswith("# "):
+                continue
+            key, en = line.split("|")[:2]
+            if en and not key.startswith("koth."):
+                texts[key] = en.replace("\\n", "\n")
+    return texts
+
+
+def intentional_blanks() -> set:
+    """Keys listed in config/i18n/intentional_blank.txt: blank on purpose, never refilled."""
+    path = I18N / "intentional_blank.txt"
+    lines = path.read_text(encoding="utf-8").split("\n") if path.exists() else []
+    return {line.strip() for line in lines if line.strip() and not line.startswith("#")}
+
+
 def main() -> None:
     rows = json.loads(MASTER.read_text(encoding="utf-8"))
     by_key = {r["key"]: r for r in rows}
@@ -236,6 +262,7 @@ def main() -> None:
             if re.match(r"^[a-z][A-Za-z0-9]*\.[A-Za-z0-9_]+$", lit) and lit.split(".")[0] in sections:
                 wanted.add(lit)
     wanted = {k for k in wanted if not k.startswith("koth.")}  # those live in koth_translation.json
+    keep_blank = {k for k in intentional_blanks() if k in by_key and by_key[k]["text"] == ""}
     added = fixed = 0
     next_id = max(r["id"] for r in rows) + 1
     for key in sorted(wanted | set(by_key)):
@@ -251,6 +278,15 @@ def main() -> None:
         row = {"id": next_id, "key": key, "text": TEXTS.get(key, fallback(key))}
         next_id += 1
         rows.append(row); by_key[key] = row; added += 1
+    for key, text in i18n_english().items():
+        if key not in by_key:
+            row = {"id": next_id, "key": key, "text": text}
+            next_id += 1
+            rows.append(row); by_key[key] = row; added += 1
+        elif by_key[key]["text"] != text:
+            by_key[key]["text"] = text; fixed += 1
+    for key in keep_blank:
+        by_key[key]["text"] = ""
     write_rows(MASTER, rows)
     print(f"masters_translation.json: {len(rows)} rows ({added} added, {fixed} placeholders replaced)")
     generate_koth()

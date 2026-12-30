@@ -89,11 +89,11 @@ public sealed partial class DemoSessionApi
         SetStockAmount(state, itemId, StockAmount(state, itemId) + amount);
 
     // ResponseGoodsShopProduct, field for field (goodsShopProductGoodsList carries exactly one grant here).
-    private object[] BuildGoodsShopProducts() => GoodsShopProducts.Select(p => (object)new
+    private object[] BuildGoodsShopProducts(string language) => GoodsShopProducts.Select(p => (object)new
     {
         id = p.Id,
         goodsShopType = p.GoodsShopType,
-        name = p.Name,
+        name = _localization.Text(language, p.Name),
         costGoodsType = p.CostGoodsType,
         costGoodsId = p.CostGoodsId,
         costAmount = p.CostAmount,
@@ -129,7 +129,7 @@ public sealed partial class DemoSessionApi
                 return BinaryJson(JsonSerializer.Serialize(new
                 {
                     userItemList = BuildUserItemList(state),
-                    goodsShopProductList = BuildGoodsShopProducts()
+                    goodsShopProductList = BuildGoodsShopProducts(RequestLanguage(context))
                 }), key);
 
             case "/shop/option":
