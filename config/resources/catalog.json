@@ -32130,9 +32130,9 @@
       "requestPath": "/cdn/lxCemk",
       "logicalName": "Unity AssetBundle ui/localize/en/atlas/in_game_03.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/atlas/in_game_03.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": "content/resources/ui-localize-art/416C7843656D6B_7dbf2b909f80de48b152ea6fe8c85f90.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C7843656D6B_996d3f338a12a22e2ddbb4a21b91898c.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "49cf04e0555492d30456d5f916a0742d4d94d5a1663c7f4c6c17103194459e7c"
+      "sha256": "7dddb4e40fa86e367f0ac08ef489af032ba3aeda95638a994060319dec38a1cc"
     },
     {
       "id": "localize-en-unity-bundle-729",
