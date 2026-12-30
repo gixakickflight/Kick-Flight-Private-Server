@@ -1,5 +1,6 @@
 using System.Security.Cryptography.X509Certificates;
 using KickFlight.BootstrapApi;
+using KickFlight.BootstrapApi.BalanceUpdates;
 using KickFlight.BootstrapApi.Ops;
 using KickFlight.BootstrapApi.PlayerStore;
 using Microsoft.Extensions.Options;
@@ -39,6 +40,7 @@ KickFlight.BootstrapApi.Push.PushServiceCollectionExtensions.AddRankedPush(build
 KickFlight.BootstrapApi.ChatTranslation.ChatTranslationServiceCollectionExtensions.AddChatTranslation(builder.Services);
 builder.Services.AddSingleton<ChatService>();
 builder.Services.AddSingleton<DemoSessionApi>();
+builder.Services.AddBalanceUpdates(builder.Configuration);
 builder.Services.AddGrpc();
 
 var certificatePath = builder.Configuration["Certificate:Path"];
@@ -75,6 +77,8 @@ ExperimentalAiRoleService.CurrentProvider = app.Services.GetRequiredService<IBot
 // Loads every master now (rather than on the first player request) so the one-line "master overrides"
 // startup summary - and any missing config - is reported while the server boots.
 var demoSessionApi = app.Services.GetRequiredService<DemoSessionApi>();
+// Balance-change posts: the startup diff runs in the background and reports its own failures (/status).
+app.Services.GetRequiredService<BalanceUpdatesService>().Start();
 // One server_runs row per start, tagged with the release (KF_RELEASE_SHA from the deploy workflow): the Health
 // dashboard's default window starts at the first run of the current release.
 app.Services.GetRequiredService<OpsTelemetryService>().RecordServerStart(
@@ -98,6 +102,7 @@ app.MapGet("/admin/client-update", ClientUpdateAdmin.Get);
 app.MapPost("/admin/client-update", ClientUpdateAdmin.PostAsync);
 app.MapGet("/admin/latest-information", LatestInformationAdmin.Get);
 app.MapPost("/admin/latest-information", LatestInformationAdmin.PostAsync);
+app.MapBalanceUpdatesAdmin();
 // Ops telemetry for the balance tool's Health tab (OpsAdmin): read-only, same loopback-only rule.
 app.MapGet("/admin/ops/summary", (HttpContext context, OpsTelemetryService ops, TimeProvider time, string? window) =>
     OpsAdmin.SummaryAsync(context, ops, time, window));
