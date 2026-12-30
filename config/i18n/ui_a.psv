@@ -1,0 +1,315 @@
+# UI text: key|en|ja|es|pt|zh   (empty en = the text in config/masters_translation.json is already right; \n = line break)
+arReplay.detection|Detecting surface|平面を検出中|Detectando superficie|Detectando superfície|正在偵測平面
+arReplay.manipulate|Move and zoom|移動・拡大できます|Mueve y amplía|Mova e amplie|移動與縮放
+arReplay.tapPlane|Tap a flat surface|平面をタップ|Toca una superficie|Toque numa superfície|請點擊平坦的表面
+attackDistanceType.long||遠距離|Largo alcance|Longo alcance|遠距離
+attackDistanceType.short||近距離|Corto alcance|Curto alcance|近距離
+attackType.ability||パッシブ|Pasiva|Passiva|被動技能
+attackType.condition||状態異常|Efecto de estado|Efeito de status|狀態異常
+attackType.dashAttack||ダッシュ攻撃|Ataque en carrera|Ataque em arrancada|衝刺攻擊
+attackType.default||通常攻撃|Ataque normal|Ataque normal|普通攻擊
+attackType.kickerSkill||キッカースキル|Habilidad de Kicker|Habilidade do Kicker|踢手技能
+attackType.skill|Disc|ディスク|Disco|Disco|光碟
+attackType.specialSkill||スペシャルスキル|Habilidad especial|Habilidade especial|必殺技
+attackType.summonTrapAttack||タレット|Torreta|Torreta|砲台
+attackType.trapSkill||トラップ|Trampa|Armadilha|陷阱
+attackType.weaponBullet||通常攻撃|Ataque básico|Ataque básico|普通攻擊
+attackType.weaponDirect||通常攻撃|Ataque básico|Ataque básico|普通攻擊
+attributeType.fire||火|Fuego|Fogo|火
+attributeType.none||なし|Ninguno|Nenhum|無
+attributeType.water||水|Agua|Água|水
+attributeType.wind||風|Viento|Vento|風
+badge.set||セットする|Equipar insignia|Equipar insígnia|設定徽章
+battle.backHome||ホームに戻る|Volver al inicio|Voltar ao início|返回首頁
+battle.continueBattle||続ける|Continuar|Continuar|繼續
+battle.rankerDisable||開催期間外|Fuera de temporada|Fora de temporada|休賽期
+battle.rules||ルール|Reglas|Regras|規則
+battle.single||ソロ|Solo|Solo|單人
+battle.start||バトル|Batalla|Batalha|對戰
+battle.team||チーム|Equipo|Equipe|組隊
+battleDisconnect.penaltyText1||複数回のバトル中断が確認されたため\n前回のバトルは負け判定となりました|Se aplicó una penalización\nde puntos de batalla.|Penalidade de pontos\nde batalha aplicada.|已扣除對戰積分作為懲罰。
+battleDisconnect.penaltyText2||しばらく待ってから\nマッチングしてください|Espera un momento antes de\nbuscar otra partida.|Aguarde um momento antes de\nprocurar outra partida.|請稍候再重新配對。
+battleDisconnect.resultText||バトルから切断されました|Desconectado de la batalla|Desconectado da batalha|已中斷對戰連線
+battleDisconnect.warningText1||前回のバトルが中断されました\nネットワーク環境をご確認ください|Abandonar una batalla en curso\nperjudica a tu equipo.|Sair de uma batalha em andamento\nprejudica sua equipe.|中途離開對戰會影響隊友。
+battleDisconnect.warningText2||今後バトルの中断が続いた場合\nペナルティ対象になることがあります|Las desconexiones intencionales\npueden ser penalizadas.|Desconexões intencionais\npodem ser penalizadas.|故意斷線可能會受到暫時性的處罰。
+battleDisconnect.warningTitle||バトル中断警告|Desconexión de batalla|Desconexão de batalha|已中斷對戰連線
+battleRankDiscProvisionRate|Disc drop rates by rank|ランク別ディスク出現率|Probabilidad de discos por rango|Chance de discos por ranque|各階級光碟出現率
+battleRule.openRank|Rank|ランク|Rango|Ranque|階級
+battleRule.openText|New rule unlocked|新ルールが解放されました|Nueva regla desbloqueada|Nova regra desbloqueada|新規則已解鎖
+battleRule.rankerOpen|Ranked Match always has\ntwo rules open.\nCheck the schedule and join!|ランカーマッチは常時\n2つのルールが開催されています\nスケジュールをチェックして参加しよう！|La partida clasificatoria siempre\ntiene dos reglas activas.\n¡Mira el horario y participa!|A partida ranqueada sempre\ntem duas regras ativas.\nVeja a agenda e participe!|排位賽隨時\n開放兩種規則。\n查看時間表參加吧！
+battleRule.rule|Rules|ルール|Reglas|Regras|規則
+battleRuleType.ballShoot||ラピッドボール|Bola Rápida|Bola Veloz|極速球
+battleRuleType.flagBattle||フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+battleRuleType.scramble50||スクランブル|Barullo|Barulho|爭奪戰
+battleRuleType.trial||おためし|Prueba|Teste|試用
+battleSummary.acquiredCrystalCount|Crystals collected: {0}|獲得クリスタル数 {0}|Cristales obtenidos: {0}|Cristais obtidos: {0}|收集水晶數：{0}
+battleSummary.assistCount|Assists: {0}|アシスト数 {0}|Asistencias: {0}|Assistências: {0}|助攻：{0}
+battleSummary.ballDropCount|Balls dropped: {0}|ボールドロップ数 {0}|Balones soltados: {0}|Bolas derrubadas: {0}|掉球數：{0}
+battleSummary.ballShootPoint|Ball points|ボールシュートポイント|Puntos de balón|Pontos de bola|球得分
+battleSummary.battleCount|Battles: {0}|バトル数 {0}|Batallas: {0}|Batalhas: {0}|對戰次數：{0}
+battleSummary.battleLog|Battle Log|バトルログ|Registro de batalla|Registro de batalhas|對戰紀錄
+battleSummary.battleRank|Battle Rank|バトルランク|Rango de batalla|Ranque de batalha|對戰階級
+battleSummary.enemyFlagDropCount|Enemy flags dropped: {0}|敵フラッグドロップ数 {0}|Banderas rivales soltadas: {0}|Bandeiras inimigas derrubadas: {0}|擊落敵方旗幟：{0}
+battleSummary.festivalEmpty|You are not in the Flying Fes|フライングフェスに参加していません|No participas en el festival|Você não está no festival|你尚未參加飛行祭
+battleSummary.festivalLog|Fes Log|フェスログ|Registro de festival|Registro do festival|祭典紀錄
+battleSummary.festivalPoint|Your Fes Points|あなたのフェスポイント|Tus puntos de festival|Seus pontos de festival|你的祭典點數
+battleSummary.festivalTeam|Your team|参加チーム|Tu equipo|Sua equipe|你的隊伍
+battleSummary.festivalTeamRate|Team rate|チーム比率|Proporción de equipos|Proporção das equipes|隊伍倍率
+battleSummary.flagGoalCount|Flag goals: {0}|フラッグゴール数 {0}|Goles de bandera: {0}|Gols de bandeira: {0}|旗幟得分次數：{0}
+battleSummary.goodCount|Likes: {0}|グッド数 {0}|Me gusta: {0}|Curtidas: {0}|讚：{0}
+battleSummary.killAssistCount|KOs + assists: {0}|キル＋アシスト数 {0}|Bajas y asistencias: {0}|Abates e assistências: {0}|擊倒+助攻：{0}
+battleSummary.killCount|KOs: {0}|キル数 {0}|Bajas: {0}|Abates: {0}|擊倒：{0}
+battleSummary.killedCount|Times KO'd: {0}|被キル数 {0}|Veces derribado: {0}|Vezes abatido: {0}|被擊倒次數：{0}
+battleSummary.movingDistance||移動距離: {0} m|Distancia recorrida: {0} m|Distância percorrida: {0} m|移動距離：{0}公尺
+battleSummary.mvpCount||MVP: {0}|MVP: {0}|MVP: {0}|MVP：{0}
+battleSummary.rankFormat||ランク {0}|Rango {0}|Ranque {0}|階級{0}
+battleSummary.releasedCrystalCount|Crystals dropped: {0}|放出クリスタル数 {0}|Cristales perdidos: {0}|Cristais perdidos: {0}|掉落水晶數：{0}
+battleSummary.seasonEmpty|You are not in this season|シーズンに参加していません|No participas en la temporada|Você não está na temporada|你尚未參加本賽季
+battleSummary.seasonLog|Season Log|シーズンログ|Registro de temporada|Registro da temporada|賽季紀錄
+battleSummary.useKickerTitle|Most used|使用率1位|Más usado|Mais usado|最常使用
+battleSummary.usedDiscSkillCount||ディスク使用回数: {0}|Discos usados: {0}|Discos usados: {0}|使用光碟：{0}
+battleSummary.usedKickerSkillCount||キッカースキル使用回数: {0}|Habilidades de Kicker usadas: {0}|Habilidades do Kicker usadas: {0}|使用踢手技能：{0}
+battleSummary.usedSpecialSkillCount||スペシャルスキル使用回数: {0}|Habilidades especiales usadas: {0}|Habilidades especiais usadas: {0}|使用必殺技：{0}
+battleSummary.winCount|Wins: {0}|勝利数 {0}|Victorias: {0}|Vitórias: {0}|勝場：{0}
+battleSummary.winRate|Win rate|勝率|% de victorias|Taxa de vitórias|勝率
+birthdayRegistration.button|Register|登録する|Registrar|Registrar|註冊
+birthdayRegistration.confirmButton|Register|登録する|Registrar|Registrar|註冊
+birthdayRegistration.day|Day|日|Día|Dia|日
+boost.empty||ブーストなし|Sin boost|Sem boost|無加成
+campaign.capsuleDropMessage|Capsule drop campaign!|カプセルドロップキャンペーン！|¡Campaña de cápsulas!|Campanha de cápsulas!|膠囊掉落活動！
+capsule.setupInstantOpen|Open now|今すぐ開封|Abrir ahora|Abrir agora|立即開啟
+capsule.setupUntilOpen|Opens in|開封可能まで|Se abre en|Abre em|開啟倒數
+capsule.setuped|Ready|セットアップ完了|Lista|Pronta|準備完成
+capsule.setupping|Setting up|セットアップ中|Preparando|Preparando|設定中
+capsule.slotAttentionDescription|Even if you win this battle,\nyou will not get a capsule.|このままバトルで勝利しても\nカプセルを入手できません|Aunque ganes esta batalla,\nno obtendrás una cápsula.|Mesmo vencendo esta batalha,\nvocê não ganhará cápsula.|即使贏得本場對戰，\n也無法獲得膠囊。
+capsule.slotAttentionOK|Battle|バトルする|Combatir|Batalhar|對戰
+capsule.slotAttentionTitle|Capsule slots are full|カプセルスロットがいっぱいです|Ranuras de cápsulas llenas|Espaços de cápsula cheios|膠囊欄位已滿
+challenge.addReward||追加報酬|Recompensa extra|Recompensa extra|額外獎勵
+challenge.badgeGet|Badge obtained|バッジ獲得|Insignia obtenida|Insígnia obtida|已獲得徽章
+challenge.empty|No challenges|チャレンジがありません|No hay desafíos|Não há desafios|沒有挑戰
+challenge.secretBadgeGet|Secret badge obtained|シークレットバッジ獲得|Insignia secreta obtenida|Insígnia secreta obtida|已獲得隱藏徽章
+chat.commentAttention|Please be respectful in chat.|思いやりのある発言をお願いします|Sé respetuoso.|Seja gentil.|聊天時請保持禮貌。
+chat.consecutivePostsAttentionDescription|You are posting too quickly.\nPlease wait a moment.|連続投稿はできません\nしばらくお待ちください|Estás enviando muy rápido.\nEspera un momento.|Você está enviando rápido demais.\nAguarde um momento.|發言過於頻繁。\n請稍候再試。
+chat.consecutivePostsAttentionTitle|Too many posts|連続投稿|Demasiados mensajes|Muitas mensagens|發言次數過多
+chat.send|Send|送信|Enviar|Enviar|傳送
+common.ability|Ability|アビリティ|Pasiva|Passiva|能力
+common.account|Account|アカウント|Cuenta|Conta|帳號
+common.achievement|Achievements|実績|Logros|Conquistas|成就
+common.ageOver|18 or over|18歳以上|18 años o más|18 anos ou mais|18歲以上
+common.ageUnder|Under 18|18歳未満|Menor de 18|Menor de 18|未滿18歲
+common.all|All|すべて|Todo|Tudo|全部
+common.arNotAvailableDescription|AR is not available on this device.|この端末ではARを利用できません|Este dispositivo no admite RA.|Este dispositivo não tem suporte a RA.|此裝置不支援AR。
+common.arNotAvailableTitle|AR unavailable|AR非対応|RA no disponible|RA indisponível|無法使用AR
+common.back|Back|戻る|Atrás|Voltar|返回
+common.battle|Battle|バトル|Batalla|Batalha|對戰
+common.battleMode||バトルモード|Modo de batalla|Modo de batalha|對戰模式
+common.battlePlayerCount||対戦人数|N.º de jugadores|N.º de jogadores|玩家人數：
+common.battlePlayerCount1vs1||1vs1|1 vs 1|1 vs 1|1對1
+common.battlePlayerCount2vs2||2vs2|2 vs 2|2 vs 2|2對2
+common.battlePlayerCount3vs3||3vs3|3 vs 3|3 vs 3|3對3
+common.battlePlayerCount4vs4||4vs4|4 vs 4|4 vs 4|4對4
+common.battleRecord||戦績|Historial|Histórico|對戰紀錄
+common.battleRuleCustom||カスタムバトル|Batalla personalizada|Batalha personalizada|自訂對戰
+common.battleRuleCustomMatch||カスタムマッチ|Partida personalizada|Partida personalizada|自訂比賽
+common.battleRuleFestival||フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
+common.battleRuleFestivalMatch||フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
+common.battleRuleRanker||ランクバトル|Batalla clasificatoria|Batalha ranqueada|排位對戰
+common.battleRuleRankerMatch||ランカーマッチ|Partida clasificatoria|Partida ranqueada|排位賽
+common.battleRuleRegular||通常バトル|Batalla normal|Batalha normal|一般對戰
+common.battleRuleRegularMatch||レギュラーマッチ|Partida normal|Partida normal|常規比賽
+common.battleRuleSeason||シーズンバトル|Batalla de temporada|Batalha de temporada|賽季對戰
+common.battleRuleSeasonMatch||シーズンマッチ|Partida de temporada|Partida de temporada|賽季比賽
+common.canNotReceive||受け取れません|No disponible|Indisponível|無法領取
+common.challenge||チャレンジ|Desafío|Desafio|挑戰
+common.changeHomeConfirmDescription|Change your home area?|ホームを変更しますか？|¿Cambiar tu inicio?|Mudar sua tela inicial?|要變更主畫面區域嗎？
+common.changeHomeConfirmTitle|Change home|ホーム変更|Cambiar inicio|Mudar início|變更主畫面
+common.characterSelect||キッカー選択|Elegir Kicker|Escolher Kicker|選擇踢手
+common.characterVoiceFormat|CV: {0}|CV: {0}|Voz: {0}|Voz: {0}|CV：{0}
+common.chat||チャット|Chat|Chat|聊天
+common.close||閉じる|Cerrar|Fechar|關閉
+common.complete||完了|Completado|Concluído|完成
+common.confirm||決定|Confirmar|Confirmar|確認
+common.confirmPurchase||購入確認|Confirmar compra|Confirmar compra|確認購買
+common.copyright|Copyright|権利表記|Copyright|Copyright|製作名單
+common.costumeAndGear||コスチューム・ギア|Trajes y engranajes|Trajes e engrenagens|服裝與齒輪
+common.dataUpdateDescription|There is new data to download.|新しいデータがあります|Hay datos nuevos para descargar.|Há novos dados para baixar.|有新資料可下載。
+common.dataUpdateReturnHomeDescription||ホームに戻ります|Volviendo al inicio...|Voltando ao início...|正在返回首頁……
+common.dataUpdateTitle||データ更新|Actualización de datos|Atualização de dados|資料更新
+common.day|day|日|día|dia|天
+common.days|days|日|días|dias|天
+common.daysAgo||{0}日前|Hace {0} días|Há {0} dias|{0}天前
+common.detail||詳細|Detalles|Detalhes|詳情
+common.detailSetting||詳細設定|Ajustes detallados|Ajustes detalhados|詳情
+common.disc||ディスク|Discos|Discos|光碟
+common.discForce||ディスクフォース|Fuerza de disco|Força de disco|光碟之力
+common.enableGetDiscRank||必要ランク: {0}|Rango necesario: {0}|Ranque necessário: {0}|需要階級：{0}
+common.exchange||交換所|Canje|Troca|交換
+common.explainRule||ルール説明|Reglas|Regras|規則
+common.facebookAuth||Facebookログイン|Acceso con Facebook|Entrar com Facebook|以Facebook登入
+common.follow||フォロー|Seguir|Seguir|追蹤
+common.followListEmpty|You are not following anyone|フォローしているプレイヤーはいません|No sigues a nadie|Você não segue ninguém|你尚未追蹤任何人
+common.follower||フォロワー|Seguidores|Seguidores|粉絲
+common.followerListEmpty|No followers yet|フォロワーはいません|Aún no tienes seguidores|Ainda sem seguidores|尚無粉絲
+common.freePrice|Free|無料|Gratis|Grátis|免費
+common.friend||フレンド|Amigos|Amigos|好友
+common.friendFollow||フォローする|Seguir|Seguir|追蹤
+common.friendFollowing||フォロー中|Siguiendo|Seguindo|追蹤中
+common.gacha||カプセル|Cápsulas|Cápsulas|膠囊
+common.gameCenterAccountLinkTitle|Link Game Center|Game Center連携|Vincular Game Center|Vincular Game Center|連結Game Center
+common.gear||ギア|Engranaje|Peças|齒輪
+common.gearSet||ギアをセット|Equipar engranaje|Equipar engrenagem|裝備齒輪
+common.getKickerTicketTitle|Kicker Ticket obtained|キッカーチケット獲得|Boleto de Kicker obtenido|Ingresso de Kicker obtido|已獲得踢手券
+common.guardianRank||ガーディアンランク|Rango de guardián|Ranque do guardião|守護者階級
+common.hide||非表示|Ocultar|Ocultar|隱藏
+common.hoursAgo||{0}時間前|Hace {0} h|Há {0} h|{0}小時前
+common.idSearch||ID検索|Buscar ID|Buscar ID|ID搜尋
+common.idSearchDescription|Search by ID|IDで検索|Buscar por ID|Buscar por ID|以ID搜尋
+common.idSearchDialogDescription||検索したいIDを入力してください|Escribe un ID de jugador.|Digite um ID de jogador.|請輸入玩家ID。
+common.idSearchDialogTitle|ID Search|ID検索|Buscar ID|Buscar ID|ID搜尋
+common.idSearchUserNotFound|Player not found|プレイヤーが見つかりません|Jugador no encontrado|Jogador não encontrado|找不到玩家
+common.inBattle||バトル中|En batalla|Em batalha|對戰中
+common.info||i|i|i|i
+common.inputNameDescription||プレイヤー名を入力してください|Escribe tu nombre.|Digite seu nome.|請輸入你的名稱。
+common.kicker||キッカー|Kickers|Kickers|踢手
+common.kickerPurchaseConfirm||スカウトしますか？|¿Fichar a este Kicker?|Recrutar este Kicker?|要購買此踢手嗎？
+common.kickerPurchaseExecute||スカウト|Fichar|Recrutar|購買
+common.kickerPurchaseTitle|Scout Kicker|キッカースカウト|Fichar Kicker|Recrutar Kicker|招募踢手
+common.kickerSkill||キッカースキル|Habilidad de Kicker|Habilidade do Kicker|踢手技能
+common.kickerTicket||キッカーチケット|Boleto de Kicker|Ingresso de Kicker|踢手券
+common.lackJetCoinText|Not enough Jet Coins|ジェットコインが足りません|Jet Coins insuficientes|Jet Coins insuficientes|Jet Coin不足
+common.lackKickPoint|Not enough Kick Points|キックポイントが足りません|Kick Points insuficientes|Kick Points insuficientes|Kick Point不足
+common.lackTicket|Not enough tickets|チケットが足りません|Boletos insuficientes|Ingressos insuficientes|票券不足
+common.last|Remaining: {0}|残り{0}|Quedan: {0}|Restam: {0}|剩餘：{0}
+common.lastDay|{0} days left|残り{0}日|Quedan {0} días|Restam {0} dias|剩{0}天
+common.lastHour|{0} h left|残り{0}時間|Quedan {0} h|Restam {0} h|剩{0}小時
+common.lastMinute|{0} min left|残り{0}分|Quedan {0} min|Restam {0} min|剩{0}分鐘
+common.lastSecond|{0} s left|残り{0}秒|Quedan {0} s|Restam {0} s|剩{0}秒
+common.levelTitle||Lv|Nv|Nv|Lv
+common.levelUp||Lv UP！|¡Subes de nivel!|Subiu de nível!|升級！
+common.levelUpBonus|Level-up bonus|レベルアップボーナス|Bono de nivel|Bônus de nível|升級獎勵
+common.levelUpTitle|Level Up|レベルアップ|Subida de nivel|Subiu de nível|升級
+common.live||配信|En vivo|Ao vivo|直播
+common.menuOtherTitle||その他|Otros|Outros|其他
+common.minutesAgo||{0}分前|Hace {0} min|Há {0} min|{0}分鐘前
+common.mvp||MVP|MVP|MVP|MVP
+common.nameChangeRuleDescription||最大10文字です|Hasta 10 caracteres.|Até 10 caracteres.|最多10個字。
+common.nameChangeRuleWarning||不適切な名前は使用できません|No se permiten nombres ofensivos.|Nomes ofensivos não são permitidos.|不可使用不雅名稱。
+common.nameEditDescription||新しい名前を入力してください|Escribe un nombre nuevo.|Digite um novo nome.|請輸入新名稱。
+common.nameEditWarning||ルール違反の名前は変更されることがあります|Los nombres que infrinjan las\nreglas pueden cambiarse.|Nomes que violem as regras\npodem ser alterados.|違反規定的名稱可能會被變更。
+common.next||次へ|Siguiente|Próximo|下一步
+common.nextOpenDay||{0}日後に開催|Abre en {0} días|Abre em {0} dias|{0}天後開放
+common.nextOpenHour||{0}時間後に開催|Abre en {0} h|Abre em {0} h|{0}小時後開放
+common.nextOpenMinute||{0}分後に開催|Abre en {0} min|Abre em {0} min|{0}分鐘後開放
+common.nextOpenSecond||{0}秒後に開催|Abre en {0} s|Abre em {0} s|{0}秒後開放
+common.notPossessDisc||未所持のディスク|No tienes este disco|Você não tem este disco|你尚未持有此光碟
+common.notPossession||未所持|No obtenido|Não possui|未持有
+common.notificationService||プッシュ通知|Notificaciones|Notificações|通知服務
+common.off||OFF|No|Desl.|關閉
+common.offline||オフライン|Desconectado|Offline|離線
+common.on||ON|Sí|Lig.|開啟
+common.online||オンライン|En línea|Online|上線
+common.paidFree||有償 / 無償|De pago / Gratis|Pago / Grátis|付費／免費
+common.pickup||PICK UP|Destacado|Destaque|精選
+common.playStart||プレイ|Jugar|Jogar|遊玩
+common.pointUnit||ポイント|Puntos|Pontos|點數
+common.possession|Owned|所持|En posesión|Possui|已持有
+common.possessionableDisk||所持できるディスク|Discos disponibles|Discos disponíveis|可持有的光碟
+common.premium||フライトパス|Flight Pass|Flight Pass|高級
+common.premiumMemberBonus||フライトパス特典|Bono Premium|Bônus Premium|高級獎勵
+common.profile||プロフィール|Perfil|Perfil|個人檔案
+common.purchase||購入|Comprar|Comprar|購買
+common.purchaseAlert||購入アラート|Alerta de compra|Alerta de compra|購買提醒
+common.purchaseCancelText|The purchase was cancelled.|購入をキャンセルしました|Compra cancelada.|Compra cancelada.|已取消購買。
+common.purchaseCancelTitle|Purchase cancelled|購入キャンセル|Compra cancelada|Compra cancelada|已取消購買
+common.purchaseFailureText|The purchase failed.|購入に失敗しました|La compra falló.|A compra falhou.|購買失敗。
+common.purchaseFailureTitle|Purchase failed|購入失敗|Error de compra|Falha na compra|購買失敗
+common.purchaseInvalidText|The purchase is invalid.|この購入は無効です|La compra no es válida.|A compra é inválida.|此筆購買無效。
+common.purchaseInvalidTitle|Invalid purchase|購入エラー|Compra no válida|Compra inválida|無效的購買
+common.purchaseJetCoin|Buy Jet Coins|ジェットコイン購入|Comprar Jet Coins|Comprar Jet Coins|購買Jet Coin
+common.purchaseLimit|Purchase limit|購入制限|Límite de compra|Limite de compra|購買上限
+common.purchaseNoLimit|No limit|制限なし|Sin límite|Sem limite|無上限
+common.purchaseResultText|Purchase complete.|購入が完了しました|Compra completada.|Compra concluída.|購買完成。
+common.purchaseResultTitle|Purchase complete|購入完了|Compra completada|Compra concluída|購買完成
+common.purchaseRetryText|Retry the purchase?|購入を再試行しますか？|¿Reintentar la compra?|Tentar a compra novamente?|要重新嘗試購買嗎？
+common.purchaseRetryTitle|Retry purchase|購入再試行|Reintentar compra|Repetir compra|重新嘗試購買
+common.random||ランダム|Aleatorio|Aleatório|隨機
+common.rank||ランク|Rango|Ranque|階級
+common.rankFormat||ランク {0}|Rango {0}|Ranque {0}|階級{0}
+common.rankUp||ランクアップ！|¡Subes de rango!|Subiu de ranque!|階級提升！
+common.rankUpDiscCountDescriptionFormat|New discs unlocked: {0}|解放されたディスク: {0}|Discos desbloqueados: {0}|Discos liberados: {0}|解鎖新光碟：{0}
+common.rankUpDiskRelease||新ディスクが解放されました|Desbloqueado al subir de rango|Liberado ao subir de ranque|階級提升後解鎖
+common.rankUpTitle||ランクアップ|¡Ascenso de rango!|Subiu de ranque!|階級提升！
+common.ranking||ランキング|Clasificación|Classificação|排行榜
+common.receive||受け取る|Recibir|Receber|領取
+common.received||受け取り済み|Recibido|Recebido|已領取
+common.remainCount|Remaining: {0}|残り{0}|Quedan: {0}|Restam: {0}|剩餘：{0}
+common.remainCount8|8 left|残り8|Quedan 8|Restam 8|剩8個
+common.remaining|Remaining|残り|Restante|Restante|剩餘
+common.replay||リプレイ|Repetición|Replay|重播
+common.requestCameraAuthDescription|Allow camera access to use this feature.|カメラへのアクセスを許可してください|Permite el acceso a la cámara.|Permita o acesso à câmera.|請允許使用相機以使用此功能。
+common.requestCameraAuthTitle|Camera access|カメラの使用許可|Acceso a la cámara|Acesso à câmera|相機權限
+common.rule||ルール|Reglas|Regras|規則
+common.ruleShort||ルール|Reglas|Regras|規則
+common.rules||ルール|Reglas|Regras|規則
+common.scout||スカウト|Fichar|Recrutar|招募
+common.search||検索|Buscar|Buscar|搜尋
+common.secondsAgo||{0}秒前|Hace {0} s|Há {0} s|{0}秒前
+common.selected||選択中|Elegido|Selecionado|已選擇
+common.shop||ショップ|Tienda|Loja|商店
+common.show||表示|Mostrar|Mostrar|顯示
+common.skillGaugeMax||MAX|MÁX|MÁX|MAX
+common.social||ソーシャル|Social|Social|社交
+common.sort||ソート|Ordenar|Ordenar|排序
+common.sortTypeGet|Sort by date obtained|入手順|Por obtención|Por obtenção|依取得日期排序
+common.sortTypeId|Sort by ID|ID順|Por ID|Por ID|依ID排序
+common.specialSkill||スペシャルスキル|Habilidad especial|Habilidade especial|必殺技
+common.specialSkillCut|Special Skill cut-in|スペシャルスキルカットイン表示|Animación de habilidad especial|Animação da habilidade especial|必殺技特寫
+common.stage||ステージ|Escenario|Cenário|舞台
+common.start||スタート|Empezar|Começar|開始
+common.suddenDeath||サドンデス|Muerte súbita|Morte súbita|驟死賽
+common.sum||合計|Total|Total|合計
+common.tap|Tap to continue|タップで次へ|Toca para continuar|Toque para continuar|點擊繼續
+common.toPurchaseWindow||購入画面へ|Ir a comprar|Ir para compra|前往購買畫面
+common.toShop||ショップへ|Ir a la tienda|Ir à loja|前往商店
+common.training||トレーニング|Entrenamiento|Treino|訓練
+common.try||挑戦|Intentar|Tentar|嘗試
+common.tutorial||チュートリアル|Tutorial|Tutorial|教學
+common.tweet||ツイート|Tuitear|Tuitar|推文
+common.untilHolding||所持期限|Se conserva hasta|Guardado até|保留期限
+common.up||UP|SUBE|SOBE|UP
+common.userIdTitleFormat||ユーザーID: {0:D12}|ID de usuario: {0:D12}|ID do usuário: {0:D12}|使用者ID：{0:D12}
+common.watchAr||ARで見る|Ver en RA|Ver em RA|AR檢視
+common.watching||視聴する|Ver|Assistir|觀戰中
+common.winReward||勝利報酬|Premios por ganar|Prêmios de vitória|勝利獎勵
+battleRule.openRuleText2|Carry the flag to the goal and score!|フラッグをゴールまで運んで得点しよう！|¡Lleva la bandera a la meta y anota!|Leve a bandeira até o gol e marque!|把旗幟運到終點得分！
+battleRule.openRuleText3|Grab the ball and shoot to score!|ボールを手に入れてシュートを決めよう！|¡Toma el balón, lanza y anota!|Pegue a bola, arremesse e marque!|拿到球後投籃得分！
+battleRuleDescription.scramble1Title|Scramble|スクランブル|Barullo|Barulho|爭奪戰
+battleRuleDescription.scramble1|Collect the crystals on the stage.|ステージのクリスタルを集めよう|Reúne los cristales del escenario.|Colete os cristais do cenário.|收集舞台上的水晶。
+battleRuleDescription.scramble2Title|Scramble|スクランブル|Barullo|Barulho|爭奪戰
+battleRuleDescription.scramble2|Take the crystals to your team's guardian to score.|クリスタルを味方のガーディアンに納品してポイントを獲得しよう|Lleva los cristales a tu guardián para sumar puntos.|Leve os cristais ao seu guardião para marcar pontos.|將水晶交給我方守護者即可得分。
+battleRuleDescription.scramble3Title|Scramble|スクランブル|Barullo|Barulho|爭奪戰
+battleRuleDescription.scramble3|Deposit your crystals before you get taken down.|倒される前に納品しよう|Deposita antes de que te derriben.|Deposite antes de ser derrubado.|請在被擊倒前交出水晶。
+battleRuleDescription.scramble4Title|Scramble|スクランブル|Barullo|Barulho|爭奪戰
+battleRuleDescription.scramble4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.|比賽時間為3分鐘。
+battleRuleDescription.flagBattle1Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+battleRuleDescription.flagBattle1|Take the flag.|フラッグを手に入れよう|Toma la bandera.|Pegue a bandeira.|拿起旗幟。
+battleRuleDescription.flagBattle2Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+battleRuleDescription.flagBattle2|Carry the flag to the goal to score.|フラッグをゴールまで運んで得点しよう|Lleva la bandera a la meta para anotar.|Leve a bandeira até o gol para marcar.|把旗幟運到終點得分。
+battleRuleDescription.flagBattle3Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+battleRuleDescription.flagBattle3|Goals, takedowns and carrying the flag add to your score.|ゴール・撃破・フラッグの運搬でスコアが増える|Goles, bajas y llevar la bandera suman puntuación.|Gols, abates e carregar a bandeira somam pontuação.|進球、擊倒和搬運旗幟都能增加分數。
+battleRuleDescription.flagBattle4Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+battleRuleDescription.flagBattle4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.|比賽時間為3分鐘。
+battleRuleDescription.flagBattle5Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+battleRuleDescription.flagBattle5|Carry the flag to the goal to score.|フラッグをゴールまで運んで得点しよう|Lleva la bandera a la meta para anotar.|Leve a bandeira até o gol para marcar.|把旗幟運到終點得分。
+battleRuleDescription.ballShoot1Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
+battleRuleDescription.ballShoot1|Grab the ball.|ボールを手に入れよう|Toma el balón.|Pegue a bola.|拿起球。
+battleRuleDescription.ballShoot2Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
+battleRuleDescription.ballShoot2|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.|投球得分。
+battleRuleDescription.ballShoot3Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
+battleRuleDescription.ballShoot3|Grabbing and shooting the ball add to your score.|ボールの獲得やシュートでスコアが増える|Tomar y lanzar el balón suma puntuación.|Pegar e arremessar a bola soma pontuação.|拿球和投球都能增加分數。
+battleRuleDescription.ballShoot4Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
+battleRuleDescription.ballShoot4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.|比賽時間為3分鐘。
+battleRuleDescription.ballShoot5Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
+battleRuleDescription.ballShoot5|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.|投球得分。
+battleRuleDescription.ballShoot6Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
+battleRuleDescription.ballShoot6|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.|投球得分。

@@ -133,9 +133,9 @@ public sealed class ClientUpdateState
         string.IsNullOrWhiteSpace(value) || TryParseVersion(value, out _);
 
     /// <summary>Plaintext (not D2C-encrypted) body the client turns into its forced-update window.</summary>
-    public string BuildForcedUpdateJson() =>
+    public string BuildForcedUpdateJson(Func<string, string>? translate = null) =>
         // "1400" opens the forced-update window; the window's own texts come from the Translation master.
-        JsonSerializer.Serialize(new { error = new { code = "1400", title = DefaultTitle, message = DefaultMessage } });
+        JsonSerializer.Serialize(new { error = new { code = "1400", title = translate?.Invoke(DefaultTitle) ?? DefaultTitle, message = translate?.Invoke(DefaultMessage) ?? DefaultMessage } });
 
     private static string Normalize(string? value) => string.IsNullOrWhiteSpace(value) ? "" : value.Trim();
 

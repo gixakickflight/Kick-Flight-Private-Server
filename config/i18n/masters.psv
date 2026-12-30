@@ -1,0 +1,819 @@
+# Master-table text, matched by the exact English value: en|ja|es|pt|zh   (\n = line break)
+# Approved mode and match type names, en|ja|es|pt|zh. Use these everywhere a mode or match type is named:
+#   Scramble|スクランブル|Barullo|Barulho|爭奪戰
+#   Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+#   Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
+#   King of the Hill|キング・オブ・ザ・ヒル|Rey de la colina|Rei da colina|山丘之王
+#   Regular Match|レギュラーマッチ|Partida normal|Partida normal|常規比賽
+#   Ranked Match|ランカーマッチ|Partida clasificatoria|Partida ranqueada|排位賽
+#   Custom Match|カスタムマッチ|Partida personalizada|Partida personalizada|自訂比賽
+#   Season Match|シーズンマッチ|Partida de temporada|Partida de temporada|賽季比賽
+#   Fun Match|ファンマッチ|Partida casual|Partida casual|娛樂比賽
+#   Fenix Festival|フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
+#   Trial|おためし|Prueba|Teste|試用
+Tsubame|ツバメ|Tsubame|Tsubame|Tsubame
+Ruriha|ルリハ|Ruriha|Ruriha|Ruriha
+Coco|ココ|Coco|Coco|Coco
+Kite|Kite|Kite|Kite|Kite
+Owlbert|Owlbert|Owlbert|Owlbert|Owlbert
+Pitophy|Pitophy|Pitophy|Pitophy|Pitophy
+Grenhawk|Grenhawk|Grenhawk|Grenhawk|Grenhawk
+Anna|アンナ|Anna|Anna|Anna
+Jay|Jay|Jay|Jay|Jay
+Yuyan|Yuyan|Yuyan|Yuyan|Yuyan
+Diatrius|Diatrius|Diatrius|Diatrius|Diatrius
+Buzzy Big|Buzzy Big|Buzzy Big|Buzzy Big|Buzzy Big
+Hitagi|Hitagi|Hitagi|Hitagi|Hitagi
+Sid|Sid|Sid|Sid|Sid
+Coco Guamrail|ココ・グアムレール|Coco Guamrail|Coco Guamrail|Coco Guamrail
+Anna Starling|アンナ・スターリン|Anna Starling|Anna Starling|Anna Starling
+CV: Yuma Uchida|CV: Yuma Uchida|CV: Yuma Uchida|CV: Yuma Uchida|CV: Yuma Uchida
+CV: Ayane Sakura|CV: Ayane Sakura|CV: Ayane Sakura|CV: Ayane Sakura|CV: Ayane Sakura
+CV: Hiromi Igarashi|CV: Hiromi Igarashi|CV: Hiromi Igarashi|CV: Hiromi Igarashi|CV: Hiromi Igarashi
+CV: Kaito Ishikawa|CV: Kaito Ishikawa|CV: Kaito Ishikawa|CV: Kaito Ishikawa|CV: Kaito Ishikawa
+CV: Nobuhiko Okamoto|CV: Nobuhiko Okamoto|CV: Nobuhiko Okamoto|CV: Nobuhiko Okamoto|CV: Nobuhiko Okamoto
+CV: Shizuka Ishigami|CV: Shizuka Ishigami|CV: Shizuka Ishigami|CV: Shizuka Ishigami|CV: Shizuka Ishigami
+CV: Tomokazu Sugita|CV: Tomokazu Sugita|CV: Tomokazu Sugita|CV: Tomokazu Sugita|CV: Tomokazu Sugita
+CV: Saori Hayami|CV: Saori Hayami|CV: Saori Hayami|CV: Saori Hayami|CV: Saori Hayami
+CV: Hiroyuki Yoshino|CV: Hiroyuki Yoshino|CV: Hiroyuki Yoshino|CV: Hiroyuki Yoshino|CV: Hiroyuki Yoshino
+CV: Koki Uchiyama|CV: Koki Uchiyama|CV: Koki Uchiyama|CV: Koki Uchiyama|CV: Koki Uchiyama
+CV: Hiroki Yasumoto|CV: Hiroki Yasumoto|CV: Hiroki Yasumoto|CV: Hiroki Yasumoto|CV: Hiroki Yasumoto
+CV: Subaru Kimura|CV: Subaru Kimura|CV: Subaru Kimura|CV: Subaru Kimura|CV: Subaru Kimura
+CV: Houko Kuwashima|CV: Houko Kuwashima|CV: Houko Kuwashima|CV: Houko Kuwashima|CV: Houko Kuwashima
+CV: Showtaro Morikubo|CV: Showtaro Morikubo|CV: Showtaro Morikubo|CV: Showtaro Morikubo|CV: Showtaro Morikubo
+Kaito Ishikawa|Kaito Ishikawa|Kaito Ishikawa|Kaito Ishikawa|Kaito Ishikawa
+Azumi Waki|Azumi Waki|Azumi Waki|Azumi Waki|Azumi Waki
+Yuki Kuwahara|Yuki Kuwahara|Yuki Kuwahara|Yuki Kuwahara|Yuki Kuwahara
+Kouki Uchiyama|Kouki Uchiyama|Kouki Uchiyama|Kouki Uchiyama|Kouki Uchiyama
+Mutsumi Tamura|Mutsumi Tamura|Mutsumi Tamura|Mutsumi Tamura|Mutsumi Tamura
+Miku Ito|Miku Ito|Miku Ito|Miku Ito|Miku Ito
+Hiroki Yasumoto|Hiroki Yasumoto|Hiroki Yasumoto|Hiroki Yasumoto|Hiroki Yasumoto
+Shizuka Ito|Shizuka Ito|Shizuka Ito|Shizuka Ito|Shizuka Ito
+Hiroyuki Yoshino|Hiroyuki Yoshino|Hiroyuki Yoshino|Hiroyuki Yoshino|Hiroyuki Yoshino
+Yu Kobayashi|Yu Kobayashi|Yu Kobayashi|Yu Kobayashi|Yu Kobayashi
+Tetsu Inada|Tetsu Inada|Tetsu Inada|Tetsu Inada|Tetsu Inada
+Subaru Kimura|Subaru Kimura|Subaru Kimura|Subaru Kimura|Subaru Kimura
+Rika Tachibana|Rika Tachibana|Rika Tachibana|Rika Tachibana|Rika Tachibana
+Tomokazu Sugita|Tomokazu Sugita|Tomokazu Sugita|Tomokazu Sugita|Tomokazu Sugita
+Tsubame - Standard Color|ツバメ - 標準カラー|Tsubame - Color estándar|Tsubame - Cor padrão|Tsubame - 標準配色
+Tsubame - Alt Color 1|ツバメ - 別カラー1|Tsubame - Color alternativo 1|Tsubame - Cor alternativa 1|Tsubame - 別色1
+Tsubame - Alt Color 2|ツバメ - 別カラー2|Tsubame - Color alternativo 2|Tsubame - Cor alternativa 2|Tsubame - 別色2
+Tsubame - Alt Color 3|ツバメ - 別カラー3|Tsubame - Color alternativo 3|Tsubame - Cor alternativa 3|Tsubame - 別色3
+Tsubame - Formal Outfit|ツバメ - フォーマル衣装|Tsubame - Traje formal|Tsubame - Traje formal|Tsubame - 正裝
+Tsubame - Urban Outfit|ツバメ - アーバン衣装|Tsubame - Traje urbano|Tsubame - Traje urbano|Tsubame - 都會服裝
+Tsubame - Special Edition|ツバメ - スペシャル版|Tsubame - Edición especial|Tsubame - Edição especial|Tsubame - 特別版
+Tsubame - Summer Outfit|ツバメ - サマー衣装|Tsubame - Traje de verano|Tsubame - Traje de verão|Tsubame - 夏季服裝
+Tsubame - Winter Outfit|ツバメ - ウィンター衣装|Tsubame - Traje de invierno|Tsubame - Traje de inverno|Tsubame - 冬季服裝
+Ruriha - Standard Color|ルリハ - 標準カラー|Ruriha - Color estándar|Ruriha - Cor padrão|Ruriha - 標準配色
+Ruriha - Alt Color 1|ルリハ - 別カラー1|Ruriha - Color alternativo 1|Ruriha - Cor alternativa 1|Ruriha - 別色1
+Ruriha - Alt Color 2|ルリハ - 別カラー2|Ruriha - Color alternativo 2|Ruriha - Cor alternativa 2|Ruriha - 別色2
+Ruriha - Alt Color 3|ルリハ - 別カラー3|Ruriha - Color alternativo 3|Ruriha - Cor alternativa 3|Ruriha - 別色3
+Ruriha - Formal Outfit|ルリハ - フォーマル衣装|Ruriha - Traje formal|Ruriha - Traje formal|Ruriha - 正裝
+Ruriha - Urban Outfit|ルリハ - アーバン衣装|Ruriha - Traje urbano|Ruriha - Traje urbano|Ruriha - 都會服裝
+Ruriha - Special Edition|ルリハ - スペシャル版|Ruriha - Edición especial|Ruriha - Edição especial|Ruriha - 特別版
+Ruriha - Summer Outfit|ルリハ - サマー衣装|Ruriha - Traje de verano|Ruriha - Traje de verão|Ruriha - 夏季服裝
+Ruriha - Winter Outfit|ルリハ - ウィンター衣装|Ruriha - Traje de invierno|Ruriha - Traje de inverno|Ruriha - 冬季服裝
+Coco - Standard Color|ココ - 標準カラー|Coco - Color estándar|Coco - Cor padrão|Coco - 標準配色
+Coco - Alt Color 1|ココ - 別カラー1|Coco - Color alternativo 1|Coco - Cor alternativa 1|Coco - 別色1
+Coco - Alt Color 2|ココ - 別カラー2|Coco - Color alternativo 2|Coco - Cor alternativa 2|Coco - 別色2
+Coco - Alt Color 3|ココ - 別カラー3|Coco - Color alternativo 3|Coco - Cor alternativa 3|Coco - 別色3
+Coco - Formal Outfit|ココ - フォーマル衣装|Coco - Traje formal|Coco - Traje formal|Coco - 正裝
+Coco - Urban Outfit|ココ - アーバン衣装|Coco - Traje urbano|Coco - Traje urbano|Coco - 都會服裝
+Coco - Special Edition|ココ - スペシャル版|Coco - Edición especial|Coco - Edição especial|Coco - 特別版
+Coco - Summer Outfit|ココ - サマー衣装|Coco - Traje de verano|Coco - Traje de verão|Coco - 夏季服裝
+Coco - Winter Outfit|ココ - ウィンター衣装|Coco - Traje de invierno|Coco - Traje de inverno|Coco - 冬季服裝
+Coco - Legendary Outfit|ココ - レジェンド衣装|Coco - Traje legendario|Coco - Traje lendário|Coco - 傳說服裝
+Coco - Championship Outfit|ココ - チャンピオン衣装|Coco - Traje de campeonato|Coco - Traje de campeonato|Coco - 冠軍賽服裝
+Kite - Standard Color|Kite - 標準カラー|Kite - Color estándar|Kite - Cor padrão|Kite - 標準配色
+Kite - Alt Color 1|Kite - 別カラー1|Kite - Color alternativo 1|Kite - Cor alternativa 1|Kite - 別色1
+Kite - Alt Color 2|Kite - 別カラー2|Kite - Color alternativo 2|Kite - Cor alternativa 2|Kite - 別色2
+Kite - Alt Color 3|Kite - 別カラー3|Kite - Color alternativo 3|Kite - Cor alternativa 3|Kite - 別色3
+Kite - Formal Outfit|Kite - フォーマル衣装|Kite - Traje formal|Kite - Traje formal|Kite - 正裝
+Kite - Urban Outfit|Kite - アーバン衣装|Kite - Traje urbano|Kite - Traje urbano|Kite - 都會服裝
+Kite - Special Edition|Kite - スペシャル版|Kite - Edición especial|Kite - Edição especial|Kite - 特別版
+Kite - Legendary Outfit|Kite - レジェンド衣装|Kite - Traje legendario|Kite - Traje lendário|Kite - 傳說服裝
+Owlbert - Standard Color|Owlbert - 標準カラー|Owlbert - Color estándar|Owlbert - Cor padrão|Owlbert - 標準配色
+Owlbert - Alt Color 1|Owlbert - 別カラー1|Owlbert - Color alternativo 1|Owlbert - Cor alternativa 1|Owlbert - 別色1
+Owlbert - Alt Color 2|Owlbert - 別カラー2|Owlbert - Color alternativo 2|Owlbert - Cor alternativa 2|Owlbert - 別色2
+Owlbert - Alt Color 3|Owlbert - 別カラー3|Owlbert - Color alternativo 3|Owlbert - Cor alternativa 3|Owlbert - 別色3
+Owlbert - Formal Outfit|Owlbert - フォーマル衣装|Owlbert - Traje formal|Owlbert - Traje formal|Owlbert - 正裝
+Owlbert - Urban Outfit|Owlbert - アーバン衣装|Owlbert - Traje urbano|Owlbert - Traje urbano|Owlbert - 都會服裝
+Owlbert - Special Edition|Owlbert - スペシャル版|Owlbert - Edición especial|Owlbert - Edição especial|Owlbert - 特別版
+Owlbert - Festival Outfit|Owlbert - フェス衣装|Owlbert - Traje de festival|Owlbert - Traje de festival|Owlbert - 祭典服裝
+Pitophy - Standard Color|Pitophy - 標準カラー|Pitophy - Color estándar|Pitophy - Cor padrão|Pitophy - 標準配色
+Pitophy - Alt Color 1|Pitophy - 別カラー1|Pitophy - Color alternativo 1|Pitophy - Cor alternativa 1|Pitophy - 別色1
+Pitophy - Alt Color 2|Pitophy - 別カラー2|Pitophy - Color alternativo 2|Pitophy - Cor alternativa 2|Pitophy - 別色2
+Pitophy - Alt Color 3|Pitophy - 別カラー3|Pitophy - Color alternativo 3|Pitophy - Cor alternativa 3|Pitophy - 別色3
+Pitophy - Formal Outfit|Pitophy - フォーマル衣装|Pitophy - Traje formal|Pitophy - Traje formal|Pitophy - 正裝
+Pitophy - Urban Outfit|Pitophy - アーバン衣装|Pitophy - Traje urbano|Pitophy - Traje urbano|Pitophy - 都會服裝
+Pitophy - Special Edition|Pitophy - スペシャル版|Pitophy - Edición especial|Pitophy - Edição especial|Pitophy - 特別版
+Pitophy - Summer Outfit|Pitophy - サマー衣装|Pitophy - Traje de verano|Pitophy - Traje de verão|Pitophy - 夏季服裝
+Pitophy - Legendary Outfit|Pitophy - レジェンド衣装|Pitophy - Traje legendario|Pitophy - Traje lendário|Pitophy - 傳說服裝
+Grenhawk - Standard Color|Grenhawk - 標準カラー|Grenhawk - Color estándar|Grenhawk - Cor padrão|Grenhawk - 標準配色
+Grenhawk - Alt Color 1|Grenhawk - 別カラー1|Grenhawk - Color alternativo 1|Grenhawk - Cor alternativa 1|Grenhawk - 別色1
+Grenhawk - Alt Color 2|Grenhawk - 別カラー2|Grenhawk - Color alternativo 2|Grenhawk - Cor alternativa 2|Grenhawk - 別色2
+Grenhawk - Alt Color 3|Grenhawk - 別カラー3|Grenhawk - Color alternativo 3|Grenhawk - Cor alternativa 3|Grenhawk - 別色3
+Grenhawk - Formal Outfit|Grenhawk - フォーマル衣装|Grenhawk - Traje formal|Grenhawk - Traje formal|Grenhawk - 正裝
+Grenhawk - Urban Outfit|Grenhawk - アーバン衣装|Grenhawk - Traje urbano|Grenhawk - Traje urbano|Grenhawk - 都會服裝
+Grenhawk - Special Edition|Grenhawk - スペシャル版|Grenhawk - Edición especial|Grenhawk - Edição especial|Grenhawk - 特別版
+Grenhawk - Legendary Outfit|Grenhawk - レジェンド衣装|Grenhawk - Traje legendario|Grenhawk - Traje lendário|Grenhawk - 傳說服裝
+Grenhawk - Championship Outfit|Grenhawk - チャンピオン衣装|Grenhawk - Traje de campeonato|Grenhawk - Traje de campeonato|Grenhawk - 冠軍賽服裝
+Anna - Standard Color|アンナ - 標準カラー|Anna - Color estándar|Anna - Cor padrão|Anna - 標準配色
+Anna - Alt Color 1|アンナ - 別カラー1|Anna - Color alternativo 1|Anna - Cor alternativa 1|Anna - 別色1
+Anna - Alt Color 2|アンナ - 別カラー2|Anna - Color alternativo 2|Anna - Cor alternativa 2|Anna - 別色2
+Anna - Alt Color 3|アンナ - 別カラー3|Anna - Color alternativo 3|Anna - Cor alternativa 3|Anna - 別色3
+Anna - Formal Outfit|アンナ - フォーマル衣装|Anna - Traje formal|Anna - Traje formal|Anna - 正裝
+Anna - Urban Outfit|アンナ - アーバン衣装|Anna - Traje urbano|Anna - Traje urbano|Anna - 都會服裝
+Anna - Special Edition|アンナ - スペシャル版|Anna - Edición especial|Anna - Edição especial|Anna - 特別版
+Anna - Festival Outfit|アンナ - フェス衣装|Anna - Traje de festival|Anna - Traje de festival|Anna - 祭典服裝
+Anna - Legendary Outfit|アンナ - レジェンド衣装|Anna - Traje legendario|Anna - Traje lendário|Anna - 傳說服裝
+Anna - Championship Outfit|アンナ - チャンピオン衣装|Anna - Traje de campeonato|Anna - Traje de campeonato|Anna - 冠軍賽服裝
+Jay - Standard Color|Jay - 標準カラー|Jay - Color estándar|Jay - Cor padrão|Jay - 標準配色
+Jay - Alt Color 1|Jay - 別カラー1|Jay - Color alternativo 1|Jay - Cor alternativa 1|Jay - 別色1
+Jay - Alt Color 2|Jay - 別カラー2|Jay - Color alternativo 2|Jay - Cor alternativa 2|Jay - 別色2
+Jay - Alt Color 3|Jay - 別カラー3|Jay - Color alternativo 3|Jay - Cor alternativa 3|Jay - 別色3
+Jay - Formal Outfit|Jay - フォーマル衣装|Jay - Traje formal|Jay - Traje formal|Jay - 正裝
+Jay - Urban Outfit|Jay - アーバン衣装|Jay - Traje urbano|Jay - Traje urbano|Jay - 都會服裝
+Jay - Special Edition|Jay - スペシャル版|Jay - Edición especial|Jay - Edição especial|Jay - 特別版
+Jay - Festival Outfit|Jay - フェス衣装|Jay - Traje de festival|Jay - Traje de festival|Jay - 祭典服裝
+Jay - Legendary Outfit|Jay - レジェンド衣装|Jay - Traje legendario|Jay - Traje lendário|Jay - 傳說服裝
+Yuyan - Standard Color|Yuyan - 標準カラー|Yuyan - Color estándar|Yuyan - Cor padrão|Yuyan - 標準配色
+Yuyan - Alt Color 1|Yuyan - 別カラー1|Yuyan - Color alternativo 1|Yuyan - Cor alternativa 1|Yuyan - 別色1
+Yuyan - Alt Color 2|Yuyan - 別カラー2|Yuyan - Color alternativo 2|Yuyan - Cor alternativa 2|Yuyan - 別色2
+Yuyan - Alt Color 3|Yuyan - 別カラー3|Yuyan - Color alternativo 3|Yuyan - Cor alternativa 3|Yuyan - 別色3
+Yuyan - Formal Outfit|Yuyan - フォーマル衣装|Yuyan - Traje formal|Yuyan - Traje formal|Yuyan - 正裝
+Yuyan - Urban Outfit|Yuyan - アーバン衣装|Yuyan - Traje urbano|Yuyan - Traje urbano|Yuyan - 都會服裝
+Yuyan - Special Edition|Yuyan - スペシャル版|Yuyan - Edición especial|Yuyan - Edição especial|Yuyan - 特別版
+Yuyan - Festival Outfit|Yuyan - フェス衣装|Yuyan - Traje de festival|Yuyan - Traje de festival|Yuyan - 祭典服裝
+Yuyan - Winter Outfit|Yuyan - ウィンター衣装|Yuyan - Traje de invierno|Yuyan - Traje de inverno|Yuyan - 冬季服裝
+Yuyan - Legendary Outfit|Yuyan - レジェンド衣装|Yuyan - Traje legendario|Yuyan - Traje lendário|Yuyan - 傳說服裝
+Diatrius - Standard Color|Diatrius - 標準カラー|Diatrius - Color estándar|Diatrius - Cor padrão|Diatrius - 標準配色
+Diatrius - Alt Color 1|Diatrius - 別カラー1|Diatrius - Color alternativo 1|Diatrius - Cor alternativa 1|Diatrius - 別色1
+Diatrius - Alt Color 2|Diatrius - 別カラー2|Diatrius - Color alternativo 2|Diatrius - Cor alternativa 2|Diatrius - 別色2
+Diatrius - Alt Color 3|Diatrius - 別カラー3|Diatrius - Color alternativo 3|Diatrius - Cor alternativa 3|Diatrius - 別色3
+Diatrius - Formal Outfit|Diatrius - フォーマル衣装|Diatrius - Traje formal|Diatrius - Traje formal|Diatrius - 正裝
+Diatrius - Urban Outfit|Diatrius - アーバン衣装|Diatrius - Traje urbano|Diatrius - Traje urbano|Diatrius - 都會服裝
+Diatrius - Special Edition|Diatrius - スペシャル版|Diatrius - Edición especial|Diatrius - Edição especial|Diatrius - 特別版
+Diatrius - Festival Outfit|Diatrius - フェス衣装|Diatrius - Traje de festival|Diatrius - Traje de festival|Diatrius - 祭典服裝
+Diatrius - Legendary Outfit|Diatrius - レジェンド衣装|Diatrius - Traje legendario|Diatrius - Traje lendário|Diatrius - 傳說服裝
+Buzzy Big - Standard Color|Buzzy Big - 標準カラー|Buzzy Big - Color estándar|Buzzy Big - Cor padrão|Buzzy Big - 標準配色
+Buzzy Big - Alt Color 1|Buzzy Big - 別カラー1|Buzzy Big - Color alternativo 1|Buzzy Big - Cor alternativa 1|Buzzy Big - 別色1
+Buzzy Big - Alt Color 2|Buzzy Big - 別カラー2|Buzzy Big - Color alternativo 2|Buzzy Big - Cor alternativa 2|Buzzy Big - 別色2
+Buzzy Big - Alt Color 3|Buzzy Big - 別カラー3|Buzzy Big - Color alternativo 3|Buzzy Big - Cor alternativa 3|Buzzy Big - 別色3
+Buzzy Big - Formal Outfit|Buzzy Big - フォーマル衣装|Buzzy Big - Traje formal|Buzzy Big - Traje formal|Buzzy Big - 正裝
+Buzzy Big - Urban Outfit|Buzzy Big - アーバン衣装|Buzzy Big - Traje urbano|Buzzy Big - Traje urbano|Buzzy Big - 都會服裝
+Buzzy Big - Special Edition|Buzzy Big - スペシャル版|Buzzy Big - Edición especial|Buzzy Big - Edição especial|Buzzy Big - 特別版
+Buzzy Big - Summer Outfit|Buzzy Big - サマー衣装|Buzzy Big - Traje de verano|Buzzy Big - Traje de verão|Buzzy Big - 夏季服裝
+Hitagi - Standard Color|Hitagi - 標準カラー|Hitagi - Color estándar|Hitagi - Cor padrão|Hitagi - 標準配色
+Hitagi - Alt Color 1|Hitagi - 別カラー1|Hitagi - Color alternativo 1|Hitagi - Cor alternativa 1|Hitagi - 別色1
+Hitagi - Alt Color 2|Hitagi - 別カラー2|Hitagi - Color alternativo 2|Hitagi - Cor alternativa 2|Hitagi - 別色2
+Hitagi - Alt Color 3|Hitagi - 別カラー3|Hitagi - Color alternativo 3|Hitagi - Cor alternativa 3|Hitagi - 別色3
+Hitagi - Special Edition|Hitagi - スペシャル版|Hitagi - Edición especial|Hitagi - Edição especial|Hitagi - 特別版
+Sid - Standard Color|Sid - 標準カラー|Sid - Color estándar|Sid - Cor padrão|Sid - 標準配色
+Sid - Alt Color 1|Sid - 別カラー1|Sid - Color alternativo 1|Sid - Cor alternativa 1|Sid - 別色1
+Sid - Alt Color 2|Sid - 別カラー2|Sid - Color alternativo 2|Sid - Cor alternativa 2|Sid - 別色2
+Sid - Legendary Outfit|Sid - レジェンド衣装|Sid - Traje legendario|Sid - Traje lendário|Sid - 傳說服裝
+Scramble|スクランブル|Barullo|Barulho|爭奪戰
+Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
+Fenix Festival|フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
+Trial|おためし|Prueba|Teste|試用
+Season 1|シーズン1|Temporada 1|Temporada 1|第1賽季
+without affecting your rank|ランクに影響しません|sin afectar tu rango|sem afetar seu ranque|不影響階級
+Intense battles at S ranks|Sランクの白熱バトル|Batallas intensas en rango S|Batalhas intensas no ranque S|S階級的激戰
+Festival Match|フェスマッチ|Partida de festival|Partida de festival|祭典比賽
+Fun Match|ファンマッチ|Partida casual|Partida casual|娛樂比賽
+Ranked Match|ランカーマッチ|Partida clasificatoria|Partida ranqueada|排位賽
+Season Match|シーズンマッチ|Partida de temporada|Partida de temporada|賽季比賽
+Featured|注目|Destacados|Destaques|精選
+Chatting|雑談|Charla|Conversa|聊天中
+Team|チーム|Equipo|Equipe|組隊
+Friend|フレンド|Amigos|Amigos|好友
+Beginner|初心者|Novatos|Novatos|新手
+Disc Gacha|ディスクガチャ|Sorteo de discos|Sorteio de discos|光碟轉蛋
+Kicker Gacha|キッカーガチャ|Sorteo de Kickers|Sorteio de Kickers|踢手轉蛋
+Get new discs with gacha tickets.|ガチャチケットで新しいディスクを手に入れよう。|Consigue discos nuevos con boletos de sorteo.|Ganhe discos novos com ingressos de sorteio.|使用轉蛋券獲得新光碟。
+Get Kicker costumes with gacha tickets.|ガチャチケットでキッカーのコスチュームを手に入れよう。|Consigue trajes de Kicker con boletos de sorteo.|Ganhe trajes de Kicker com ingressos de sorteio.|使用轉蛋券獲得踢手服裝。
+Each draw uses one Disc Gacha ticket.|1回につきディスクガチャチケットを1枚使います。|Cada tirada usa un boleto de discos.|Cada sorteio usa um ingresso de discos.|每次抽獎使用一張光碟轉蛋券。
+Each draw uses one Kicker Gacha ticket.|1回につきキッカーガチャチケットを1枚使います。|Cada tirada usa un boleto de Kicker.|Cada sorteio usa um ingresso de Kicker.|每次抽獎使用一張踢手轉蛋券。
+Disc Group 1|ディスクグループ1|Grupo de discos 1|Grupo de discos 1|光碟組1
+Class 1|クラス1|Clase 1|Classe 1|等級1
+Red Team|レッドチーム|Equipo rojo|Equipe vermelha|紅隊
+Blue Team|ブルーチーム|Equipo azul|Equipe azul|藍隊
+Standard Frame|スタンダードフレーム|Marco estándar|Moldura padrão|標準邊框
+Standard Capsule|スタンダードカプセル|Cápsula estándar|Cápsula padrão|標準膠囊
+Golden Capsule|ゴールドカプセル|Cápsula dorada|Cápsula dourada|黃金膠囊
+Wooden Capsule|ウッドカプセル|Cápsula de madera|Cápsula de madeira|木製膠囊
+JetCoin|ジェットコイン|Jet Coin|Jet Coin|噴射幣
+PaidJetCoin|有償ジェットコイン|Jet Coin de pago|Jet Coin paga|付費JetCoin
+DiscForce|ディスクフォース|Disc Force|Disc Force|光碟之力
+KickPoint|キックポイント|Kick Point|Kick Point|Kick點數
+GearMaterial|ギア素材|Material de engranaje|Material de engrenagem|齒輪素材
+DiscFragment|ディスクの欠片|Fragmento de disco|Fragmento de disco|光碟碎片
+KickerGachaTicket|キッカーガチャチケット|Boleto de Kicker|Ingresso de Kicker|踢手轉蛋券
+DiscGachaTicket|ディスクガチャチケット|Boleto de discos|Ingresso de discos|光碟轉蛋券
+Fenix|フェニックス|Fenix|Fenix|Fenix
+King of the Hill|キング・オブ・ザ・ヒル|Rey de la colina|Rei da colina|山丘之王
+Maintenance|メンテナンス中|En mantenimiento|Em manutenção|維護中
+The server is under maintenance. Please try again in a few minutes.|サーバーはメンテナンス中です。数分後にもう一度お試しください。|El servidor está en mantenimiento. Inténtalo en unos minutos.|O servidor está em manutenção. Tente novamente em alguns minutos.|伺服器維護中。請稍候幾分鐘再試。
+The server will go down for maintenance shortly. Please finish your match.|まもなくメンテナンスを開始します。試合を終了してください。|El servidor entrará en mantenimiento pronto. Termina tu partida.|O servidor entrará em manutenção em breve. Termine sua partida.|伺服器即將進行維護。請完成目前的比賽。
+Update required|アップデートが必要です|Actualización necesaria|Atualização necessária|需要更新
+A new version of Fenix is available. Download it from kick-flight-fenix.us.ci and install it to keep playing.|新しいバージョンがあります。kick-flight-fenix.us.ciからダウンロードしてインストールしてください。|Hay una versión nueva de Fenix. Descárgala en kick-flight-fenix.us.ci e instálala para seguir jugando.|Há uma nova versão do Fenix. Baixe em kick-flight-fenix.us.ci e instale para continuar jogando.|Fenix已推出新版本。請從kick-flight-fenix.us.ci下載並安裝後繼續遊玩。
+Max HP Boost|最大HPアップ|Aumento de vida máx.|Aumento de vida máx.|最大HP提升
+Gear Max HP Boost (N)|最大HPアップギア (N)|Engranaje: Aumento de vida máx. (N)|Engrenagem: Aumento de vida máx. (N)|齒輪 最大HP提升（N）
+Gear Max HP Boost (R)|最大HPアップギア (R)|Engranaje: Aumento de vida máx. (R)|Engrenagem: Aumento de vida máx. (R)|齒輪 最大HP提升（R）
+Gear Max HP Boost (SR)|最大HPアップギア (SR)|Engranaje: Aumento de vida máx. (SR)|Engrenagem: Aumento de vida máx. (SR)|齒輪 最大HP提升（SR）
+Gear Max HP Boost (UR)|最大HPアップギア (UR)|Engranaje: Aumento de vida máx. (UR)|Engrenagem: Aumento de vida máx. (UR)|齒輪 最大HP提升（UR）
+ATK Boost|攻撃力アップ|Aumento de ATQ|Aumento de ATQ|攻擊力提升
+Gear ATK Boost (N)|攻撃力アップギア (N)|Engranaje: Aumento de ATQ (N)|Engrenagem: Aumento de ATQ (N)|齒輪 攻擊力提升（N）
+Gear ATK Boost (R)|攻撃力アップギア (R)|Engranaje: Aumento de ATQ (R)|Engrenagem: Aumento de ATQ (R)|齒輪 攻擊力提升（R）
+Gear ATK Boost (SR)|攻撃力アップギア (SR)|Engranaje: Aumento de ATQ (SR)|Engrenagem: Aumento de ATQ (SR)|齒輪 攻擊力提升（SR）
+Gear ATK Boost (UR)|攻撃力アップギア (UR)|Engranaje: Aumento de ATQ (UR)|Engrenagem: Aumento de ATQ (UR)|齒輪 攻擊力提升（UR）
+Movement Speed|移動速度アップ|Velocidad de movimiento|Velocidade de movimento|移動速度
+Gear Movement Speed (N)|移動速度アップギア (N)|Engranaje: Velocidad de movimiento (N)|Engrenagem: Velocidade de movimento (N)|齒輪 移動速度（N）
+Gear Movement Speed (R)|移動速度アップギア (R)|Engranaje: Velocidad de movimiento (R)|Engrenagem: Velocidade de movimento (R)|齒輪 移動速度（R）
+Gear Movement Speed (SR)|移動速度アップギア (SR)|Engranaje: Velocidad de movimiento (SR)|Engrenagem: Velocidade de movimento (SR)|齒輪 移動速度（SR）
+Gear Movement Speed (UR)|移動速度アップギア (UR)|Engranaje: Velocidad de movimiento (UR)|Engrenagem: Velocidade de movimento (UR)|齒輪 移動速度（UR）
+Fire Boost|火属性アップ|Aumento de Fuego|Aumento de Fogo|火屬性強化
+Gear Fire Boost (N)|火属性アップギア (N)|Engranaje: Aumento de Fuego (N)|Engrenagem: Aumento de Fogo (N)|齒輪 火屬性強化（N）
+Gear Fire Boost (R)|火属性アップギア (R)|Engranaje: Aumento de Fuego (R)|Engrenagem: Aumento de Fogo (R)|齒輪 火屬性強化（R）
+Gear Fire Boost (SR)|火属性アップギア (SR)|Engranaje: Aumento de Fuego (SR)|Engrenagem: Aumento de Fogo (SR)|齒輪 火屬性強化（SR）
+Gear Fire Boost (UR)|火属性アップギア (UR)|Engranaje: Aumento de Fuego (UR)|Engrenagem: Aumento de Fogo (UR)|齒輪 火屬性強化（UR）
+Water Boost|水属性アップ|Aumento de Agua|Aumento de Água|水屬性強化
+Gear Water Boost (N)|水属性アップギア (N)|Engranaje: Aumento de Agua (N)|Engrenagem: Aumento de Água (N)|齒輪 水屬性強化（N）
+Gear Water Boost (R)|水属性アップギア (R)|Engranaje: Aumento de Agua (R)|Engrenagem: Aumento de Água (R)|齒輪 水屬性強化（R）
+Gear Water Boost (SR)|水属性アップギア (SR)|Engranaje: Aumento de Agua (SR)|Engrenagem: Aumento de Água (SR)|齒輪 水屬性強化（SR）
+Gear Water Boost (UR)|水属性アップギア (UR)|Engranaje: Aumento de Agua (UR)|Engrenagem: Aumento de Água (UR)|齒輪 水屬性強化（UR）
+Wind Boost|風属性アップ|Aumento de Viento|Aumento de Vento|風屬性強化
+Gear Wind Boost (N)|風属性アップギア (N)|Engranaje: Aumento de Viento (N)|Engrenagem: Aumento de Vento (N)|齒輪 風屬性強化（N）
+Gear Wind Boost (R)|風属性アップギア (R)|Engranaje: Aumento de Viento (R)|Engrenagem: Aumento de Vento (R)|齒輪 風屬性強化（R）
+Gear Wind Boost (SR)|風属性アップギア (SR)|Engranaje: Aumento de Viento (SR)|Engrenagem: Aumento de Vento (SR)|齒輪 風屬性強化（SR）
+Gear Wind Boost (UR)|風属性アップギア (UR)|Engranaje: Aumento de Viento (UR)|Engrenagem: Aumento de Vento (UR)|齒輪 風屬性強化（UR）
+Stun Resistance|スタン耐性|Resist. al aturdimiento|Resist. a atordoamento|暈眩抗性
+Gear Stun Resistance (N)|スタン耐性ギア (N)|Engranaje: Resist. al aturdimiento (N)|Engrenagem: Resist. a atordoamento (N)|齒輪 暈眩抗性（N）
+Gear Stun Resistance (R)|スタン耐性ギア (R)|Engranaje: Resist. al aturdimiento (R)|Engrenagem: Resist. a atordoamento (R)|齒輪 暈眩抗性（R）
+Gear Stun Resistance (SR)|スタン耐性ギア (SR)|Engranaje: Resist. al aturdimiento (SR)|Engrenagem: Resist. a atordoamento (SR)|齒輪 暈眩抗性（SR）
+Gear Stun Resistance (UR)|スタン耐性ギア (UR)|Engranaje: Resist. al aturdimiento (UR)|Engrenagem: Resist. a atordoamento (UR)|齒輪 暈眩抗性（UR）
+Paralysis Resistance|麻痺耐性|Resist. a parálisis|Resist. a paralisia|麻痺抗性
+Gear Paralysis Resistance (N)|麻痺耐性ギア (N)|Engranaje: Resist. a parálisis (N)|Engrenagem: Resist. a paralisia (N)|齒輪 麻痺抗性（N）
+Gear Paralysis Resistance (R)|麻痺耐性ギア (R)|Engranaje: Resist. a parálisis (R)|Engrenagem: Resist. a paralisia (R)|齒輪 麻痺抗性（R）
+Gear Paralysis Resistance (SR)|麻痺耐性ギア (SR)|Engranaje: Resist. a parálisis (SR)|Engrenagem: Resist. a paralisia (SR)|齒輪 麻痺抗性（SR）
+Gear Paralysis Resistance (UR)|麻痺耐性ギア (UR)|Engranaje: Resist. a parálisis (UR)|Engrenagem: Resist. a paralisia (UR)|齒輪 麻痺抗性（UR）
+Poison Resistance|毒耐性|Resist. al veneno|Resist. a veneno|中毒抗性
+Gear Poison Resistance (N)|毒耐性ギア (N)|Engranaje: Resist. al veneno (N)|Engrenagem: Resist. a veneno (N)|齒輪 中毒抗性（N）
+Gear Poison Resistance (R)|毒耐性ギア (R)|Engranaje: Resist. al veneno (R)|Engrenagem: Resist. a veneno (R)|齒輪 中毒抗性（R）
+Gear Poison Resistance (SR)|毒耐性ギア (SR)|Engranaje: Resist. al veneno (SR)|Engrenagem: Resist. a veneno (SR)|齒輪 中毒抗性（SR）
+Gear Poison Resistance (UR)|毒耐性ギア (UR)|Engranaje: Resist. al veneno (UR)|Engrenagem: Resist. a veneno (UR)|齒輪 中毒抗性（UR）
+Silence Resistance|封印耐性|Resist. al bloqueo|Resist. a selamento|封印抗性
+Gear Silence Resistance (N)|封印耐性ギア (N)|Engranaje: Resist. al bloqueo (N)|Engrenagem: Resist. a selamento (N)|齒輪 封印抗性（N）
+Gear Silence Resistance (R)|封印耐性ギア (R)|Engranaje: Resist. al bloqueo (R)|Engrenagem: Resist. a selamento (R)|齒輪 封印抗性（R）
+Gear Silence Resistance (SR)|封印耐性ギア (SR)|Engranaje: Resist. al bloqueo (SR)|Engrenagem: Resist. a selamento (SR)|齒輪 封印抗性（SR）
+Gear Silence Resistance (UR)|封印耐性ギア (UR)|Engranaje: Resist. al bloqueo (UR)|Engrenagem: Resist. a selamento (UR)|齒輪 封印抗性（UR）
+ATK Debuff Resistance|攻撃力低下耐性|Resist. a bajada de ATQ|Resist. a queda de ATQ|攻擊下降抗性
+Gear ATK Debuff Resistance (N)|攻撃力低下耐性ギア (N)|Engranaje: Resist. a bajada de ATQ (N)|Engrenagem: Resist. a queda de ATQ (N)|齒輪 攻擊下降抗性（N）
+Gear ATK Debuff Resistance (R)|攻撃力低下耐性ギア (R)|Engranaje: Resist. a bajada de ATQ (R)|Engrenagem: Resist. a queda de ATQ (R)|齒輪 攻擊下降抗性（R）
+Gear ATK Debuff Resistance (SR)|攻撃力低下耐性ギア (SR)|Engranaje: Resist. a bajada de ATQ (SR)|Engrenagem: Resist. a queda de ATQ (SR)|齒輪 攻擊下降抗性（SR）
+Gear ATK Debuff Resistance (UR)|攻撃力低下耐性ギア (UR)|Engranaje: Resist. a bajada de ATQ (UR)|Engrenagem: Resist. a queda de ATQ (UR)|齒輪 攻擊下降抗性（UR）
+DEF Debuff Resistance|防御力低下耐性|Resist. a bajada de DEF|Resist. a queda de DEF|防禦下降抗性
+Gear DEF Debuff Resistance (N)|防御力低下耐性ギア (N)|Engranaje: Resist. a bajada de DEF (N)|Engrenagem: Resist. a queda de DEF (N)|齒輪 防禦下降抗性（N）
+Gear DEF Debuff Resistance (R)|防御力低下耐性ギア (R)|Engranaje: Resist. a bajada de DEF (R)|Engrenagem: Resist. a queda de DEF (R)|齒輪 防禦下降抗性（R）
+Gear DEF Debuff Resistance (SR)|防御力低下耐性ギア (SR)|Engranaje: Resist. a bajada de DEF (SR)|Engrenagem: Resist. a queda de DEF (SR)|齒輪 防禦下降抗性（SR）
+Gear DEF Debuff Resistance (UR)|防御力低下耐性ギア (UR)|Engranaje: Resist. a bajada de DEF (UR)|Engrenagem: Resist. a queda de DEF (UR)|齒輪 防禦下降抗性（UR）
+Speed Debuff Resistance|速度低下耐性|Resist. a lentitud|Resist. a lentidão|速度下降抗性
+Gear Speed Debuff Resistance (N)|速度低下耐性ギア (N)|Engranaje: Resist. a lentitud (N)|Engrenagem: Resist. a lentidão (N)|齒輪 速度下降抗性（N）
+Gear Speed Debuff Resistance (R)|速度低下耐性ギア (R)|Engranaje: Resist. a lentitud (R)|Engrenagem: Resist. a lentidão (R)|齒輪 速度下降抗性（R）
+Gear Speed Debuff Resistance (SR)|速度低下耐性ギア (SR)|Engranaje: Resist. a lentitud (SR)|Engrenagem: Resist. a lentidão (SR)|齒輪 速度下降抗性（SR）
+Gear Speed Debuff Resistance (UR)|速度低下耐性ギア (UR)|Engranaje: Resist. a lentitud (UR)|Engrenagem: Resist. a lentidão (UR)|齒輪 速度下降抗性（UR）
+Cooldown Reduction|クールタイム短縮|Menos enfriamiento|Menos recarga|冷卻時間縮短
+Gear Cooldown Reduction (N)|クールタイム短縮ギア (N)|Engranaje: Menos enfriamiento (N)|Engrenagem: Menos recarga (N)|齒輪 冷卻時間縮短（N）
+Gear Cooldown Reduction (R)|クールタイム短縮ギア (R)|Engranaje: Menos enfriamiento (R)|Engrenagem: Menos recarga (R)|齒輪 冷卻時間縮短（R）
+Gear Cooldown Reduction (SR)|クールタイム短縮ギア (SR)|Engranaje: Menos enfriamiento (SR)|Engrenagem: Menos recarga (SR)|齒輪 冷卻時間縮短（SR）
+Gear Cooldown Reduction (UR)|クールタイム短縮ギア (UR)|Engranaje: Menos enfriamiento (UR)|Engrenagem: Menos recarga (UR)|齒輪 冷卻時間縮短（UR）
+Special Skill Charge Boost|SPゲージ増加量アップ|Carga de SS|Carga de SS|必殺技充能提升
+Gear Special Skill Charge Boost (N)|SPゲージ増加量アップギア (N)|Engranaje: Carga de SS (N)|Engrenagem: Carga de SS (N)|齒輪 必殺技充能提升（N）
+Gear Special Skill Charge Boost (R)|SPゲージ増加量アップギア (R)|Engranaje: Carga de SS (R)|Engrenagem: Carga de SS (R)|齒輪 必殺技充能提升（R）
+Gear Special Skill Charge Boost (SR)|SPゲージ増加量アップギア (SR)|Engranaje: Carga de SS (SR)|Engrenagem: Carga de SS (SR)|齒輪 必殺技充能提升（SR）
+Gear Special Skill Charge Boost (UR)|SPゲージ増加量アップギア (UR)|Engranaje: Carga de SS (UR)|Engrenagem: Carga de SS (UR)|齒輪 必殺技充能提升（UR）
+Fast Boost Regeneration|ブースト回復速度アップ|Recarga rápida de boost|Recarga rápida de boost|加速能量快速回復
+Gear Fast Boost Regeneration (N)|ブースト回復速度アップギア (N)|Engranaje: Recarga rápida de boost (N)|Engrenagem: Recarga rápida de boost (N)|齒輪 加速能量快速回復（N）
+Gear Fast Boost Regeneration (R)|ブースト回復速度アップギア (R)|Engranaje: Recarga rápida de boost (R)|Engrenagem: Recarga rápida de boost (R)|齒輪 加速能量快速回復（R）
+Gear Fast Boost Regeneration (SR)|ブースト回復速度アップギア (SR)|Engranaje: Recarga rápida de boost (SR)|Engrenagem: Recarga rápida de boost (SR)|齒輪 加速能量快速回復（SR）
+Gear Fast Boost Regeneration (UR)|ブースト回復速度アップギア (UR)|Engranaje: Recarga rápida de boost (UR)|Engrenagem: Recarga rápida de boost (UR)|齒輪 加速能量快速回復（UR）
+Healing Received Boost|被回復量アップ|Curación recibida|Cura recebida|受治療量提升
+Gear Healing Received Boost (N)|被回復量アップギア (N)|Engranaje: Curación recibida (N)|Engrenagem: Cura recebida (N)|齒輪 受治療量提升（N）
+Gear Healing Received Boost (R)|被回復量アップギア (R)|Engranaje: Curación recibida (R)|Engrenagem: Cura recebida (R)|齒輪 受治療量提升（R）
+Gear Healing Received Boost (SR)|被回復量アップギア (SR)|Engranaje: Curación recibida (SR)|Engrenagem: Cura recebida (SR)|齒輪 受治療量提升（SR）
+Gear Healing Received Boost (UR)|被回復量アップギア (UR)|Engranaje: Curación recibida (UR)|Engrenagem: Cura recebida (UR)|齒輪 受治療量提升（UR）
+ATK Buff Booster|攻撃力バフ強化|Potenciador de ATQ|Reforço de ATQ|攻擊增益強化
+Gear ATK Buff Booster (N)|攻撃力バフ強化ギア (N)|Engranaje: Potenciador de ATQ (N)|Engrenagem: Reforço de ATQ (N)|齒輪 攻擊增益強化（N）
+Gear ATK Buff Booster (R)|攻撃力バフ強化ギア (R)|Engranaje: Potenciador de ATQ (R)|Engrenagem: Reforço de ATQ (R)|齒輪 攻擊增益強化（R）
+Gear ATK Buff Booster (SR)|攻撃力バフ強化ギア (SR)|Engranaje: Potenciador de ATQ (SR)|Engrenagem: Reforço de ATQ (SR)|齒輪 攻擊增益強化（SR）
+Gear ATK Buff Booster (UR)|攻撃力バフ強化ギア (UR)|Engranaje: Potenciador de ATQ (UR)|Engrenagem: Reforço de ATQ (UR)|齒輪 攻擊增益強化（UR）
+DEF Buff Booster|防御力バフ強化|Potenciador de DEF|Reforço de DEF|防禦增益強化
+Gear DEF Buff Booster (N)|防御力バフ強化ギア (N)|Engranaje: Potenciador de DEF (N)|Engrenagem: Reforço de DEF (N)|齒輪 防禦增益強化（N）
+Gear DEF Buff Booster (R)|防御力バフ強化ギア (R)|Engranaje: Potenciador de DEF (R)|Engrenagem: Reforço de DEF (R)|齒輪 防禦增益強化（R）
+Gear DEF Buff Booster (SR)|防御力バフ強化ギア (SR)|Engranaje: Potenciador de DEF (SR)|Engrenagem: Reforço de DEF (SR)|齒輪 防禦增益強化（SR）
+Gear DEF Buff Booster (UR)|防御力バフ強化ギア (UR)|Engranaje: Potenciador de DEF (UR)|Engrenagem: Reforço de DEF (UR)|齒輪 防禦增益強化（UR）
+Speed Buff Booster|速度バフ強化|Potenciador de velocidad|Reforço de velocidade|速度增益強化
+Gear Speed Buff Booster (N)|速度バフ強化ギア (N)|Engranaje: Potenciador de velocidad (N)|Engrenagem: Reforço de velocidade (N)|齒輪 速度增益強化（N）
+Gear Speed Buff Booster (R)|速度バフ強化ギア (R)|Engranaje: Potenciador de velocidad (R)|Engrenagem: Reforço de velocidade (R)|齒輪 速度增益強化（R）
+Gear Speed Buff Booster (SR)|速度バフ強化ギア (SR)|Engranaje: Potenciador de velocidad (SR)|Engrenagem: Reforço de velocidade (SR)|齒輪 速度增益強化（SR）
+Gear Speed Buff Booster (UR)|速度バフ強化ギア (UR)|Engranaje: Potenciador de velocidad (UR)|Engrenagem: Reforço de velocidade (UR)|齒輪 速度增益強化（UR）
+Faster Respawn|復活時間短縮|Reaparición rápida|Retorno rápido|復活時間縮短
+Gear Faster Respawn (N)|復活時間短縮ギア (N)|Engranaje: Reaparición rápida (N)|Engrenagem: Retorno rápido (N)|齒輪 復活時間縮短（N）
+Gear Faster Respawn (R)|復活時間短縮ギア (R)|Engranaje: Reaparición rápida (R)|Engrenagem: Retorno rápido (R)|齒輪 復活時間縮短（R）
+Gear Faster Respawn (SR)|復活時間短縮ギア (SR)|Engranaje: Reaparición rápida (SR)|Engrenagem: Retorno rápido (SR)|齒輪 復活時間縮短（SR）
+Gear Faster Respawn (UR)|復活時間短縮ギア (UR)|Engranaje: Reaparición rápida (UR)|Engrenagem: Retorno rápido (UR)|齒輪 復活時間縮短（UR）
+Special Gauge Retention on Death|戦闘不能時SPゲージ維持|Conserva SS al caer|Mantém SS ao cair|被擊倒時保留必殺量表
+Gear Special Gauge Retention on Death (N)|戦闘不能時SPゲージ維持ギア (N)|Engranaje: Conserva SS al caer (N)|Engrenagem: Mantém SS ao cair (N)|齒輪 被擊倒時保留必殺量表（N）
+Gear Special Gauge Retention on Death (R)|戦闘不能時SPゲージ維持ギア (R)|Engranaje: Conserva SS al caer (R)|Engrenagem: Mantém SS ao cair (R)|齒輪 被擊倒時保留必殺量表（R）
+Gear Special Gauge Retention on Death (SR)|戦闘不能時SPゲージ維持ギア (SR)|Engranaje: Conserva SS al caer (SR)|Engrenagem: Mantém SS ao cair (SR)|齒輪 被擊倒時保留必殺量表（SR）
+Gear Special Gauge Retention on Death (UR)|戦闘不能時SPゲージ維持ギア (UR)|Engranaje: Conserva SS al caer (UR)|Engrenagem: Mantém SS ao cair (UR)|齒輪 被擊倒時保留必殺量表（UR）
+Mixed Resistance: ATK and Speed|複合耐性: 攻撃力・速度|Resist. mixta: ATQ y velocidad|Resist. mista: ATQ e velocidade|複合抗性：攻擊與速度
+Gear Mixed Resistance: ATK and Speed (N)|複合耐性: 攻撃力・速度ギア (N)|Engranaje: Resist. mixta: ATQ y velocidad (N)|Engrenagem: Resist. mista: ATQ e velocidade (N)|齒輪 複合抗性：攻擊與速度（N）
+Gear Mixed Resistance: ATK and Speed (R)|複合耐性: 攻撃力・速度ギア (R)|Engranaje: Resist. mixta: ATQ y velocidad (R)|Engrenagem: Resist. mista: ATQ e velocidade (R)|齒輪 複合抗性：攻擊與速度（R）
+Gear Mixed Resistance: ATK and Speed (SR)|複合耐性: 攻撃力・速度ギア (SR)|Engranaje: Resist. mixta: ATQ y velocidad (SR)|Engrenagem: Resist. mista: ATQ e velocidade (SR)|齒輪 複合抗性：攻擊與速度（SR）
+Gear Mixed Resistance: ATK and Speed (UR)|複合耐性: 攻撃力・速度ギア (UR)|Engranaje: Resist. mixta: ATQ y velocidad (UR)|Engrenagem: Resist. mista: ATQ e velocidade (UR)|齒輪 複合抗性：攻擊與速度（UR）
+Mixed Resistance: Silence and Poison|複合耐性: 封印・毒|Resist. mixta: bloqueo y veneno|Resist. mista: selo e veneno|複合抗性：封印與中毒
+Gear Mixed Resistance: Silence and Poison (N)|複合耐性: 封印・毒ギア (N)|Engranaje: Resist. mixta: bloqueo y veneno (N)|Engrenagem: Resist. mista: selo e veneno (N)|齒輪 複合抗性：封印與中毒（N）
+Gear Mixed Resistance: Silence and Poison (R)|複合耐性: 封印・毒ギア (R)|Engranaje: Resist. mixta: bloqueo y veneno (R)|Engrenagem: Resist. mista: selo e veneno (R)|齒輪 複合抗性：封印與中毒（R）
+Gear Mixed Resistance: Silence and Poison (SR)|複合耐性: 封印・毒ギア (SR)|Engranaje: Resist. mixta: bloqueo y veneno (SR)|Engrenagem: Resist. mista: selo e veneno (SR)|齒輪 複合抗性：封印與中毒（SR）
+Gear Mixed Resistance: Silence and Poison (UR)|複合耐性: 封印・毒ギア (UR)|Engranaje: Resist. mixta: bloqueo y veneno (UR)|Engrenagem: Resist. mista: selo e veneno (UR)|齒輪 複合抗性：封印與中毒（UR）
+Mixed Synergy: ATK and Speed|複合シンクロ: 攻撃力・速度|Sinergia mixta: ATQ y velocidad|Sinergia mista: ATQ e velocidade|複合加成：攻擊與速度
+Gear Mixed Synergy: ATK and Speed (N)|複合シンクロ: 攻撃力・速度ギア (N)|Engranaje: Sinergia mixta: ATQ y velocidad (N)|Engrenagem: Sinergia mista: ATQ e velocidade (N)|齒輪 複合加成：攻擊與速度（N）
+Gear Mixed Synergy: ATK and Speed (R)|複合シンクロ: 攻撃力・速度ギア (R)|Engranaje: Sinergia mixta: ATQ y velocidad (R)|Engrenagem: Sinergia mista: ATQ e velocidade (R)|齒輪 複合加成：攻擊與速度（R）
+Gear Mixed Synergy: ATK and Speed (SR)|複合シンクロ: 攻撃力・速度ギア (SR)|Engranaje: Sinergia mixta: ATQ y velocidad (SR)|Engrenagem: Sinergia mista: ATQ e velocidade (SR)|齒輪 複合加成：攻擊與速度（SR）
+Gear Mixed Synergy: ATK and Speed (UR)|複合シンクロ: 攻撃力・速度ギア (UR)|Engranaje: Sinergia mixta: ATQ y velocidad (UR)|Engrenagem: Sinergia mista: ATQ e velocidade (UR)|齒輪 複合加成：攻擊與速度（UR）
+Sonic Rush|ソニックラッシュ|Embate sónico|Investida sônica|音速突擊
+Back-Step Shot|バックステップショット|Disparo en retroceso|Tiro em recuo|後躍射擊
+Shock Dive|ショックダイブ|Picado de choque|Mergulho de choque|衝擊俯衝
+Art of Illusion|幻影の術|Arte ilusorio|Arte da ilusão|幻影之術
+Hacking Drone|ハッキングドローン|Dron hacker|Drone hacker|駭客無人機
+Reverse Joker|リバースジョーカー|Comodín invertido|Curinga reverso|逆轉小丑
+Slow Shot|スローショット|Disparo ralentizador|Tiro de lentidão|緩速射擊
+Binding Ray|バインディングレイ|Rayo atador|Raio aprisionador|束縛光線
+Stealth Paint|ステルスペイント|Pintura furtiva|Tinta furtiva|隱身塗料
+Nunchaku Nirvana|ヌンチャクニルヴァーナ|Nirvana nunchaku|Nirvana nunchaku|雙節棍涅槃
+Meteor Impact|メテオインパクト|Impacto meteórico|Impacto meteoro|流星衝擊
+Front Barrier|フロントバリア|Barrera frontal|Barreira frontal|前方屏障
+Demonic Shadow|デモニックシャドウ|Sombra demoníaca|Sombra demoníaca|惡魔之影
+Sculpt Make|スカルプトメイク|Creación escultórica|Criação escultural|雕塑創作
+Burst Glide|バーストグライド|Planeo explosivo|Planeio explosivo|爆發滑翔
+Cure Light Stage|キュアライトステージ|Escenario de luz curativa|Palco de luz curativa|治癒之光舞台
+Coco Swing Tornado|ココスイングトルネード|Tornado giratorio de Coco|Tornado giratório da Coco|Coco迴旋龍捲風
+Wind-Fanged Throwing Star|風牙手裏剣|Shuriken colmillo de viento|Shuriken presa de vento|風牙手裏劍
+Formation Cloud|フォーメーションクラウド|Nube de formación|Nuvem de formação|陣形雲
+Missile Party|ミサイルパーティー|Fiesta de misiles|Festa de mísseis|飛彈派對
+Operation Wing|オペレーションウィング|Operación Ala|Operação Asa|行動之翼
+Aeroprison|エアロプリズン|Aeroprisión|Aeroprisão|空中牢籠
+Halcynation Graffiti|ハルシネーショングラフィティ|Grafiti alucinante|Grafite alucinante|幻覺塗鴉
+Panda Rush|パンダラッシュ|Embestida panda|Investida panda|熊貓衝鋒
+Mega Graviton|メガグラビトン|Megagravitón|Megagráviton|超重力
+Crew Protection|クループロテクション|Protección de la tripulación|Proteção da equipe|成員防護
+Demon God Marionette|鬼神マリオネット|Marioneta del dios demonio|Marionete do deus demônio|鬼神傀儡
+Engraving Laser|エングレービングレーザー|Láser grabador|Laser gravador|雕刻雷射
+Accel Charge|アクセルチャージ|Carga aceleradora|Carga aceleradora|加速衝能
+#neversurrender|#不屈|#nuncarendirse|#nuncadesistir|#不屈
+Coco Rhythm|ココリズム|Ritmo Coco|Ritmo Coco|Coco節奏
+Mystery Moment|ミステリーモーメント|Instante misterioso|Instante misterioso|神秘時刻
+Trap Theory|トラップセオリー|Teoría de trampas|Teoria das armadilhas|陷阱理論
+Damage Raiser|ダメージレイザー|Potenciador de daño|Amplificador de dano|傷害提升者
+Battlefield Memories|戦場の記憶|Recuerdos del campo de batalla|Memórias do campo de batalha|戰場記憶
+Star Chaser|スターチェイサー|Cazaestrellas|Caça-estrelas|追星者
+Present 4 U|プレゼント4U|Un regalo para ti|Um presente para você|送你的禮物
+God Combo Strike|ゴッドコンボストライク|Combo divino|Combo divino|神之連擊
+Boot Nanomachine|ブートナノマシン|Activar nanomáquinas|Ativar nanomáquinas|啟動奈米機器
+B.B. in da House|B.B.イン・ダ・ハウス|¡B.B. está en la casa!|B.B. na área|B.B.駕到
+Demonic Reincarnation|鬼の転生|Reencarnación demoníaca|Reencarnação demoníaca|鬼之轉生
+Artistic High|アーティスティックハイ|Éxtasis artístico|Êxtase artístico|藝術高潮
+Bat bomb (kicker ability)|バット爆弾|Bomba murciélago (habilidad de kicker)|Bomba morcego (habilidade de kicker)|蝙蝠炸彈
+Deals large frontal damage using high-speed dash pursuit attack|高速ダッシュの追撃で前方に大ダメージ|Gran daño frontal con persecución a alta velocidad|Grande dano frontal com perseguição em alta velocidade|以高速衝刺追擊對正面造成大傷害
+Deals medium damage to one enemy in front & movement speed down (5 seconds)|前方の敵1体に中ダメージ＆移動速度ダウン(5秒)|Daño medio a un rival al frente y baja su velocidad (5 s)|Dano médio em um inimigo à frente e reduz velocidade (5 s)|對正面1名敵人造成中傷害並降低移動速度（5秒）
+Deals medium damage to one enemy in front|前方の敵1体に中ダメージ|Daño medio a un rival al frente|Dano médio em um inimigo à frente|對正面1名敵人造成中傷害
+Deals medium continuous damage to one enemy in front & attack down (8 seconds)|前方の敵1体に中継続ダメージ＆攻撃力ダウン(8秒)|Daño medio continuo a un rival y baja su ATQ (8 s)|Dano médio contínuo em um inimigo e reduz ATQ (8 s)|對正面1名敵人造成中等持續傷害並降低攻擊力（8秒）
+Deals small damage to one enemy in front & stun attack|前方の敵1体に小ダメージ＆スタン攻撃|Daño bajo a un rival al frente y aturde|Dano baixo em um inimigo à frente e atordoa|對正面1名敵人造成小傷害並使其暈眩
+Deals large frontal damage & knocks them away|前方に大ダメージ＆吹き飛ばし|Gran daño frontal y lanza por los aires|Grande dano frontal e arremessa|對正面造成大傷害並擊退
+Deals medium frontal damage using a dash pierce attack & shield break|ダッシュ貫通攻撃で前方に中ダメージ＆シールドブレイク|Daño medio frontal con embestida perforante y rompe escudos|Dano médio frontal com investida perfurante e quebra escudos|以衝刺貫穿攻擊對正面造成中傷害並破壞護盾
+Deals small frontal damage using a dash pierce attack & shield break|ダッシュ貫通攻撃で前方に小ダメージ＆シールドブレイク|Daño bajo frontal con embestida perforante y rompe escudos|Dano baixo frontal com investida perfurante e quebra escudos|以衝刺貫穿攻擊對正面造成小傷害並破壞護盾
+Deals small frontal damage using a dash pursuit attack|ダッシュ追撃で前方に小ダメージ|Daño bajo frontal con persecución|Dano baixo frontal com perseguição|以衝刺追擊對正面造成小傷害
+Deals high damage to nearby opponents & knocks them upwards|周囲の敵に大ダメージ＆打ち上げ|Daño alto a rivales cercanos y los eleva|Dano alto em inimigos próximos e os lança para cima|對周圍敵人造成高傷害並將其擊飛至空中
+Deals small damage to nearby opponents & slam attack|周囲の敵に小ダメージ＆叩きつけ|Daño bajo a rivales cercanos y los estrella|Dano baixo em inimigos próximos e os derruba|對周圍敵人造成小傷害並向下重擊
+Deals medium damage to nearby opponents & knocks them upwards|周囲の敵に中ダメージ＆打ち上げ|Daño medio a rivales cercanos y los eleva|Dano médio em inimigos próximos e os lança para cima|對周圍敵人造成中傷害並將其擊飛至空中
+Deals small damage to nearby opponents & knocks them upwards|周囲の敵に小ダメージ＆打ち上げ|Daño bajo a rivales cercanos y los eleva|Dano baixo em inimigos próximos e os lança para cima|對周圍敵人造成小傷害並將其擊飛至空中
+Deals massive damage to surrounding circular area|周囲の円形範囲に特大ダメージ|Daño masivo en un área circular|Dano massivo em área circular|對周圍圓形範圍造成特大傷害
+Deals small damage to surrounding circular area & paralyzes them|周囲の円形範囲に小ダメージ＆麻痺|Daño bajo en área circular y paraliza|Dano baixo em área circular e paralisa|對周圍圓形範圍造成小傷害並麻痺
+Deals medium damage to surrounding circular area|周囲の円形範囲に中ダメージ|Daño medio en área circular|Dano médio em área circular|對周圍圓形範圍造成中傷害
+Deals small damage to surrounding circular area|周囲の円形範囲に小ダメージ|Daño bajo en área circular|Dano baixo em área circular|對周圍圓形範圍造成小傷害
+Deals medium damage to surrounding circular area & paralyzes them|周囲の円形範囲に中ダメージ＆麻痺|Daño medio en área circular y paraliza|Dano médio em área circular e paralisa|對周圍圓形範圍造成中傷害並麻痺
+While flipping in the air, deal small damage to enemies behind & paralyze them|宙返りしながら後方の敵に小ダメージ＆麻痺|En voltereta, daño bajo a rivales detrás y los paraliza|Em cambalhota, dano baixo em inimigos atrás e paralisa|空中翻轉時對後方敵人造成小傷害並麻痺
+Deals large rear continuous damage while dashing|ダッシュしながら後方に大継続ダメージ|Gran daño continuo hacia atrás mientras avanzas|Grande dano contínuo para trás durante a arrancada|衝刺時對後方造成大量持續傷害
+Deals medium frontal damage & knocks targets far away|前方に中ダメージ＆大きく吹き飛ばし|Daño medio frontal y lanza muy lejos|Dano médio frontal e arremessa longe|對正面造成中傷害並將目標擊飛至遠處
+Deals small damage to surrounding circular area & knocks them upwards|周囲の円形範囲に小ダメージ＆打ち上げ|Daño bajo en área circular y eleva|Dano baixo em área circular e lança para cima|對周圍圓形範圍造成小傷害並擊飛至空中
+Deals medium damage to surrounding circular area & knocks them upwards|周囲の円形範囲に中ダメージ＆打ち上げ|Daño medio en área circular y eleva|Dano médio em área circular e lança para cima|對周圍圓形範圍造成中傷害並擊飛至空中
+Creates an area that deals massive damage over 8 seconds|8秒間で特大ダメージを与えるエリアを生成|Crea un área de daño masivo durante 8 s|Cria uma área de dano massivo por 8 s|產生在8秒內造成特大傷害的區域
+Deals medium frontal damage & knocks away targets|前方に中ダメージ＆吹き飛ばし|Daño medio frontal y empuja lejos|Dano médio frontal e arremessa|對正面造成中傷害並擊退目標
+Medium boost energy recovery|ブーストエネルギーを中回復|Recupera energía de boost (media)|Recupera energia de boost (média)|中量回復加速能量
+Deals small frontal damage & knocks away targets|前方に小ダメージ＆吹き飛ばし|Daño bajo frontal y empuja lejos|Dano baixo frontal e arremessa|對正面造成小傷害並擊退目標
+Sets large damage bomb trap that knocks away opponents who approach it (20 seconds)|近づいた敵を吹き飛ばす大ダメージ爆弾を設置(20秒)|Coloca bomba de gran daño que lanza a quien se acerque (20 s)|Instala bomba de grande dano que arremessa quem chegar (20 s)|設置大傷害炸彈陷阱，擊退靠近的敵人（20秒）
+Sets small damage bomb trap that knocks away opponents who approach it (20 seconds)|近づいた敵を吹き飛ばす小ダメージ爆弾を設置(20秒)|Coloca bomba de daño bajo que lanza a quien se acerque (20 s)|Instala bomba de dano baixo que arremessa quem chegar (20 s)|設置小傷害炸彈陷阱，擊退靠近的敵人（20秒）
+Sets medium damage bomb trap that knocks away opponents who approach it (20 seconds)|近づいた敵を吹き飛ばす中ダメージ爆弾を設置(20秒)|Coloca bomba de daño medio que lanza a quien se acerque (20 s)|Instala bomba de dano médio que arremessa quem chegar (20 s)|設置中傷害炸彈陷阱，擊退靠近的敵人（20秒）
+Sets small damage bomb trap that paralyzes opponents who approach it (20 seconds)|近づいた敵を麻痺させる小ダメージ爆弾を設置(20秒)|Coloca bomba de daño bajo que paraliza (20 s)|Instala bomba de dano baixo que paralisa (20 s)|設置小傷害炸彈陷阱，麻痺靠近的敵人（20秒）
+Sets turret that attacks opponents in range at ultra high speed (15 seconds)|範囲内の敵を超高速で攻撃するタレットを設置(15秒)|Torreta de ataque ultrarrápido a rivales cercanos (15 s)|Torreta de ataque ultrarrápido em inimigos próximos (15 s)|設置以超高速攻擊範圍內敵人的砲台（15秒）
+Sets turret that attacks opponents in range at medium speed (15 seconds)|範囲内の敵を中速で攻撃するタレットを設置(15秒)|Torreta de ataque de velocidad media (15 s)|Torreta de ataque em velocidade média (15 s)|設置以中速攻擊範圍內敵人的砲台（15秒）
+Deals large frontal damage & paralysis to one enemy in front via a continuous low-speed, long-range attack|低速の長射程連続攻撃で前方の敵1体に大ダメージ＆麻痺|Ataque lento de largo alcance: gran daño y parálisis a un rival|Ataque lento de longo alcance: grande dano e paralisia em um inimigo|以持續的低速遠距攻擊對正面1名敵人造成大傷害並麻痺
+Deals medium damage to one enemy in front & paralysis attack|前方の敵1体に中ダメージ＆麻痺攻撃|Daño medio a un rival al frente y lo paraliza|Dano médio em um inimigo à frente e paralisa|對正面1名敵人造成中傷害並麻痺
+Deals small damage to surrounding circular area & poison attack (HP max 80% every 10 seconds)|周囲の円形範囲に小ダメージ＆毒攻撃(10秒ごとに最大HPの80%)|Daño bajo en área y veneno (hasta 80% de HP en 10 s)|Dano baixo em área e veneno (até 80% do HP em 10 s)|對周圍圓形範圍造成小傷害並使其中毒（10秒內最大HP的80%）
+Sets small damage bomb trap that suppresses for 8 seconds the skills of opponents who approach it|近づいた敵のスキルを8秒間封じる小ダメージ爆弾を設置|Coloca bomba de daño bajo que bloquea discos rivales 8 s|Instala bomba de dano baixo que sela discos inimigos por 8 s|設置小傷害炸彈陷阱，封印靠近敵人的技能8秒
+Creates an area that greatly slows enemies (10 seconds)|敵を大きく減速させるエリアを生成(10秒)|Crea un área que frena mucho a los rivales (10 s)|Cria uma área que deixa inimigos muito lentos (10 s)|產生大幅減緩敵人速度的區域（10秒）
+Deals medium frontal damage & poison attack (HP max 40% every 10 seconds)|前方に中ダメージ＆毒攻撃(10秒ごとに最大HPの40%)|Daño medio frontal y veneno (hasta 40% de HP en 10 s)|Dano médio frontal e veneno (até 40% do HP em 10 s)|對正面造成中傷害並使其中毒（10秒內最大HP的40%）
+Deals small frontal damage & attack power down (8 seconds)|前方に小ダメージ＆攻撃力ダウン(8秒)|Daño bajo frontal y baja el ATQ (8 s)|Dano baixo frontal e reduz ATQ (8 s)|對正面造成小傷害並降低攻擊力（8秒）
+Increases movement speed for all teammates (10 seconds)|味方全員の移動速度アップ(10秒)|Sube la velocidad de todo el equipo (10 s)|Aumenta a velocidade de toda a equipe (10 s)|提升全體隊友移動速度（10秒）
+Medium increase of attack power for all teammates (15 seconds)|味方全員の攻撃力中アップ(15秒)|Sube el ATQ del equipo, medio (15 s)|Aumenta o ATQ da equipe, médio (15 s)|中幅提升全體隊友攻擊力（15秒）
+Small increase of attack power for all teammates (20 seconds)|味方全員の攻撃力小アップ(20秒)|Sube el ATQ del equipo, leve (20 s)|Aumenta o ATQ da equipe, leve (20 s)|小幅提升全體隊友攻擊力（20秒）
+Reduce damage taken by 70% (10 seconds)|受けるダメージを70%軽減(10秒)|Reduce 70% el daño recibido (10 s)|Reduz em 70% o dano recebido (10 s)|受到的傷害減少70%（10秒）
+Reduce damage taken by 30% for teammates (15 seconds)|味方の受けるダメージを30%軽減(15秒)|Reduce 30% el daño a aliados (15 s)|Reduz em 30% o dano aos aliados (15 s)|隊友受到的傷害減少30%（15秒）
+Large increase in attack power (15 seconds)|攻撃力大アップ(15秒)|Gran aumento de ATQ (15 s)|Grande aumento de ATQ (15 s)|大幅提升攻擊力（15秒）
+Small increase in attack power (30 seconds)|攻撃力小アップ(30秒)|Leve aumento de ATQ (30 s)|Leve aumento de ATQ (30 s)|小幅提升攻擊力（30秒）
+Reduce damage taken by 50% (15 seconds)|受けるダメージを50%軽減(15秒)|Reduce 50% el daño recibido (15 s)|Reduz em 50% o dano recebido (15 s)|受到的傷害減少50%（15秒）
+Reduces damage taken by 30% (25 seconds)|受けるダメージを30%軽減(25秒)|Reduce 30% el daño recibido (25 s)|Reduz em 30% o dano recebido (25 s)|受到的傷害減少30%（25秒）
+Increase speed and move forward automatically (5 seconds)|速度アップして自動で前進(5秒)|Más velocidad y avance automático (5 s)|Mais velocidade e avanço automático (5 s)|提升速度並自動前進（5秒）
+Small increase in movement speed (10 seconds)|移動速度小アップ(10秒)|Leve aumento de velocidad (10 s)|Leve aumento de velocidade (10 s)|小幅提升移動速度（10秒）
+Heals HP by 50% for all teammates|味方全員のHPを50%回復|Cura 50% de HP a todo el equipo|Cura 50% do HP de toda a equipe|回復全體隊友50%的HP
+Large boost energy recovery|ブーストエネルギーを大回復|Recupera mucha energía de boost|Recupera muita energia de boost|大量回復加速能量
+Heals HP by 30% for all teammates|味方全員のHPを30%回復|Cura 30% de HP a todo el equipo|Cura 30% do HP de toda a equipe|回復全體隊友30%的HP
+Warps to location of an ally with lowest HP & heals HP by 50%|HPが最も低い味方の位置へワープ＆HPを50%回復|Salta al aliado con menos HP y cura 50%|Salta até o aliado com menos HP e cura 50%|傳送到HP最低的隊友身邊並回復50%HP
+Heals HP by 60%|HPを60%回復|Cura 60% de HP|Cura 60% do HP|回復60%HP
+Heals HP by 30%|HPを30%回復|Cura 30% de HP|Cura 30% do HP|回復30%HP
+Regenerates own HP (max 100% in 10 seconds)|自分のHPを徐々に回復(10秒で最大100%)|Regenera tu HP (hasta 100% en 10 s)|Regenera seu HP (até 100% em 10 s)|回復自身HP（10秒內最多100%）
+Regenerates own HP (max 50% in 10 seconds)|自分のHPを徐々に回復(10秒で最大50%)|Regenera tu HP (hasta 50% en 10 s)|Regenera seu HP (até 50% em 10 s)|回復自身HP（10秒內最多50%）
+Warps to start point|スタート地点へワープ|Salta al punto de inicio|Salta ao ponto de partida|傳送到起點
+Warps to start point & heals HP by 100%|スタート地点へワープ＆HPを100%回復|Salta al inicio y cura 100% de HP|Salta ao início e cura 100% do HP|傳送到起點並回復100%HP
+Large increase in boost energy recovery for all teammates (10 seconds)|味方全員のブーストエネルギー回復量大アップ(10秒)|Gran recarga de boost para el equipo (10 s)|Grande recarga de boost para a equipe (10 s)|大幅提升全體隊友加速能量回復（10秒）
+Warps to nearby ally & heals HP by 50%|近くの味方へワープ＆HPを50%回復|Salta al aliado cercano y cura 50%|Salta ao aliado próximo e cura 50%|傳送到附近隊友身邊並回復50%HP
+Warp behind locked on target or closest opponent|ロックオン中か最も近い敵の背後へワープ|Salta detrás del rival fijado o más cercano|Salta para trás do alvo ou inimigo mais próximo|傳送到鎖定目標或最近敵人的背後
+Deals medium rear continuous damage while dashing|ダッシュしながら後方に中継続ダメージ|Daño medio continuo hacia atrás mientras avanzas|Dano médio contínuo para trás durante a arrancada|衝刺時對後方造成中等持續傷害
+Deals massive frontal damage using combo attack|コンボ攻撃で前方に特大ダメージ|Daño masivo frontal con combo|Dano massivo frontal com combo|以連續攻擊對正面造成特大傷害
+Deals large frontal damage using combo attack|コンボ攻撃で前方に大ダメージ|Gran daño frontal con combo|Grande dano frontal com combo|以連續攻擊對正面造成大傷害
+Sets small damage bomb trap that knocks away opponents (20 sec) & poison attack (max 60% over 10 sec)|敵を吹き飛ばす小ダメージ爆弾を設置(20秒)＆毒攻撃(10秒で最大60%)|Bomba de daño bajo que lanza (20 s) y veneno (hasta 60% en 10 s)|Bomba de dano baixo que arremessa (20 s) e veneno (até 60% em 10 s)|設置擊退敵人的小傷害炸彈陷阱（20秒）並使其中毒（10秒內最多60%）
+hyperincrease speed and move forward automatically (5 seconds)|速度を超アップして自動で前進(5秒)|Velocidad extrema y avance automático (5 s)|Velocidade extrema e avanço automático (5 s)|大幅提升速度並自動前進（5秒）
+Deals medium damage to one enemy in front & recovers 80% of dealt damage|前方の敵1体に中ダメージ＆与ダメージの80%を回復|Daño medio a un rival y recuperas 80% del daño|Dano médio em um inimigo e recupera 80% do dano|對正面1名敵人造成中傷害並回復所造成傷害的80%
+Medium increase in attack power & medium increase in speed (10 seconds)|攻撃力中アップ＆速度中アップ(10秒)|Más ATQ y velocidad, medio (10 s)|Mais ATQ e velocidade, médio (10 s)|中幅提升攻擊力與速度（10秒）
+Creates an area that deals medium damage and Recovers 8% of HP every second over 8 seconds|8秒間、中ダメージを与え毎秒HPを8%回復するエリアを生成|Área de daño medio que cura 8% de HP por segundo (8 s)|Área de dano médio que cura 8% do HP por segundo (8 s)|產生8秒內造成中傷害且每秒回復8%HP的區域
+Heals HP by 80%|HPを80%回復|Cura 80% de HP|Cura 80% do HP|回復80%HP
+Deals high damage to nearby opponents & slam attack|周囲の敵に大ダメージ＆叩きつけ|Daño alto a rivales cercanos y los estrella|Dano alto em inimigos próximos e os derruba|對周圍敵人造成高傷害並向下重擊
+Deals small damage to one enemy in front & reduces their Special Skill gauge 20%|前方の敵1体に小ダメージ＆SPゲージを20%減少|Daño bajo a un rival y le quita 20% de SS|Dano baixo em um inimigo e tira 20% da SS|對正面1名敵人造成小傷害並使其必殺量表減少20%
+Increase speed and move forward automatically (4 seconds)|速度アップして自動で前進(4秒)|Más velocidad y avance automático (4 s)|Mais velocidade e avanço automático (4 s)|提升速度並自動前進（4秒）
+Large increase in boost energy recovery (12 seconds)|ブーストエネルギー回復量大アップ(12秒)|Gran recarga de boost (12 s)|Grande recarga de boost (12 s)|大幅提升加速能量回復（12秒）
+Long range explosive bomb attack (small damage & knocks enemies away)|長射程の爆弾攻撃(小ダメージ＆吹き飛ばし)|Bomba explosiva de largo alcance (daño bajo y empuje)|Bomba explosiva de longo alcance (dano baixo e arremesso)|遠距離爆炸炸彈攻擊（小傷害並擊退敵人）
+Reduces damage taken by 50% (3 seconds)|受けるダメージを50%軽減(3秒)|Reduce 50% el daño recibido (3 s)|Reduz em 50% o dano recebido (3 s)|受到的傷害減少50%（3秒）
+Deals small frontal damage & paralysis attack using combo attack|コンボ攻撃で前方に小ダメージ＆麻痺|Daño bajo frontal con combo y parálisis|Dano baixo frontal com combo e paralisia|以連續攻擊對正面造成小傷害並麻痺
+Deals small frontal damage using high-speed dash pursuit attack & attack down (8 seconds)|高速ダッシュ追撃で前方に小ダメージ＆攻撃力ダウン(8秒)|Persecución veloz: daño bajo y baja el ATQ (8 s)|Perseguição veloz: dano baixo e reduz ATQ (8 s)|以高速衝刺追擊對正面造成小傷害並降低攻擊力（8秒）
+Sets small damage bomb trap that stun opponents who approach it (20 seconds)|近づいた敵をスタンさせる小ダメージ爆弾を設置(20秒)|Coloca bomba de daño bajo que aturde (20 s)|Instala bomba de dano baixo que atordoa (20 s)|設置小傷害炸彈陷阱，使靠近的敵人暈眩（20秒）
+Deals medium damage to one enemy in front via a continuous low-speed, long-range attack|低速の長射程連続攻撃で前方の敵1体に中ダメージ|Ataque lento de largo alcance: daño medio a un rival|Ataque lento de longo alcance: dano médio em um inimigo|以持續的低速遠距攻擊對正面1名敵人造成中傷害
+Cuts enemy damage to all allies by 70% (8 seconds)|味方全員の被ダメージを70%カット(8秒)|El equipo recibe 70% menos daño (8 s)|A equipe recebe 70% menos dano (8 s)|全體隊友受到的敵方傷害減少70%（8秒）
+Deals massive damage to nearby opponents & knocks them upwards|周囲の敵に特大ダメージ＆打ち上げ|Daño masivo a rivales cercanos y los eleva|Dano massivo em inimigos próximos e os lança para cima|對周圍敵人造成特大傷害並擊飛至空中
+Deals medium damage to large circular area & knocks away targets|大きな円形範囲に中ダメージ＆吹き飛ばし|Daño medio en gran área circular y empuja lejos|Dano médio em grande área circular e arremessa|對大範圍圓形區域造成中傷害並擊退目標
+Warps to location of an ally with lowest HP & heals their HP by 30%|HPが最も低い味方の位置へワープ＆味方のHPを30%回復|Salta al aliado con menos HP y le cura 30%|Salta até o aliado com menos HP e cura 30% dele|傳送到HP最低的隊友身邊並回復其30%HP
+Sets turret that attacks opponents in range at medium speed (8 seconds, attack down)|範囲内の敵を中速で攻撃するタレットを設置(8秒、攻撃力ダウン)|Torreta de velocidad media (8 s, baja ATQ)|Torreta de velocidade média (8 s, reduz ATQ)|設置以中速攻擊範圍內敵人的砲台（8秒，降低攻擊力）
+Deals high damage to surrounding circular area & recovers 60% of dealt damage|周囲の円形範囲に大ダメージ＆与ダメージの60%を回復|Daño alto en área y recuperas 60% del daño|Dano alto em área e recupera 60% do dano|對周圍圓形範圍造成高傷害並回復所造成傷害的60%
+Deals medium damage to nearby opponents & shield break|周囲の敵に中ダメージ＆シールドブレイク|Daño medio a rivales cercanos y rompe escudos|Dano médio em inimigos próximos e quebra escudos|對周圍敵人造成中傷害並破壞護盾
+Deals medium damage in front using a high-speed piercing attack & 20% SS Gauge recovery|高速貫通攻撃で前方に中ダメージ＆SSゲージ20%回復|Embestida perforante: daño medio y +20% de SS|Investida perfurante: dano médio e +20% de SS|以高速貫穿攻擊對正面造成中傷害並回復20%必殺量表
+Deals medium damage to one enemy in front via a long-range attack & seals Skills (5 seconds)|長射程攻撃で前方の敵1体に中ダメージ＆スキル封印(5秒)|Ataque de largo alcance: daño medio y bloquea discos (5 s)|Ataque de longo alcance: dano médio e sela discos (5 s)|以遠距攻擊對正面1名敵人造成中傷害並封印技能（5秒）
+Regenerates own HP (max 120% in 15 seconds)|自分のHPを徐々に回復(15秒で最大120%)|Regenera tu HP (hasta 120% en 15 s)|Regenera seu HP (até 120% em 15 s)|回復自身HP（15秒內最多120%）
+Deals medium continuous rear damage + paralysis attack|後方に中継続ダメージ＋麻痺攻撃|Daño medio continuo hacia atrás y parálisis|Dano médio contínuo para trás e paralisia|對後方造成中等持續傷害並麻痺
+Warps to most-distant enemy + Medium increase of attack power (5 seconds)|最も遠い敵へワープ＋攻撃力中アップ(5秒)|Salta al rival más lejano y sube ATQ (5 s)|Salta ao inimigo mais distante e aumenta ATQ (5 s)|傳送到最遠的敵人身邊並中幅提升攻擊力（5秒）
+Sets stealth medium damage bomb trap that knocks away opponents who approach it (30 seconds)|近づいた敵を吹き飛ばすステルス中ダメージ爆弾を設置(30秒)|Bomba oculta de daño medio que lanza (30 s)|Bomba oculta de dano médio que arremessa (30 s)|設置隱形中傷害炸彈陷阱，擊退靠近的敵人（30秒）
+Deals large frontal damage & knocks enemies away using an explosive attack|爆発攻撃で前方に大ダメージ＆吹き飛ばし|Gran daño frontal explosivo y empuja lejos|Grande dano frontal explosivo e arremessa|以爆炸攻擊對正面造成大傷害並擊退敵人
+Heals HP by 20% for all teammates + removes status effects|味方全員のHPを20%回復＋状態異常解除|Cura 20% al equipo y elimina efectos de estado|Cura 20% da equipe e remove efeitos de status|回復全體隊友20%HP並解除狀態異常
+Reduces damage taken by 100% (5 seconds)|受けるダメージを100%軽減(5秒)|Reduce 100% el daño recibido (5 s)|Reduz em 100% o dano recebido (5 s)|受到的傷害減少100%（5秒）
+Deals high damage to large circular area & knocks away targets|大きな円形範囲に大ダメージ＆吹き飛ばし|Daño alto en gran área circular y empuja lejos|Dano alto em grande área circular e arremessa|對大範圍圓形區域造成高傷害並擊退目標
+Deals massive frontal damage using combo attack & max 40% SS Gauge recovery|コンボ攻撃で前方に特大ダメージ＆SSゲージ最大40%回復|Daño masivo con combo y hasta +40% de SS|Dano massivo com combo e até +40% de SS|以連續攻擊對正面造成特大傷害並最多回復40%必殺量表
+Warps to location of most distant ally & heals HP by 30%|最も遠い味方の位置へワープ＆HPを30%回復|Salta al aliado más lejano y cura 30%|Salta ao aliado mais distante e cura 30%|傳送到最遠的隊友身邊並回復30%HP
+Deals small damage to nearby opponents & slam attack (reduces their SS Gauge by 30%)|周囲の敵に小ダメージ＆叩きつけ(SSゲージ30%減少)|Daño bajo cercano y estrella (-30% de SS rival)|Dano baixo próximo e derruba (-30% de SS inimiga)|對周圍敵人造成小傷害並向下重擊（使其必殺量表減少30%）
+Deals small frontal damage using a dash pierce attack & knocks away targets|ダッシュ貫通攻撃で前方に小ダメージ＆吹き飛ばし|Embestida perforante: daño bajo y empuje|Investida perfurante: dano baixo e arremesso|以衝刺貫穿攻擊對正面造成小傷害並擊退目標
+Sets turret that attacks opponents in range at high speed (15 seconds, seals Skills for 1 second)|範囲内の敵を高速で攻撃するタレットを設置(15秒、1秒間スキル封印)|Torreta rápida (15 s, bloquea discos 1 s)|Torreta rápida (15 s, sela discos por 1 s)|設置以高速攻擊範圍內敵人的砲台（15秒，封印技能1秒）
+Deals medium continuous damage to one enemy in front & poison attack (HP max 30% over 10 seconds)|前方の敵1体に中継続ダメージ＆毒攻撃(10秒で最大HPの30%)|Daño medio continuo y veneno (hasta 30% en 10 s)|Dano médio contínuo e veneno (até 30% em 10 s)|對正面1名敵人造成中等持續傷害並使其中毒（10秒內最多30%HP）
+Deals small frontal damage using dash pierce attack & recovers 100% of dealt damage|ダッシュ貫通攻撃で前方に小ダメージ＆与ダメージの100%を回復|Embestida: daño bajo y recuperas 100% del daño|Investida: dano baixo e recupera 100% do dano|以衝刺貫穿攻擊對正面造成小傷害並回復所造成傷害的100%
+Heals HP by 25% + removes status effects|HPを25%回復＋状態異常解除|Cura 25% de HP y elimina efectos de estado|Cura 25% do HP e remove efeitos de status|回復25%HP並解除狀態異常
+Sets turret that does AoE attacks at regular intervals (15 seconds, knocks away targets)|一定間隔で範囲攻撃するタレットを設置(15秒、吹き飛ばし)|Torreta con ataques de área periódicos (15 s, empuja)|Torreta com ataques em área periódicos (15 s, arremessa)|設置定期進行範圍攻擊的砲台（15秒，擊退目標）
+Deals large damage to nearby opponents & slam attack & recovers 100% of damage dealt as HP|周囲の敵に大ダメージ＆叩きつけ＆与ダメージの100%をHPに回復|Gran daño cercano, estrella y recuperas 100% como HP|Grande dano próximo, derruba e recupera 100% como HP|對周圍敵人造成大傷害並向下重擊，回復所造成傷害100%的HP
+Regenerates HP for all teammates (max 80% in 20 seconds)|味方全員のHPを徐々に回復(20秒で最大80%)|Regenera HP del equipo (hasta 80% en 20 s)|Regenera HP da equipe (até 80% em 20 s)|回復全體隊友HP（20秒內最多80%）
+Deals medium damage to large circular area & stun attack|大きな円形範囲に中ダメージ＆スタン攻撃|Daño medio en gran área circular y aturde|Dano médio em grande área circular e atordoa|對大範圍圓形區域造成中傷害並使其暈眩
+A hot-blooded youth that aims to be the best Kicker ever. Tsubame's earliest memories are of living in the orphanage in which he was raised. The goggles he wears are something he received from a legendary Kicker he admires, and are a key source of his strength. Tsubame's first steps into Fenix were marked by failures to effectively use discs in battle, and he was treated as a washout. But when he puts on his goggles in key moments, his concentration skyrockets as he puts unfathomable hidden talents on display. Ruriha and Owlbert are his childhood friends.|史上最高のキッカーを目指す熱血少年。最初の記憶は育った孤児院での暮らし。憧れの伝説のキッカーから譲り受けたゴーグルが力の源。フェニックスではディスクをうまく扱えず落ちこぼれ扱いされたが、ここぞという場面でゴーグルをかけると集中力が高まり、底知れない才能を発揮する。ルリハとオウルバートは幼なじみ。|Un joven apasionado que quiere ser el mejor Kicker de la historia. Sus primeros recuerdos son del orfanato donde creció. Las gafas que lleva se las dio un Kicker legendario al que admira y son la clave de su fuerza. En Fenix empezó fallando con los discos y lo tomaron por un fracaso, pero cuando se pone las gafas en los momentos decisivos, su concentración se dispara y muestra un talento insospechado. Ruriha y Owlbert son sus amigos de la infancia.|Um jovem cheio de garra que quer ser o melhor Kicker de todos. Suas primeiras lembranças são do orfanato onde cresceu. Os óculos que usa foram dados por um Kicker lendário que ele admira e são a fonte da sua força. No começo da Fenix, errava com os discos e era visto como um fracasso, mas quando coloca os óculos nos momentos decisivos, sua concentração dispara e revela um talento surpreendente. Ruriha e Owlbert são seus amigos de infância.|立志成為史上最強踢手的熱血少年。Tsubame最早的記憶是在撫養他長大的孤兒院中。他戴的護目鏡是從崇拜的傳奇踢手那裡得到的，也是他力量的重要來源。Tsubame剛踏入Fenix時無法在戰鬥中有效運用光碟，被當成吊車尾。然而在關鍵時刻戴上護目鏡後，他的專注力會急遽提升，展現深不可測的潛力。Ruriha和Owlbert是他的青梅竹馬。
+An influencer whose middle name is chic. Precociously fashionable, Ruriha puts all of her energy into her social media presence. As a result, this budding influencer has attracted an incredible number of fans. To further increase her popularity, Ruriha has alighted the Fenix stage. As always, she dons her favorite outfit and strives to ensure that all eyes are on her. She has known Tsubame and Owlbert since childhood.|おしゃれが代名詞のインフルエンサー。おませでファッショナブルなルリハはSNSに全力投球し、大勢のファンを獲得した。さらなる人気を求めてフェニックスの舞台へ。お気に入りの衣装で注目を一身に集めようと頑張っている。ツバメ、オウルバートとは幼なじみ。|Una influencer que respira estilo. Precozmente a la moda, Ruriha lo da todo en redes sociales y ha reunido una cantidad increíble de fans. Para ser aún más popular ha llegado al escenario de Fenix. Como siempre, viste su conjunto favorito y busca que todas las miradas sean para ella. Conoce a Tsubame y Owlbert desde la infancia.|Uma influenciadora que respira estilo. Ligada em moda desde cedo, Ruriha se dedica às redes sociais e conquistou uma multidão de fãs. Para ficar ainda mais popular, chegou ao palco da Fenix. Como sempre, usa sua roupa favorita e quer todos os olhares nela. Conhece Tsubame e Owlbert desde a infância.|以時尚為代名詞的網紅。早熟又懂得打扮的Ruriha把全部精力投入社群媒體，因此這位新銳網紅吸引了大量粉絲。為了進一步提高人氣，Ruriha站上了Fenix的舞台。她一如往常穿上最愛的服裝，努力讓所有目光都集中在自己身上。她和Tsubame、Owlbert從小就認識。
+The daughter of the weapons maker, Guamrail Co. As the youngest child doted upon by her parents and two older brothers, Coco knows little about the harsh realities of life. That naivety is often reflected in the preposterous things that come out of her mouth. Coco has joined Fenix to become a billboard for Guamrail Co. and help improve its flagging sales. Having been around weapons her whole life, she is incredibly knowledgeable about and adept at using them in her battles, attracting attention as a rising star amongst the younger Kickers.|武器メーカー、ガムレール社の令嬢。両親と二人の兄に甘やかされた末っ子で、世間の厳しさをほとんど知らず、突拍子もないことを言い出す。低迷する会社の売上を伸ばす広告塔になろうとフェニックスに参加。武器に囲まれて育ったため知識も扱いも抜群で、若手の注目株となっている。|Hija del fabricante de armas Guamrail Co. Es la menor, consentida por sus padres y dos hermanos, y sabe poco de las durezas de la vida, lo que se nota en las ocurrencias que dice. Entró en Fenix para ser la imagen de Guamrail y mejorar sus ventas. Criada entre armas, las conoce y maneja de maravilla y destaca como promesa entre los Kickers jóvenes.|Filha da fabricante de armas Guamrail Co. É a caçula mimada pelos pais e dois irmãos, e pouco sabe das dificuldades da vida, o que aparece nas ideias absurdas que solta. Entrou na Fenix para ser o rosto da Guamrail e melhorar as vendas. Cresceu entre armas, conhece e usa todas muito bem e é uma promessa entre os jovens Kickers.|武器製造商Guamrail公司的千金。身為受到父母和兩位哥哥疼愛的么女，Coco不太知道人生的殘酷現實，這份天真常反映在她語出驚人的發言上。Coco加入Fenix是為了成為Guamrail公司的活招牌，挽救低迷的業績。從小在武器堆中長大的她，對武器知識淵博且運用嫻熟，作為年輕踢手中的新星備受矚目。
+A youth that hails from a ninja village, their future resting on his shoulders. Kite's goal is to bring a second wind to ninja work, which has been left behind in the modern era. Washing his hands of the older generation set in their ways, he overcame much resistance to stand in the Fenix arena. His physical ability together with the Infinite Style handed down in his family for generations past, has set him aside as a Kicker to watch. Though they're always at loggerheads, Tsubame's occasional flashes of potential ensure that Kite keeps him in his sights.|忍の里の未来を背負う少年。時代に取り残された忍の仕事に新風を吹き込むことが目標。古い考えの世代に見切りをつけ、多くの反対を押し切ってフェニックスの舞台に立った。身体能力と代々伝わる無限流で注目のキッカーに。いつも張り合っているが、ツバメが時折見せる才能から目が離せない。|Un joven de una aldea ninja que carga con su futuro. Kite quiere dar nuevo aire al oficio ninja, olvidado en la era moderna. Harto de los mayores anclados en sus costumbres, venció mucha oposición para pisar la arena de Fenix. Su físico y el Estilo Infinito heredado en su familia lo hacen un Kicker a seguir. Aunque siempre chocan, los destellos de Tsubame hacen que no le quite ojo.|Um jovem de uma vila ninja que carrega o futuro dela. Kite quer dar novo fôlego ao ofício ninja, esquecido na era moderna. Cansado dos mais velhos presos ao passado, venceu muita resistência para pisar na arena da Fenix. Seu físico e o Estilo Infinito passado em sua família fazem dele um Kicker a observar. Apesar das brigas, os lampejos de Tsubame fazem Kite ficar de olho nele.|來自忍者村、肩負村子未來的少年。Kite的目標是為跟不上時代的忍者事業注入新風。他與墨守成規的老一輩劃清界線，克服重重阻力站上Fenix的競技場。他的身體能力加上家族代代相傳的無限流，使他成為備受矚目的踢手。雖然兩人總是針鋒相對，但Tsubame偶爾閃現的潛力讓Kite始終無法忽視他。
+A young, genius inventor. Influenced by his grandfather, Owlbert has grown up creating new devices all on his own. Unlike the other participants, Owlbert participates in Fenix not for his own glory, but rather to keep creating new inventions and keep improving his existing devices. When focused on his research, he loses sight of everything else around him. Whenever he completes a new invention, Owlbert shows it to his childhood friends, Tsubame and Ruriha.|若き天才発明家。祖父の影響で、たった一人で新しい装置を作りながら育った。他の参加者と違い、名声のためではなく、発明を続け、装置を改良するためにフェニックスに参加している。研究に没頭すると周りが見えなくなる。発明が完成するたびに幼なじみのツバメとルリハに見せている。|Un joven genio inventor. Influido por su abuelo, creció creando aparatos él solo. A diferencia del resto, no participa en Fenix por la gloria, sino para seguir inventando y mejorando sus dispositivos. Cuando investiga, se olvida de todo. Cada vez que termina un invento se lo enseña a sus amigos de la infancia, Tsubame y Ruriha.|Um jovem gênio inventor. Influenciado pelo avô, cresceu criando aparelhos sozinho. Diferente dos outros, não participa da Fenix pela glória, mas para continuar inventando e melhorando seus aparelhos. Quando pesquisa, esquece tudo ao redor. Sempre que termina uma invenção, mostra aos amigos de infância Tsubame e Ruriha.|年輕的天才發明家。受祖父影響，Owlbert從小就自己創造各種新裝置。和其他參賽者不同，Owlbert參加Fenix並非為了自己的榮耀，而是為了持續發明新事物、改良現有裝置。一旦專注於研究，他就看不見周圍的一切。每當完成新發明，Owlbert都會拿給青梅竹馬Tsubame和Ruriha看。
+A master treasure hunter that's both agile and resourceful. With earnings as a treasure hunter falling, Pitophy throws his hat into the Fenix ring both for the prize money and also to make a name for himself. Having been abandoned in the slums where he fought to eke out a meager existence, he is obsessed with money and the idea of living a life of luxury. Pitophy's charming appearance belies a rash temper - in particular, pat his head and you'll see him erupt with fury. He also thinks of Diatrius as his henchman, though this is one-sided.|俊敏で機転の利くトレジャーハンターの達人。稼ぎが減り、賞金と名声を求めてフェニックスに参戦。スラムに捨てられ必死に生き抜いてきたため、金と贅沢な暮らしに執着している。かわいい見た目に反して短気で、頭をなでると激怒する。ディアトリアスを子分だと思っているが、一方的な思い込み。|Un hábil cazatesoros, ágil e ingenioso. Como el negocio de los tesoros va a menos, Pitophy entra en Fenix por el premio y para hacerse un nombre. Abandonado en los barrios bajos, donde luchó por sobrevivir, está obsesionado con el dinero y el lujo. Su aspecto encantador esconde un genio explosivo: si le acarician la cabeza, estalla. Además, cree que Diatrius es su subordinado, aunque solo lo cree él.|Um caçador de tesouros ágil e esperto. Com os ganhos caindo, Pitophy entrou na Fenix pelo prêmio e para fazer fama. Abandonado na periferia, onde lutou para sobreviver, é obcecado por dinheiro e luxo. Seu jeito fofo esconde um pavio curto: faça cafuné nele e verá a fúria. Também acha que Diatrius é seu capanga, mas só ele pensa assim.|身手敏捷又足智多謀的尋寶高手。由於尋寶收入減少，Pitophy為了獎金和名聲投身Fenix。他曾被遺棄在貧民窟中艱苦求生，因此對金錢和奢華生活十分執著。Pitophy可愛的外表下是暴躁的脾氣，尤其是摸他的頭會讓他勃然大怒。他也擅自把Diatrius當成自己的小弟。
+Combat pro whose Kicker Skill slows down opponents, while his Special Skill increases movement and attack speed of allies.|キッカースキルで敵を鈍らせ、スペシャルスキルで味方の移動速度と攻撃速度を上げる戦闘のプロ。|Profesional del combate cuya Habilidad de Kicker frena a los rivales y cuya Habilidad especial acelera el movimiento y los ataques de los aliados.|Profissional do combate cuja Habilidade do Kicker deixa inimigos lentos e cuja Habilidade especial acelera o movimento e os ataques dos aliados.|戰鬥專家，踢手技能可減緩敵人速度，必殺技則能提升隊友的移動速度和攻擊速度。
+An outstanding police officer with a brilliant mind. Specially trained from a young age, Anna has top-class marksmanship and hand-to-hand combat skills. On the flip side, her sense of justice and responsibility is so strong that failure really gets her down. Anna takes part in Fenix under orders from the top brass, who have instructed her to secretly investigate any suspicious activity related to the matches. Annoyed at Jay's interference with her investigations, she now views his questionable words and actions with suspicion.|明晰な頭脳を持つ優秀な警察官。幼い頃から特別な訓練を受け、射撃と格闘は一流。一方で正義感と責任感が強すぎて、失敗すると深く落ち込む。上層部の命令で、試合にまつわる不審な動きを極秘に調査するためフェニックスに参加。調査の邪魔をするジェイにいら立ち、その怪しい言動を疑っている。|Una policía sobresaliente de mente brillante. Entrenada desde pequeña, Anna tiene una puntería y un combate cuerpo a cuerpo de primera. En cambio, su sentido de la justicia y el deber es tan fuerte que fallar la hunde. Participa en Fenix por orden de sus superiores para investigar en secreto actividades sospechosas en las partidas. Molesta porque Jay estorba su trabajo, ahora sospecha de sus palabras y actos.|Uma policial brilhante e excelente. Treinada desde pequena, Anna tem pontaria e combate corpo a corpo de primeira. Por outro lado, seu senso de justiça e dever é tão forte que errar a abala. Participa da Fenix por ordem dos superiores, para investigar em segredo atividades suspeitas nas partidas. Irritada porque Jay atrapalha o trabalho, agora desconfia das falas e atitudes dele.|頭腦聰明的優秀警官。Anna自幼接受特殊訓練，擁有頂尖的射擊和格鬥技術。另一方面，她的正義感和責任感太強，一旦失敗就會非常沮喪。Anna奉高層命令參加Fenix，秘密調查與比賽相關的可疑活動。她對Jay干擾調查感到惱火，現在對他可疑的言行抱持懷疑。
+A backstreet punk who sees the world as an uninteresting place he should change and make more amusing. Jay gets carried away easily and doesn't come across as being particularly smart, but that's precisely where his aesthetic lies. And now, Jay has set his sights on Fenix, which has grown in popularity worldwide. No one will be able to stop him if he takes this contest - and thus the world - by storm. Having fallen for Anna at first sight, he tags along behind her, utterly unconcerned about her cold attitude towards him.|世の中はつまらないから面白く変えるべきだと考える裏通りの不良。調子に乗りやすく賢そうには見えないが、それこそが彼の美学。世界中で人気が高まるフェニックスに目を付けた。この大会、ひいては世界を席巻したら誰にも止められない。アンナに一目惚れし、冷たくされても気にせず付きまとっている。|Un gamberro callejero que ve el mundo aburrido y quiere volverlo divertido. Jay se emociona fácil y no parece muy listo, pero justo ahí está su estética. Ahora ha puesto la mira en Fenix, cada vez más popular en el mundo. Si arrasa en el torneo, y con él en el mundo, nadie podrá detenerlo. Enamorado de Anna a primera vista, la sigue sin importarle su frialdad.|Um punk de beco que acha o mundo sem graça e quer deixá-lo mais divertido. Jay se empolga fácil e não parece muito esperto, mas é aí que está o estilo dele. Agora mira a Fenix, cada vez mais popular no mundo. Se dominar o torneio, e o mundo, ninguém o segura. Apaixonado por Anna à primeira vista, segue a moça sem ligar para a frieza dela.|認為這個世界很無趣、應該由他改變得更有意思的街頭小混混。Jay很容易得意忘形，看起來不怎麼聰明，但這正是他的美學。如今Jay盯上了在全球人氣高漲的Fenix。如果他在這場比賽中掀起風暴、進而撼動世界，誰也阻止不了他。他對Anna一見鍾情，跟在她身後，完全不在意她冷淡的態度。
+The tomboyish daughter of the master of a Kung Fu School. Yuyan was raised and trained deep in the mountains, secluded from the rest of society. But the lure of that prohibited, unknown world only grew with each passing day. Unable to suppress that curiosity, Yuyan secretly ventured out one day, and became captivated with Fenix. After an entire month, she finally managed to obtain permission to participate. Now, with her trusted friend, Fei Fei, by her side, Yuyan sets her sights on victory.|カンフー道場の師範の、おてんばな娘。人里離れた山奥で育てられた。禁じられた未知の世界への憧れは日ごとに募り、ある日こっそり抜け出してフェニックスに夢中になった。丸一か月かけてようやく参加の許しを得た。今は頼れる友フェイフェイと共に勝利を目指す。|La hija marimacho del maestro de una escuela de kung-fu. Yuyan creció y entrenó en lo profundo de la montaña, aislada de la sociedad. Pero la curiosidad por aquel mundo prohibido crecía cada día, hasta que se escapó en secreto y quedó fascinada por Fenix. Tras un mes entero, consiguió permiso para participar. Ahora, con su fiel amigo Fei Fei, va por la victoria.|A filha moleca do mestre de uma escola de kung fu. Yuyan cresceu e treinou no fundo das montanhas, isolada da sociedade. A curiosidade pelo mundo proibido só crescia, até que um dia fugiu escondida e se encantou com a Fenix. Depois de um mês inteiro, conseguiu permissão para participar. Agora, com o amigo Fei Fei, busca a vitória.|功夫道場主人的野丫頭女兒。Yuyan在遠離社會的深山中長大並接受訓練。然而對那個被禁止的未知世界的嚮往與日俱增。抑制不住好奇心的Yuyan某天偷偷溜出去，從此迷上了Fenix。整整一個月後，她終於獲得參賽許可。如今Yuyan與信賴的夥伴Fei Fei一起朝勝利邁進。
+An alien hailing from a planet with a more advanced civilization. Diatrius crash-landed on Earth after encountering engine trouble as he was travelling through space. When he regained consciousness, he found himself under the control of an organization scheming to use him for scientific advancement. In order to find a way back home, Diatrius agrees to participate in Fenix based on an offer to supply him with the necessary fuel if he becomes the champion. He considers Pitophy, who shows some kind of interest in him, to be his only friend on Earth.|より進んだ文明の星から来た宇宙人。宇宙旅行中のエンジントラブルで地球に墜落した。気がつくと、科学の発展に利用しようと企む組織の手の中にいた。故郷に帰る方法を探すため、優勝すれば必要な燃料を提供するという条件でフェニックスに参加。何かと興味を示すピトフィーを地球でただ一人の友達だと思っている。|Un extraterrestre de un planeta más avanzado. Diatrius se estrelló en la Tierra al fallarle el motor durante un viaje espacial. Al despertar estaba en manos de una organización que quería usarlo para la ciencia. Para volver a casa, acepta participar en Fenix a cambio del combustible que necesita si es campeón. Considera a Pitophy, que muestra cierto interés en él, su único amigo en la Tierra.|Um alienígena de um planeta mais avançado. Diatrius caiu na Terra após um problema no motor em uma viagem espacial. Ao acordar, estava nas mãos de uma organização que queria usá-lo para a ciência. Para voltar para casa, aceitou participar da Fenix em troca do combustível, caso vença. Considera Pitophy, que mostra algum interesse nele, seu único amigo na Terra.|來自文明更先進星球的外星人。Diatrius在宇宙旅行時引擎故障，墜落在地球。恢復意識後，他發現自己受到一個企圖利用他推動科學發展的組織控制。為了找到回家的方法，Diatrius接受了奪冠即可獲得所需燃料的提議，參加Fenix。他把對自己表現出興趣的Pitophy視為在地球上唯一的朋友。
+A singing, dancing and flying MC Kicker. Optimistic and easy-going, Buzzy Big is the mood maker wherever he goes, and he also cares a great deal about his friends. One day, frustrated by the seemingly meaningless life he was leading, Buzzy Big came across a rapper whose performance changed his life. Now a rapper himself, he participates in Fenix for both the popularity and the prize money, so that he can achieve his dream of performing on the biggest stage in the world. He can often be found busking in between his Fenix matches.|歌って踊って飛ぶMCキッカー。前向きでおおらかなバジービッグはどこでもムードメーカーで、仲間思い。無意味に思える日々に嫌気がさしていたある日、人生を変えるラッパーのパフォーマンスに出会った。今は自らラッパーとなり、世界最大のステージに立つ夢のため、人気と賞金を求めて参戦。試合の合間には路上ライブも。|Un Kicker MC que canta, baila y vuela. Optimista y relajado, Buzzy Big anima cualquier sitio y cuida mucho a sus amigos. Un día, harto de una vida que le parecía vacía, vio a un rapero cuya actuación le cambió la vida. Ahora rapea él y participa en Fenix por fama y premio para cumplir su sueño de actuar en el mayor escenario del mundo. Entre partidas suele tocar en la calle.|Um Kicker MC que canta, dança e voa. Otimista e tranquilo, Buzzy Big anima qualquer lugar e se importa muito com os amigos. Um dia, frustrado com uma vida que parecia sem sentido, viu um rapper cuja apresentação mudou sua vida. Agora ele também rima e participa da Fenix pela fama e pelo prêmio, para realizar o sonho de cantar no maior palco do mundo. Entre as partidas, costuma se apresentar na rua.|能唱、能跳又能飛的MC踢手。樂觀隨和的Buzzy Big走到哪裡都是氣氛製造者，也非常重視朋友。某天正為看似毫無意義的生活感到沮喪時，Buzzy Big遇見了一位用表演改變他人生的饒舌歌手。如今自己也成為饒舌歌手的他，為了人氣和獎金參加Fenix，以實現站上世界最大舞台的夢想。比賽之餘常能看到他在街頭表演。
+The young daughter of a distinguished, noble family, who has escaped from her filial duties. Weary of her strict upbringing as the heir, Hitagi ran away from home and was taken in by a group of hooligans. The group's demon crest is a well-known symbol in the territory they control, and also the target of many an envious rival. In order to repay her new family, Hitagi aims for victory in Fenix, so that she can increase the group's authority and influence. Secretly, she also longs to be praised by the leader who took her in.|名門貴族の娘で、家の務めから逃げ出した。跡取りとしての厳しいしつけに嫌気がさして家出し、不良グループに拾われた。グループの鬼の紋章は縄張りで知られた象徴で、妬むライバルたちの標的でもある。新しい家族に恩返しするため、フェニックスで勝利して勢力と影響力を広げようとしている。本当は自分を迎えてくれたリーダーに褒められたい。|La joven hija de una familia noble que huyó de sus deberes. Cansada de su estricta educación como heredera, Hitagi se fue de casa y la acogió un grupo de pandilleros. El emblema demoníaco del grupo es conocido en su territorio y blanco de muchos rivales envidiosos. Para devolver el favor a su nueva familia, busca ganar en Fenix y aumentar la influencia del grupo. En secreto, anhela los elogios del líder que la acogió.|A jovem filha de uma família nobre que fugiu dos deveres. Cansada da criação rígida de herdeira, Hitagi saiu de casa e foi acolhida por um grupo de arruaceiros. O brasão de demônio do grupo é conhecido no território e alvo de rivais invejosos. Para retribuir à nova família, busca vencer na Fenix e aumentar a influência do grupo. No fundo, quer ser elogiada pelo líder que a acolheu.|逃離家族義務的名門貴族千金。厭倦了身為繼承人的嚴格教養，Hitagi離家出走，被一群不良分子收留。這個集團的鬼紋在其地盤上廣為人知，也是眾多對手覬覦的目標。為了報答新的家人，Hitagi以在Fenix奪勝為目標，藉此提升集團的聲勢。其實她也暗自渴望被收留她的首領稱讚。
+A street sculptor who does guerrilla art activities under the moniker of Azumaya. A mysterious personage whose background and age are unknown. With his beloved laser gun, Sid goes around creating works of art using pillars and trees he finds on the streets. This "destruction" sees him regarded as a delinquent, but none have ever seen his enigmatic figure, leaving the cops no course for response. His reasons for participating in Fenix are unclear. In fact, no one knows that the sculptor that has joined the competition is the delinquent in question.|「あずまや」の名でゲリラアート活動をする路上彫刻家。経歴も年齢も不明の謎の人物。愛用のレーザーガンで、街の柱や木を使って作品を作り歩く。この「破壊」で不良扱いされているが、その姿を見た者はなく、警察も手を出せない。フェニックス参加の理由は不明。参加している彫刻家が問題の不良だとは誰も知らない。|Un escultor callejero que hace arte de guerrilla bajo el alias Azumaya. Un personaje misterioso de origen y edad desconocidos. Con su querida pistola láser, Sid crea obras usando pilares y árboles de la calle. Por esta «destrucción» lo tachan de delincuente, pero nadie ha visto su enigmática figura y la policía no puede actuar. No está claro por qué participa en Fenix. De hecho, nadie sabe que el escultor inscrito es el delincuente en cuestión.|Um escultor de rua que faz arte de guerrilha com o nome de Azumaya. Figura misteriosa, de origem e idade desconhecidas. Com sua pistola laser, Sid cria obras com pilares e árvores que acha na rua. Por essa "destruição" é visto como delinquente, mas ninguém viu sua figura enigmática, e a polícia fica sem ação. Não se sabe por que entrou na Fenix. Aliás, ninguém sabe que o escultor inscrito é o tal delinquente.|以「東屋」之名從事游擊藝術的街頭雕刻家。背景和年齡不詳的神秘人物。Sid帶著愛用的雷射槍，用街上找到的柱子和樹木創作藝術品。這種「破壞」使他被視為不良分子，但從來沒有人見過他神秘的身影，警方也無從處理。他參加Fenix的理由不明，事實上沒有人知道這位參賽的雕刻家就是那位不良分子。
+Deals medium slash damage to one enemy in front. Cancels damage reduction of enemy and increases dealt damage.|前方の敵1体に中の斬撃ダメージ。敵のダメージ軽減を無効化し、与ダメージが上がる。|Daño cortante medio a un rival al frente. Anula su reducción de daño y aumenta el daño causado.|Dano cortante médio em um inimigo à frente. Anula a redução de dano dele e aumenta o dano causado.|對正面1名敵人造成中等斬擊傷害。無效化敵人的傷害減免並提高造成的傷害。
+Quickly moves backwards from recoil while dealing small paralysis damage to one enemy in front.|反動で素早く後退しながら、前方の敵1体に小の麻痺ダメージ。|Retrocede rápido por el retroceso y causa daño paralizante bajo a un rival al frente.|Recua rápido com o coice e causa dano paralisante baixo em um inimigo à frente.|藉後座力迅速後退，同時對正面1名敵人造成小傷害並麻痺。
+Jumps forward and delivers a slam ranged attack. Inflicts medium damage to nearby opponents.|前方へ跳び、叩きつけの範囲攻撃。周囲の敵に中ダメージ。|Salta al frente y golpea el suelo en área. Daño medio a rivales cercanos.|Salta à frente e golpeia em área. Dano médio em inimigos próximos.|向前跳躍並使出下砸範圍攻擊，對周圍敵人造成中傷害。
+Creates a substitute on the spot and warps forward.|その場に身代わりを作り、前方へワープする。|Deja un señuelo y salta hacia delante.|Deixa um substituto e salta para a frente.|原地製造替身並向前傳送。
+Deploys drone that on contact with an enemy, suppressing skills (10 seconds).|ドローンを展開し、触れた敵のスキルを封じる(10秒)。|Despliega un dron que bloquea los discos del rival que toque (10 s).|Lança um drone que sela os discos do inimigo que tocar (10 s).|部署無人機，接觸敵人時封印其技能（10秒）。
+Dashes forward a short distance from recoil while dealing small damage to an enemy behind.|反動で少し前にダッシュしながら、後方の敵に小ダメージ。|Avanza un poco por el retroceso y causa daño bajo a un rival detrás.|Avança um pouco com o coice e causa dano baixo em um inimigo atrás.|藉後座力向前衝刺短距離，同時對後方敵人造成小傷害。
+Deals small damage to one enemy in front and reduces movement speed temporarily.|前方の敵1体に小ダメージを与え、一時的に移動速度を下げる。|Daño bajo a un rival al frente y reduce su velocidad un momento.|Dano baixo em um inimigo à frente e reduz a velocidade dele por um tempo.|對正面1名敵人造成小傷害並暫時降低移動速度。
+Restrains enemy & deals small continuous damage while player is still. (3 seconds)|敵を拘束し、自分が静止している間、小の継続ダメージ。(3秒)|Inmoviliza al rival y causa daño bajo continuo mientras no te muevas. (3 s)|Prende o inimigo e causa dano baixo contínuo enquanto você ficar parado. (3 s)|束縛敵人，在自身靜止時造成小量持續傷害（3秒）。
+Disappear from mini map and field and become untargetable (4 seconds).|ミニマップと戦場から姿を消し、狙われなくなる(4秒)。|Desapareces del minimapa y del campo y no pueden apuntarte (4 s).|Some do minimapa e do campo e não pode ser mirado (4 s).|從小地圖和場上消失且無法被鎖定（4秒）。
+Nunchaku deals damage to one enemy in the front and forcibly draws them to you.|ヌンチャクで前方の敵1体にダメージを与え、強制的に引き寄せる。|Los nunchakus dañan a un rival al frente y lo atraen hacia ti.|O nunchaku causa dano em um inimigo à frente e o puxa até você.|以雙節棍傷害正面1名敵人並強制將其拉到身邊。
+Dashes forward at high speed and slams into the target, dealing large damage and knocking it back.|高速で前にダッシュして激突し、大ダメージを与えて吹き飛ばす。|Embiste a gran velocidad y causa gran daño, lanzando al rival.|Avança em alta velocidade, causa grande dano e arremessa o alvo.|高速前衝撞擊目標，造成大傷害並擊退。
+Deploys an energy barrier in front that blocks projectiles and pushes back opponents that collide with it.|前方にエネルギーバリアを展開し、飛び道具を防ぎ、触れた敵を押し返す。|Despliega una barrera al frente que bloquea proyectiles y empuja a los rivales que la tocan.|Cria uma barreira à frente que bloqueia projéteis e empurra inimigos que a tocam.|在前方展開能量屏障，阻擋飛行道具並推開撞上的敵人。
+Move instantaneously behind targeted opponent. (If there is no target, you'll move forward instead)|狙った敵の背後へ瞬間移動する。(対象がいない場合は前方へ移動)|Te teletransportas detrás del rival apuntado. (Sin objetivo, avanzas)|Teletransporta para trás do alvo. (Sem alvo, você avança)|瞬間移動到鎖定敵人的背後。（無目標時則向前移動）
+Sets a sculpture that absorbs attacks from Guardians, and turrets and bombs created with discs (6 seconds).|ガーディアンや、ディスクで作ったタレット・爆弾の攻撃を引き受ける彫像を設置(6秒)。|Coloca una escultura que absorbe ataques de guardianes, torretas y bombas de discos (6 s).|Coloca uma escultura que absorve ataques de guardiões, torretas e bombas de discos (6 s).|設置雕塑，吸收守護者以及光碟產生的砲台和炸彈的攻擊（6秒）。
+Movement speed increases 20%. Opponents will be knocked up and take small damage (10 seconds).|移動速度が20%アップ。敵は打ち上げられ小ダメージを受ける(10秒)。|La velocidad sube 20%. Los rivales salen volando y reciben daño bajo (10 s).|A velocidade sobe 20%. Inimigos são lançados e sofrem dano baixo (10 s).|移動速度提升20%。敵人會被擊飛並受到小傷害（10秒）。
+Regenerates 20% of HP for every 1 second (10 seconds).|1秒ごとにHPを20%回復(10秒)。|Recupera 20% de HP cada segundo (10 s).|Recupera 20% do HP a cada segundo (10 s).|每1秒回復20%HP（10秒）。
+Whips up a giant tornado to draw in opponents and slams them down, dealing large damage.|巨大な竜巻で敵を引き寄せて叩きつけ、大ダメージを与える。|Crea un tornado gigante que atrae a los rivales y los estrella, con gran daño.|Cria um tornado gigante que puxa os inimigos e os derruba, com grande dano.|掀起巨大龍捲風捲入敵人並重摔在地，造成大傷害。
+An arcane infinite-style attack that delivers a single devastating frontal blow.|無限流の秘技で、前方に強烈な一撃を放つ。|Una técnica secreta del Estilo Infinito que asesta un golpe frontal devastador.|Uma técnica secreta do Estilo Infinito que dá um golpe frontal devastador.|無限流奧義，向正面施展毀滅性的一擊。
+Deploys drone that emits smoke screen for all allies, making them untargetable. (15 seconds).|味方全員に煙幕を張るドローンを展開し、狙われなくする。(15秒)。|Un dron lanza humo para todo el equipo y no pueden apuntarles (15 s).|Um drone solta fumaça para toda a equipe, que não pode ser mirada (15 s).|部署無人機為全體隊友施放煙幕，使其無法被鎖定（15秒）。
+Launches 12 small-damage guided missiles forward.|小ダメージの誘導ミサイル12発を前方に発射する。|Dispara al frente 12 misiles guiados de daño bajo.|Dispara 12 mísseis guiados de dano baixo para a frente.|向前發射12枚小傷害追蹤飛彈。
+Increases movement speed by 30% and attack speed by 30% for all allies (12 seconds).|味方全員の移動速度と攻撃速度が30%アップ(12秒)。|Velocidad de movimiento y de ataque +30% para todo el equipo (12 s).|Velocidade de movimento e de ataque +30% para toda a equipe (12 s).|全體隊友移動速度提升30%、攻擊速度提升30%（12秒）。
+Creates a cage that detains the whole opponent team, blocking them from making any move. (5 seconds)|敵チーム全員を檻に閉じ込め、一切の行動を封じる。(5秒)|Encierra en una jaula a todo el equipo rival y no puede moverse. (5 s)|Prende toda a equipe inimiga em uma jaula, sem poder se mover. (5 s)|製造牢籠困住整支敵隊，使其無法行動（5秒）。
+Disguises battle and map information for the opposing team (12 seconds).|敵チームの戦況とマップ情報を偽装する(12秒)。|Falsea la información de batalla y mapa del equipo rival (12 s).|Falsifica as informações de batalha e mapa da equipe inimiga (12 s).|擾亂敵隊的戰鬥與地圖資訊（12秒）。
+Temporary automatic high-speed movement with x3 attack speed increase. (12 seconds)|一時的に高速で自動移動し、攻撃速度が3倍になる。(12秒)|Movimiento automático veloz temporal y velocidad de ataque x3. (12 s)|Movimento automático veloz temporário e velocidade de ataque x3. (12 s)|暫時自動高速移動，攻擊速度提升3倍（12秒）。
+Generates a gravity well that pulls in all opponents in the area and holds them in place.|重力場を発生させ、範囲内の敵を引き寄せて動きを止める。|Genera un pozo gravitatorio que atrae y retiene a los rivales del área.|Gera um poço gravitacional que puxa e prende os inimigos na área.|產生重力井，吸入範圍內所有敵人並定住。
+Deploys a barrier that absorbs damage dealt to all teammates in a wide area.|広範囲の味方全員の被ダメージを吸収するバリアを展開する。|Despliega en un área amplia una barrera que absorbe el daño a todo el equipo.|Cria em uma área ampla uma barreira que absorve o dano da equipe toda.|展開屏障，大範圍吸收全體隊友受到的傷害。
+Releases the power of a demon to turn a normal attack on an opponent into a lethal strike. (15 seconds)|鬼の力を解放し、敵への通常攻撃が必殺の一撃になる。(15秒)|Libera el poder de un demonio: tus ataques normales se vuelven golpes letales. (15 s)|Libera o poder de um demônio: seus ataques normais viram golpes fatais. (15 s)|解放鬼之力，使對敵人的普通攻擊化為致命一擊（15秒）。
+Continuously fires a wall-piercing laser over a wide area in front, damage (small) and paralysis.|前方の広範囲に壁を貫通するレーザーを照射し続ける。ダメージ(小)と麻痺。|Dispara sin parar un láser que atraviesa muros en un área amplia: daño (bajo) y parálisis.|Dispara continuamente um laser que atravessa paredes em área ampla: dano (baixo) e paralisia.|向前方大範圍持續發射穿牆雷射，造成小傷害並麻痺。
+Dash gauge heal increases by 100% when HP is below 50%.|HPが50%未満のとき、ダッシュゲージの回復量が100%アップ。|Con menos de 50% de HP, la barra de dash se recupera 100% más.|Com menos de 50% de HP, a barra de arrancada recupera 100% mais.|HP低於50%時，衝刺量表回復量增加100%。
+Damage taken reduced by 40% when HEAL type Disc Skill is used. (3 seconds)|HEALタイプのディスクスキルを使うと被ダメージ40%軽減。(3秒)|Al usar un disco HEAL, el daño recibido baja 40%. (3 s)|Ao usar um disco HEAL, o dano recebido cai 40%. (3 s)|使用HEAL類光碟技能時，受到的傷害減少40%（3秒）。
+Damage afflicted by attacking enemy reduced by 40% (2 seconds).|敵を攻撃すると、その敵から受けるダメージが40%軽減(2秒)。|El daño que te causa el rival atacado baja 40% (2 s).|O dano causado pelo inimigo atacado cai 40% (2 s).|攻擊敵人時，受到其傷害減少40%（2秒）。
+Perform Perfect Evade to remove cooldown for "Art of Illusion".|ジャスト回避で「幻影の術」のクールタイムが解消される。|Una esquiva perfecta elimina el enfriamiento de «Art of Illusion».|Uma esquiva perfeita zera a recarga de "Art of Illusion".|完美閃避成功時解除「幻影之術」的冷卻。
+With each use of TRAP-type Disc Skills, damage increases by 7.5% ( up to 75% ) and effect duration increases by 5.0%. (up to 50%).|TRAPタイプのディスクスキルを使うたび、ダメージが7.5%(最大75%)、効果時間が5.0%(最大50%)アップ。|Con cada disco TRAP, el daño sube 7,5% (hasta 75%) y la duración 5,0% (hasta 50%).|A cada disco TRAP, o dano sobe 7,5% (até 75%) e a duração 5,0% (até 50%).|每次使用TRAP類光碟技能，傷害增加7.5%（最多75%），效果時間增加5.0%（最多50%）。
+Dealt damage increases 15% each time you take an opponent out, but resets when you are killed.|敵を倒すたびに与ダメージが15%アップするが、倒されるとリセットされる。|El daño causado sube 15% por cada rival derribado, pero se reinicia al caer.|O dano causado sobe 15% a cada inimigo abatido, mas zera quando você cai.|每擊倒一名敵人造成的傷害增加15%，被擊倒時重置。
+Attack increases by 30% when HP falls below 50%.|HPが50%未満になると攻撃力が30%アップ。|Con menos de 50% de HP, el ataque sube 30%.|Com menos de 50% de HP, o ataque sobe 30%.|HP低於50%時攻擊力提升30%。
+Movement speed increases by 20% while locked on to opponents.|敵をロックオンしている間、移動速度が20%アップ。|Mientras fijas a un rival, la velocidad sube 20%.|Com um inimigo travado, a velocidade sobe 20%.|鎖定敵人時移動速度提升20%。
+On death, sets a massive damage bomb trap that knocks away nearby opponents. (2 seconds)|戦闘不能時、周囲の敵を吹き飛ばす特大ダメージの爆弾を設置する。(2秒)|Al caer, dejas una bomba de daño masivo que lanza a los rivales cercanos. (2 s)|Ao cair, deixa uma bomba de dano massivo que arremessa inimigos próximos. (2 s)|被擊倒時設置特大傷害炸彈陷阱，擊退周圍敵人（2秒）。
+Normal attack increases by 10% each time one hits (1 seconds, max 50%).|通常攻撃が当たるたび10%アップ(1秒、最大50%)。|Cada golpe normal acertado sube 10% (1 s, máx. 50%).|Cada ataque normal acertado aumenta 10% (1 s, máx. 50%).|普通攻擊每命中一次增加10%（1秒，最多50%）。
+If HP falls below 50%, HP recovers 5% every 1 seconds.|HPが50%未満になると、1秒ごとにHPを5%回復。|Con menos de 50% de HP, recuperas 5% cada segundo.|Com menos de 50% de HP, recupera 5% a cada segundo.|HP低於50%時，每1秒回復5%HP。
+On death, deploys a one-time barrier that blocks any damage to all teammates.|戦闘不能時、味方全員へのダメージを一度だけ防ぐバリアを展開する。|Al caer, despliega una barrera de un solo uso que bloquea todo daño al equipo.|Ao cair, cria uma barreira de uso único que bloqueia todo dano à equipe.|被擊倒時為全體隊友展開一次性屏障，阻擋任何傷害。
+Cooldown for her Kicker Skill Demonic Shadow shortens with each kill.|敵を倒すたびにキッカースキル「デモニックシャドウ」のクールタイムが短縮される。|Cada derribo acorta el enfriamiento de su Habilidad de Kicker Demonic Shadow.|Cada abate reduz a recarga da Habilidade do Kicker Demonic Shadow.|每次擊倒敵人，踢手技能「惡魔之影」的冷卻時間縮短。
+Each successful normal attack against an opponent reduces Kicker Skill Cooldown by 1 second & attack speed increased by 100% while kicker skill is activated.|通常攻撃が当たるたびキッカースキルのクールタイムが1秒短縮。キッカースキル発動中は攻撃速度が100%アップ。|Cada golpe normal acertado reduce 1 s el enfriamiento de la Habilidad de Kicker; mientras está activa, la velocidad de ataque sube 100%.|Cada ataque normal acertado reduz 1 s da recarga da Habilidade do Kicker; com ela ativa, a velocidade de ataque sobe 100%.|踢手技能發動中，普通攻擊每命中敵人一次，踢手技能冷卻減少1秒，攻擊速度提升100%。
+158cm|158cm|158cm|158cm|158cm
+154cm|154cm|154cm|154cm|154cm
+150cm|150cm|150cm|150cm|150cm
+160cm|160cm|160cm|160cm|160cm
+155cm|155cm|155cm|155cm|155cm
+88cm|88cm|88cm|88cm|88cm
+183cm|183cm|183cm|183cm|183cm
+168cm|168cm|168cm|168cm|168cm
+174cm|174cm|174cm|174cm|174cm
+142cm|142cm|142cm|142cm|142cm
+223cm|223cm|223cm|223cm|223cm
+156cm|156cm|156cm|156cm|156cm
+180cm|180cm|180cm|180cm|180cm
+4/12|4/12|4/12|4/12|4/12
+9/8|9/8|9/8|9/8|9/8
+5/5|5/5|5/5|5/5|5/5
+1/30|1/30|1/30|1/30|1/30
+3/14|3/14|3/14|3/14|3/14
+2/22|2/22|2/22|2/22|2/22
+10/21|10/21|10/21|10/21|10/21
+12/6|12/6|12/6|12/6|12/6
+6/9|6/9|6/9|6/9|6/9
+11/9|11/9|11/9|11/9|11/9
+7/26|7/26|7/26|7/26|7/26
+8/11|8/11|8/11|8/11|8/11
+6/19|6/19|6/19|6/19|6/19
+7/28|7/28|7/28|7/28|7/28
+Kick-Flight|キックフライト|Kick-Flight|Kick-Flight|Kick-Flight
+Certified Kicker Badge|公認キッカーバッジ|Insignia de Kicker certificado|Insígnia de Kicker certificado|認證踢手徽章
+Logger|ロガー|Constante|Assíduo|紀錄者
+100 Day Login Bonus|100日ログインボーナス|Bono de 100 días|Bônus de 100 dias|100天登入獎勵
+200 Day Login Bonus|200日ログインボーナス|Bono de 200 días|Bônus de 200 dias|200天登入獎勵
+300 Day Login Bonus|300日ログインボーナス|Bono de 300 días|Bônus de 300 dias|300天登入獎勵
+One-Year Login Anniversary|ログイン1周年|1 año de conexión|1 ano de acesso|登入一週年紀念
+Rising Star|期待の新星|Estrella en ascenso|Estrela em ascensão|明日之星
+Advancing Kicker|躍進するキッカー|Kicker en progreso|Kicker em evolução|進步中的踢手
+Innate talent|天賦の才|Talento innato|Talento nato|天生才華
+Ace of the Sky|空のエース|As del cielo|Ás do céu|天空王牌
+Champion of the Blue Sky|蒼天の覇者|Campeón del cielo azul|Campeão do céu azul|藍天霸主
+10KM Flyer|10kmフライヤー|Volador de 10 km|Voador de 10 km|10公里飛行者
+Marathon Flyer|マラソンフライヤー|Volador maratonista|Voador maratonista|馬拉松飛行者
+400km Flyer|400kmフライヤー|Volador de 400 km|Voador de 400 km|400公里飛行者
+Island Hopper|アイランドホッパー|Saltaislas|Salta-ilhas|跳島者
+10000km Flyer|10000kmフライヤー|Volador de 10.000 km|Voador de 10.000 km|10000公里飛行者
+40,000 km Flyer|40000kmフライヤー|Volador de 40.000 km|Voador de 40.000 km|40000公里飛行者
+Scramble S|スクランブルS|Barullo S|Barulho S|爭奪戰S
+Scramble Meister|スクランブルマイスター|Maestro artesano de Barullo|Artesão do Barulho|爭奪戰名人
+Scramble Hero|スクランブルヒーロー|Héroe de Barullo|Herói do Barulho|爭奪戰英雄
+Scramble Master|スクランブルマスター|Maestro de Barullo|Mestre do Barulho|爭奪戰大師
+Unrivalled in Scramble|スクランブル無双|Sin rival en Barullo|Imbatível no Barulho|爭奪戰無敵
+Crystal Collector|クリスタルコレクター|Coleccionista de cristales|Colecionador de cristais|水晶收藏家
+Crystal Freak|クリスタルフリーク|Fanático de cristales|Fanático por cristais|水晶狂
+Crystal Enthusiast|クリスタル愛好家|Entusiasta de cristales|Entusiasta de cristais|水晶愛好者
+Flag Flight Meister|フラッグフライトマイスター|Artesano de Vuelo de Banderas|Artesão do Voo das Bandeiras|奪旗飛行名人
+Flag Flight Hero|フラッグフライトヒーロー|Héroe de Vuelo de Banderas|Herói do Voo das Bandeiras|奪旗飛行英雄
+Flag Flight Master|フラッグフライトマスター|Maestro de Vuelo de Banderas|Mestre do Voo das Bandeiras|奪旗飛行大師
+Flag Flight God|フラッグフライトの神|Dios de Vuelo de Banderas|Deus do Voo das Bandeiras|奪旗飛行之神
+Goal Hunter|ゴールハンター|Cazagoles|Caça-gols|得分獵人
+Natural Flag Porter|天性の旗運び|Portabanderas nato|Porta-bandeira nato|天生旗手
+Top Flag Scorer|フラッグ得点王|Máximo anotador de banderas|Artilheiro de bandeiras|最佳奪旗得分王
+B Crest — Three Stars (Yellow)|Bエンブレム 三つ星(黄)|Emblema B: tres estrellas (amarillo)|Brasão B: três estrelas (amarelo)|B紋章 三星（黃）
+B Crest — Two Stars (Blue)|Bエンブレム 二つ星(青)|Emblema B: dos estrellas (azul)|Brasão B: duas estrelas (azul)|B紋章 二星（藍）
+B Crest — One Star (Magenta)|Bエンブレム 一つ星(赤紫)|Emblema B: una estrella (magenta)|Brasão B: uma estrela (magenta)|B紋章 一星（紫紅）
+Rapid Ball King|ラピッドボール王|Rey de Bola Rápida|Rei do Bola Veloz|極速球之王
+Rapid Hero|ラピッドヒーロー|Héroe de Rapid|Herói do Rapid|速球英雄
+Rapid Master|ラピッドマスター|Maestro de Rapid|Mestre do Rapid|速球大師
+Rapid Legend|ラピッドレジェンド|Leyenda de Rapid|Lenda do Rapid|速球傳說
+High Scorer|ハイスコアラー|Gran anotador|Grande pontuador|得分高手
+Ace Scorer|エーススコアラー|As anotador|Ás pontuador|王牌射手
+Goal Scoring Legend|得点王伝説|Leyenda goleadora|Lenda artilheira|射門傳說
+Shadow MVP|影のMVP|MVP en la sombra|MVP nas sombras|影子MVP
+Unsung Hero|縁の下の力持ち|Héroe anónimo|Herói anônimo|無名英雄
+Reliable Popular Kicker|頼れる人気キッカー|Kicker popular y fiable|Kicker popular e confiável|可靠的人氣踢手
+Born Kicker|生まれながらのキッカー|Kicker de nacimiento|Kicker de nascença|天生踢手
+Tornado boy|竜巻小僧|Chico tornado|Garoto tornado|龍捲風少年
+Sky-Splitting Speed Star|空を裂くスピードスター|Estrella veloz que corta el cielo|Estrela veloz que corta o céu|劃破天際的速度之星
+Mach Goggles|マッハゴーグル|Gafas Mach|Óculos Mach|音速護目鏡
+I'm Gonna Become a Top Kicker!|トップキッカーになる！|¡Seré un Kicker de élite!|Vou ser um Kicker de elite!|我要成為頂尖踢手！
+Dreamy Girl|夢見る少女|Chica soñadora|Garota sonhadora|夢幻少女
+Fashion Lover|ファッション好き|Amante de la moda|Apaixonada por moda|時尚愛好者
+Spotlight|スポットライト|Reflector|Holofote|聚光燈
+Idol Kicker Graces the Cover|アイドルキッカー表紙を飾る|La Kicker ídolo en portada|A Kicker ídolo na capa|登上封面的偶像踢手
+Flying Princess of the People|みんなの空飛ぶプリンセス|Princesa voladora del pueblo|Princesa voadora do povo|大眾的飛天公主
+Poster Girl for Arms Manufacturer|武器メーカーの看板娘|Imagen del fabricante de armas|Garota-propaganda de armas|武器廠的招牌女孩
+Well-Slept Girl is a Well-Kept Girl|寝る子は育つ|Quien duerme bien, crece bien|Quem dorme bem, cresce bem|睡得好的女孩氣色好
+Laid-Back Genius|のんびり天才|Genio relajado|Gênio tranquilo|悠哉的天才
+Hammer-Go-Around|ハンマーぐるぐる|Martillo giratorio|Martelo giratório|槌子大迴旋
+Guamrail Company Expansion|ガムレール社の躍進|Expansión de Guamrail|Expansão da Guamrail|Guamrail公司擴張
+Ninja Kicker|忍者キッカー|Kicker ninja|Kicker ninja|忍者踢手
+Master of Shadows|影の達人|Maestro de las sombras|Mestre das sombras|影之大師
+Pride of the Clan|里の誇り|Orgullo del clan|Orgulho do clã|一族的榮耀
+Soaring Shadow|天翔ける影|Sombra que surca el cielo|Sombra que corta o céu|翱翔之影
+Ninlightenment|忍の悟り|Iluminación ninja|Iluminação ninja|忍道開悟
+Science Boy|科学少年|Chico científico|Garoto cientista|科學少年
+Hypothesis and Verification|仮説と検証|Hipótesis y verificación|Hipótese e verificação|假設與驗證
+Professor Aerodynamics|空力博士|Profesor de aerodinámica|Professor de aerodinâmica|空氣力學教授
+King Inventor|発明王|Rey inventor|Rei inventor|發明王
+Law of the Owl|フクロウの法則|Ley del búho|Lei da coruja|貓頭鷹法則
+Beta B Crest — Three Stars (Yellow)|β版Bエンブレム 三つ星(黄)|Emblema B beta: tres estrellas (amarillo)|Brasão B beta: três estrelas (amarelo)|Beta B紋章 三星（黃）
+Beta B Crest — Two Stars (Blue)|β版Bエンブレム 二つ星(青)|Emblema B beta: dos estrellas (azul)|Brasão B beta: duas estrelas (azul)|Beta B紋章 二星（藍）
+Beta B Crest — One Star (Magenta)|β版Bエンブレム 一つ星(赤紫)|Emblema B beta: una estrella (magenta)|Brasão B beta: uma estrela (magenta)|Beta B紋章 一星（紫紅）
+Des-Purr-ado|にゃらず者|Forajido gatuno|Gato fora da lei|亡命喵徒
+King Sniper|キングスナイパー|Rey francotirador|Rei atirador|狙擊王
+Meow-nty Hunter|にゃん賞金稼ぎ|Cazarrecompensas gatuno|Caçador de recompensas felino|喵金獵人
+Phantom Thief Cat Eye|怪盗キャットアイ|Ladrón fantasma Ojo de Gato|Ladrão fantasma Olho de Gato|怪盜貓眼
+A bounty of 10 Million JC|賞金1000万JC|Recompensa de 10 millones de JC|Recompensa de 10 milhões de JC|懸賞1000萬JC
+Wandering Crossbow|流浪のボウガン|Ballesta errante|Besta errante|流浪弩手
+Mercenary Privateer|傭兵私掠者|Corsario mercenario|Corsário mercenário|傭兵私掠者
+Solitary Ranger|孤高のレンジャー|Guardabosques solitario|Patrulheiro solitário|孤高遊俠
+Airborne Special Forces|空挺特殊部隊|Fuerzas especiales aéreas|Forças especiais aéreas|空降特種部隊
+Crimson Wings|真紅の翼|Alas carmesí|Asas carmesim|緋紅之翼
+Sky Patrol|スカイパトロール|Patrulla aérea|Patrulha aérea|天空巡邏
+Undercover Agent|潜入捜査官|Agente encubierta|Agente infiltrada|臥底探員
+Handcuffs of Justice|正義の手錠|Esposas de la justicia|Algemas da justiça|正義手銬
+Clues of the Real Culprit|真犯人の手がかり|Pistas del verdadero culpable|Pistas do verdadeiro culpado|真兇的線索
+Flying Chaser|空飛ぶ追跡者|Perseguidora voladora|Perseguidora voadora|飛天追捕者
+Innocent Kung Fu Girl|天真爛漫カンフー少女|Inocente chica del kung-fu|Inocente garota do kung fu|純真功夫少女
+Martial Arts Unleashed|武術解放|Artes marciales desatadas|Artes marciais liberadas|武術解放
+Aerogames|エアロゲームズ|Juegos aéreos|Jogos aéreos|空中競技
+Hereditary Air Fists|家伝の空拳|Puños aéreos heredados|Punhos aéreos de família|家傳空拳
+Burn, Feifei|燃えろ、フェイフェイ|¡Arde, Feifei!|Arda, Feifei!|燃燒吧，Feifei
+Initial Impulse|初期衝動|Impulso inicial|Impulso inicial|初期衝動
+Get down with the Jay ♪|ジェイとノリノリ♪|¡A bailar con Jay! ♪|Agita com o Jay ♪|跟著Jay嗨起來♪
+Pink Riot|ピンクライオット|Revuelta rosa|Revolta rosa|粉紅暴動
+No Future|ノーフューチャー|Sin futuro|Sem futuro|沒有未來
+Anarchy in the KF|アナーキー・イン・ザ・KF|Anarchy in the KF|Anarchy in the KF|KF無政府
+Blue Armour of Steel|蒼き鋼の鎧|Armadura azul de acero|Armadura azul de aço|鋼鐵藍鎧
+Star Circling Warrior|星を巡る戦士|Guerrero de las estrellas|Guerreiro das estrelas|繞星戰士
+Merciful Fist|慈悲の拳|Puño compasivo|Punho misericordioso|慈悲之拳
+Diatorius — 500 Victories|ディアトリアス 500勝|Diatrius: 500 victorias|Diatrius: 500 vitórias|Diatrius 500勝
+The Imprisoned|囚われし者|El prisionero|O prisioneiro|被囚之人
+Man of Passion|情熱の男|Hombre apasionado|Homem de paixão|熱血男兒
+Aeroheads|エアロヘッズ|Aeroheads|Aeroheads|飛行頭領
+BB Vibes|BBバイブス|Vibras BB|Vibe BB|BB節奏
+Freestyle Kicker|フリースタイルキッカー|Kicker freestyle|Kicker freestyle|即興踢手
+Represent KF|KF代表|Representa a KF|Representa a KF|代表KF
+Disc Enthusiast|ディスク愛好家|Entusiasta de discos|Entusiasta de discos|光碟愛好者
+Disc Collector|ディスクコレクター|Coleccionista de discos|Colecionador de discos|光碟收藏家
+Disc Freak|ディスクフリーク|Fanático de discos|Fanático por discos|光碟狂
+Disc Maniac|ディスクマニア|Maníaco de discos|Maníaco por discos|光碟狂熱者
+Disc Master|ディスクマスター|Maestro de discos|Mestre dos discos|光碟大師
+Brawler|ケンカ屋|Peleador|Brigão|鬥士
+Natural-Born Attacker|生まれながらのアタッカー|Atacante nato|Atacante nato|天生攻擊手
+Killer K|キラーK|Asesino K|Assassino K|殺手K
+Can't Keep Me Down|倒れても立ち上がる|Nadie me tumba|Ninguém me derruba|打不倒我
+Standing When I Fall|七転び八起き|Caigo y me levanto|Caio e me levanto|倒下也要站著
+Still Not Trying Hard Enough|まだまだ努力不足|Aún falta esfuerzo|Ainda falta esforço|還沒認真呢
+Graduating from Amateur|アマチュア卒業|Adiós, novato|Adeus, amador|從業餘畢業
+Flying Athlete|空飛ぶアスリート|Atleta volador|Atleta voador|飛行運動員
+Air-Splitting Charisma|空を裂くカリスマ|Carisma que corta el aire|Carisma que corta o ar|劃破空氣的魅力
+Nice Teamwork|ナイスチームワーク|Buen trabajo en equipo|Belo trabalho em equipe|默契十足
+Team Battle Veteran|チームバトルの猛者|Veterano de equipo|Veterano em equipe|組隊對戰老手
+Team Battle Legend|チームバトルの伝説|Leyenda de equipo|Lenda em equipe|組隊對戰傳說
+Guardian Breaker|ガーディアンブレイカー|Rompeguardianes|Quebra-guardião|守護者破壞者
+Guardian Crusher|ガーディアンクラッシャー|Aplastaguardianes|Esmaga-guardião|守護者粉碎者
+Guardian Destroyer|ガーディアンデストロイヤー|Destructor de guardianes|Destruidor de guardiões|守護者毀滅者
+Flag Defender|フラッグディフェンダー|Defensor de banderas|Defensor de bandeiras|旗幟守衛
+Flag Interceptor|フラッグインターセプター|Interceptor de banderas|Interceptador de bandeiras|旗幟攔截者
+Flag Interceptor — 10,000|フラッグインターセプター 10000|Interceptor de banderas: 10.000|Interceptador de bandeiras: 10.000|旗幟攔截 10000
+Defender|ディフェンダー|Defensor|Defensor|防守者
+Ace Defender|エースディフェンダー|As defensor|Ás da defesa|王牌防守者
+Ace Defender — 50,000|エースディフェンダー 50000|As defensor: 50.000|Ás da defesa: 50.000|王牌防守者 50000
+Kick-Flight TV Spotlight|キックフライトTV出演|Destacado en Kick-Flight TV|Destaque na Kick-Flight TV|Kick-Flight TV焦點
+Demonic Genius|鬼才の少女|Genio demoníaco|Gênio demoníaco|鬼才
+Demonic Maiden|鬼の乙女|Doncella demoníaca|Donzela demoníaca|鬼之少女
+Demonic Interlude|鬼の幕間|Interludio demoníaco|Interlúdio demoníaco|鬼之間奏
+Thank you~|ありがと～|¡Gracias~!|Obrigada~|謝謝~
+Enough Already|もうたくさん|Ya basta|Já chega|夠了喔
+Artistic Genius|芸術の天才|Genio artístico|Gênio artístico|藝術天才
+Art is life|芸術は人生|El arte es vida|Arte é vida|藝術即人生
+Enigmatic Sculptor|謎の彫刻家|Escultor enigmático|Escultor enigmático|謎樣雕刻家
+Perfectionist|完璧主義者|Perfeccionista|Perfeccionista|完美主義者
+Ultimate Art|究極の芸術|Arte suprema|Arte suprema|究極藝術
+Season 1 — Top 10|シーズン1 TOP10|Temporada 1: Top 10|Temporada 1: Top 10|第1賽季 前10名
+Season 1 — Top 100|シーズン1 TOP100|Temporada 1: Top 100|Temporada 1: Top 100|第1賽季 前100名
+Season 1 — Top 500|シーズン1 TOP500|Temporada 1: Top 500|Temporada 1: Top 500|第1賽季 前500名
+Season 1 — Top 1000|シーズン1 TOP1000|Temporada 1: Top 1000|Temporada 1: Top 1000|第1賽季 前1000名
+Season 1 — Division 1|シーズン1 ディビジョン1|Temporada 1: División 1|Temporada 1: Divisão 1|第1賽季 第1組
+Season 1 — Division 2|シーズン1 ディビジョン2|Temporada 1: División 2|Temporada 1: Divisão 2|第1賽季 第2組
+Season 1 — Division 3|シーズン1 ディビジョン3|Temporada 1: División 3|Temporada 1: Divisão 3|第1賽季 第3組
+Season 1 — Division 4|シーズン1 ディビジョン4|Temporada 1: División 4|Temporada 1: Divisão 4|第1賽季 第4組
+Season 2 — Top 10|シーズン2 TOP10|Temporada 2: Top 10|Temporada 2: Top 10|第2賽季 前10名
+Season 2 — Top 100|シーズン2 TOP100|Temporada 2: Top 100|Temporada 2: Top 100|第2賽季 前100名
+Season 2 — Top 500|シーズン2 TOP500|Temporada 2: Top 500|Temporada 2: Top 500|第2賽季 前500名
+Season 2 — Top 1000|シーズン2 TOP1000|Temporada 2: Top 1000|Temporada 2: Top 1000|第2賽季 前1000名
+Season 2-Div.1|シーズン2 ディビジョン1|Temporada 2: División 1|Temporada 2: Divisão 1|第2賽季 第1組
+Season 2 — Division 2|シーズン2 ディビジョン2|Temporada 2: División 2|Temporada 2: Divisão 2|第2賽季 第2組
+Season 2 — Division 3|シーズン2 ディビジョン3|Temporada 2: División 3|Temporada 2: Divisão 3|第2賽季 第3組
+Season 2 — Division 4|シーズン2 ディビジョン4|Temporada 2: División 4|Temporada 2: Divisão 4|第2賽季 第4組
+April 2020 Tournament Crest|2020年4月大会エンブレム|Emblema del torneo de abril de 2020|Brasão do torneio de abril de 2020|2020年4月大賽紋章
+May 2020 Tournament Crest|2020年5月大会エンブレム|Emblema del torneo de mayo de 2020|Brasão do torneio de maio de 2020|2020年5月大賽紋章
+June 2020 Tournament Crest|2020年6月大会エンブレム|Emblema del torneo de junio de 2020|Brasão do torneio de junho de 2020|2020年6月大賽紋章
+July 2020 Tournament Crest|2020年7月大会エンブレム|Emblema del torneo de julio de 2020|Brasão do torneio de julho de 2020|2020年7月大賽紋章
+August 2020 Tournament Crest|2020年8月大会エンブレム|Emblema del torneo de agosto de 2020|Brasão do torneio de agosto de 2020|2020年8月大賽紋章
+September 2020 Tournament Crest|2020年9月大会エンブレム|Emblema del torneo de septiembre de 2020|Brasão do torneio de setembro de 2020|2020年9月大賽紋章
+October 2020 Tournament Crest|2020年10月大会エンブレム|Emblema del torneo de octubre de 2020|Brasão do torneio de outubro de 2020|2020年10月大賽紋章
+November 2020 Tournament Crest|2020年11月大会エンブレム|Emblema del torneo de noviembre de 2020|Brasão do torneio de novembro de 2020|2020年11月大賽紋章
+December 2020 Tournament Crest|2020年12月大会エンブレム|Emblema del torneo de diciembre de 2020|Brasão do torneio de dezembro de 2020|2020年12月大賽紋章
+Season 3 — Top 10|シーズン3 TOP10|Temporada 3: Top 10|Temporada 3: Top 10|第3賽季 前10名
+Season 3 — Top 100|シーズン3 TOP100|Temporada 3: Top 100|Temporada 3: Top 100|第3賽季 前100名
+Season 3 — Top 500|シーズン3 TOP500|Temporada 3: Top 500|Temporada 3: Top 500|第3賽季 前500名
+Season 3-Div.1(TOP1000)|シーズン3 ディビジョン1 (TOP1000)|Temporada 3: División 1 (TOP1000)|Temporada 3: Divisão 1 (TOP1000)|第3賽季 第1組（前1000名）
+Season 3 — Division 1|シーズン3 ディビジョン1|Temporada 3: División 1|Temporada 3: Divisão 1|第3賽季 第1組
+Season 3 — Division 2|シーズン3 ディビジョン2|Temporada 3: División 2|Temporada 3: Divisão 2|第3賽季 第2組
+Season 3 — Division 3|シーズン3 ディビジョン3|Temporada 3: División 3|Temporada 3: Divisão 3|第3賽季 第3組
+Season 3 — Division 4|シーズン3 ディビジョン4|Temporada 3: División 4|Temporada 3: Divisão 4|第3賽季 第4組
+Season 4 — Top 10|シーズン4 TOP10|Temporada 4: Top 10|Temporada 4: Top 10|第4賽季 前10名
+Season 4 — Top 100|シーズン4 TOP100|Temporada 4: Top 100|Temporada 4: Top 100|第4賽季 前100名
+Season 4 — Top 500|シーズン4 TOP500|Temporada 4: Top 500|Temporada 4: Top 500|第4賽季 前500名
+Season 4-Div.1(TOP1000)|シーズン4 ディビジョン1 (TOP1000)|Temporada 4: División 1 (TOP1000)|Temporada 4: Divisão 1 (TOP1000)|第4賽季 第1組（前1000名）
+Season 4 — Division 1|シーズン4 ディビジョン1|Temporada 4: División 1|Temporada 4: Divisão 1|第4賽季 第1組
+Season 4 — Division 2|シーズン4 ディビジョン2|Temporada 4: División 2|Temporada 4: Divisão 2|第4賽季 第2組
+Season 4 — Division 3|シーズン4 ディビジョン3|Temporada 4: División 3|Temporada 4: Divisão 3|第4賽季 第3組
+Season 4 — Division 4|シーズン4 ディビジョン4|Temporada 4: División 4|Temporada 4: Divisão 4|第4賽季 第4組
+Season 5 — Top 10|シーズン5 TOP10|Temporada 5: Top 10|Temporada 5: Top 10|第5賽季 前10名
+Season 5 — Top 100|シーズン5 TOP100|Temporada 5: Top 100|Temporada 5: Top 100|第5賽季 前100名
+Season 5-Div.1(TOP500)|シーズン5 ディビジョン1 (TOP500)|Temporada 5: División 1 (TOP500)|Temporada 5: Divisão 1 (TOP500)|第5賽季 第1組（前500名）
+Season 5-Div1 (TOP1000)|シーズン5 ディビジョン1 (TOP1000)|Temporada 5: División 1 (TOP1000)|Temporada 5: Divisão 1 (TOP1000)|第5賽季 第1組（前1000名）
+Season 5-Div1|シーズン5 ディビジョン1|Temporada 5: División 1|Temporada 5: Divisão 1|第5賽季 第1組
+Season 5 — Division 2|シーズン5 ディビジョン2|Temporada 5: División 2|Temporada 5: Divisão 2|第5賽季 第2組
+Season 5 — Division 3|シーズン5 ディビジョン3|Temporada 5: División 3|Temporada 5: Divisão 3|第5賽季 第3組
+Season 5 — Division 4|シーズン5 ディビジョン4|Temporada 5: División 4|Temporada 5: Divisão 4|第5賽季 第4組
+Season 6-Div.1|シーズン6 ディビジョン1|Temporada 6: División 1|Temporada 6: Divisão 1|第6賽季 第1組
+Season 6 — Division 2|シーズン6 ディビジョン2|Temporada 6: División 2|Temporada 6: Divisão 2|第6賽季 第2組
+Season 6 — Division 3|シーズン6 ディビジョン3|Temporada 6: División 3|Temporada 6: Divisão 3|第6賽季 第3組
+Season 6 — Division 4|シーズン6 ディビジョン4|Temporada 6: División 4|Temporada 6: Divisão 4|第6賽季 第4組
+Season 7-Div.1|シーズン7 ディビジョン1|Temporada 7: División 1|Temporada 7: Divisão 1|第7賽季 第1組
+Season 7 — Division 2|シーズン7 ディビジョン2|Temporada 7: División 2|Temporada 7: Divisão 2|第7賽季 第2組
+Season 7 — Division 3|シーズン7 ディビジョン3|Temporada 7: División 3|Temporada 7: Divisão 3|第7賽季 第3組
+Season 7 — Division 4|シーズン7 ディビジョン4|Temporada 7: División 4|Temporada 7: Divisão 4|第7賽季 第4組
+Season 8-Div 1|シーズン8 ディビジョン1|Temporada 8: División 1|Temporada 8: Divisão 1|第8賽季 第1組
+Season 8 — Division 2|シーズン8 ディビジョン2|Temporada 8: División 2|Temporada 8: Divisão 2|第8賽季 第2組
+Season 8 — Division 3|シーズン8 ディビジョン3|Temporada 8: División 3|Temporada 8: Divisão 3|第8賽季 第3組
+Season 8 — Division 4|シーズン8 ディビジョン4|Temporada 8: División 4|Temporada 8: Divisão 4|第8賽季 第4組
+Season 9-Div 1|シーズン9 ディビジョン1|Temporada 9: División 1|Temporada 9: Divisão 1|第9賽季 第1組
+Season 9 — Division 2|シーズン9 ディビジョン2|Temporada 9: División 2|Temporada 9: Divisão 2|第9賽季 第2組
+Season 9 — Division 3|シーズン9 ディビジョン3|Temporada 9: División 3|Temporada 9: Divisão 3|第9賽季 第3組
+Season 9 — Division 4|シーズン9 ディビジョン4|Temporada 9: División 4|Temporada 9: Divisão 4|第9賽季 第4組
+Amateur Graduate|アマチュア卒業|Graduado amateur|Formado amador|業餘畢業
+Underpinning Support|縁の下の力持ち|Apoyo en las sombras|Apoio nos bastidores|幕後支援
+Ruffian|暴れん坊|Revoltoso|Encrenqueiro|暴徒
+Seven Falls, Eight Rises|七転び八起き|Siete caídas, ocho alzadas|Cai sete vezes, levanta oito|百折不撓
+Rapid Conqueror|ラピッド制覇者|Conquistador de Bola Rápida|Conquistador de Bola Veloz|極速球征服者
+Div.1|Div.1|División 1|Divisão 1|分組1
+Scramble guardian|スクランブルのガーディアン|Guardián de Barullo|Guardião do Barulho|爭奪戰守護者
+Rapid Ball goal guardian|ラピッドボールのゴールガーディアン|Guardián de la meta de Bola Rápida|Guardião do gol de Bola Veloz|極速球球門守護者
+Gym guardian|ジムのガーディアン|Guardián del gimnasio|Guardião do ginásio|道場守護者
+Disc Gacha Ticket|ディスクガチャチケット|Boleto de gacha de discos|Bilhete de gacha de discos|圓盤轉蛋券
+Kicker Gacha Ticket|キッカーガチャチケット|Boleto de gacha de kickers|Bilhete de gacha de kickers|踢者轉蛋券
+Gear Stamps x10|ギアスタンプ×10|Sellos de equipo x10|Selos de equipamento x10|裝備印章×10
+Disc Force x1000|ディスクフォース×1000|Fuerza de disco x1000|Força de disco x1000|圓盤之力×1000
+Invalid name|無効な名前|Nombre no válido|Nome inválido|名稱無效
+Enter a name.|名前を入力してください。|Escribe un nombre.|Digite um nome.|請輸入名稱。
+Names cannot be longer than {0} characters.|名前は{0}文字以内にしてください。|El nombre no puede tener más de {0} caracteres.|O nome não pode ter mais de {0} caracteres.|名稱不可超過{0}個字。
+That name is already used by another player.|その名前は他のプレイヤーが使用しています。|Otro jugador ya usa ese nombre.|Outro jogador já usa esse nome.|此名稱已被其他玩家使用。
+That name cannot be used.|その名前は使用できません。|No se puede usar ese nombre.|Esse nome não pode ser usado.|無法使用此名稱。
+Latest Information|お知らせ|Últimas noticias|Últimas notícias|最新消息
+There are no new announcements.|新しいお知らせはありません。|No hay avisos nuevos.|Não há novos avisos.|目前沒有新公告。
+This page is not available on this server.|このページはこのサーバーでは利用できません。|Esta página no está disponible en este servidor.|Esta página não está disponível neste servidor.|此伺服器未提供此頁面。
+Interceptor|インターセプター|Maestro de la intercepción|Mestre da interceptação|攔截者
+# Built-in notice (LatestInformationState.DefaultContent); operator-written news is not translated.
+**Welcome to Fenix**\nThis is a private test server. Progress is local and may be reset without notice.\n\n**Shop and gacha**\nThe shop and gacha are not available yet; they will arrive in a future update.|**Fenixへようこそ**\nここは非公式のテストサーバーです。進行状況はこのサーバーに保存され、予告なくリセットされる場合があります。\n\n**ショップとガチャ**\nショップとガチャはまだ利用できません。今後のアップデートで追加されます。|**Te damos la bienvenida a Fenix**\nEste es un servidor privado de pruebas. El progreso es local y puede reiniciarse sin aviso.\n\n**Tienda y gacha**\nLa tienda y el gacha todavía no están disponibles; llegarán en una próxima actualización.|**Boas-vindas ao Fenix**\nEste é um servidor privado de testes. O progresso é local e pode ser reiniciado sem aviso.\n\n**Loja e gacha**\nA loja e o gacha ainda não estão disponíveis; chegarão em uma próxima atualização.|**歡迎來到Fenix**\n這是私人測試伺服器。遊戲進度僅保存於本伺服器，可能會不經通知而重置。\n\n**商店與轉蛋**\n商店與轉蛋尚未開放，將於日後更新時推出。

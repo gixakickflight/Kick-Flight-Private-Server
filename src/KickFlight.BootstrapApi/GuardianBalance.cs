@@ -11,7 +11,7 @@ namespace KickFlight.BootstrapApi;
 /// Formula: value = round(base * (1 + pct / 100 * max(0, rank - 1))), half away from zero. Rank 1 is C
 /// (BattleRank id 2); rank 0 (D) is below C and is clamped to the C value; rank 16 is S+9.
 ///
-/// Profiles: 1 = Crystal Scramble turret, 2 = Rapid Ball goal guardian, 3 = Gym mannequin.
+/// Profiles: 1 = Scramble turret, 2 = Rapid Ball goal guardian, 3 = Gym mannequin.
 ///
 /// The client picks its row with a patched predicate: row.MatchType == the controller's BattleRuleId AND
 /// row.Rank == GuardianRank. So rows are generated per (battle rule id, ladder rank): row.matchType holds the rule id
@@ -32,7 +32,7 @@ public static class GuardianBalance
     public const string ConfigPath = "config/masters_guardian_balance.json";
 
     public const string DefaultJson = """
-        [{"id":1,"name":"Crystal Scramble guardian","matchType":1,"baseHp":8000,"hpPercentPerRank":0.0,"baseAttack":6000,"attackPercentPerRank":0.0},
+        [{"id":1,"name":"Scramble guardian","matchType":1,"baseHp":8000,"hpPercentPerRank":0.0,"baseAttack":6000,"attackPercentPerRank":0.0},
          {"id":2,"name":"Rapid Ball goal guardian","matchType":1,"baseHp":3000,"hpPercentPerRank":0.0,"baseAttack":6000,"attackPercentPerRank":0.0},
          {"id":3,"name":"Gym guardian","matchType":1,"baseHp":8000,"hpPercentPerRank":0.0,"baseAttack":0,"attackPercentPerRank":0.0}]
         """;

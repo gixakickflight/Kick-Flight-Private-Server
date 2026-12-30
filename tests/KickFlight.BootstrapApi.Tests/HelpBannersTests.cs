@@ -70,16 +70,19 @@ public sealed class HelpBannersTests : IDisposable
         using var list = await Decode(listResponse, sessionKey);
         var url = list.RootElement.GetProperty("masterDownloadList").EnumerateArray()
             .Single(item => item.GetProperty("name").GetString() == "Translation").GetProperty("url").GetString()!;
-        Assert.Equal(blank ? "/demo-master/Translation.banners" : "/demo-master/Translation", new Uri(url).AbsolutePath);
+        // ja/es/pt/zh have their own catalog under /demo-master/<language>/.
+        var localized = MasterLocalization.Normalize(language) != MasterLocalization.English;
+        var prefix = localized ? MasterLocalization.Normalize(language) + "/" : "";
+        Assert.Equal($"/demo-master/{prefix}{(blank ? "Translation.banners" : "Translation")}", new Uri(url).AbsolutePath);
 
         using var translation = await Decode(await Get(new Uri(url).AbsolutePath), CommonCode);
         string? Text(string key) => translation.RootElement.EnumerateArray()
             .First(row => row.GetProperty("key").GetString() == key).GetProperty("text").GetString();
-        Assert.Equal(blank ? "" : "Scramble1", Text("battleRuleDescription.scramble1"));
+        Assert.Equal(blank, Text("battleRuleDescription.scramble1") == "");
         Assert.Equal("Flag Battle", Text("battleRuleDescription.flagBattle"));
 
-        // The two versions differ, so a client that changes language downloads the other table.
+        // Blanked and localized tables have their own version, so a client that changes language downloads them.
         var shared = _factory.Services.GetService(typeof(DemoSessionApi)) is DemoSessionApi api ? api.MasterVersion : null;
-        Assert.Equal(blank, version != shared);
+        Assert.Equal(blank || localized, version != shared);
     }
 }

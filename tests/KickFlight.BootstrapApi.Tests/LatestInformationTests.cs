@@ -39,6 +39,39 @@ public sealed class LatestInformationTests : IDisposable
         Assert.DoesNotContain("<script>alert(1)</script>", html);
     }
 
+    [Theory]
+    [InlineData("en", "Welcome to Fenix")]
+    [InlineData("es", "Te damos la bienvenida a Fenix")]
+    [InlineData("pt", "Boas-vindas ao Fenix")]
+    [InlineData("ja", "Fenixへようこそ")]
+    [InlineData("zh", "歡迎來到Fenix")]
+    [InlineData("fr", "Welcome to Fenix")]
+    [InlineData(null, "Welcome to Fenix")]
+    public async Task Built_in_notice_follows_the_client_language(string? language, string welcome)
+    {
+        var html = await NoticeAsync(language);
+        Assert.Contains($"<strong>{welcome}</strong>", WebUtility.HtmlDecode(html));
+    }
+
+    [Fact]
+    public async Task Operator_news_is_never_translated()
+    {
+        var state = _factory.Services.GetRequiredService<LatestInformationState>();
+        // Even text identical to the built-in notice stays as written once an operator saves it.
+        state.Set(LatestInformationState.DefaultContent);
+        Assert.Contains("<strong>Welcome to Fenix</strong>", await NoticeAsync("es"));
+        state.Set("Noticia del operador");
+        Assert.Contains("<p>Noticia del operador</p>", await NoticeAsync("ja"));
+    }
+
+    private async Task<string> NoticeAsync(string? language)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/webview/information/index");
+        if (language is not null) request.Headers.Add("x-app-language", language);
+        using var response = await _factory.CreateClient().SendAsync(request);
+        return await response.Content.ReadAsStringAsync();
+    }
+
     [Fact]
     public void State_keeps_the_previous_value_when_disk_persistence_fails()
     {
