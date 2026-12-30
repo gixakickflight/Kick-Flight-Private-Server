@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -21,9 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 TEXTS = ROOT / "assets/generated/help-banners/texts.json"
 SHOTS = TEXTS.with_name("shots")
 FONT = Path("/usr/share/fonts/google-noto-sans-cjk-vf-fonts/NotoSansCJK-VF.ttc")
-# Only the languages the players use; the other translations stay in texts.json if one is ever needed. (zh could not
-# ship anyway: the title catalog leaves every ui/localize/zh/ name out of the client database.)
-LANGUAGES = ("en", "es", "ja", "pt")
+# Only the languages the players use; the other translations stay in texts.json if one is ever needed. "zh" is the
+# client's only Chinese (LanguageType.TraditionalChinese, also picked on zh-CN devices), and its art is Traditional.
+LANGUAGES = ("en", "es", "ja", "pt", "zh")
 JAPANESE_ONLY = ("2_5", "3_6")
 SIZE = (770, 1010)
 
@@ -32,7 +33,7 @@ BLACK, WHITE, YELLOW = (17, 17, 17, 255), (255, 255, 255, 255), (255, 220, 0, 25
 
 def font(size: int, language: str, weight: str = "Black") -> ImageFont.FreeTypeFont:
     # Face order of the variable collection: JP, KR, SC, TC, HK.
-    face = {"ko": 1, "zh": 2}.get(language, 0)
+    face = {"ko": 1, "zh": 3}.get(language, 0)
     result = ImageFont.truetype(str(FONT), size, index=face)
     # By axis value, not set_variation_by_name: the named instance leaves the advances of the default weight, which
     # crowds the letters and throws accents off.
@@ -42,13 +43,24 @@ def font(size: int, language: str, weight: str = "Black") -> ImageFont.FreeTypeF
 
 def wrap(draw, text: str, face, width: int, language: str) -> list[str]:
     """Greedy wrap: by word, or by character for Japanese and Chinese (never starting a line with punctuation)."""
+    if language == "zh":
+        # Break between clauses when each one fits a line, so no word is split and no line holds two leftover characters.
+        clauses = re.findall(r"[^。，]+[。，]?", text)
+        if all(draw.textlength(clause, font=face) <= width for clause in clauses):
+            lines = [""]
+            for clause in clauses:
+                if not lines[-1] or draw.textlength(lines[-1] + clause, font=face) <= width:
+                    lines[-1] += clause
+                else:
+                    lines.append(clause)
+            return lines
     by_character = language in ("ja", "zh")
     tokens = list(text) if by_character else text.split(" ")
     joiner = "" if by_character else " "
     lines = [""]
     for token in tokens:
         candidate = lines[-1] + (joiner if lines[-1] else "") + token
-        if draw.textlength(candidate, font=face) <= width or not lines[-1] or token in "、。，．！？%％）」":
+        if draw.textlength(candidate, font=face) <= width or not lines[-1] or token in "、。，．！？：；%％）」":
             lines[-1] = candidate
         else:
             lines.append(token)
