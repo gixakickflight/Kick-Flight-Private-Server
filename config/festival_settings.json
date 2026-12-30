@@ -20,7 +20,7 @@
   "rules": [
     { "title": "Pick a side", "text": "Choose a team. You can't change it later." },
     { "title": "Festival match", "text": "Play {0} matches in the snowy night arenas." },
-    { "title": "100 crystals", "text": "Twice the crystals of a normal Crystal Scramble." },
+    { "title": "100 crystals", "text": "Twice the crystals of a normal Scramble." },
     { "title": "Earn points", "text": "Every match scores. Wins score more." },
     { "title": "Results", "text": "Winners get 3 featured discs. Others get 1." }
   ]

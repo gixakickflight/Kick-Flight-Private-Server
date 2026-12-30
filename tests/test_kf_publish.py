@@ -161,6 +161,18 @@ class PublishTests(unittest.TestCase):
         self.assertIn("not a regular file", self.publish().stderr)
         self.assertEqual(self.calls(), [])
 
+    def test_blank_help_texts_are_never_published(self):
+        rows = [{"id": 1, "key": "battleRuleDescription.scramble1", "text": ""}, {"id": 2, "key": "common.info", "text": "i"}]
+        for directory in (self.app / "config", self.app / ".local/masters-overrides"):
+            table = directory / "masters_translation.json"
+            table.write_text(json.dumps(rows))
+            result = self.publish()
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("battleRuleDescription.scramble1", result.stderr)
+            self.assertEqual(self.calls(), [])
+            self.assertEqual(self.head(), 7)
+            table.unlink()
+
     def test_failure_after_the_channel_moved_puts_it_back(self):
         for marker in ("die-after-publish", "drop-document"):
             (self.state / marker).touch()

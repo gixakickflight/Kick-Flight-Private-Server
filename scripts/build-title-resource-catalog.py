@@ -138,8 +138,11 @@ DOWNLOAD_TAG_ID = 1
 # Neither leaving them untagged nor publishing them with State DELETE kept the
 # DownloadScene from queueing them, so they are simply not part of the served database any more (the files stay in
 # catalog.json for direct /cdn requests). The es/en client never asks for zh assets anyway.
+# The rule-help pages and the in-app guide pages are the exception: like every other language's page, their bundle
+# is generated with its own CAB name and container keys, and non-zh clients download them without re-requesting.
 def is_removed(name: str) -> bool:
-    return name.startswith("ui/localize/zh/")
+    return name.startswith("ui/localize/zh/") and not name.startswith(
+        ("ui/localize/zh/banner/battlerule/", "ui/localize/zh/banner/inapp/"))
 
 
 # Octo names a cache file after the item's MD5 (Octo.GetAssetBundleFileName / GetResourceFileName ->

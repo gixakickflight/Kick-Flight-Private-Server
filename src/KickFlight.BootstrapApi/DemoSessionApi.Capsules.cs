@@ -356,10 +356,10 @@ public sealed partial class DemoSessionApi
         var inventory = await ReadPlayerEconomyAsync(ticket, EconomyRead.Inventory, path, context.RequestAborted);
         var snapshot = inventory.Snapshot ?? SnapshotFromRoll(roll);
         var payloads = Payloads(state);
-        var dropDiscList = payloads.BuildDropDiscList(roll.Draws);
+        var dropDiscList = payloads.BuildDropDiscList(roll.Draws, out var discForceOnCards);
         var receivedUserDiscList = payloads.BuildReceivedUserDiscList(roll.Items, discId => DiscStandingOf(snapshot, discId), snapshot);
         var receivedUserItemList = payloads.BuildReceivedCounters(roll.Balances, roll.Entries, roll.Items);
-        var receivedRewardList = payloads.BuildReceivedRewards(roll.Entries, roll.Items);
+        var receivedRewardList = payloads.BuildReceivedRewards(roll.Entries, roll.Items, discForceOnCards);
         var effect = CapsuleEffectOf(roll.Draws);
 
         _logger.LogInformation("{Path}: user {UserId} opened the {Type} capsule in slot {Slot}: {Items}{Replayed}",

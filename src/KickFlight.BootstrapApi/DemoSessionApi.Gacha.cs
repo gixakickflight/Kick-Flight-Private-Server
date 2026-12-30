@@ -249,7 +249,7 @@ public sealed partial class DemoSessionApi
             groups.Add(new
             {
                 lotteryId = gacha.LotteryId,
-                name = _gachaGroupById.TryGetValue(gachaGroupId, out var group) ? group.Name : "",
+                name = _gachaGroupById.TryGetValue(gachaGroupId, out var group) ? _localization.Text(RequestLanguage(context), group.Name) : "",
                 lotteryDiscRarityList = rarities,
                 lotteryDropDiscList = drops
             });
@@ -257,8 +257,8 @@ public sealed partial class DemoSessionApi
 
         var response = new
         {
-            informationText = GachaGroupText(gachaGroupId, information: true),
-            noticeText = GachaGroupText(gachaGroupId, information: false),
+            informationText = _localization.Text(RequestLanguage(context), GachaGroupText(gachaGroupId, information: true)),
+            noticeText = _localization.Text(RequestLanguage(context), GachaGroupText(gachaGroupId, information: false)),
             discGachaGroupInformationList = groups.ToArray(),
             dropDiscForceList = Array.Empty<object>(),
             lotteryDropDiscForceList = Array.Empty<object>()
@@ -322,8 +322,8 @@ public sealed partial class DemoSessionApi
 
         var response = new
         {
-            informationText = GachaGroupText(gachaGroupId, information: true),
-            noticeText = GachaGroupText(gachaGroupId, information: false),
+            informationText = _localization.Text(RequestLanguage(context), GachaGroupText(gachaGroupId, information: true)),
+            noticeText = _localization.Text(RequestLanguage(context), GachaGroupText(gachaGroupId, information: false)),
             boxFlag = gacha?.BoxFlag ?? false,
             sideBySideFlag = gacha?.SideBySideFlag ?? false,
             pickupFlag = false,
@@ -391,9 +391,11 @@ public sealed partial class DemoSessionApi
         var snapshot = economy.Snapshot ?? SnapshotFromRoll(roll);
         var payloads = Payloads(state);
 
+        var dropDiscList = payloads.BuildDropDiscList(roll.Draws, out var discForceOnCards);
+
         var response = new
         {
-            dropDiscList = payloads.BuildDropDiscList(roll.Draws),
+            dropDiscList,
             receivedUserDiscList = payloads.BuildReceivedUserDiscList(roll.Items, discId => DiscStandingOf(snapshot, discId), snapshot),
             receivedUserItemList = payloads.BuildReceivedCounters(roll.Balances, roll.Entries, roll.Items),
             userItemList = payloads.BuildUserItemList(snapshot),
@@ -410,7 +412,7 @@ public sealed partial class DemoSessionApi
             userPresentList = Array.Empty<object>(),
             userMissionProgressList = Array.Empty<object>(),
             userDailyRandomMissionTaskList = Array.Empty<object>(),
-            receivedRewardList = payloads.BuildReceivedRewards(roll.Entries, roll.Items),
+            receivedRewardList = payloads.BuildReceivedRewards(roll.Entries, roll.Items, discForceOnCards),
             premiumFlag = false
         };
 
@@ -529,7 +531,7 @@ public sealed partial class DemoSessionApi
 
     // The disc tab: one ResponseGacha row per served DiscGacha row that names an economy pool, priced at that pool's
     // cost and giving that row's draw count.
-    private object[] BuildHomeDiscGachaGroupList(EconomySnapshot economy)
+    private object[] BuildHomeDiscGachaGroupList(EconomySnapshot economy, string language)
     {
         if (!_gachaGroupById.TryGetValue(DiscGachaGroupId, out var group)) return [];
 
@@ -569,7 +571,7 @@ public sealed partial class DemoSessionApi
             new
             {
                 gachaGroupId = group.Id,
-                name = group.Name,
+                name = _localization.Text(language, group.Name),
                 gachaType = group.GachaType,
                 bannerImageFilename = group.BannerImageFilename,
                 startDatetime = group.StartDatetime,
@@ -587,7 +589,7 @@ public sealed partial class DemoSessionApi
 
     // The kicker tab, one ResponseGacha row per served KickerGacha master row whose pool economy reports. The price
     // shown is the pool's own cost, so the client cannot advertise a price the purchase would not charge.
-    private object[] BuildHomeKickerGachaGroupList(EconomySnapshot economy)
+    private object[] BuildHomeKickerGachaGroupList(EconomySnapshot economy, string language)
     {
         if (!_gachaGroupById.TryGetValue(KickerGachaGroupId, out var group)) return [];
 
@@ -626,7 +628,7 @@ public sealed partial class DemoSessionApi
             new
             {
                 gachaGroupId = group.Id,
-                name = group.Name,
+                name = _localization.Text(language, group.Name),
                 gachaType = group.GachaType,
                 bannerImageFilename = group.BannerImageFilename,
                 startDatetime = group.StartDatetime,

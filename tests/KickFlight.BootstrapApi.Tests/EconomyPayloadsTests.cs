@@ -188,6 +188,35 @@ public sealed class EconomyPayloadsTests
     }
 
     [Fact]
+    public void Draw_summary_counts_each_Disc_Force_once()
+    {
+        // Disc 3010001 was already held; disc 3010002 arrives new and is drawn again in the same roll.
+        var draws = new[]
+        {
+            new EconomyDraw("disc:3010001", "common", true, "disc_force", 50, false),
+            new EconomyDraw("disc:3010002", "common", false, null, 0, false),
+            new EconomyDraw("disc:3010002", "common", true, "disc_force", 50, false)
+        };
+        var entries = new[]
+        {
+            new EconomyEntry("player", "disc_force", 100),
+            new EconomyEntry("system", "disc_force", -100)
+        };
+
+        var rows = Payload(Build().BuildDropDiscList(draws, out var onCards)).EnumerateArray().ToList();
+        // The second copy of the new disc is on a card the client marks NEW, so it shows no payout there.
+        Assert.Equal(new[] { 50, 0, 0 }, rows.Select(row => row.GetProperty("discForceAmount").GetInt32()));
+        Assert.Equal(50, onCards);
+
+        // The client adds cards and the 302 reward: together they are what the balance moved by.
+        var reward = Assert.Single(Payload(Build().BuildReceivedRewards(entries, [], onCards)).EnumerateArray().ToList());
+        Assert.Equal(302, reward.GetProperty("goodsType").GetInt32());
+        Assert.Equal(50, reward.GetProperty("amount").GetInt32());
+
+        Assert.Empty(Payload(Build().BuildReceivedRewards(entries, [], 100)).EnumerateArray());
+    }
+
+    [Fact]
     public void Kicker_list_comes_from_owned_costumes_and_always_keeps_the_active_one()
     {
         // The player owns costume 2010102 of kicker 1 only; the save says they are playing kicker 2's costume.

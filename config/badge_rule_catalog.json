@@ -1039,7 +1039,7 @@
       },
       "displayName": "Scramble Hero",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Win 3 consecutive Crystal Scramble battles (all queue types except custom; a loss or tie resets, an undecidable or breakaway result neither extends nor resets)."
+      "executedRuleText": "Win 3 consecutive Scramble battles (all queue types except custom; a loss or tie resets, an undecidable or breakaway result neither extends nor resets)."
     },
     {
       "id": 6010502,
@@ -1088,7 +1088,7 @@
       },
       "displayName": "Scramble Master",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Win 5 consecutive Crystal Scramble battles (all queue types except custom; a loss or tie resets, an undecidable or breakaway result neither extends nor resets)."
+      "executedRuleText": "Win 5 consecutive Scramble battles (all queue types except custom; a loss or tie resets, an undecidable or breakaway result neither extends nor resets)."
     },
     {
       "id": 6010503,
@@ -1137,7 +1137,7 @@
       },
       "displayName": "Unrivalled in Scramble",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Win 10 consecutive Crystal Scramble battles (all queue types except custom; a loss or tie resets, an undecidable or breakaway result neither extends nor resets)."
+      "executedRuleText": "Win 10 consecutive Scramble battles (all queue types except custom; a loss or tie resets, an undecidable or breakaway result neither extends nor resets)."
     },
     {
       "id": 6010601,
@@ -1191,7 +1191,7 @@
       },
       "displayName": "Crystal Collector",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Acquire 1000 crystals in total in Crystal Scramble battles (acquiredCrystalCount)."
+      "executedRuleText": "Acquire 1000 crystals in total in Scramble battles (acquiredCrystalCount)."
     },
     {
       "id": 6010602,
@@ -1240,7 +1240,7 @@
       },
       "displayName": "Crystal Freak",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Acquire 10000 crystals in total in Crystal Scramble battles (acquiredCrystalCount)."
+      "executedRuleText": "Acquire 10000 crystals in total in Scramble battles (acquiredCrystalCount)."
     },
     {
       "id": 6010603,
@@ -1289,7 +1289,7 @@
       },
       "displayName": "Crystal Enthusiast",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Acquire 100000 crystals in total in Crystal Scramble battles (acquiredCrystalCount)."
+      "executedRuleText": "Acquire 100000 crystals in total in Scramble battles (acquiredCrystalCount)."
     },
     {
       "id": 6010701,
@@ -6231,7 +6231,7 @@
       },
       "displayName": "Guardian Breaker",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Release 1000 crystals from Guardians in total (guardianReleasedCrystalCount, Crystal Scramble)."
+      "executedRuleText": "Release 1000 crystals from Guardians in total (guardianReleasedCrystalCount, Scramble)."
     },
     {
       "id": 6013202,
@@ -6280,7 +6280,7 @@
       },
       "displayName": "Guardian Crusher",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Make enemies drop 10000 crystals in total (releasedCrystalCount, Crystal Scramble)."
+      "executedRuleText": "Make enemies drop 10000 crystals in total (releasedCrystalCount, Scramble)."
     },
     {
       "id": 6013203,
@@ -6329,7 +6329,7 @@
       },
       "displayName": "Guardian Destroyer",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Make enemies drop 100000 crystals in total (releasedCrystalCount, Crystal Scramble)."
+      "executedRuleText": "Make enemies drop 100000 crystals in total (releasedCrystalCount, Scramble)."
     },
     {
       "id": 6013301,

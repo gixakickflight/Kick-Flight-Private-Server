@@ -86,7 +86,18 @@ def is_localize_name(name: str) -> bool:
     return "/localize/" in name
 
 
+# Art made here and committed per language (level-up guide, festival): served as is, never cloned from zh.
+COMMITTED_PAGE_DIRS = ("content/resources/ui-inapp/", "content/resources/ui-festival/")
+
+
+def is_committed_page(entry: dict[str, Any]) -> bool:
+    # The rule-help pages (scripts/build-help-banners.py) are the same kind: written per language already.
+    return entry.get("id", "").startswith("help-") or entry.get("sourcePath", "").startswith(COMMITTED_PAGE_DIRS)
+
+
 def is_localize_entry(entry: dict[str, Any]) -> bool:
+    if is_committed_page(entry):
+        return False
     return any(is_localize_name(name) for name in entry.get("names", []))
 
 
@@ -105,8 +116,6 @@ def source_entries(document: dict[str, Any]) -> list[dict[str, Any]]:
         entry
         for entry in document["entries"]
         if not entry.get("id", "").startswith(ENTRY_ID_PREFIX) and is_localize_entry(entry)
-        # Made here and committed for the languages it has (level-up guide, festival), so not a capture to clone.
-        and not entry["sourcePath"].startswith(("content/resources/ui-inapp/", "content/resources/ui-festival/"))
     ]
 
 
@@ -422,7 +431,8 @@ def _create_entries(document: dict[str, Any], write: bool) -> tuple[list[dict[st
 
     used_ids = {entry["id"] for entry in base_entries}
     used_objects = {entry["objectName"] for entry in base_entries}
-    used_octos = {entry.get("octoId") for entry in base_entries}
+    # Committed pages were numbered after the clones; counting them would renumber every clone on the next run.
+    used_octos = {entry.get("octoId") for entry in base_entries if not is_committed_page(entry)}
     next_octo = max((value for value in used_octos if isinstance(value, int)), default=0) + 1
     generated: list[dict[str, Any]] = []
     files_written: list[tuple[str, str]] = []

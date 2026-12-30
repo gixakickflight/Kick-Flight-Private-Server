@@ -1,0 +1,39 @@
+# Translation keys that may be blank on purpose (the rule help banner images cover these texts).
+# While one of these rows is blank in config/masters_translation.json, neither
+# scripts/generate_translations.py nor the per-language masters put text back into it.
+battleRuleDescription.scramble1
+battleRuleDescription.scramble1Title
+battleRuleDescription.scramble2
+battleRuleDescription.scramble2Title
+battleRuleDescription.scramble3
+battleRuleDescription.scramble3Title
+battleRuleDescription.scramble4
+battleRuleDescription.scramble4Title
+battleRuleDescription.flagBattle1
+battleRuleDescription.flagBattle1Title
+battleRuleDescription.flagBattle2
+battleRuleDescription.flagBattle2Title
+battleRuleDescription.flagBattle3
+battleRuleDescription.flagBattle3Title
+battleRuleDescription.flagBattle4
+battleRuleDescription.flagBattle4Title
+battleRuleDescription.flagBattle5
+battleRuleDescription.flagBattle5Title
+battleRuleDescription.ballShoot1
+battleRuleDescription.ballShoot1Title
+battleRuleDescription.ballShoot2
+battleRuleDescription.ballShoot2Title
+battleRuleDescription.ballShoot3
+battleRuleDescription.ballShoot3Title
+battleRuleDescription.ballShoot4
+battleRuleDescription.ballShoot4Title
+battleRuleDescription.ballShoot5
+battleRuleDescription.ballShoot5Title
+battleRuleDescription.ballShoot6
+battleRuleDescription.ballShoot6Title
+battleRuleDescription.koth.rule1
+battleRuleDescription.koth.rule1Title
+battleRuleDescription.koth.rule2
+battleRuleDescription.koth.rule2Title
+battleRuleDescription.koth.rule3
+battleRuleDescription.koth.rule3Title
