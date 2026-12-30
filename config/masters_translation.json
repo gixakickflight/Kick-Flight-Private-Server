@@ -4212,7 +4212,7 @@
  {
   "id": 843,
   "key": "present.countAttention",
-  "text": "Up to {0} presents"
+  "text": "Old presents are deleted when the list is full"
  },
  {
   "id": 844,

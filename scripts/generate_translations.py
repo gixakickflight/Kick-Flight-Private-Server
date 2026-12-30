@@ -151,7 +151,7 @@ TEXTS = {
     "disc.swapTitle": "Swap discs", "game.crystalLost": "Crystals lost", "battle.continueBattle": "Continue",
     "result.regularEndRankMessage": "Rank at the end of the season", "boost.empty": "No boost", "trial.title": "Trial",
     "mission.clearMessage": "Mission complete!", "challenge.addReward": "Bonus reward", "badge.set": "Set badge",
-    "present.empty": "No presents", "present.limitAttention": "Some presents expire soon", "present.countAttention": "Up to {0} presents",
+    "present.empty": "No presents", "present.limitAttention": "Some presents expire soon", "present.countAttention": "Old presents are deleted when the list is full",
     "download.downloading": "Downloading...", "download.downloadingAttention": "Please do not close the app while downloading.",
     "download.confirmDescription": "Download the latest game data?", "download.recommendWifi": "A Wi-Fi connection is recommended.",
     "gacha.newDisc": "NEW", "gacha.discSystem": "About discs", "gacha.discFragmentGet": "Disc fragments obtained",

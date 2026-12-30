@@ -88,7 +88,7 @@ premium.remainingDays|Days left|残り日数|Días restantes|Dias restantes|剩�
 premium.remainingHours|Hours left|残り時間|Horas restantes|Horas restantes|剩餘小時
 premium.remainingMinutes|Minutes left|残り分|Minutos restantes|Minutos restantes|剩餘分鐘
 premium.remainingSeconds|Seconds left|残り秒|Segundos restantes|Segundos restantes|剩餘秒數
-present.countAttention||※{0}件を超えると古いものから削除されます|Hasta {0} regalos|Até {0} presentes|最多{0}份禮物
+present.countAttention||※上限を超えると古いものから削除されます|Al superar el límite se borran los más antiguos|Ao exceder o limite, os mais antigos são excluídos|超過上限時將從最舊的禮物開始刪除
 present.empty||プレゼントがありません|No hay regalos|Sem presentes|沒有禮物
 present.limitAttention||※期限が切れたプレゼントは自動的に削除されます|Algunos regalos vencen pronto|Alguns presentes vencem em breve|部分禮物即將到期
 present.limitTitle|Expires|期限|Vence|Expira|到期

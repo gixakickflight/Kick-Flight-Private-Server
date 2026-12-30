@@ -106,7 +106,7 @@ class UiTextTest(unittest.TestCase):
             if key not in generator().intentional_blanks():
                 self.assertTrue(text.strip(), key)
             self.assertNotEqual(text.strip().lower(), "text", key)
-        for key in ("common.possession", "battleRule.openRuleText2", "battleRule.openRuleText3"):
+        for key in ("common.possession", "battleRule.openRuleText2", "battleRule.openRuleText3", "present.countAttention"):
             for text in [self.english[key], *self.rows[key][1:]]:
                 self.assertNotIn("{0}", text, key)
 
