@@ -7,7 +7,7 @@ using Xunit;
 
 namespace KickFlight.BootstrapApi.Tests;
 
-// Only a client that has the rule-help pictures (Android in en/es/ja/pt) gets the strings drawn over them empty.
+// Only a client that has the rule-help pictures (Android in en/es/ja/pt/zh) gets the strings drawn over them empty.
 public sealed class HelpBannersTests : IDisposable
 {
     private const string CommonCode = "1a837b9ee2ae11a07a0f529a4cd4b61c";
@@ -23,7 +23,8 @@ public sealed class HelpBannersTests : IDisposable
     [InlineData("ja", null, true)]
     [InlineData("pt", null, true)]
     [InlineData("ko", null, false)]
-    [InlineData("zh", null, false)]
+    [InlineData("zh", null, true)]
+    [InlineData("zh", "2", false)]
     [InlineData("fr", null, false)]
     [InlineData("de", null, false)]
     [InlineData(null, null, false)]
