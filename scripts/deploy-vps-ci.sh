@@ -78,7 +78,18 @@ cleanup_upload() {
   [[ -z "$ready_file" ]] || rm -f -- "$ready_file"
   [[ -z "$smoke_file" ]] || rm -f -- "$smoke_file"
 }
-trap cleanup_upload EXIT
+# Failures before the rollback trap is armed have changed nothing that players see; say so.
+early_exit() {
+  local status=${1:-$?}
+  cleanup_upload
+  [[ "$status" -eq 0 ]] || echo "DEPLOY FAILED before the running server or its database was changed. Next: fix the cause above and re-run the deploy." >&2
+}
+trap early_exit EXIT
+# Without these a signal (cancelled job, dropped SSH session) reaches the EXIT trap with status 0: nothing is recovered.
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 141' PIPE
+trap 'exit 143' TERM
 
 command -v docker >/dev/null || { echo "Docker is required on the VPS" >&2; exit 1; }
 command -v rsync >/dev/null || { echo "rsync is required on the VPS" >&2; exit 1; }
@@ -394,7 +405,7 @@ if grep -q 'Otomo__Enabled' "$release_dir/deploy/docker-compose.vps.yml" 2>/dev/
       docker compose --env-file "$app_dir/.env" --project-name deploy -f "$build_compose" build api
   fi
   publish_state=$(mktemp)
-  trap 'revert_publish; cleanup_upload' EXIT
+  trap 'status=$?; revert_publish; early_exit "$status"' EXIT
   sudo -n python3 "$release_dir/scripts/otomo/kf_publish.py" publish "$app_dir" "$release_dir" "$publish_state" || {
     echo "Otomo publish failed; the running server was not touched" >&2
     exit 1
@@ -406,7 +417,12 @@ activated=false
 source_sync_started=false
 rollback_on_error() {
   status=$?
+  # set -E also runs this trap inside subshells (compose_from_app, $(...)); only the script itself may roll back.
+  [[ "$BASH_SUBSHELL" -eq 0 ]] || exit "$status"
   trap - EXIT ERR
+  # Every recovery step checks its own result, and a dropped SSH session must not stop it half way.
+  set +e
+  trap '' HUP INT PIPE TERM
   cleanup_upload
   if [[ -e "$ios_wire_floor_file" ]]; then
     # Re-read the latch: it may have been created or upgraded after the atomic rename but before the caller
@@ -427,6 +443,13 @@ rollback_on_error() {
     fi
   fi
   if [[ $status -ne 0 && "$activated" == true ]]; then
+    # Once the new release has answered /health/ready on a newer schema, players may have written to it. Neither the
+    # schema nor the code goes back automatically from there: the old code cannot start on the new schema.
+    if [[ "$release_healthy" == true && "$schema_guard" == true ]] && \
+       [[ "$(db_schema_version)" != "$schema_before" ]]; then
+      keep_new_release
+      exit "$status"
+    fi
     echo "deployment failed; restoring the prior source tree and CDN where available" >&2
     cdn_restored=false
     if [[ -d "$backup_dir" ]]; then
@@ -458,12 +481,20 @@ rollback_on_error() {
           rollback_sha="$previous_sha"
         fi
         recovery_ok=true
+        schema_ok=true
+        if [[ "$rollback_release" != "$release_dir" ]] && ! restore_previous_schema; then
+          schema_ok=false
+          recovery_ok=false
+        fi
         if ! sync_release "$rollback_release"; then
           echo "iOS profile recovery could not sync a compatible source tree" >&2
           recovery_ok=false
         fi
         compose_release_sha=$rollback_sha
         [[ "$rollback_release" == "$release_dir" ]] || revert_publish
+        if [[ "$recovery_ok" == true && "$rollback_release" != "$release_dir" ]]; then
+          keep_client_catalog
+        fi
         if [[ "$recovery_ok" == true ]]; then
           if [[ "$full_deploy" == true ]]; then
             if ! compose_from_app up -d --build; then
@@ -475,6 +506,7 @@ rollback_on_error() {
             recovery_ok=false
           fi
         fi
+        [[ "$schema_ok" == true ]] || report_schema_blocked
         if [[ "$recovery_ok" == true ]] && ! wait_for_ios_profile_health; then
           echo "iOS profile recovery readiness failed; floor remains latched and operator roll-forward is required" >&2
           recovery_ok=false
@@ -493,7 +525,12 @@ rollback_on_error() {
     revert_publish
     if [[ "$source_sync_started" == true && -n "$previous_release" && -d "$previous_release" ]]; then
       compose_release_sha=${previous_sha:-unknown}
-      if [[ "$activate_ios_profile_requested" == true ]]; then
+      if ! restore_previous_schema; then
+        # Put the previous code in place but leave the API stopped: it would refuse this schema.
+        sync_release "$previous_release"
+        compose_from_app build api && compose_from_app up --no-start --no-deps api
+        report_schema_blocked
+      elif [[ "$activate_ios_profile_requested" == true ]]; then
         ios_profile_enabled=false
         if ! sync_release "$previous_release"; then
           echo "pre-latch iOS profile activation failed and prior source restore failed; operator recovery is required" >&2
@@ -505,14 +542,26 @@ rollback_on_error() {
           echo "pre-latch iOS profile activation failed; prior API restored and readiness verified"
         fi
       else
-        sync_release "$previous_release" || true
-        compose_from_app up -d --build || true
+        sync_release "$previous_release"
+        keep_client_catalog
+        compose_from_app up -d --build
+        # nginx and envoy keep the address of the API container they started with.
+        [[ "$api_start_attempted" != true ]] || compose_from_app restart cdn grpc
         if [[ "$deploy_balance" == true ]]; then
-          sudo -n systemctl daemon-reload && sudo -n systemctl restart kickflight-balance || true
+          sudo -n systemctl daemon-reload && sudo -n systemctl restart kickflight-balance
+        fi
+        if wait_for_previous_api_health; then
+          # Read again: a previous release with a newer schema (a failed revert) migrates as it starts.
+          schema_after=""
+          [[ "$schema_guard" != true ]] || schema_after=$(db_schema_version)
+          echo "DEPLOY FAILED. The previous version (${previous_sha:-manual checkout}) is restored and ready${schema_after:+ on schema $schema_after}. Next: fix the cause above and re-run the deploy; main still holds the failed commit." >&2
+        else
+          echo "DEPLOY FAILED and the restored previous version is NOT ready${schema_before:+ (database schema $schema_before before this deploy)}. Next: on the VPS, check 'docker compose --project-name deploy ps' and 'logs api'.${schema_dump:+ Pre-deploy database dump: $schema_dump}" >&2
         fi
       fi
-    elif [[ "$cdn_restored" == true ]]; then
-      compose_from_app restart cdn || true
+    else
+      [[ "$cdn_restored" != true ]] || compose_from_app restart cdn
+      echo "DEPLOY FAILED. The running source tree, API and database were not changed. Next: fix the cause above and re-run the deploy." >&2
     fi
   fi
   exit "$status"
@@ -687,6 +736,126 @@ restart_balance_service() {
   sudo -n systemctl daemon-reload
   sudo -n systemctl restart kickflight-balance
 }
+# ---- Player database guard ------------------------------------------------------------------------------------------
+# The API migrates the database when it starts and refuses any schema but its own, so restoring old code is only half a
+# rollback. Before the new API starts: note the schema and dump the database. If the deploy fails before the new release
+# answered /health/ready, return the schema first, then start the old code.
+# This script arrives on stdin (bash -s): every "compose exec" needs its own stdin, or it eats the rest of the script.
+schema_guard=false
+schema_before=""
+schema_dump=""
+api_start_attempted=false
+release_healthy=false
+db_backup_dir="$ci_dir/db-backups"
+# Outside the replaced tree: restoring a release without this file deletes it from the app directory.
+rollback_sql="$ci_dir/rollback/rollback-otomo-schema.sql"
+db_exec() { compose_from_app exec -T postgres "$@"; }
+db_schema_version() {
+  local version
+  version=$(db_exec psql -X -U kickflight -d kickflight -Atc 'select coalesce(max(version), 0) from schema_meta' </dev/null) || return 1
+  [[ "$version" =~ ^[0-9]+$ ]] || return 1
+  printf '%s\n' "$version"
+}
+db_dump_to() {
+  local target=$1
+  mkdir -p "$db_backup_dir" && chmod 700 "$db_backup_dir" || return 1
+  if ( umask 077; db_exec pg_dump -U kickflight -d kickflight -Fc </dev/null >"$target" ) && \
+     db_exec pg_restore --list <"$target" >/dev/null; then
+    return 0
+  fi
+  rm -f -- "$target"
+  return 1
+}
+dump_before_api_start() {
+  [[ "$schema_guard" == true ]] || return 0
+  local target
+  target="$db_backup_dir/pre-$release_sha-$(date -u +%Y%m%dT%H%M%SZ)-v$schema_before.dump"
+  db_dump_to "$target" || { echo "pre-deploy database dump failed; the new API was not started" >&2; return 1; }
+  schema_dump=$target
+  echo "player database (schema $schema_before) dumped to $schema_dump"
+  # Dumps hold player data: keep the five newest.
+  ls -1t "$db_backup_dir"/*.dump | tail -n +6 | xargs -r rm -f --
+}
+restore_predeploy_dump() {
+  [[ -s "$schema_dump" ]] || return 1
+  local sql="$schema_dump.restore.sql" result
+  # One transaction: the database is either back at the dump or left as it was.
+  if ! ( umask 077
+         { echo 'drop schema public cascade; create schema public;'
+           db_exec pg_restore --no-owner --no-comments -f - <"$schema_dump"; } >"$sql" ); then
+    rm -f -- "$sql"
+    return 1
+  fi
+  db_exec psql -X -q -v ON_ERROR_STOP=1 --single-transaction -U kickflight -d kickflight <"$sql" >/dev/null
+  result=$?
+  rm -f -- "$sql"
+  return "$result"
+}
+# Success means the previous code may be started. Only called while the new release has never been declared healthy.
+restore_previous_schema() {
+  [[ "$schema_guard" == true && "$api_start_attempted" == true ]] || return 0
+  local now
+  # The new API is restart:unless-stopped and migrates again whenever it starts.
+  compose_from_app stop api || return 1
+  now=$(db_schema_version) || return 1
+  [[ "$now" != "$schema_before" ]] || return 0
+  (( now > schema_before )) || return 1
+  echo "the failed release moved the database from schema $schema_before to $now; returning it before starting the old code" >&2
+  db_dump_to "$db_backup_dir/failed-$release_sha-$(date -u +%Y%m%dT%H%M%SZ)-v$now.dump" || \
+    echo "WARNING: could not dump the migrated database; continuing" >&2
+  if [[ "$schema_before" == 3 && "$now" == 9 && -f "$rollback_sql" ]]; then
+    db_exec psql -X -q -v ON_ERROR_STOP=1 -U kickflight -d kickflight <"$rollback_sql" >/dev/null || \
+      echo "WARNING: $rollback_sql failed; nothing was changed by it" >&2
+  fi
+  # A migration that stopped part way (schema 4..8) has no SQL of its own: restore the dump taken just before.
+  if [[ "$(db_schema_version)" != "$schema_before" ]]; then
+    echo "restoring the pre-deploy database dump $schema_dump" >&2
+    restore_predeploy_dump || return 1
+  fi
+  [[ "$(db_schema_version)" == "$schema_before" ]] || return 1
+  echo "database is back on schema $schema_before" >&2
+}
+report_schema_blocked() {
+  echo "DEPLOY FAILED and the database could NOT be returned to schema $schema_before. The API is stopped on purpose; do not start it on the old code. Next: on the VPS, return the schema with $rollback_sql (needs schema 9) or restore ${schema_dump:-the newest dump in $db_backup_dir}, then 'docker compose ... up -d api'. See docs/otomo-vps-cutover.md." >&2
+}
+keep_new_release() {
+  printf '%s\n' "$release_sha" > "$state_file.tmp" && mv -f -- "$state_file.tmp" "$state_file"
+  [[ -z "$publish_state" ]] || rm -f -- "$publish_state"
+  rm -f -- "$ci_dir/latest-info-backup"
+  echo "DEPLOY FAILED after the new release was healthy on a migrated database. NOTHING was rolled back: $release_sha keeps running. Next: check the error above and fix forward. A rollback is a manual decision (loses what players did since): $rollback_sql, pre-deploy dump ${schema_dump:-none}. The balance panel publish helper was not installed." >&2
+}
+# A client may already hold the failed release's resource revision, and the previous code answers 404 for a revision it
+# does not know. Its empty "from-<revision>" delta keeps such a client working.
+keep_client_catalog() {
+  [[ "$api_start_attempted" == true ]] || return 0
+  local revision fixture
+  revision=$(sed -n 's/^ *"revision": *\([0-9][0-9]*\).*/\1/p' "$release_dir/config/resources/title-minimum.json" 2>/dev/null | head -n 1)
+  [[ -n "$revision" ]] || return 0
+  fixture="config/fixtures/resource-list-12345-from-$revision.json"
+  [[ -f "$release_dir/$fixture" && ! -f "$previous_release/$fixture" ]] || return 0
+  sudo -n rsync -a -- "$release_dir/$fixture" "$app_dir/$fixture" || \
+    echo "WARNING: clients already on resource revision $revision will get 404; copy $release_dir/$fixture into $app_dir/config/fixtures" >&2
+}
+if [[ -f "$release_dir/deploy/sql/rollback-otomo-schema.sql" ]]; then
+  mkdir -p "$ci_dir/rollback"
+  cp -f -- "$release_dir/deploy/sql/rollback-otomo-schema.sql" "$rollback_sql"
+fi
+if [[ ( "$deploy_api" == true || "$full_deploy" == true ) && -f "$app_dir/deploy/docker-compose.vps.yml" ]]; then
+  if grep -qE "^(export )?KF_DB_MODE=[\"']?external" "$app_dir/.env"; then
+    echo "WARNING: external database: no pre-deploy dump and no automatic schema rollback" >&2
+  else
+    postgres_container=$(compose_from_app ps -a -q postgres)
+    if [[ -z "$postgres_container" ]]; then
+      echo "no local postgres container yet; no pre-deploy dump"
+    else
+      schema_before=$(db_schema_version) || {
+        echo "cannot read the player database schema (is postgres running?)" >&2; exit 1;
+      }
+      schema_guard=true
+    fi
+  fi
+fi
+
 if [[ "$rebuild_farm" == true ]]; then
   [[ ! -e "$backup_dir" ]] || { echo "stale CDN rollback directory exists; inspect it before retrying" >&2; exit 1; }
   trap rollback_on_error EXIT ERR
@@ -758,6 +927,10 @@ fi
 if [[ -f "$release_dir/scripts/kf-geoblock.py" ]]; then
   sudo -n timeout 300 python3 "$release_dir/scripts/kf-geoblock.py" install \
     || echo "WARNING: geo-block install/refresh failed; previous rules (if any) remain active" >&2
+fi
+if [[ "$deploy_api" == true || "$full_deploy" == true ]]; then
+  dump_before_api_start || exit 1
+  api_start_attempted=true
 fi
 if [[ "$full_deploy" == true ]]; then
   compose_from_app up -d --build
@@ -846,6 +1019,7 @@ PY
   sleep 2
 done
 [[ "$ready" == true ]] || { echo "VPS readiness smoke check failed" >&2; exit 1; }
+release_healthy=true
 rm -f -- "$ready_file"
 ready_file=""
 

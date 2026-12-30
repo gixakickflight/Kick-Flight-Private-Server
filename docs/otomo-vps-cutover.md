@@ -147,6 +147,15 @@ The migration and the rollback were rehearsed on a copy of the player database (
 Use it when verification fails and cannot be fixed forward. What players did in Otomo after the cutover (balances,
 discs, rank, decks, social) does not return to the old server.
 
+**A failed deploy recovers by itself** (`scripts/deploy-vps-ci.sh`). It dumps the database to `.ci/db-backups/` before
+the new API starts. If the new release never answered `/health/ready`, it returns the schema (rollback SQL, else the
+dump) before starting the previous code. Once it did answer, nothing is rolled back automatically. The last
+`DEPLOY FAILED` line in the run log states which happened. A copy of the SQL stays in `.ci/rollback/`, because a
+release without the file removes it from `deploy/sql/`.
+
+The steps below are for a rollback after a successful deploy. The revert must keep the resource catalog (clients on
+the new revision get 404 from a server on the old one) and therefore its bundles in `content/`.
+
 1. Stop the API so nothing writes, then dump the migrated database:
 
    ```sh
@@ -168,7 +177,10 @@ discs, rank, decks, social) does not return to the old server.
 
    ```sh
    git fetch origin && git switch -c revert-pr-110 origin/main
-   git revert -m 1 <merge commit of PR 110>
+   git revert -m 1 --no-commit <merge commit of PR 110>
+   git restore --source=origin/main --staged --worktree -- config/resources config/fixtures content/resources \
+     deploy/sql scripts/deploy-vps-ci.sh
+   git commit -m "Revert the Otomo cutover, keeping the resource catalog"
    git push -u origin revert-pr-110 && gh pr create --fill && gh pr merge --merge
    ```
 
@@ -183,8 +195,12 @@ If the script refuses or fails (it is one transaction, so it changes nothing), r
 with the API stopped:
 
 ```sh
-docker exec -i deploy-postgres-1 pg_restore -U kickflight -d kickflight --clean --if-exists --single-transaction \
-  < /opt/kickflight/.local/otomo-predeploy-backup/<pre-cutover file>.dump
+umask 077
+{ echo 'drop schema public cascade; create schema public;'
+  docker exec -i deploy-postgres-1 pg_restore --no-owner --no-comments -f - \
+    < /opt/kickflight/.local/otomo-predeploy-backup/<pre-cutover file>.dump; } > /tmp/kf-restore.sql
+docker exec -i deploy-postgres-1 psql -v ON_ERROR_STOP=1 --single-transaction -U kickflight -d kickflight \
+  < /tmp/kf-restore.sql && rm /tmp/kf-restore.sql
 ```
 
 This loses everything since that dump.
