@@ -2125,6 +2125,31 @@ public sealed partial class DemoSessionApi : IDisposable
             ? DiscLevelOf(snapshot, discId)
             : _tuning.CasualDiscLevel).ToList();
 
+    // The gear a battle entry carries: the slots of the costume taken into the battle, as Gear master row ids, from the
+    // loadout the handler already read for the deck (so no extra call, and a gear set just before queuing is there).
+    // Anything that is not a gear reads as an empty slot, and gear never fails the entry.
+    private int[] BattleGearIds(OwnLoadout own, int costumeId)
+    {
+        try
+        {
+            var slots = own.Loadout.GearSlots(costumeId);
+            var known = GearRolls().GearIds;
+            for (var slot = 0; slot < slots.Length; slot++)
+            {
+                if (slots[slot] == 0 || known.Contains(slots[slot])) continue;
+                _logger.LogWarning("Costume {CostumeId} gear slot {Slot}: gear {GearId} is not in the masters, battle entry carries none",
+                    costumeId, slot + 1, slots[slot]);
+                slots[slot] = 0;
+            }
+            return slots;
+        }
+        catch (Exception exception)
+        {
+            _logger.LogWarning("Gear of costume {CostumeId} not read ({Error}); battle entry carries none", costumeId, exception.Message);
+            return new int[3];
+        }
+    }
+
     // The one error shape this server uses: any non-zero x-app-status-code aborts the client flow and it shows the
     // generic error toast for that screen. The body stays schema-shaped so nothing is left half-deserialized.
     private static LocalFixtureResult StatusError(HttpContext context, byte[] key)
@@ -2753,7 +2778,8 @@ public sealed partial class DemoSessionApi : IDisposable
             state.UserId, EntryName(state, own), state.KickerId, state.KickerCostumeId, battleRuleId, deck, code,
             isDiag: IsDiagClient(context), matchType: ruleMetadata.MatchType,
             battleRuleType: ruleMetadata.BattleRuleType,
-            deckLevels: DeckLevelsFor(levels.Snapshot, deck, ruleMetadata.MatchType));
+            deckLevels: DeckLevelsFor(levels.Snapshot, deck, ruleMetadata.MatchType),
+            gearIds: BattleGearIds(own, state.KickerCostumeId));
         await SetRosterProfileAsync(ticket, state, entry.BattleEntryId, context.RequestAborted);
         // TeamCreate is called before Photon joins the recruiting room. Echo the app-asset revision the client
         // already has; an empty list is interpreted as missing application data and sends it to the update/restart
@@ -2800,7 +2826,8 @@ public sealed partial class DemoSessionApi : IDisposable
         if (levels.Snapshot is null) return EconomyUnavailable(context, "/battle/teamJoin", levels.Error);
         var entry = _matchmaking.JoinTeam(
             teamId, state.UserId, EntryName(state, own), state.KickerId, state.KickerCostumeId, deck,
-            isDiag: IsDiagClient(context), deckLevels: matchType => DeckLevelsFor(levels.Snapshot, deck, matchType));
+            isDiag: IsDiagClient(context), deckLevels: matchType => DeckLevelsFor(levels.Snapshot, deck, matchType),
+            gearIds: BattleGearIds(own, state.KickerCostumeId));
         if (entry is null) return StatusError(context, key);
         await SetRosterProfileAsync(ticket, state, entry.BattleEntryId, context.RequestAborted);
 
@@ -2850,7 +2877,8 @@ public sealed partial class DemoSessionApi : IDisposable
         if (levels.Snapshot is null) return EconomyUnavailable(context, "/battle/teamRejoin", levels.Error);
         var entry = _matchmaking.RejoinTeam(
             battleEntryId, state.UserId, state.KickerId, state.KickerCostumeId, deck, isDiag: IsDiagClient(context),
-            deckLevels: matchType => DeckLevelsFor(levels.Snapshot, deck, matchType));
+            deckLevels: matchType => DeckLevelsFor(levels.Snapshot, deck, matchType),
+            gearIds: BattleGearIds(own, state.KickerCostumeId));
         if (entry is null) return StatusError(context, key);
         if (entry.BattleEntryId != battleEntryId)
         {
@@ -3079,7 +3107,8 @@ public sealed partial class DemoSessionApi : IDisposable
             state.UserId, EntryName(state, own), state.KickerId, state.KickerCostumeId, battleRuleId, deck,
             isDiag: IsDiagClient(context), matchType: ruleMetadata.MatchType,
             battleRuleType: ruleMetadata.BattleRuleType,
-            deckLevels: DeckLevelsFor(levels.Snapshot, deck, ruleMetadata.MatchType));
+            deckLevels: DeckLevelsFor(levels.Snapshot, deck, ruleMetadata.MatchType),
+            gearIds: BattleGearIds(own, state.KickerCostumeId));
         await SetRosterProfileAsync(ticket, state, battleEntryId, context.RequestAborted);
 
         var resp = new

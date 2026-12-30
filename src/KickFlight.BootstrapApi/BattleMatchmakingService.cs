@@ -94,6 +94,8 @@ public sealed class BattleMatchmakingService
         // ranked stored: DemoSessionApi.DeckLevelsFor). Empty means "not chosen", which fights at
         // UnchosenDeckDiscLevel.
         public List<int> DeckDiscLevels { get; set; } = [];
+        // The Gear master row ids in the three slots of KickerCostumeId when the entry was issued; 0 = empty slot.
+        public int[] GearIds { get; set; } = new int[3];
         /// <summary>Stable matchmaking party identity. Null means the player queues alone.</summary>
         public string? PartyId { get; set; }
         /// <summary>
@@ -136,13 +138,14 @@ public sealed class BattleMatchmakingService
 
     public TeamMemberEntry CreateTeam(
         string userId, string userName, int kickerId, int costumeId, int battleRuleId, List<int> deck, string code,
-        bool isDiag = false, int? matchType = null, int? battleRuleType = null, List<int>? deckLevels = null)
+        bool isDiag = false, int? matchType = null, int? battleRuleType = null, List<int>? deckLevels = null,
+        IReadOnlyList<int>? gearIds = null)
     {
         lock (_teamLock)
         {
             var teamId = $"team-{Guid.NewGuid():N}"[..21];
             var member = RegisterTeamMember(userId, userName, kickerId, costumeId, battleRuleId, deck, teamId,
-                isDiag, matchType, battleRuleType, deckLevels);
+                isDiag, matchType, battleRuleType, deckLevels, gearIds);
             var team = new TeamLobby
             {
                 MatchmakingTeamId = teamId,
@@ -161,7 +164,7 @@ public sealed class BattleMatchmakingService
     // deckLevels is asked with the team's match type, because the joiner's levels depend on what the team plays.
     public TeamMemberEntry? JoinTeam(
         string teamId, string userId, string userName, int kickerId, int costumeId, List<int> deck, bool isDiag = false,
-        Func<int?, List<int>>? deckLevels = null)
+        Func<int?, List<int>>? deckLevels = null, IReadOnlyList<int>? gearIds = null)
     {
         lock (_teamLock)
         {
@@ -171,7 +174,7 @@ public sealed class BattleMatchmakingService
             if (team.MembersByUserId.Count >= MaxPerTeam) return null;
 
             var member = RegisterTeamMember(userId, userName, kickerId, costumeId, team.BattleRuleId, deck, teamId,
-                isDiag, team.BattleMatchType, team.BattleRuleType, deckLevels?.Invoke(team.BattleMatchType));
+                isDiag, team.BattleMatchType, team.BattleRuleType, deckLevels?.Invoke(team.BattleMatchType), gearIds);
             AddMember(team, member);
             return new TeamMemberEntry(member.BattleEntryId, member.TicketId, team.MatchmakingTeamId);
         }
@@ -186,7 +189,7 @@ public sealed class BattleMatchmakingService
     /// </summary>
     public TeamMemberEntry? RejoinTeam(
         string battleEntryId, string userId, int? kickerId = null, int? costumeId = null, List<int>? deck = null,
-        bool isDiag = false, Func<int?, List<int>>? deckLevels = null)
+        bool isDiag = false, Func<int?, List<int>>? deckLevels = null, IReadOnlyList<int>? gearIds = null)
     {
         lock (_teamLock)
         {
@@ -209,7 +212,9 @@ public sealed class BattleMatchmakingService
             member = RegisterTeamMember(userId, entry.UserName, kickerId ?? entry.KickerId,
                 costumeId ?? entry.KickerCostumeId, team.BattleRuleId, deck ?? entry.DeckDiscs, teamId,
                 isDiag, team.BattleMatchType, team.BattleRuleType,
-                deckLevels?.Invoke(team.BattleMatchType));
+                deckLevels?.Invoke(team.BattleMatchType),
+                // Gears belong to one costume: the old entry's are carried over only with the same costume.
+                gearIds ?? ((costumeId ?? entry.KickerCostumeId) == entry.KickerCostumeId ? entry.GearIds : null));
             AddMember(team, member);
             return new TeamMemberEntry(member.BattleEntryId, member.TicketId, team.MatchmakingTeamId);
         }
@@ -415,10 +420,10 @@ public sealed class BattleMatchmakingService
     public (string battleEntryId, string ticketId) RegisterEntry(
         string userId, string userName, int kickerId, int costumeId, int battleRuleId, List<int> deck,
         string? partyId = null, bool isDiag = false, int? matchType = null, int? battleRuleType = null,
-        List<int>? deckLevels = null)
+        List<int>? deckLevels = null, IReadOnlyList<int>? gearIds = null)
     {
         var session = RegisterTeamMember(userId, userName, kickerId, costumeId, battleRuleId, deck, partyId,
-            isDiag, matchType, battleRuleType, deckLevels);
+            isDiag, matchType, battleRuleType, deckLevels, gearIds);
         return (session.BattleEntryId, session.TicketId);
     }
 
@@ -436,7 +441,8 @@ public sealed class BattleMatchmakingService
 
     private BattleEntrySession RegisterTeamMember(
         string userId, string userName, int kickerId, int costumeId, int battleRuleId, List<int> deck, string? partyId,
-        bool isDiag = false, int? matchType = null, int? battleRuleType = null, List<int>? deckLevels = null)
+        bool isDiag = false, int? matchType = null, int? battleRuleType = null, List<int>? deckLevels = null,
+        IReadOnlyList<int>? gearIds = null)
     {
         var entryId = $"be-{Guid.NewGuid():N}"[..12];
         var ticketId = $"ticket-{Guid.NewGuid():N}"[..16];
@@ -454,6 +460,7 @@ public sealed class BattleMatchmakingService
             BattleRuleType = battleRuleType,
             DeckDiscs = deck,
             DeckDiscLevels = deckLevels ?? [],
+            GearIds = [gearIds?.ElementAtOrDefault(0) ?? 0, gearIds?.ElementAtOrDefault(1) ?? 0, gearIds?.ElementAtOrDefault(2) ?? 0],
             PartyId = string.IsNullOrWhiteSpace(partyId) ? null : partyId.Trim(),
             IsDiag = isDiag
         };
@@ -1322,7 +1329,10 @@ public sealed class BattleMatchmakingService
                 discId1 = discs[0], discLevel1 = LevelAt(0),
                 discId2 = discs[1], discLevel2 = LevelAt(1),
                 discId3 = discs[2], discLevel3 = LevelAt(2),
-                discId4 = discs[3], discLevel4 = LevelAt(3)
+                discId4 = discs[3], discLevel4 = LevelAt(3),
+                gearId1 = p.GearIds[0],
+                gearId2 = p.GearIds[1],
+                gearId3 = p.GearIds[2]
             });
         }
 
