@@ -207,7 +207,7 @@
  {
   "id": 42,
   "key": "common.copyright",
-  "text": "Credits"
+  "text": "Copyright"
  },
  {
   "id": 43,
@@ -1202,7 +1202,7 @@
  {
   "id": 241,
   "key": "inGameTutorial.endDescriptionFormat",
-  "text": "Well done! {0}"
+  "text": "Well done!"
  },
  {
   "id": 242,
@@ -1247,7 +1247,7 @@
  {
   "id": 250,
   "key": "inGameTutorial.startDescriptionFormat",
-  "text": "Let's start! {0}"
+  "text": "Let's start!"
  },
  {
   "id": 251,
@@ -2647,7 +2647,7 @@
  {
   "id": 530,
   "key": "common.info",
-  "text": "Notices"
+  "text": "i"
  },
  {
   "id": 531,

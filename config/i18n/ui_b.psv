@@ -241,7 +241,7 @@ inGameTutorial.depositCrystalDescription||クリスタルを味方のガーデ�
 inGameTutorial.depositCrystalDescription2||倒される前に納品しよう|Deposita antes de que te derriben.|Deposite antes de ser derrubado.|請在被擊倒前交出水晶。
 inGameTutorial.depositCrystalDescription3||時間切れ時にクリスタルが多いチームの勝ち|Gana el equipo con más cristales\nal acabar el tiempo.|Vence a equipe com mais cristais\nquando o tempo acabar.|時間結束時水晶最多的隊伍獲勝。
 inGameTutorial.depositCrystalTitle||クリスタルを納品|Deposita cristales|Deposite cristais|交付水晶
-inGameTutorial.endDescriptionFormat|Well done! {0}|お疲れさまでした！{0}|¡Bien hecho! {0}|Muito bem! {0}|做得好！{0}
+inGameTutorial.endDescriptionFormat|Well done!|お疲れさまでした！|¡Bien hecho!|Muito bem!|做得好！
 inGameTutorial.enemyUserName||練習相手|Rival de práctica|Adversário de treino|練習對手
 inGameTutorial.flipTurnTitleFormat||フリップターン|Giro rápido|Giro rápido|翻轉迴旋
 inGameTutorial.hitDiscSkillDescription||装備したディスクを上にスライドして\n能力を発動しよう|Desliza el disco hacia arriba\npara usar su habilidad.|Deslize o disco para cima\npara usar a habilidade.|將裝備的光碟向上滑動即可發動能力。
@@ -253,7 +253,7 @@ inGameTutorial.moveTitle||移動|Movimiento|Movimento|移動
 inGameTutorial.moveTitleFormat||3Dフライト|Vuelo en 3D|Voo em 3D|立體飛行
 inGameTutorial.specialSkillDescription||ゲージが溜まったら\nスペシャルボタンをタップ|Toca el botón especial\ncuando la barra esté llena.|Toque no botão especial\nquando a barra estiver cheia.|量表滿時點擊特殊能力按鈕。
 inGameTutorial.specialSkillTitleFormat||スペシャルスキル|Habilidad especial|Habilidade especial|必殺技
-inGameTutorial.startDescriptionFormat|Let's start! {0}|さあ始めよう！{0}|¡Empecemos! {0}|Vamos começar! {0}|開始吧！{0}
+inGameTutorial.startDescriptionFormat|Let's start!|さあ始めよう！|¡Empecemos!|Vamos começar!|開始吧！
 inGameTutorial.timesUnit|times|回|veces|vezes|次
 inGameTutorial.toBattleDescription|Time to battle!|バトルに挑もう|¡A la batalla!|Para a batalha!|對戰時間到！
 inGameTutorial.turnAvoidTitleFormat||回避|Esquiva|Esquiva|閃避

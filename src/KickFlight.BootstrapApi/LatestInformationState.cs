@@ -173,7 +173,7 @@ La tienda y el gacha todavia no estan disponibles; llegaran en una proxima actua
             body = "<p>" + WebUtility.HtmlEncode(text?.Invoke("There are no new announcements.") ?? "No hay avisos nuevos.") + "</p>";
         return $$"""
 <!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{title}}</title><body style="font-family:sans-serif;padding:24px;max-width:640px;margin:auto;line-height:1.5;color:#222">
+<title>{{title}}</title><body style="font-family:sans-serif;padding:24px;max-width:640px;margin:auto;line-height:1.5;color:#222;background:#fff">
 <h2>{{title}}</h2>
 {{body}}</body></html>
 """;

@@ -88,7 +88,7 @@ challenge.addReward||追加報酬|Recompensa extra|Recompensa extra|額外獎勵
 challenge.badgeGet|Badge obtained|バッジ獲得|Insignia obtenida|Insígnia obtida|已獲得徽章
 challenge.empty|No challenges|チャレンジがありません|No hay desafíos|Não há desafios|沒有挑戰
 challenge.secretBadgeGet|Secret badge obtained|シークレットバッジ獲得|Insignia secreta obtenida|Insígnia secreta obtida|已獲得隱藏徽章
-chat.commentAttention|Please be respectful in chat.|思いやりのある発言をお願いします|Sé respetuoso en el chat.|Seja respeitoso no chat.|聊天時請保持禮貌。
+chat.commentAttention|Please be respectful in chat.|思いやりのある発言をお願いします|Sé respetuoso.|Seja gentil.|聊天時請保持禮貌。
 chat.consecutivePostsAttentionDescription|You are posting too quickly.\nPlease wait a moment.|連続投稿はできません\nしばらくお待ちください|Estás enviando muy rápido.\nEspera un momento.|Você está enviando rápido demais.\nAguarde um momento.|發言過於頻繁。\n請稍候再試。
 chat.consecutivePostsAttentionTitle|Too many posts|連続投稿|Demasiados mensajes|Muitas mensagens|發言次數過多
 chat.send|Send|送信|Enviar|Enviar|傳送
@@ -130,7 +130,7 @@ common.close||閉じる|Cerrar|Fechar|關閉
 common.complete||完了|Completado|Concluído|完成
 common.confirm||決定|Confirmar|Confirmar|確認
 common.confirmPurchase||購入確認|Confirmar compra|Confirmar compra|確認購買
-common.copyright|Credits|権利表記|Derechos|Direitos autorais|製作名單
+common.copyright|Copyright|権利表記|Copyright|Copyright|製作名單
 common.costumeAndGear||コスチューム・ギア|Trajes y engranajes|Trajes e engrenagens|服裝與齒輪
 common.dataUpdateDescription|There is new data to download.|新しいデータがあります|Hay datos nuevos para descargar.|Há novos dados para baixar.|有新資料可下載。
 common.dataUpdateReturnHomeDescription||ホームに戻ります|Volviendo al inicio...|Voltando ao início...|正在返回首頁……
@@ -156,7 +156,7 @@ common.friendFollow||フォローする|Seguir|Seguir|追蹤
 common.friendFollowing||フォロー中|Siguiendo|Seguindo|追蹤中
 common.gacha||カプセル|Cápsulas|Cápsulas|膠囊
 common.gameCenterAccountLinkTitle|Link Game Center|Game Center連携|Vincular Game Center|Vincular Game Center|連結Game Center
-common.gear||ギア|Engranajes|Engrenagens|齒輪
+common.gear||ギア|Engranaje|Peças|齒輪
 common.gearSet||ギアをセット|Equipar engranaje|Equipar engrenagem|裝備齒輪
 common.getKickerTicketTitle|Kicker Ticket obtained|キッカーチケット獲得|Boleto de Kicker obtenido|Ingresso de Kicker obtido|已獲得踢手券
 common.guardianRank||ガーディアンランク|Rango de guardián|Ranque do guardião|守護者階級
@@ -168,7 +168,7 @@ common.idSearchDialogDescription||検索したいIDを入力してください|E
 common.idSearchDialogTitle|ID Search|ID検索|Buscar ID|Buscar ID|ID搜尋
 common.idSearchUserNotFound|Player not found|プレイヤーが見つかりません|Jugador no encontrado|Jogador não encontrado|找不到玩家
 common.inBattle||バトル中|En batalla|Em batalha|對戰中
-common.info||お知らせ|Avisos|Avisos|公告
+common.info||i|i|i|i
 common.inputNameDescription||プレイヤー名を入力してください|Escribe tu nombre.|Digite seu nome.|請輸入你的名稱。
 common.kicker||キッカー|Kickers|Kickers|踢手
 common.kickerPurchaseConfirm||スカウトしますか？|¿Fichar a este Kicker?|Recrutar este Kicker?|要購買此踢手嗎？
@@ -257,7 +257,7 @@ common.secondsAgo||{0}秒前|Hace {0} s|Há {0} s|{0}秒前
 common.selected||選択中|Elegido|Selecionado|已選擇
 common.shop||ショップ|Tienda|Loja|商店
 common.show||表示|Mostrar|Mostrar|顯示
-common.skillGaugeMax||MAX|MÁX|MÁX|技能量表已滿
+common.skillGaugeMax||MAX|MÁX|MÁX|MAX
 common.social||ソーシャル|Social|Social|社交
 common.sort||ソート|Ordenar|Ordenar|排序
 common.sortTypeGet|Sort by date obtained|入手順|Por obtención|Por obtenção|依取得日期排序

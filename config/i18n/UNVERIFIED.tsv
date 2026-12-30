@@ -105,8 +105,8 @@ inApp.trainingTitle	Training	トレーニング	Entrenamiento	Treino	訓練	no c
 inGameTutorial.attackGuardianDescription	Attack the enemy guardian.	敵のガーディアンを攻撃しよう	Ataca al guardián rival.	Ataque o guardião inimigo.	攻擊敵方守護者。	no code caller or prefab binding found; meaning rests on the key name
 inGameTutorial.attackGuardianTitle	Attack the Guardian	ガーディアン攻撃	Ataca al guardián	Ataque o guardião	攻擊守護者	no code caller or prefab binding found; meaning rests on the key name
 inGameTutorial.attackTitle	Attack	攻撃	Ataque	Ataque	攻擊	no code caller or prefab binding found; meaning rests on the key name
-inGameTutorial.endDescriptionFormat	Well done! {0}	お疲れさまでした！{0}	¡Bien hecho! {0}	Muito bem! {0}	做得好！{0}	no code caller or prefab binding found; meaning rests on the key name
-inGameTutorial.startDescriptionFormat	Let's start! {0}	さあ始めよう！{0}	¡Empecemos! {0}	Vamos começar! {0}	開始吧！{0}	no code caller or prefab binding found; meaning rests on the key name
+inGameTutorial.endDescriptionFormat	Well done!	お疲れさまでした！	¡Bien hecho!	Muito bem!	做得好！	no code caller or prefab binding found; meaning rests on the key name
+inGameTutorial.startDescriptionFormat	Let's start!	さあ始めよう！	¡Empecemos!	Vamos começar!	開始吧！	no code caller or prefab binding found; meaning rests on the key name
 inGameTutorial.timesUnit	times	回	veces	vezes	次	no code caller or prefab binding found; meaning rests on the key name
 inGameTutorial.toBattleDescription	Time to battle!	バトルに挑もう	¡A la batalla!	Para a batalha!	對戰時間到！	no code caller or prefab binding found; meaning rests on the key name
 itemExchange.message	Exchange this item?	このアイテムを交換しますか？	¿Canjear este objeto?	Trocar este item?	要交換此道具嗎？	no code caller or prefab binding found; meaning rests on the key name

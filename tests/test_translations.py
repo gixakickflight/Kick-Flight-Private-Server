@@ -109,7 +109,8 @@ class UiTextTest(unittest.TestCase):
             if key not in generator().intentional_blanks():
                 self.assertTrue(text.strip(), key)
             self.assertNotEqual(text.strip().lower(), "text", key)
-        for key in ("common.possession", "battleRule.openRuleText2", "battleRule.openRuleText3", "present.countAttention"):
+        for key in ("common.possession", "battleRule.openRuleText2", "battleRule.openRuleText3", "present.countAttention",
+                    "inGameTutorial.startDescriptionFormat", "inGameTutorial.endDescriptionFormat"):
             for text in [self.english[key], *self.rows[key][1:]]:
                 self.assertNotIn("{0}", text, key)
 
@@ -173,12 +174,13 @@ ALLOWED_KEYS = {
 }
 # Abbreviations and loanwords that are the correct word on screen. Mode and match type names never belong here.
 _SKILL_TYPES = {f"{p}.{t}" for p in ("skillCategoryType", "type") for t in ("attack", "buff", "heal", "move", "trap", "warp")}
-_STATS = {"common.levelTitle", "common.up", "sort.attack", "sort.level", "sortType.attack", "sortType.level"}
+_STATS = {"common.levelTitle", "common.up", "common.skillGaugeMax", "sort.attack", "sort.level", "sortType.attack", "sortType.level"}
 _LOAN = {"battle.single", "matching.single", "common.chat", "common.kicker", "common.social", "common.sum",
          "common.tutorial", "conditionType.panda", "missionListType.festival", "weaponType.japaneseSword",
          "weaponType.nunchaku", "weaponType.throwingStar", "{0}pt"} | {f"common.battlePlayerCount{n}vs{n}" for n in range(1, 5)}
 for _language, _keys in {
-        "all": {"common.mvp", "inGameTutorial.moveDistanceUnit"},
+        "all": {"common.mvp", "inGameTutorial.moveDistanceUnit",
+                "common.info"},  # only the 60x60 round info button shows it
         "ja": _SKILL_TYPES | _STATS | {"battleSummary.mvpCount", "setting.bgm", "setting.se", "sortType.hp"},
         "zh": _SKILL_TYPES | _STATS | {"sort.hp", "sortType.hp"},
         "es": _LOAN | {"battleSummary.mvpCount", "sort.hp", "sortType.hp"},
@@ -186,6 +188,8 @@ for _language, _keys in {
                        "common.replay", "weaponType.drone", "weaponType.laser", "type.buff",
                        "skillCategoryType.buff"}}.items():
     ALLOWED_KEYS[_language] |= _keys
+for _language in ("es", "pt"):
+    ALLOWED_KEYS[_language].add("common.copyright")  # "Copyright" by the user's choice: the full term is too long
 MODE_NAMES = ("Scramble", "Flag Flight", "Flag Battle", "Rapid Ball", "King of the Hill",
               "Regular Match", "Ranked Match", "Custom Match", "Season Match", "Fenix Festival")
 LETTERS = re.compile("[A-Za-z]")
