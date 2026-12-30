@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-LANGUAGES = ("en", "es", "ja", "pt")  # the languages the players use
+LANGUAGES = ("en", "es", "ja", "pt", "zh")  # the languages the players use
 # Battle rule type -> pages (ResourceUtil.GetBannerBattleRulePath; 4 is King of the Hill via hooks_koth_ui.c).
 PAGES = {1: 4, 2: 4, 3: 5, 4: 3}
 JAPANESE_EXTRA = {2: 5, 3: 6}

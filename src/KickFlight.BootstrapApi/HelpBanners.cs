@@ -8,7 +8,7 @@ namespace KickFlight.BootstrapApi;
 // one picture set per language below, Android only; every other client keeps the texts.
 internal static class HelpBanners
 {
-    private static readonly string[] Languages = ["en", "es", "ja", "pt"];
+    private static readonly string[] Languages = ["en", "es", "ja", "pt", "zh"];
 
     private static readonly Regex PageTextKey = new(
         @"^(battleRuleDescription\.(scramble[1-4]|flagBattle[1-5]|ballShoot[1-6])(Title)?|koth\.rule[1-3](Title)?)$",
