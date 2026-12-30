@@ -314,7 +314,7 @@ weaponType.throwingStar||手裏剣|Shuriken|Shuriken|手裏劍
 weaponType.twoGuns||二丁拳銃|Pistolas dobles|Pistolas duplas|雙槍
 {0}pt||{0}pt|{0} pt|{0} pt|{0}分
 # KotH rows (config/koth_translation.json, overlaid on Translation when KotH is enabled)
-koth.name||キング・オブ・ザ・ヒル|Rey de la colina|Rei da colina|King of the Hill
+koth.name||キング・オブ・ザ・ヒル|Rey de la colina|Rei da colina|山丘之王
 koth.description||自陣ゾーンを確保せよ。敵が中にいると進行が止まる。先に100%、または時間切れ時に割合が高いチームの勝利。|Mantén tu zona; los enemigos dentro la bloquean. Gana quien llegue a 100% o tenga más al acabar.|Defenda sua zona; inimigos dentro a bloqueiam. Vence quem chegar a 100% ou tiver mais no fim.|守住己方區域；區域內的敵人會阻擋進度。先達100%，或時間到時比例最高者獲勝。
 koth.contested||争奪中|DISPUTADA|DISPUTADA|爭奪中
 koth.overtime||延長戦|TIEMPO EXTRA|PRORROGAÇÃO|延長賽

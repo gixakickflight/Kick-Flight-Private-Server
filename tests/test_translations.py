@@ -35,6 +35,9 @@ MASTER_COLUMNS = {
     "masters_gear_skill": ("name",),
     "masters_skill": ("description",),
     "masters_gacha_group": ("name", "informationText", "noticeText"),
+    "masters_honor": ("name",),
+    "masters_disc_gacha": ("lotteryDiscRarityGroupName",),
+    "masters_guardian_balance": ("name",),
 }
 INTERNAL_SKILL = re.compile(r"Guardian\.skillId")
 
@@ -151,7 +154,7 @@ PROPER_NAMES = re.compile(
     r"|Tomokazu Sugita|Saori Hayami|Hiroyuki Yoshino|Koki Uchiyama|Hiroki Yasumoto|Subaru Kimura|Houko Kuwashima"
     r"|Showtaro Morikubo|Azumi Waki|Yuki Kuwahara|Kouki Uchiyama|Mutsumi Tamura|Miku Ito|Shizuka Ito"
     r"|Yu Kobayashi|Tetsu Inada|Rika Tachibana)"  # voice actors
-    r"|\d+cm)$")
+    r"|Div\.1|\d+cm)$")
 ALLOWED_KEYS = {
     "all": {"common.copy", "dataTransfer.loginSelectGameCenter", "dataTransfer.loginSelectGooglePlay",
             "dataTransfer.registerSelectGameCenter", "dataTransfer.registerSelectGooglePlay",
@@ -168,14 +171,33 @@ ALLOWED_KEYS = {
     "pt": {"common.menuTitle", "common.ok", "common.officialTwitter", "error.title.chatRoomCommentMaxLength",
            "error.title.chatRoomCommentMinLength", "error.title.chatRoomCommentNgWord", "ranking.local"},
 }
+# Abbreviations and loanwords that are the correct word on screen. Mode and match type names never belong here.
+_SKILL_TYPES = {f"{p}.{t}" for p in ("skillCategoryType", "type") for t in ("attack", "buff", "heal", "move", "trap", "warp")}
+_STATS = {"common.levelTitle", "common.up", "sort.attack", "sort.level", "sortType.attack", "sortType.level"}
+_LOAN = {"battle.single", "matching.single", "common.chat", "common.kicker", "common.social", "common.sum",
+         "common.tutorial", "conditionType.panda", "missionListType.festival", "weaponType.japaneseSword",
+         "weaponType.nunchaku", "weaponType.throwingStar", "{0}pt"} | {f"common.battlePlayerCount{n}vs{n}" for n in range(1, 5)}
+for _language, _keys in {
+        "all": {"common.mvp", "inGameTutorial.moveDistanceUnit"},
+        "ja": _SKILL_TYPES | _STATS | {"battleSummary.mvpCount", "setting.bgm", "setting.se", "sortType.hp"},
+        "zh": _SKILL_TYPES | _STATS | {"sort.hp", "sortType.hp"},
+        "es": _LOAN | {"battleSummary.mvpCount", "sort.hp", "sortType.hp"},
+        "pt": _LOAN | {"battleSummary.mvpCount", "sort.hp", "sortType.hp", "common.offline", "common.online",
+                       "common.replay", "weaponType.drone", "weaponType.laser", "type.buff",
+                       "skillCategoryType.buff"}}.items():
+    ALLOWED_KEYS[_language] |= _keys
+MODE_NAMES = ("Crystal Scramble", "Flag Flight", "Flag Battle", "Rapid Ball", "King of the Hill",
+              "Regular Match", "Ranked Match", "Custom Match", "Season Match", "Fenix Festival")
 LETTERS = re.compile("[A-Za-z]")
 
 
 class UntranslatedTextTest(unittest.TestCase):
     def test_no_translation_is_left_in_english(self):
         left = []
+        served = {r["key"]: r["text"] for name in ("masters_translation", "koth_translation") for r in load(name)}
         for row in psv("ui*.psv", 6) + psv("official.psv", 6):
-            key, english = row[0], row[1]
+            # An empty en column means "the English master row"; compare with what is actually served.
+            key, english = row[0], row[1] or served.get(row[0], "")
             for language, text in zip(LANGUAGES, row[2:]):
                 if (text == english and LETTERS.search(english)
                         and key not in ALLOWED_KEYS["all"] | ALLOWED_KEYS[language]):
@@ -184,6 +206,13 @@ class UntranslatedTextTest(unittest.TestCase):
             for language, text in zip(LANGUAGES, translated):
                 if text == english and LETTERS.search(english) and not PROPER_NAMES.match(english):
                     left.append(("masters", language, english))
+        self.assertEqual(left, [])
+
+    def test_no_translation_keeps_an_english_mode_name(self):
+        left = []
+        for rows, first in ((psv("ui*.psv", 6) + psv("official.psv", 6), 2), (psv("masters.psv", 5), 1)):
+            for row in rows:
+                left += [(row[0], name) for text in row[first:] for name in MODE_NAMES if name in text]
         self.assertEqual(left, [])
 
 

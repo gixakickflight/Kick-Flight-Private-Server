@@ -596,10 +596,10 @@ Unrivalled in Scramble|スクランブル無双|Sin rival en Scramble|Imbatível
 Crystal Collector|クリスタルコレクター|Coleccionista de cristales|Colecionador de cristais|水晶收藏家
 Crystal Freak|クリスタルフリーク|Fanático de cristales|Fanático por cristais|水晶狂
 Crystal Enthusiast|クリスタル愛好家|Entusiasta de cristales|Entusiasta de cristais|水晶愛好者
-Flag Flight Meister|フラッグフライトマイスター|Artesano de Vuelo de Banderas|Artesão do Voo das Bandeiras|奪旗名人
-Flag Flight Hero|フラッグフライトヒーロー|Héroe de Vuelo de Banderas|Herói do Voo das Bandeiras|奪旗英雄
-Flag Flight Master|フラッグフライトマスター|Maestro de Vuelo de Banderas|Mestre do Voo das Bandeiras|奪旗大師
-Flag Flight God|フラッグフライトの神|Dios de Vuelo de Banderas|Deus do Voo das Bandeiras|奪旗之神
+Flag Flight Meister|フラッグフライトマイスター|Artesano de Vuelo de Banderas|Artesão do Voo das Bandeiras|奪旗飛行名人
+Flag Flight Hero|フラッグフライトヒーロー|Héroe de Vuelo de Banderas|Herói do Voo das Bandeiras|奪旗飛行英雄
+Flag Flight Master|フラッグフライトマスター|Maestro de Vuelo de Banderas|Mestre do Voo das Bandeiras|奪旗飛行大師
+Flag Flight God|フラッグフライトの神|Dios de Vuelo de Banderas|Deus do Voo das Bandeiras|奪旗飛行之神
 Goal Hunter|ゴールハンター|Cazagoles|Caça-gols|得分獵人
 Natural Flag Porter|天性の旗運び|Portabanderas nato|Porta-bandeira nato|天生旗手
 Top Flag Scorer|フラッグ得点王|Máximo anotador de banderas|Artilheiro de bandeiras|最佳奪旗得分王
@@ -781,3 +781,25 @@ Season 9-Div 1|シーズン9 ディビジョン1|Temporada 9: División 1|Tempor
 Season 9 — Division 2|シーズン9 ディビジョン2|Temporada 9: División 2|Temporada 9: Divisão 2|第9賽季 第2組
 Season 9 — Division 3|シーズン9 ディビジョン3|Temporada 9: División 3|Temporada 9: Divisão 3|第9賽季 第3組
 Season 9 — Division 4|シーズン9 ディビジョン4|Temporada 9: División 4|Temporada 9: Divisão 4|第9賽季 第4組
+Amateur Graduate|アマチュア卒業|Graduado amateur|Formado amador|業餘畢業
+Underpinning Support|縁の下の力持ち|Apoyo en las sombras|Apoio nos bastidores|幕後支援
+Ruffian|暴れん坊|Revoltoso|Encrenqueiro|暴徒
+Seven Falls, Eight Rises|七転び八起き|Siete caídas, ocho alzadas|Cai sete vezes, levanta oito|百折不撓
+Rapid Conqueror|ラピッド制覇者|Conquistador de Balón Veloz|Conquistador de Bola Veloz|極速球征服者
+Div.1|Div.1|División 1|Divisão 1|分組1
+Crystal Scramble guardian|クリスタルスクランブルのガーディアン|Guardián de Disputa de Cristales|Guardião da Disputa de Cristais|水晶爭奪戰守護者
+Rapid Ball goal guardian|ラピッドボールのゴールガーディアン|Guardián de la meta de Balón Veloz|Guardião do gol de Bola Veloz|極速球球門守護者
+Gym guardian|ジムのガーディアン|Guardián del gimnasio|Guardião do ginásio|道場守護者
+Disc Gacha Ticket|ディスクガチャチケット|Boleto de gacha de discos|Bilhete de gacha de discos|圓盤轉蛋券
+Kicker Gacha Ticket|キッカーガチャチケット|Boleto de gacha de kickers|Bilhete de gacha de kickers|踢者轉蛋券
+Gear Stamps x10|ギアスタンプ×10|Sellos de equipo x10|Selos de equipamento x10|裝備印章×10
+Disc Force x1000|ディスクフォース×1000|Fuerza de disco x1000|Força de disco x1000|圓盤之力×1000
+Invalid name|無効な名前|Nombre no válido|Nome inválido|名稱無效
+Enter a name.|名前を入力してください。|Escribe un nombre.|Digite um nome.|請輸入名稱。
+Names cannot be longer than {0} characters.|名前は{0}文字以内にしてください。|El nombre no puede tener más de {0} caracteres.|O nome não pode ter mais de {0} caracteres.|名稱不可超過{0}個字。
+That name is already used by another player.|その名前は他のプレイヤーが使用しています。|Otro jugador ya usa ese nombre.|Outro jogador já usa esse nome.|此名稱已被其他玩家使用。
+That name cannot be used.|その名前は使用できません。|No se puede usar ese nombre.|Esse nome não pode ser usado.|無法使用此名稱。
+Latest Information|お知らせ|Últimas noticias|Últimas notícias|最新消息
+There are no new announcements.|新しいお知らせはありません。|No hay avisos nuevos.|Não há novos avisos.|目前沒有新公告。
+This page is not available on this server.|このページはこのサーバーでは利用できません。|Esta página no está disponible en este servidor.|Esta página não está disponível neste servidor.|此伺服器未提供此頁面。
+Interceptor|インターセプター|Maestro de la intercepción|Mestre da interceptação|攔截者

@@ -206,6 +206,34 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
         Assert.Equal(expected, Value("setting.title"));
     }
 
+    // Game mode and match type names are translated, never kept as English brand names.
+    [Theory]
+    [InlineData("en", "Crystal Scramble", "Flag Flight", "Rapid Ball", "King of the Hill", "Regular Match", "Ranked Match", "Custom Match")]
+    [InlineData("ja", "クリスタルスクランブル", "フラッグフライト", "ラピッドボール", "キング・オブ・ザ・ヒル", "レギュラーマッチ", "ランカーマッチ", "カスタムマッチ")]
+    [InlineData("es", "Disputa de Cristales", "Vuelo de Banderas", "Balón Veloz", "Rey de la colina", "Partida normal", "Partida de rango", "Partida personalizada")]
+    [InlineData("pt", "Disputa de Cristais", "Voo das Bandeiras", "Bola Veloz", "Rei da colina", "Partida normal", "Partida ranqueada", "Partida personalizada")]
+    [InlineData("zh", "水晶爭奪戰", "奪旗飛行", "極速球", "山丘之王", "常規比賽", "排位賽", "自訂比賽")]
+    public async Task ModeAndMatchTypeNamesAreServedInTheClientLanguage(string language, string scramble, string flag,
+        string ball, string hill, string regular, string ranked, string custom)
+    {
+        var list = await MasterListAsync(language);
+
+        var table = await TableAsync(list.Urls["Translation"]);
+        string Value(string key) => (string)table.Single(r => (string)r!["key"]! == key)!["text"]!;
+        Assert.Equal(
+            [scramble, flag, ball, regular, ranked, custom],
+            new[] { "battleRuleType.scramble50", "battleRuleType.flagBattle", "battleRuleType.ballShoot",
+                "common.battleRuleRegularMatch", "common.battleRuleRankerMatch", "common.battleRuleCustomMatch" }.Select(Value).ToArray());
+
+        // King of the Hill rows are only served with KotH switched on; they go through the same per-key overlay.
+        var koth = $$"""[{"id":1,"key":"koth.name","text":"King of the Hill"}]""";
+        var localized = MasterLocalization.Load(AppContext.BaseDirectory).Localize(language, "Translation", koth) ?? koth;
+        Assert.Equal(hill, (string)JsonNode.Parse(localized)![0]!["text"]!);
+
+        var rules = (await TableAsync(list.Urls["BattleRule"])).Select(r => (string)r!["name"]!).ToHashSet();
+        Assert.Superset(new HashSet<string> { scramble, flag, ball }, rules);
+    }
+
     [Fact]
     public void UntranslatedTextStaysEnglish()
     {

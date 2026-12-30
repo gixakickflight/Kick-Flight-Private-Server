@@ -111,8 +111,8 @@ common.battlePlayerCount4vs4||4vs4|4 vs 4|4 vs 4|4對4
 common.battleRecord||戦績|Historial|Histórico|對戰紀錄
 common.battleRuleCustom||カスタムバトル|Batalla personalizada|Batalha personalizada|自訂對戰
 common.battleRuleCustomMatch||カスタムマッチ|Partida personalizada|Partida personalizada|自訂比賽
-common.battleRuleFestival||フェニックスフェス|Fenix Festival|Fenix Festival|Fenix祭典
-common.battleRuleFestivalMatch||フェニックスフェス|Fenix Festival|Fenix Festival|Fenix祭典
+common.battleRuleFestival||フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
+common.battleRuleFestivalMatch||フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
 common.battleRuleRanker||ランクバトル|Batalla de rango|Batalha ranqueada|排位對戰
 common.battleRuleRankerMatch||ランカーマッチ|Partida de rango|Partida ranqueada|排位賽
 common.battleRuleRegular||通常バトル|Batalla normal|Batalha normal|一般對戰
@@ -141,7 +141,7 @@ common.daysAgo||{0}日前|Hace {0} días|Há {0} dias|{0}天前
 common.detail||詳細|Detalles|Detalhes|詳情
 common.detailSetting||詳細設定|Ajustes detallados|Ajustes detalhados|詳情
 common.disc||ディスク|Discos|Discos|光碟
-common.discForce||ディスクフォース|Disc Force|Disc Force|光碟之力
+common.discForce||ディスクフォース|Fuerza de disco|Força de disco|光碟之力
 common.enableGetDiscRank||必要ランク: {0}|Rango necesario: {0}|Ranque necessário: {0}|需要階級：{0}
 common.exchange||交換所|Canje|Troca|交換
 common.explainRule||ルール説明|Reglas|Regras|規則
