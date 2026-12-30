@@ -83,7 +83,7 @@ festival.resultMessage	Result	結果	Resultado	Resultado	結果	no caller or pre
 festival.ruleTitle	Rules	ルール	Reglas	Regras	規則	no caller or prefab binding found; meaning rests on the key/getter name
 friendMatch.invited	Invited	招待済み	Invitado	Convidado	已邀請	no code caller or prefab binding found; meaning rests on the key name
 friendMatch.inviting	Inviting...	招待中	Invitando...	Convidando...	邀請中……	no code caller or prefab binding found; meaning rests on the key name
-friendMatch.rankerDisable	Ranked unavailable	ランカーマッチは利用できません	Rango no disponible	Ranqueada indisponível	排位賽無法參加	no code caller or prefab binding found; meaning rests on the key name
+friendMatch.rankerDisable	Ranked unavailable	ランカーマッチは利用できません	Clasificatoria no disponible	Ranqueada indisponível	排位賽無法參加	no code caller or prefab binding found; meaning rests on the key name
 gacha.dailyLimitMessage	Daily limit reached	1日の上限に達しました	Límite diario alcanzado	Limite diário atingido	已達每日上限	no code caller or prefab binding found; meaning rests on the key name
 gacha.discPurchaseConfirm	Do you wish to confirm your purchase?	購入しますか？	¿Confirmar la compra?	Confirmar a compra?	確定要購買嗎？	no code caller or prefab binding found; meaning rests on the key name
 gacha.limitCount	Remaining draws: {0}	残り{0}回	Tiradas restantes: {0}	Sorteios restantes: {0}	剩餘抽獎次數：{0}	no code caller or prefab binding found; meaning rests on the key name
@@ -199,5 +199,5 @@ socialGiftee.topMessageEnd	This campaign has ended.	このキャンペーンは�
 socialGiftee.tweetTag	#KickFlight	#KickFlight	#KickFlight	#KickFlight	#KickFlight	no code caller or prefab binding found; meaning rests on the key name
 socialGiftee.tweetText	I'm playing Kick Flight Fenix!	Kick Flight Fenixをプレイ中！	¡Estoy jugando Kick Flight Fenix!	Estou jogando Kick Flight Fenix!	我正在玩Kick Flight Fenix！	no code caller or prefab binding found; meaning rests on the key name
 training.allClearMessage	All cleared!	全てクリア！	¡Todo completado!	Tudo concluído!	全部通關！	no code caller or prefab binding found; meaning rests on the key name
-training.homeRankerDisable	Ranked is unavailable	ランカーマッチは利用できません	Rango no disponible	Ranqueada indisponível	目前無法參加排位賽	no code caller or prefab binding found; meaning rests on the key name
-training.resultRankerDisable	Ranked is unavailable	ランカーマッチは利用できません	Rango no disponible	Ranqueada indisponível	目前無法參加排位賽	no code caller or prefab binding found; meaning rests on the key name
+training.homeRankerDisable	Ranked is unavailable	ランカーマッチは利用できません	Clasificatoria no disponible	Ranqueada indisponível	目前無法參加排位賽	no code caller or prefab binding found; meaning rests on the key name
+training.resultRankerDisable	Ranked is unavailable	ランカーマッチは利用できません	Clasificatoria no disponible	Ranqueada indisponível	目前無法參加排位賽	no code caller or prefab binding found; meaning rests on the key name

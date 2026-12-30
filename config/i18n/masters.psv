@@ -1,4 +1,16 @@
 # Master-table text, matched by the exact English value: en|ja|es|pt|zh   (\n = line break)
+# Approved mode and match type names, en|ja|es|pt|zh. Use these everywhere a mode or match type is named:
+#   Scramble|スクランブル|Barullo|Barulho|爭奪戰
+#   Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+#   Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
+#   King of the Hill|キング・オブ・ザ・ヒル|Rey de la colina|Rei da colina|山丘之王
+#   Regular Match|レギュラーマッチ|Partida normal|Partida normal|常規比賽
+#   Ranked Match|ランカーマッチ|Partida clasificatoria|Partida ranqueada|排位賽
+#   Custom Match|カスタムマッチ|Partida personalizada|Partida personalizada|自訂比賽
+#   Season Match|シーズンマッチ|Partida de temporada|Partida de temporada|賽季比賽
+#   Fun Match|ファンマッチ|Partida casual|Partida casual|娛樂比賽
+#   Fenix Festival|フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
+#   Trial|おためし|Prueba|Teste|試用
 Tsubame|ツバメ|Tsubame|Tsubame|Tsubame
 Ruriha|ルリハ|Ruriha|Ruriha|Ruriha
 Coco|ココ|Coco|Coco|Coco
@@ -171,7 +183,7 @@ without affecting your rank|ランクに影響しません|sin afectar tu rango|
 Intense battles at S ranks|Sランクの白熱バトル|Batallas intensas en rango S|Batalhas intensas no ranque S|S階級的激戰
 Festival Match|フェスマッチ|Partida de festival|Partida de festival|祭典比賽
 Fun Match|ファンマッチ|Partida casual|Partida casual|娛樂比賽
-Ranked Match|ランカーマッチ|Partida de rango|Partida ranqueada|排位賽
+Ranked Match|ランカーマッチ|Partida clasificatoria|Partida ranqueada|排位賽
 Season Match|シーズンマッチ|Partida de temporada|Partida de temporada|賽季比賽
 Featured|注目|Destacados|Destaques|精選
 Chatting|雑談|Charla|Conversa|聊天中

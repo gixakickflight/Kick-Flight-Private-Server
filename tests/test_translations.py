@@ -234,6 +234,13 @@ class RenamedModeTest(unittest.TestCase):
                     found += [(path.name, number, old) for old in OLD_SCRAMBLE_NAMES if old in line.lower()]
         self.assertEqual(found, [])
 
+    def test_spanish_calls_ranked_matches_clasificatoria(self):
+        for pattern, width in (("ui*.psv", 6), ("official.psv", 6), ("masters.psv", 5)):
+            for row in psv(pattern, width):
+                text = row[width - 3].lower().replace("\n", " ")
+                for old in ("partida de rango", "batalla de rango", "la de rango"):
+                    self.assertNotIn(old, text, row[0])
+
     def test_spanish_and_portuguese_spellings_stay_apart(self):
         for pattern, width in (("ui*.psv", 6), ("official.psv", 6), ("masters.psv", 5)):
             for row in psv(pattern, width):

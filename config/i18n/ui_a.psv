@@ -36,7 +36,7 @@ battleDisconnect.warningTitle||バトル中断警告|Desconexión de batalla|Des
 battleRankDiscProvisionRate|Disc drop rates by rank|ランク別ディスク出現率|Probabilidad de discos por rango|Chance de discos por ranque|各階級光碟出現率
 battleRule.openRank|Rank|ランク|Rango|Ranque|階級
 battleRule.openText|New rule unlocked|新ルールが解放されました|Nueva regla desbloqueada|Nova regra desbloqueada|新規則已解鎖
-battleRule.rankerOpen|Ranked Match always has\ntwo rules open.\nCheck the schedule and join!|ランカーマッチは常時\n2つのルールが開催されています\nスケジュールをチェックして参加しよう！|La partida de rango siempre\ntiene dos reglas activas.\n¡Mira el horario y participa!|A partida ranqueada sempre\ntem duas regras ativas.\nVeja a agenda e participe!|排位賽隨時\n開放兩種規則。\n查看時間表參加吧！
+battleRule.rankerOpen|Ranked Match always has\ntwo rules open.\nCheck the schedule and join!|ランカーマッチは常時\n2つのルールが開催されています\nスケジュールをチェックして参加しよう！|La partida clasificatoria siempre\ntiene dos reglas activas.\n¡Mira el horario y participa!|A partida ranqueada sempre\ntem duas regras ativas.\nVeja a agenda e participe!|排位賽隨時\n開放兩種規則。\n查看時間表參加吧！
 battleRule.rule|Rules|ルール|Reglas|Regras|規則
 battleRuleType.ballShoot||ラピッドボール|Balón Veloz|Bola Veloz|極速球
 battleRuleType.flagBattle||フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
@@ -113,8 +113,8 @@ common.battleRuleCustom||カスタムバトル|Batalla personalizada|Batalha per
 common.battleRuleCustomMatch||カスタムマッチ|Partida personalizada|Partida personalizada|自訂比賽
 common.battleRuleFestival||フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
 common.battleRuleFestivalMatch||フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
-common.battleRuleRanker||ランクバトル|Batalla de rango|Batalha ranqueada|排位對戰
-common.battleRuleRankerMatch||ランカーマッチ|Partida de rango|Partida ranqueada|排位賽
+common.battleRuleRanker||ランクバトル|Batalla clasificatoria|Batalha ranqueada|排位對戰
+common.battleRuleRankerMatch||ランカーマッチ|Partida clasificatoria|Partida ranqueada|排位賽
 common.battleRuleRegular||通常バトル|Batalla normal|Batalha normal|一般對戰
 common.battleRuleRegularMatch||レギュラーマッチ|Partida normal|Partida normal|常規比賽
 common.battleRuleSeason||シーズンバトル|Batalla de temporada|Batalha de temporada|賽季對戰

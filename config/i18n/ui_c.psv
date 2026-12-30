@@ -108,9 +108,9 @@ qr.readQR|Scan\nQR code|QRコードを\n読み取る|Escanear\ncódigo QR|Ler\nc
 qr.readerDescription|Scan a QR code with the camera\nto become real-life friends.|QRコードをカメラモードで読み取ると\nリアフレになれます|Escanea un código QR con la cámara\npara ser amigos presenciales.|Leia um código QR com a câmera\npara virar amigos presenciais.|用相機掃描QR碼\n成為現實好友。
 qr.readerTitle|Align the QR code with the screen|QRコードを画面に合わせてください|Centra el código QR|Enquadre o código QR|將QR碼對準畫面
 qr.selectDescription|Scan QR codes with nearby friends\nto become real-life friends!|近くにいる友達とQRコードを読み取って\nリアフレになろう！|¡Escaneen códigos QR con amigos\ncercanos!|Escaneiem códigos QR com amigos\npor perto!|掃描附近好友的QR碼\n成為現實好友！
-rankerMatch.open|Ranked Match unlocked|ランカーマッチが解放されました|Partida de rango desbloqueada|Partida ranqueada liberada|排位賽已解鎖
+rankerMatch.open|Ranked Match unlocked|ランカーマッチが解放されました|Partida clasificatoria desbloqueada|Partida ranqueada liberada|排位賽已解鎖
 rankerMatch.ruleUpdate|The battle schedule changed|バトルスケジュールが更新されました|El horario de batallas cambió|A agenda de batalhas mudou|對戰時間表已變更
-rankerMatch.warning|After unlocking Ranked Match,\nRegular Match no longer raises rank.|ランカーマッチ解放後は\nレギュラーマッチでランクが上がりません|Tras desbloquear la de rango,\nla normal no sube tu rango.|Após liberar a ranqueada,\na normal não aumenta o ranque.|解鎖排位賽後，\n常規比賽不再提升階級。
+rankerMatch.warning|After unlocking Ranked Match,\nRegular Match no longer raises rank.|ランカーマッチ解放後は\nレギュラーマッチでランクが上がりません|Tras desbloquear la clasificatoria,\nla normal no sube tu rango.|Após liberar a ranqueada,\na normal não aumenta o ranque.|解鎖排位賽後，\n常規比賽不再提升階級。
 ranking.aggregate|Tallying|集計中|Contando|Apurando|統計中
 ranking.buttonReward|Details|詳細を見る|Ver detalles|Ver detalhes|詳情
 ranking.empty|No rankings yet|ランキングはまだありません|Aún no hay clasificación|Ainda sem classificação|尚無排名
@@ -284,9 +284,9 @@ sortType.rarity||レア度|Rareza|Raridade|稀有度
 stamp.empty|No stamps|スタンプがありません|No hay stickers|Sem figurinhas|沒有貼圖
 training.allClearDescription|All Normal training cleared!\nHard is now available.|Normalのトレーニングを全てクリア！\nHardが挑戦可能になりました|¡Entrenamiento Normal completo!\nYa puedes jugar en Difícil.|Treino Normal completo!\nDifícil liberado.|普通訓練全部通關！\n困難模式已開放。
 training.allClearMessage|All cleared!|全てクリア！|¡Todo completado!|Tudo concluído!|全部通關！
-training.homeRankerDisable|Ranked is unavailable|ランカーマッチは利用できません|Rango no disponible|Ranqueada indisponível|目前無法參加排位賽
+training.homeRankerDisable|Ranked is unavailable|ランカーマッチは利用できません|Clasificatoria no disponible|Ranqueada indisponível|目前無法參加排位賽
 training.nextAvailable|Clear all to try the next level|全てクリアで次の難易度が挑戦可能|Complétalo todo para el siguiente nivel|Conclua tudo para o próximo nível|全部通關即可挑戰下一級
-training.resultRankerDisable|Ranked is unavailable|ランカーマッチは利用できません|Rango no disponible|Ranqueada indisponível|目前無法參加排位賽
+training.resultRankerDisable|Ranked is unavailable|ランカーマッチは利用できません|Clasificatoria no disponible|Ranqueada indisponível|目前無法參加排位賽
 trial.title||おためし|Prueba|Teste|試用
 tutorial.defaultPlayerName||パイロット|Piloto|Piloto|飛行員
 tutorialMovie.button|Watch video|動画でチェック|Ver video|Ver vídeo|觀看影片

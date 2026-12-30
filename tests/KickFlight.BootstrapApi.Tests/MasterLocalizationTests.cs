@@ -210,7 +210,7 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
     [Theory]
     [InlineData("en", "Scramble", "Flag Flight", "Rapid Ball", "King of the Hill", "Regular Match", "Ranked Match", "Custom Match")]
     [InlineData("ja", "スクランブル", "フラッグフライト", "ラピッドボール", "キング・オブ・ザ・ヒル", "レギュラーマッチ", "ランカーマッチ", "カスタムマッチ")]
-    [InlineData("es", "Barullo", "Vuelo de Banderas", "Balón Veloz", "Rey de la colina", "Partida normal", "Partida de rango", "Partida personalizada")]
+    [InlineData("es", "Barullo", "Vuelo de Banderas", "Balón Veloz", "Rey de la colina", "Partida normal", "Partida clasificatoria", "Partida personalizada")]
     [InlineData("pt", "Barulho", "Voo das Bandeiras", "Bola Veloz", "Rei da colina", "Partida normal", "Partida ranqueada", "Partida personalizada")]
     [InlineData("zh", "爭奪戰", "奪旗飛行", "極速球", "山丘之王", "常規比賽", "排位賽", "自訂比賽")]
     public async Task ModeAndMatchTypeNamesAreServedInTheClientLanguage(string language, string scramble, string flag,

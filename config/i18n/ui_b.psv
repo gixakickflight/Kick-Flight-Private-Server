@@ -156,7 +156,7 @@ festival.missionValue|Progress|達成数|Progreso|Progresso|進度
 festival.pointRatio|Point ratio|ポイント倍率|Multiplicador|Multiplicador|點數倍率
 festival.pointRatioIfWin|Multiplier if you win|勝利時倍率|Multiplicador al ganar|Multiplicador ao vencer|獲勝時倍率
 festival.presentMessage|Your participation reward was sent to Presents.|参加報酬をプレゼントボックスにお送りしました|Tu premio fue enviado a Regalos.|Seu prêmio foi enviado aos Presentes.|參加獎勵已寄至禮物箱。
-festival.rankerMatchClose|Ranked Match is closed|ランカーマッチは開催されていません|Partida de rango cerrada|Partida ranqueada fechada|排位賽未開放
+festival.rankerMatchClose|Ranked Match is closed|ランカーマッチは開催されていません|Partida clasificatoria cerrada|Partida ranqueada fechada|排位賽未開放
 festival.resultDraw|Draw|引き分け|Empate|Empate|平手
 festival.resultMessage|Result|結果|Resultado|Resultado|結果
 festival.resultPoint|Your total points|あなたの総ポイント|Tus puntos totales|Seus pontos totais|你的總點數
@@ -178,7 +178,7 @@ friendMatch.join|Join|参加する|Unirse|Entrar|加入
 friendMatch.leaveTeam|Leave team|チームを抜ける|Salir del equipo|Sair da equipe|離開隊伍
 friendMatch.noInvitation|Enter a battle as a team to invite online friends.|チームでバトルに挑戦してオンラインのフレンドを招待しよう|Juega en equipo e invita a amigos en línea.|Jogue em equipe e convide amigos online.|以隊伍挑戰對戰，邀請線上好友。
 friendMatch.noOnlineFriend|No friends are online|現在オンラインのフレンドはいません|No hay amigos en línea|Nenhum amigo online|沒有好友在線
-friendMatch.rankerDisable|Ranked unavailable|ランカーマッチは利用できません|Rango no disponible|Ranqueada indisponível|排位賽無法參加
+friendMatch.rankerDisable|Ranked unavailable|ランカーマッチは利用できません|Clasificatoria no disponible|Ranqueada indisponível|排位賽無法參加
 gacha.battleRankDiscProvisionRate||提供割合|Probabilidades|Probabilidades|出現率
 gacha.dailyLimitMessage|Daily limit reached|1日の上限に達しました|Límite diario alcanzado|Limite diário atingido|已達每日上限
 gacha.discFragmentGet||ディスクの欠片を獲得|Fragmentos de disco obtenidos|Fragmentos de disco obtidos|已獲得光碟碎片
