@@ -35,7 +35,7 @@
   {
    "offset": 22664208,
    "len": 716,
-   "sha256": "22435a0695c899ab65dff699cda23750bc2df8d95b31103a410ca5a258200d0c",
+   "sha256": "641c18c1a07a6e4410c3c564a71041e998eabcc893942c7a00ad9ed281bf2c4f",
    "desc": "cave: AI roles telemetry cave (KF_AI_ROLES=1)"
   },
   {
@@ -46,8 +46,8 @@
   },
   {
    "offset": 22665300,
-   "len": 412,
-   "sha256": "e76bef45c4cbdc6a5bd7de52f184744b6c2f5ad8cb3c9eaf50ce1e70af100e9f",
+   "len": 392,
+   "sha256": "17506af07d0d2b395fc0b6b42b70794092b1229bff3b97ef992acc7a29e81a82",
    "desc": "cave: experimental Scramble carrier low-HP deposit"
   },
   {
@@ -175,6 +175,6 @@
    "target": 22668076
   }
  ],
- "pool_count": 28,
+ "pool_count": 27,
  "veneer_expected_hex": "e923036dfc6f04a9fa6705a9f85f06a9f65707a9f44f08a9fd7b09a9fd430291f497019088566039f30300aae800003788800190081d42f9000140b91171f897e80300328856203974a640f9740000b5e0031faa021af997e00314aa8f98ff970820201ee801005474a640f9740000b5e0031faafa19f997"
 }

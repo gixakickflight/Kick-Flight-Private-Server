@@ -983,6 +983,21 @@ SHOP_CURRENCY_PATCHES_ARM64 = [
         "expected": bytes.fromhex("e1179f1a"),
         "replacement": bytes.fromhex("01008052"),
     },
+    # ExchangeConfirmWindow.SetData 0x17AB4E4, shared by the Exchange and the disc-fragment exchange. It shows _costKpIcons
+    # for cost type 701 and _costIcons for the rest; make that 303, so only the fragment exchange takes the second set.
+    # patch-shop-exchange-icon.py puts the fragment there and the Jet Coin in _costIcons. Both compares must move together.
+    {
+        "description": "Shop confirm: _costIcons hidden only for DiscFragment (cmp w22,#701 -> #303)",
+        "offset": 0x17AB9B8,
+        "expected": bytes.fromhex("dff60a71"),
+        "replacement": bytes.fromhex("dfbe0471"),
+    },
+    {
+        "description": "Shop confirm: _costKpIcons shown only for DiscFragment (cmp w22,#701 -> #303)",
+        "offset": 0x17ABA88,
+        "expected": bytes.fromhex("dff60a71"),
+        "replacement": bytes.fromhex("dfbe0471"),
+    },
 ]
 
 
