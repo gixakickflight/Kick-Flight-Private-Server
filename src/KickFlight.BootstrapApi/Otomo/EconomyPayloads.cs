@@ -443,8 +443,15 @@ public sealed class EconomyPayloads
             .ToArray();
     }
 
+    // Whether the player owns a costume: an inventory skin, or one every account has (the tutorial costumes and the
+    // standard colours). Unlike the served list, the active selection alone does not count, because /kicker/change
+    // accepts any costume.
+    public bool OwnsCostume(EconomySnapshot snapshot, int costumeId) =>
+        _costumeKicker.ContainsKey(costumeId) &&
+        OwnedCostumes(snapshot, activeCostumeId: null).Values.Any(list => list.Contains(costumeId));
+
     // kickerId -> the costume row ids the player owns of it, in ascending order.
-    private Dictionary<int, List<int>> OwnedCostumes(EconomySnapshot snapshot, int activeCostumeId)
+    private Dictionary<int, List<int>> OwnedCostumes(EconomySnapshot snapshot, int? activeCostumeId)
     {
         var owned = new Dictionary<int, List<int>>();
         void Add(int costumeId)
@@ -468,7 +475,7 @@ public sealed class EconomyPayloads
         }
         // The player's own selection, and the tutorial costume, so a client with an empty inventory still has a
         // kicker it can render. Both are identity, not value: the selection is already in the save.
-        Add(activeCostumeId);
+        if (activeCostumeId is { } active) Add(active);
         if (_costumeKicker.TryGetValue(TutorialCostumeId, out var tutorialOwner) && tutorialOwner == TutorialKickerId)
         {
             Add(TutorialCostumeId);

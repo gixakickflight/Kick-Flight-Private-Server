@@ -129,31 +129,16 @@ public sealed class EconomyEndToEndTests : IClassFixture<ServerTestHostFixture>
     }
 
     [Fact]
-    public async Task Goods_shop_buy_is_one_economy_purchase_and_the_counters_are_read_back()
+    public async Task Hidden_kicker_ticket_product_is_refused_and_charges_nothing()
     {
         var session = await CreateSessionAsync();
         _economy.Seed(session.Account, balances: [("jetcoin", 500)]);
 
-        var buy = await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 2 });
+        await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 2 }, expectStatusZero: false);
 
-        var items = buy.GetProperty("userItemList").EnumerateArray().ToList();
-        Assert.Equal(400, ItemAmount(items, 1010001));
-        Assert.Equal(1, ItemAmount(items, 4010001));
-        // A ticket is a currency in economy, so the purchase answers a balance rather than an item movement: the
-        // received list is empty and the new balance is what arrives in userItemList.
-        Assert.Empty(buy.GetProperty("receivedUserItemList").EnumerateArray());
-
-        // The value moved in economy, not in this process.
-        Assert.Equal(400, _economy.BalanceOf(session.Account, "jetcoin"));
-        Assert.Equal(1, _economy.BalanceOf(session.Account, "kicker_ticket"));
-
-        var purchase = Assert.Single(CallsFor(session.Account, "/api/player/economy/shop/purchase"));
-        using var body = JsonDocument.Parse(purchase.Body!);
-        Assert.Equal("ticket.single", body.RootElement.GetProperty("offer_id").GetString());
-        Assert.Equal(1, body.RootElement.GetProperty("quantity").GetInt64());
-        Assert.Equal(36, body.RootElement.GetProperty("idempotency_key").GetString()!.Length);
-        // The player's own token: a purchase is the player's act, on the player plane.
-        Assert.StartsWith("Bearer ", purchase.Authorization);
+        Assert.Equal(500, _economy.BalanceOf(session.Account, "jetcoin"));
+        Assert.Equal(0, _economy.BalanceOf(session.Account, "kicker_ticket"));
+        Assert.Empty(CallsFor(session.Account, "/api/player/economy/shop/purchase"));
     }
 
     [Fact]
@@ -161,11 +146,11 @@ public sealed class EconomyEndToEndTests : IClassFixture<ServerTestHostFixture>
     {
         var session = await CreateSessionAsync();
 
-        var buy = await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 2 }, expectStatusZero: false);
+        var buy = await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 3 }, expectStatusZero: false);
 
         Assert.Equal(JsonValueKind.Object, buy.ValueKind);
         Assert.Equal(0, _economy.BalanceOf(session.Account, "jetcoin"));
-        Assert.Equal(0, _economy.BalanceOf(session.Account, "kicker_ticket"));
+        Assert.Equal(0, _economy.BalanceOf(session.Account, "gear_chip"));
         // It really asked: the refusal came from economy, not from a local guess.
         Assert.Single(CallsFor(session.Account, "/api/player/economy/shop/purchase"));
     }
@@ -188,6 +173,9 @@ public sealed class EconomyEndToEndTests : IClassFixture<ServerTestHostFixture>
         using var body = JsonDocument.Parse(purchase.Body!);
         Assert.Equal("gear_chip.10", body.RootElement.GetProperty("offer_id").GetString());
         Assert.Equal(1, body.RootElement.GetProperty("quantity").GetInt64());
+        Assert.Equal(36, body.RootElement.GetProperty("idempotency_key").GetString()!.Length);
+        // The player's own token: a purchase is the player's act, on the player plane.
+        Assert.StartsWith("Bearer ", purchase.Authorization);
     }
 
     [Fact]

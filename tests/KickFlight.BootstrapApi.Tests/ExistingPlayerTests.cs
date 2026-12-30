@@ -106,11 +106,11 @@ public sealed class ExistingPlayerTests : IDisposable
         await PostAsync(old, "/startup/index");
         _economy.Seed(old.Account, balances: [("jetcoin", 500)]);
 
-        await PostAsync(old, "/goodsShop/buy", new { goodsShopProductId = 2 }, "tap-1");
-        await PostAsync(old, "/goodsShop/buy", new { goodsShopProductId = 2 }, "tap-1");
+        await PostAsync(old, "/goodsShop/buy", new { goodsShopProductId = 3 }, "tap-1");
+        await PostAsync(old, "/goodsShop/buy", new { goodsShopProductId = 3 }, "tap-1");
 
         Assert.Equal(400, _economy.BalanceOf(old.Account, "jetcoin"));
-        Assert.Equal(1, _economy.BalanceOf(old.Account, "kicker_ticket"));
+        Assert.Equal(10, _economy.BalanceOf(old.Account, "gear_chip"));
     }
 
     [Fact]

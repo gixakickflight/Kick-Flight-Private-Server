@@ -318,6 +318,121 @@ public sealed class LoadoutSessionTests : IClassFixture<ServerTestHostFixture>
     }
 
     [Fact]
+    public async Task Gear_set_without_a_roll_is_refused_and_a_gear_id_in_the_request_is_ignored()
+    {
+        var player = await CreateGearSessionAsync();
+        var (kickerId, costumeId) = await FirstCostumeAsync(player);
+        var before = _session.LoadoutOf(player.Account);
+
+        await PostAsync(player, "/gear/set", new { kickerCostumeId = costumeId, gearIdNumber = 1, gearId = 1 },
+            expectStatusZero: false);
+
+        Assert.Equal(before, _session.LoadoutOf(player.Account));
+        Assert.Equal("{}", _session.ExtOf(player.Account));
+
+        var rolled = (await PostAsync(player, "/gear/create", new { kickerId })).GetProperty("gearId").GetInt32();
+        await PostAsync(player, "/gear/set", new { kickerCostumeId = costumeId, gearIdNumber = 1, gearId = rolled + 1 });
+
+        Assert.Equal(new[] { rolled, 0, 0 }, GearsOf(player, costumeId));
+    }
+
+    [Fact]
+    public async Task A_rolled_gear_is_used_once_and_only_the_identical_retry_is_answered_again()
+    {
+        var player = await CreateGearSessionAsync();
+        var (kickerId, costumeId) = await FirstCostumeAsync(player);
+        var rolled = (await PostAsync(player, "/gear/create", new { kickerId })).GetProperty("gearId").GetInt32();
+        var set = new { kickerCostumeId = costumeId, gearIdNumber = 1 };
+
+        await PostAsync(player, "/gear/set", set, cacheId: "set-1");
+        var after = _session.LoadoutOf(player.Account);
+        await PostAsync(player, "/gear/set", set, cacheId: "set-1");
+
+        await PostAsync(player, "/gear/set", set, expectStatusZero: false, cacheId: "set-2");
+        await PostAsync(player, "/gear/set", new { kickerCostumeId = costumeId, gearIdNumber = 2 },
+            expectStatusZero: false, cacheId: "set-1");
+        await PostAsync(player, "/gear/set", set, expectStatusZero: false);
+
+        Assert.Equal(after, _session.LoadoutOf(player.Account));
+        Assert.Equal(new[] { rolled, 0, 0 }, GearsOf(player, costumeId));
+    }
+
+    [Fact]
+    public async Task One_roll_sent_to_two_slots_at_once_is_equipped_once()
+    {
+        var player = await CreateGearSessionAsync();
+        var (kickerId, costumeId) = await FirstCostumeAsync(player);
+        var rolled = (await PostAsync(player, "/gear/create", new { kickerId })).GetProperty("gearId").GetInt32();
+
+        var responses = await Task.WhenAll(Enumerable.Range(1, 3).Select(slot =>
+            RawPostAsync(player, "/gear/set", new { kickerCostumeId = costumeId, gearIdNumber = slot })));
+
+        Assert.Single(responses, response => response.Headers.GetValues("x-app-status-code").Single() == "0");
+        Assert.Single(GearsOf(player, costumeId), gear => gear == rolled);
+        foreach (var response in responses) response.Dispose();
+    }
+
+    [Fact]
+    public async Task Gear_set_on_an_unowned_costume_is_refused_and_keeps_the_roll()
+    {
+        const int secondColour = 2010201;
+        var player = await CreateGearSessionAsync();
+        var (kickerId, costumeId) = await FirstCostumeAsync(player);
+        var rolled = (await PostAsync(player, "/gear/create", new { kickerId })).GetProperty("gearId").GetInt32();
+        var before = _session.LoadoutOf(player.Account);
+
+        await PostAsync(player, "/gear/set", new { kickerCostumeId = secondColour, gearIdNumber = 1 },
+            expectStatusZero: false);
+        // Selecting it first does not make it owned.
+        await PostAsync(player, "/kicker/change", new { kickerId = 1, kickerCostumeId = secondColour });
+        await PostAsync(player, "/gear/set", new { kickerCostumeId = secondColour, gearIdNumber = 1 },
+            expectStatusZero: false);
+
+        Assert.Equal(before, _session.LoadoutOf(player.Account));
+        using (var ext = JsonDocument.Parse(_session.ExtOf(player.Account)))
+        {
+            Assert.Equal(rolled, ext.RootElement.GetProperty("pending_gear").GetProperty("gear_id").GetInt32());
+        }
+
+        OtomoTestEnvironment.Economy.Seed(player.Account, items: [($"skin:{secondColour}", 1)]);
+        await PostAsync(player, "/gear/set", new { kickerCostumeId = secondColour, gearIdNumber = 1 });
+        Assert.Equal(new[] { rolled, 0, 0 }, GearsOf(player, secondColour));
+        Assert.Equal(new[] { 0, 0, 0 }, costumeId == secondColour ? [0, 0, 0] : GearsOf(player, costumeId));
+    }
+
+    [Fact]
+    public async Task A_pending_roll_survives_a_restart_and_can_be_equipped_then()
+    {
+        var player = await CreateGearSessionAsync();
+        var (kickerId, costumeId) = await FirstCostumeAsync(player);
+        var rolled = (await PostAsync(player, "/gear/create", new { kickerId })).GetProperty("gearId").GetInt32();
+
+        using var restarted = GearTestPlane.WithInternalPlane(_factory);
+        var again = await SignInAsync(player.Uuid, restarted);
+        var startup = await PostAsync(again, "/startup/index", null);
+        Assert.Equal(rolled, startup.GetProperty("userGear").GetProperty("gearId").GetInt32());
+        Assert.Equal(kickerId, startup.GetProperty("userGear").GetProperty("kickerId").GetInt32());
+
+        await PostAsync(again, "/gear/set", new { kickerCostumeId = costumeId, gearIdNumber = 3 });
+        Assert.Equal(new[] { 0, 0, rolled }, GearsOf(again, costumeId));
+    }
+
+    private async Task<(int KickerId, int CostumeId)> FirstCostumeAsync(DemoSession player)
+    {
+        var kicker = (await PostAsync(player, "/startup/index", null)).GetProperty("userKickerList")[0];
+        return (kicker.GetProperty("kickerId").GetInt32(),
+            kicker.GetProperty("userKickerCostumeList")[0].GetProperty("kickerCostumeId").GetInt32());
+    }
+
+    private int[] GearsOf(DemoSession player, int costumeId)
+    {
+        using var loadout = JsonDocument.Parse(_session.LoadoutOf(player.Account).Document!);
+        return loadout.RootElement.GetProperty("costume_gears").TryGetProperty(costumeId.ToString(), out var slots)
+            ? Discs(slots)
+            : [0, 0, 0];
+    }
+
+    [Fact]
     public async Task Nothing_the_adapter_writes_to_ext_is_outside_the_published_fields()
     {
         var player = await CreateGearSessionAsync();

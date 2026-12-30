@@ -1467,19 +1467,25 @@ public sealed partial class DemoSessionApi : IDisposable
             return await HandleDiscBuildupAsync(context, ticket, state, key);
         }
 
-        if (path == "/gear/create")
+        // One gear request per player at a time: two sets sent together would both read the same pending roll and equip
+        // it twice.
+        if (path is "/gear/create" or "/gear/set" or "/gear/destroy")
         {
-            return await HandleGearCreateAsync(context, ticket, state, key);
-        }
-
-        if (path == "/gear/set")
-        {
-            return await HandleGearSetAsync(context, ticket, state, key);
-        }
-
-        if (path == "/gear/destroy")
-        {
-            return await HandleGearDestroyAsync(context, ticket, state, key);
+            var gate = _gearGates.GetOrAdd(ticket.OtomoPlayerId, _ => new SemaphoreSlim(1, 1));
+            await gate.WaitAsync(context.RequestAborted);
+            try
+            {
+                return path switch
+                {
+                    "/gear/create" => await HandleGearCreateAsync(context, ticket, state, key),
+                    "/gear/set" => await HandleGearSetAsync(context, ticket, state, key),
+                    _ => await HandleGearDestroyAsync(context, ticket, state, key)
+                };
+            }
+            finally
+            {
+                gate.Release();
+            }
         }
 
         // Round C: the gacha screens, the goods shop, and the real-money IAP endpoints the shop view also calls.
@@ -2258,6 +2264,16 @@ public sealed partial class DemoSessionApi : IDisposable
         }
     }
 
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> _gearGates = new();
+
+    // The last gear/set that succeeded for each player, so that the client's retry of it (same
+    // x-app-response-cache-id, costume and slot) is answered as a success although its roll is already used. In memory
+    // only: after a restart such a retry is refused, with the gear already in place.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string CacheId, int CostumeId, int Slot)>
+        _lastGearSets = new();
+
+    // gear/set carries no gear id: the gear is always the one this player's last gear/create rolled and session holds,
+    // and it is used up here.
     private async Task<IResult?> HandleGearSetAsync(HttpContext context, KfIdentityTicket ticket, SessionState state,
         byte[] key)
     {
@@ -2278,12 +2294,31 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
+        var cacheId = ProgressKeyPart(context.Request.Headers["x-app-response-cache-id"].ToString());
+        if (cacheId.Length > 0 && _lastGearSets.TryGetValue(ticket.OtomoPlayerId, out var last) &&
+            last == (cacheId, costumeId, slotNumber))
+        {
+            context.Response.Headers["x-app-status-code"] = "0";
+            context.Response.Headers["x-kickflight-fixture"] = "dynamic-gear-set";
+            return BinaryJson("{}", key);
+        }
+
         var (own, failure) = await TryReadOwnLoadoutAsync(context, ticket, path);
         if (own is null) return failure!;
         var gearId = own.Loadout.Roll.GearId;
         if (slotNumber is < 1 or > 3 || !_costumeKicker.ContainsKey(costumeId) || !GearRolls().GearIds.Contains(gearId))
         {
             _logger.LogWarning("Rejected gear/set: costume={CostumeId} slot={Slot} pendingGear={GearId}", costumeId, slotNumber, gearId);
+            return StatusError(context, key);
+        }
+
+        // A refusal here leaves the roll pending, so the player can still equip it on a costume of theirs.
+        var economy = await ReadPlayerEconomyAsync(ticket, EconomyRead.Inventory, path, context.RequestAborted);
+        if (economy.Snapshot is null)
+            return economy.Error is null ? StatusError(context, key) : EconomyUnavailable(context, path, economy.Error);
+        if (!Payloads(state).OwnsCostume(economy.Snapshot, costumeId))
+        {
+            _logger.LogWarning("Rejected gear/set: user {UserId} does not own costume {CostumeId}", state.UserId, costumeId);
             return StatusError(context, key);
         }
 
@@ -2298,6 +2333,7 @@ public sealed partial class DemoSessionApi : IDisposable
         if (saved is null) return saveFailure;
         var (written, writeFailure) = await TryWriteGearRollAsync(context, ticket, key, path, "gear-set", GearRoll.None);
         if (written is null) return writeFailure;
+        if (cacheId.Length > 0) _lastGearSets[ticket.OtomoPlayerId] = (cacheId, costumeId, slotNumber);
 
         context.Response.Headers["x-app-status-code"] = "0";
         context.Response.Headers["x-kickflight-fixture"] = "dynamic-gear-set";

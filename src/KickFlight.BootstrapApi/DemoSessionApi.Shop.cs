@@ -42,11 +42,17 @@ public sealed partial class DemoSessionApi
     // ResponseGoodsShopProduct, field for field (goodsShopProductGoodsList carries exactly one grant here).
     // Only the products named here are listed (in the Exchange tab and the home payload). The rest stay hidden:
     // the tickets come from missions now. Gear chips are listed because this is the only way to get them, and
-    // without them nobody can roll a gear. The list filters what is shown, not what /goodsShop/buy accepts.
+    // without them nobody can roll a gear. The same list decides what /goodsShop/buy accepts from the Exchange
+    // tab, so a hand-made request cannot buy a hidden product.
     private static readonly int[] ListedGoodsShopProductIds = [3];
 
+    private const int ExchangeShopType = 2;
+
+    private static bool IsOnSale(GoodsShopProductRow product) =>
+        product.GoodsShopType != ExchangeShopType || ListedGoodsShopProductIds.Contains(product.Id);
+
     private object[] BuildGoodsShopProducts(EconomySnapshot economy, string language) =>
-        GoodsShopProducts.Where(product => ListedGoodsShopProductIds.Contains(product.Id)).Select(product =>
+        GoodsShopProducts.Where(IsOnSale).Select(product =>
         {
             var offer = OfferFor(economy, product.Id);
             var cost = offer?.Cost?.FirstOrDefault(grant =>
@@ -171,9 +177,9 @@ public sealed partial class DemoSessionApi
 
         var product = GoodsShopProducts.FirstOrDefault(row => row.Id == productId);
         var offerId = product is null ? null : EconomyCatalog.OfferIdForProduct(product.Id);
-        if (product is null || offerId is null || count < 1)
+        if (product is null || offerId is null || count < 1 || !IsOnSale(product))
         {
-            _logger.LogWarning("Rejected goodsShop/buy for unknown product {ProductId} x{Count}", productId, count);
+            _logger.LogWarning("Rejected goodsShop/buy for unknown or unlisted product {ProductId} x{Count}", productId, count);
             return StatusError(context, key);
         }
         count = Math.Clamp(count, 1, MaxPurchaseQuantity);

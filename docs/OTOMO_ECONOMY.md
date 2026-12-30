@@ -88,8 +88,25 @@ Two deliberate additions: the active costume and kicker 1's tutorial costume are
 inventory says nothing, because they are the player's own selection from the save (identity, not value) and a client
 handed no kicker cannot render the player at all.
 
-The product allow-list only filters what is listed. `/goodsShop/buy` still resolves any product with an offer, so a
-hand-made request for product 2 reaches economy; product 1 has no offer and is refused by the adapter.
+The Exchange allow-list decides both what is listed and what `/goodsShop/buy` accepts: a hand-made request for product
+1 or 2 is refused with the game's error status before economy is asked.
+
+### Gear rolls
+
+`/gear/create` `{kickerId}` spends one chip, stores the roll as `pending_gear` in the player's session card ext and
+answers `{gearId}`. `/gear/set` `{kickerCostumeId, gearIdNumber}` carries no gear id, and `/gear/destroy` is empty. A
+roll nobody set or destroyed is served again in startup `userGear`. The server enforces on `/gear/set`:
+
+- the gear is the pending roll, and it is cleared once equipped, so a set with no roll is refused;
+- the slot is 1-3 and the costume is owned (an inventory `skin:` item, a standard colour or a tutorial costume; the
+  active selection alone does not count, because `/kicker/change` accepts any costume);
+- gear requests of one player run one at a time, so one roll cannot fill two slots;
+- a retry of the last successful set (same `x-app-response-cache-id`, costume and slot) is answered as a success. That
+  memory and the lock are per process.
+
+A refusal changes nothing and leaves the roll pending. The costume is not required to belong to the roll's kicker: the
+client's set window lists one kicker's costumes, but which kicker it is after a restart is unverified, and the gear
+pool does not depend on the kicker.
 
 A disc's level is the player's own progress, kept in the save (`SessionState.DiscLevels`); a disc with no entry is
 at its rarity's start level (`economy-tuning.json` `startLevels`). Casual battles fight at the tuning's flat level
