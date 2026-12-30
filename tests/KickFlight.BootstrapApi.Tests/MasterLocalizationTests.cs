@@ -12,6 +12,7 @@ using System.Threading.Tasks;
 using KickFlight.BootstrapApi;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Logging;
 using Xunit;
 
 [Collection("Matchmaking static state")]
@@ -261,5 +262,65 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
         Assert.Equal(["Ajustes", "Kept"], JsonNode.Parse(table)!.AsArray().Select(r => (string)r!["text"]!));
         Assert.Equal("Untranslated sentence", localization.Text("ja", "Untranslated sentence"));
         Assert.Null(localization.Localize("en", "Translation", "[]"));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void MissingTranslationFilesServeEnglishAndSaySo(bool emptyDirectory)
+    {
+        var root = Directory.CreateTempSubdirectory("kf-i18n-");
+        try
+        {
+            File.WriteAllText(Path.Combine(root.FullName, "KickFlight.PrivateServer.sln"), "");
+            if (emptyDirectory) Directory.CreateDirectory(Path.Combine(root.FullName, "config", "i18n"));
+            var logger = new WarningLog();
+
+            var localization = MasterLocalization.Load(root.FullName, logger);
+
+            Assert.Null(localization.Localize("es", "Translation", """[{"id":1,"key":"setting.title","text":"Settings"}]"""));
+            Assert.Equal("Latest Information", localization.Text("es", "Latest Information"));
+            Assert.Contains("English masters", Assert.Single(logger.Warnings));
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    [Fact]
+    public void UnreadableTranslationFileIsSkippedWithAWarning()
+    {
+        var root = Directory.CreateTempSubdirectory("kf-i18n-");
+        try
+        {
+            File.WriteAllText(Path.Combine(root.FullName, "KickFlight.PrivateServer.sln"), "");
+            var i18n = Directory.CreateDirectory(Path.Combine(root.FullName, "config", "i18n")).FullName;
+            File.CreateSymbolicLink(Path.Combine(i18n, "a.psv"), Path.Combine(i18n, "gone"));
+            File.WriteAllText(Path.Combine(i18n, "b.psv"), "setting.title||設定|Ajustes|Ajustes|設定\n");
+            var logger = new WarningLog();
+
+            var localization = MasterLocalization.Load(root.FullName, logger);
+
+            Assert.Contains("Ajustes", localization.Localize("es", "Translation", """[{"id":1,"key":"setting.title","text":"Settings"}]"""));
+            Assert.Contains("a.psv", Assert.Single(logger.Warnings));
+        }
+        finally
+        {
+            root.Delete(recursive: true);
+        }
+    }
+
+    private sealed class WarningLog : ILogger
+    {
+        public List<string> Warnings { get; } = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter)
+        {
+            if (logLevel == LogLevel.Warning) Warnings.Add(formatter(state, exception));
+        }
     }
 }

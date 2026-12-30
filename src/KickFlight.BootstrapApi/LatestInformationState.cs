@@ -34,12 +34,16 @@ public sealed class LatestInformationState
         "object-src 'none'; base-uri 'none'; form-action https: http:";
     public const string HtmlContentSecurityPolicy =
         "sandbox allow-scripts allow-forms allow-popups allow-top-navigation-by-user-activation; " + HtmlResourceContentSecurityPolicy;
+    /// <summary>
+    /// The notice served until an operator writes one. It is English here and translated per client through its
+    /// config/i18n/masters.psv row; operator-written news is never translated.
+    /// </summary>
     public const string DefaultContent = """
-**Bienvenido a Fenix**
-Este es un servidor privado de pruebas. El progreso es local y puede reiniciarse sin aviso.
+**Welcome to Fenix**
+This is a private test server. Progress is local and may be reset without notice.
 
-**Tienda y gacha**
-La tienda y el gacha todavia no estan disponibles; llegaran en una proxima actualizacion.
+**Shop and gacha**
+The shop and gacha are not available yet; they will arrive in a future update.
 """;
 
     private static readonly JsonSerializerOptions FileJson = new() { WriteIndented = true };
@@ -48,6 +52,7 @@ La tienda y el gacha todavia no estan disponibles; llegaran en una proxima actua
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private readonly ILogger<LatestInformationState> _logger;
     private readonly object _lock = new();
+    private readonly LatestInformationSnapshot _default;
     private LatestInformationSnapshot _current;
 
     public LatestInformationState(ILogger<LatestInformationState> logger, IWebHostEnvironment environment, IConfiguration configuration)
@@ -61,7 +66,7 @@ La tienda y el gacha todavia no estan disponibles; llegaran en una proxima actua
     {
         _logger = logger;
         FilePath = Path.GetFullPath(filePath);
-        _current = new LatestInformationSnapshot(DefaultContent, DateTime.UtcNow);
+        _current = _default = new LatestInformationSnapshot(DefaultContent.Replace("\r\n", "\n"), DateTime.UtcNow);
         Load();
     }
 
@@ -156,7 +161,11 @@ La tienda y el gacha todavia no estan disponibles; llegaran en una proxima actua
             return Results.Content(snapshot.HtmlContent, "text/html; charset=utf-8");
         }
 
-        return Results.Content(BuildTextHtml(snapshot.Content, text), "text/html; charset=utf-8");
+        // Set and Load always create a new instance, so only the untouched built-in notice is this one.
+        var content = ReferenceEquals(snapshot, _default)
+            ? text?.Invoke(snapshot.Content) ?? snapshot.Content
+            : snapshot.Content;
+        return Results.Content(BuildTextHtml(content, text), "text/html; charset=utf-8");
     }
 
     public string BuildHtml()
@@ -170,7 +179,7 @@ La tienda y el gacha todavia no estan disponibles; llegaran en una proxima actua
         var body = RenderContent(content);
         var title = WebUtility.HtmlEncode(text?.Invoke("Latest Information") ?? "Latest Information");
         if (body.Length == 0)
-            body = "<p>" + WebUtility.HtmlEncode(text?.Invoke("There are no new announcements.") ?? "No hay avisos nuevos.") + "</p>";
+            body = "<p>" + WebUtility.HtmlEncode(text?.Invoke("There are no new announcements.") ?? "There are no new announcements.") + "</p>";
         return $$"""
 <!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{title}}</title><body style="font-family:sans-serif;padding:24px;max-width:640px;margin:auto;line-height:1.5;color:#222;background:#fff">

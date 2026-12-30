@@ -1,203 +1,203 @@
 # Texts not verified against a call site or bound UI element. Not loaded by the server.
-key	en	ja	es	pt	zh	unknown
-attackType.skill	Disc	ディスク	Disco	Disco	光碟	Caller GetTypeName confirmed; enum AttackType.Skill to "Disc" mapping unverified (enum not in dump.cs). Verify enum value name before accepting.
-battleRankDiscProvisionRate	Disc drop rates by rank	ランク別ディスク出現率	Probabilidad de discos por rango	Chance de discos por ranque	各階級光碟出現率	Bare key not referenced; bound key is gacha.battleRankDiscProvisionRate. Rename key or fix reference.
-battleRule.openRuleText2	Carry the flag to the goal and score!	フラッグをゴールまで運んで得点しよう！	¡Lleva la bandera a la meta y anota!	Leve a bandeira até o gol e marque!	把旗幟運到終點得分！	authored description of the newly opened rule (flag); original wording not in the client
-battleRule.openRuleText3	Grab the ball and shoot to score!	ボールを手に入れてシュートを決めよう！	¡Toma el balón, lanza y anota!	Pegue a bola, arremesse e marque!	拿到球後投籃得分！	authored description of the newly opened rule (ball); original wording not in the client
-battleRule.rule	Rules	ルール	Reglas	Regras	規則	No literal or binding found
-capsule.setuped	Ready	セットアップ完了	Lista	Pronta	準備完成	No caller resolved; literal refs=0
-challenge.secretBadgeGet	Secret badge obtained	シークレットバッジ獲得	Insignia secreta obtenida	Insígnia secreta obtida	已獲得隱藏徽章	No caller resolved; literal refs=0
-common.account	Account	アカウント	Cuenta	Conta	帳號	no code caller or prefab binding found; meaning rests on the key name
-common.achievement	Achievements	実績	Logros	Conquistas	成就	no code caller or prefab binding found; meaning rests on the key name
-common.back	Back	戻る	Atrás	Voltar	返回	no code caller or prefab binding found; meaning rests on the key name
-common.characterVoiceFormat	CV: {0}	CV: {0}	Voz: {0}	Voz: {0}	CV：{0}	no code caller or prefab binding found; meaning rests on the key name
-common.gameCenterAccountLinkTitle	Link Game Center	Game Center連携	Vincular Game Center	Vincular Game Center	連結Game Center	no code caller or prefab binding found; meaning rests on the key name
-common.getKickerTicketTitle	Kicker Ticket obtained	キッカーチケット獲得	Boleto de Kicker obtenido	Ingresso de Kicker obtido	已獲得踢手券	no code caller or prefab binding found; meaning rests on the key name
-common.kickerPurchaseTitle	Scout Kicker	キッカースカウト	Fichar Kicker	Recrutar Kicker	招募踢手	Used as gacha group name; visible display not confirmed
-common.lastDay	{0} days left	残り{0}日	Quedan {0} días	Restam {0} dias	剩{0}天	Passed as key to GetRemainTimeString; no binary caller resolved (refs=0), so "Last day" not confirmed
-common.purchaseInvalidText	The purchase is invalid.	この購入は無効です	La compra no es válida.	A compra é inválida.	此筆購買無效。	no code caller or prefab binding found; meaning rests on the key name
-common.purchaseInvalidTitle	Invalid purchase	購入エラー	Compra no válida	Compra inválida	無效的購買	no code caller or prefab binding found; meaning rests on the key name
-common.purchaseJetCoin	Buy Jet Coins	ジェットコイン購入	Comprar Jet Coins	Comprar Jet Coins	購買Jet Coin	no code caller or prefab binding found; meaning rests on the key name
-common.purchaseLimit	Purchase limit	購入制限	Límite de compra	Limite de compra	購買上限	Caller window (birthday registration) does not obviously show purchase limits; possible misattribution, needs manual check
-common.purchaseNoLimit	No limit	制限なし	Sin límite	Sem limite	無上限	Same as purchaseLimit: context mismatch, needs manual check
-common.remainCount8	8 left	残り8	Quedan 8	Restam 8	剩8個	No literal or binding; "8" in key name is suspicious
-conditionType.dot	Damage over time	継続ダメージ	Daño continuo	Dano contínuo	持續傷害	no caller or prefab binding found; meaning rests on the key/getter name
-conditionType.pullIn	Pull in	引き寄せ	Atracción	Atração	吸引	no caller or prefab binding found; meaning rests on the key/getter name
-conditionType.restraint	Restraint	拘束	Inmovilización	Imobilização	束縛	no caller or prefab binding found; meaning rests on the key/getter name
-conditionType.restrainted	Restrained	拘束中	Inmovilizado	Imobilizado	束縛中	no caller or prefab binding found; meaning rests on the key/getter name
-conditionType.rocketLauncherTarget	Rocket lock-on	ロケット照準	Apuntado por cohete	Mira do foguete	火箭鎖定	no caller or prefab binding found; meaning rests on the key/getter name
-conditionType.smog	Smoke	煙幕	Humo	Fumaça	煙幕	no caller or prefab binding found; meaning rests on the key/getter name
-conditionType.smogDisturb	Smoke interference	煙幕妨害	Interferencia de humo	Interferência da fumaça	煙幕干擾	no caller or prefab binding found; meaning rests on the key/getter name
-conditionType.smogProtection	Smoke immunity	煙幕耐性	Inmune al humo	Imune à fumaça	煙幕免疫	no caller or prefab binding found; meaning rests on the key/getter name
-custom.join	Join Battle	バトルに参加	Unirse a batalla	Entrar na batalha	參加對戰	no caller or prefab binding found; meaning rests on the key/getter name
-custom.search	Find players	参加者を検索	Buscar jugadores	Buscar jogadores	尋找玩家	no caller or prefab binding found; meaning rests on the key/getter name
-dataTransfer.purchaseIncompleteDescription	There is an unfinished purchase.	未完了の購入があります	Hay una compra sin completar.	Há uma compra não concluída.	有尚未完成的購買。	no caller or prefab binding found; meaning rests on the key/getter name
-dataTransfer.registerExecuteDescription	Register data transfer?	引き継ぎ登録を行いますか？	¿Registrar la transferencia?	Registrar a transferência?	要註冊資料轉移嗎？	no caller or prefab binding found; meaning rests on the key/getter name
-dataTransfer.registerFinishedDescription	Data transfer is registered.	引き継ぎ登録が完了しました	Transferencia registrada.	Transferência registrada.	已註冊資料轉移。	no caller or prefab binding found; meaning rests on the key/getter name
-dataTransfer.registerSelectGameCenter	Game Center	Game Center	Game Center	Game Center	Game Center	no caller or prefab binding found; meaning rests on the key/getter name
-dataTransfer.registerSelectGooglePlay	Google Play	Google Play	Google Play	Google Play	Google Play	no caller or prefab binding found; meaning rests on the key/getter name
-disc.drawFreeTitle	Free draw	無料抽選	Sorteo gratis	Sorteio grátis	免費抽獎	no caller or prefab binding found; meaning rests on the key/getter name
-disc.sort	Sort	ソート	Ordenar	Ordenar	排序	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.blueRoomPlayerOver	The blue team is full.	ブルーチームは満員です	El equipo azul está lleno.	A equipe azul está cheia.	藍隊已滿。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.codeNothing	No room matches that code.	コードに該当するルームがありません	No hay sala con ese código.	Não há sala com esse código.	找不到符合該代碼的房間。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.matchingError	Matchmaking failed.	マッチングに失敗しました	Error al buscar partida.	Falha ao buscar partida.	配對失敗。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.pingAlert	Your connection is unstable.	通信環境が不安定です	Tu conexión es inestable.	Sua conexão está instável.	連線不穩定。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.purchaseInit	The store could not be started.	ストアに接続できませんでした	No se pudo iniciar la tienda.	Não foi possível iniciar a loja.	無法啟動商店。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.purchaseMonthlyLimit	You reached the monthly purchase limit.	今月の購入上限に達しました	Alcanzaste el límite mensual de compra.	Você atingiu o limite mensal de compras.	已達本月購買上限。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.reconnectFailed	Could not reconnect.	再接続に失敗しました	No se pudo reconectar.	Não foi possível reconectar.	無法重新連線。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.reconnectRoomFailed	Could not rejoin the battle.	バトルに再接続できませんでした	No se pudo volver a la batalla.	Não foi possível voltar à batalha.	無法重新加入對戰。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.redRoomPlayerOver	The red team is full.	レッドチームは満員です	El equipo rojo está lleno.	A equipe vermelha está cheia.	紅隊已滿。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.roomEnd	The room has closed.	ルームは解散しました	La sala se cerró.	A sala foi encerrada.	房間已關閉。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.roomPlayerOver	The room is full.	ルームは満員です	La sala está llena.	A sala está cheia.	房間已滿。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.teamDissolution	The team was disbanded.	チームが解散されました	El equipo se disolvió.	A equipe foi desfeita.	隊伍已解散。	no caller or prefab binding found; meaning rests on the key/getter name
-error.message.teamTimeout	The team timed out.	チームの待機時間が終了しました	Se agotó el tiempo del equipo.	O tempo da equipe esgotou.	隊伍等待逾時。	no caller or prefab binding found; meaning rests on the key/getter name
-error.title.battleJoin	Team disbanded	チーム解散	Equipo disuelto	Equipe desfeita	隊伍解散	getter is TITLE_TEAM_DISSOLUTION_CUSTOM with no caller
-error.title.matchingError	Matchmaking error	マッチングエラー	Error de emparejamiento	Erro de partida	配對錯誤	no caller or prefab binding found; meaning rests on the key/getter name
-error.title.purchaseInit	Store error	ストアエラー	Error de tienda	Erro na loja	商店錯誤	no caller or prefab binding found; meaning rests on the key/getter name
-error.title.purchaseMonthlyLimit	Purchase limit	購入上限	Límite de compra	Limite de compra	購買上限	no caller or prefab binding found; meaning rests on the key/getter name
-error.title.reconnectFailed	Reconnection failed	再接続失敗	Error de reconexión	Falha na reconexão	重新連線失敗	no caller or prefab binding found; meaning rests on the key/getter name
-error.title.teamBattle	Team Battle	チームバトル	Batalla en equipo	Batalha em equipe	組隊對戰	no caller or prefab binding found; meaning rests on the key/getter name
-error.title.teamDissolution	Team disbanded	チーム解散	Equipo disuelto	Equipe desfeita	隊伍解散	no caller or prefab binding found; meaning rests on the key/getter name
-error.title.timeout	Timeout	タイムアウト	Tiempo agotado	Tempo esgotado	逾時	no caller or prefab binding found; meaning rests on the key/getter name
-error.title.warning	Warning	警告	Advertencia	Aviso	警告	no caller or prefab binding found; meaning rests on the key/getter name
-exchange.end	Ended	終了	Finalizado	Encerrado	已結束	no caller or prefab binding found; meaning rests on the key/getter name
-exchange.limit	Limit	上限	Límite	Limite	上限	no caller or prefab binding found; meaning rests on the key/getter name
-exchange.monthEnd	Until month end	月末まで	Hasta fin de mes	Até o fim do mês	至月底	no caller or prefab binding found; meaning rests on the key/getter name
-exchange.monthLimit	Monthly limit	月間上限	Límite mensual	Limite mensal	每月上限	no caller or prefab binding found; meaning rests on the key/getter name
-exchangeComfirm.discAmount	Discs owned	所持数	Discos en posesión	Discos que possui	持有光碟	no caller or prefab binding found; meaning rests on the key/getter name
-exchangeComfirm.discMessage	Disc	ディスク	Disco	Disco	光碟	no caller or prefab binding found; meaning rests on the key/getter name
-exchangeConfirm.amount	Amount	数量	Cantidad	Quantidade	數量	no caller or prefab binding found; meaning rests on the key/getter name
-exchangeRefresh.impossibleDescription	The exchange cannot be refreshed now.	今は更新できません	No se puede renovar ahora.	Não é possível renovar agora.	目前無法更新交換所。	no caller or prefab binding found; meaning rests on the key/getter name
-exchangeRefresh.impossibleTitle	Cannot refresh	更新できません	No se puede renovar	Não é possível renovar	無法更新	no caller or prefab binding found; meaning rests on the key/getter name
-exchangeRefresh.notUpdateDescription	There is nothing to update.	更新はありません	No hay cambios.	Não há atualizações.	沒有可更新的項目。	no caller or prefab binding found; meaning rests on the key/getter name
-exchangeRefresh.notUpdateTitle	No update	更新なし	Sin cambios	Sem atualização	無需更新	no caller or prefab binding found; meaning rests on the key/getter name
-exchangeResult.direct	Added to your items	アイテムは直接付与されました	Añadido a tus objetos	Adicionado aos seus itens	已加入你的道具	no caller or prefab binding found; meaning rests on the key/getter name
-exchangeResult.present	Sent to Presents	プレゼントに送りました	Enviado a Regalos	Enviado aos Presentes	已寄至禮物箱	no caller or prefab binding found; meaning rests on the key/getter name
-festival.aggregate	Tallying	集計中	Contando	Apurando	統計中	no caller or prefab binding found; meaning rests on the key/getter name
-festival.detailTeam	Team details	チーム詳細	Detalles del equipo	Detalhes da equipe	隊伍詳情	no caller or prefab binding found; meaning rests on the key/getter name
-festival.missionValue	Progress	達成数	Progreso	Progresso	進度	no caller or prefab binding found; meaning rests on the key/getter name
-festival.pointRatio	Point ratio	ポイント倍率	Multiplicador	Multiplicador	點數倍率	no caller or prefab binding found; meaning rests on the key/getter name
-festival.pointRatioIfWin	Multiplier if you win	勝利時倍率	Multiplicador al ganar	Multiplicador ao vencer	獲勝時倍率	no caller or prefab binding found; meaning rests on the key/getter name
-festival.resultDraw	Draw	引き分け	Empate	Empate	平手	no caller or prefab binding found; meaning rests on the key/getter name
-festival.resultMessage	Result	結果	Resultado	Resultado	結果	no caller or prefab binding found; meaning rests on the key/getter name
-festival.ruleTitle	Rules	ルール	Reglas	Regras	規則	no caller or prefab binding found; meaning rests on the key/getter name
-friendMatch.invited	Invited	招待済み	Invitado	Convidado	已邀請	no code caller or prefab binding found; meaning rests on the key name
-friendMatch.inviting	Inviting...	招待中	Invitando...	Convidando...	邀請中……	no code caller or prefab binding found; meaning rests on the key name
-friendMatch.rankerDisable	Ranked unavailable	ランカーマッチは利用できません	Clasificatoria no disponible	Ranqueada indisponível	排位賽無法參加	no code caller or prefab binding found; meaning rests on the key name
-gacha.dailyLimitMessage	Daily limit reached	1日の上限に達しました	Límite diario alcanzado	Limite diário atingido	已達每日上限	no code caller or prefab binding found; meaning rests on the key name
-gacha.discPurchaseConfirm	Do you wish to confirm your purchase?	購入しますか？	¿Confirmar la compra?	Confirmar a compra?	確定要購買嗎？	no code caller or prefab binding found; meaning rests on the key name
-gacha.limitCount	Remaining draws: {0}	残り{0}回	Tiradas restantes: {0}	Sorteios restantes: {0}	剩餘抽獎次數：{0}	no code caller or prefab binding found; meaning rests on the key name
-gacha.limitMessage	Limit reached	上限に達しました	Límite alcanzado	Limite atingido	已達上限	no code caller or prefab binding found; meaning rests on the key name
-gacha.paidOnlyMessage	Paid Jet Coins only	有償ジェットコイン限定	Solo Jet Coins de pago	Apenas Jet Coins pagas	僅限付費Jet Coin	no code caller or prefab binding found; meaning rests on the key name
-gachaDetail.getDiscRank	Disc Rank {0}	ディスクランク {0}	Rango de disco {0}	Ranque do disco {0}	光碟階級{0}	no code caller or prefab binding found; meaning rests on the key name
-gachaDetail.unlockRank	Unlocked at rank {0}	ランク{0}で解放	Se desbloquea en rango {0}	Libera no ranque {0}	階級{0}解鎖	no code caller or prefab binding found; meaning rests on the key name
-game.lastMinutes1	1 minute left	残り1分	Queda 1 minuto	Falta 1 minuto	剩下1分鐘	no code caller or prefab binding found; meaning rests on the key name
-game.lastSeconds30	30 seconds left	残り30秒	Quedan 30 segundos	Faltam 30 segundos	剩下30秒	no code caller or prefab binding found; meaning rests on the key name
-game.skillDescriptionAttributeChange	Attribute changes	属性が変化	Cambia el atributo	Muda o atributo	屬性變化	no code caller or prefab binding found; meaning rests on the key name
-game.skillDescriptionAttributeChanged	Attribute changed	属性が変化しました	Atributo cambiado	Atributo alterado	屬性已變化	no code caller or prefab binding found; meaning rests on the key name
-gameReady.ruleBallShoot	Score by shooting balls!	ボールをシュートしよう！	¡Anota lanzando balones!	Marque lançando bolas!	投球得分！	no code caller or prefab binding found; meaning rests on the key name
-gameReady.ruleFlagBattle	Capture the flag!	フラッグを奪え！	¡Captura la bandera!	Capture a bandeira!	奪取旗幟！	no code caller or prefab binding found; meaning rests on the key name
-gameReady.ruleScramble50	Collect the crystals!	クリスタルを集めろ！	¡Reúne cristales!	Colete cristais!	收集水晶！	no code caller or prefab binding found; meaning rests on the key name
-gameReady.ruleTitle	Rules	ルール	Reglas	Regras	規則	no code caller or prefab binding found; meaning rests on the key name
-gear.notSetDesripction	No gear equipped	ギアが装着されていません	Sin engranaje equipado	Nenhuma engrenagem equipada	未裝備齒輪	no code caller or prefab binding found; meaning rests on the key name
-inApp.discLevelUpTitle	Disc level up	ディスクLvアップ	Disco sube de nivel	Disco sobe de nível	光碟升級	no code caller or prefab binding found; meaning rests on the key name
-inApp.trainingTitle	Training	トレーニング	Entrenamiento	Treino	訓練	no code caller or prefab binding found; meaning rests on the key name
-inGameTutorial.attackGuardianDescription	Attack the enemy guardian.	敵のガーディアンを攻撃しよう	Ataca al guardián rival.	Ataque o guardião inimigo.	攻擊敵方守護者。	no code caller or prefab binding found; meaning rests on the key name
-inGameTutorial.attackGuardianTitle	Attack the Guardian	ガーディアン攻撃	Ataca al guardián	Ataque o guardião	攻擊守護者	no code caller or prefab binding found; meaning rests on the key name
-inGameTutorial.attackTitle	Attack	攻撃	Ataque	Ataque	攻擊	no code caller or prefab binding found; meaning rests on the key name
-inGameTutorial.endDescriptionFormat	Well done!	お疲れさまでした！	¡Bien hecho!	Muito bem!	做得好！	no code caller or prefab binding found; meaning rests on the key name
-inGameTutorial.startDescriptionFormat	Let's start!	さあ始めよう！	¡Empecemos!	Vamos começar!	開始吧！	no code caller or prefab binding found; meaning rests on the key name
-inGameTutorial.timesUnit	times	回	veces	vezes	次	no code caller or prefab binding found; meaning rests on the key name
-inGameTutorial.toBattleDescription	Time to battle!	バトルに挑もう	¡A la batalla!	Para a batalha!	對戰時間到！	no code caller or prefab binding found; meaning rests on the key name
-itemExchange.message	Exchange this item?	このアイテムを交換しますか？	¿Canjear este objeto?	Trocar este item?	要交換此道具嗎？	no code caller or prefab binding found; meaning rests on the key name
-itemExchange.title	Item exchange	アイテム交換	Canje de objetos	Troca de itens	道具交換	no code caller or prefab binding found; meaning rests on the key name
-kicker.ticketGetTitle	Ticket obtained	チケット獲得	Boleto obtenido	Ingresso obtido	已獲得票券	no code caller or prefab binding found; meaning rests on the key name
-killLog.defeatFormat	Defeated {0}	{0}を倒した	Derribó a {0}	Derrubou {0}	已擊倒{0}	no code caller or prefab binding found; meaning rests on the key name
-killLog.guardianFormat	{0} Guardian	{0}のガーディアン	Guardián {0}	Guardião {0}	{0}守護者	no code caller or prefab binding found; meaning rests on the key name
-killLog.unknowsAttackText	Unknown attack	不明な攻撃	Ataque desconocido	Ataque desconhecido	不明攻擊	no code caller or prefab binding found; meaning rests on the key name
-localPush.gachaFree	A free capsule draw is ready!	無料カプセルが引けます！	¡Tienes una cápsula gratis!	Sua cápsula grátis está pronta!	可以免費抽膠囊了！	no code caller or prefab binding found; meaning rests on the key name
-localPush.setupCapsule	Your capsule is ready to open!	カプセルが開封できます！	¡Tu cápsula está lista!	Sua cápsula está pronta!	膠囊可以開啟了！	no code caller or prefab binding found; meaning rests on the key name
-loginBonus.day	Day	日目	Día	Dia	日	no code caller or prefab binding found; meaning rests on the key name
-matching.codeTitleFormat	Room code: {0}	ルームコード: {0}	Código de sala: {0}	Código da sala: {0}	房間代碼：{0}	no code caller or prefab binding found; meaning rests on the key name
-matching.customCodeTitleFormat	Custom code: {0}	カスタムコード: {0}	Código personalizado: {0}	Código personalizado: {0}	自訂代碼：{0}	no code caller or prefab binding found; meaning rests on the key name
-matching.customDiscDescription	Custom discs	ディスク設定	Discos personalizados	Discos personalizados	自訂光碟	no code caller or prefab binding found; meaning rests on the key name
-matching.customKickerDescription	Custom Kicker	キッカー設定	Kicker personalizado	Kicker personalizado	自訂踢手	no code caller or prefab binding found; meaning rests on the key name
-matching.festivalFixedLevelDescription	Levels are fixed in Fes battles	フェスバトルはLv固定です	Nivel fijo en el festival	Nível fixo no festival	祭典對戰中等級固定	no code caller or prefab binding found; meaning rests on the key name
-matching.inputCustomCode	Enter custom code	カスタムコードを入力	Escribe el código	Digite o código	輸入自訂代碼	no code caller or prefab binding found; meaning rests on the key name
-matching.join	Join Battle	バトルに参加	Unirse a batalla	Entrar na batalha	參加對戰	no code caller or prefab binding found; meaning rests on the key name
-matching.search	Search players	参加者を検索	Buscar jugadores	Buscar jogadores	搜尋玩家	no code caller or prefab binding found; meaning rests on the key name
-matching.waitCount	Waiting: {0}	待機中: {0}	En espera: {0}	Aguardando: {0}	等待中：{0}	no code caller or prefab binding found; meaning rests on the key name
-mission.clearTitle	Mission complete	ミッション達成	Misión cumplida	Missão concluída	任務完成	no code caller or prefab binding found; meaning rests on the key name
-mission.dailyClearTitle	Daily mission complete	デイリーミッション達成	Misión diaria cumplida	Missão diária concluída	每日任務完成	no code caller or prefab binding found; meaning rests on the key name
-mission.festivalClearTitle	Fes mission complete	フェスミッション達成	Misión de festival cumplida	Missão do festival concluída	祭典任務完成	no code caller or prefab binding found; meaning rests on the key name
-mission.limitTitle	Time limit	期限	Plazo	Prazo	時間限制	no code caller or prefab binding found; meaning rests on the key name
-mission.limitedClearTitle	Limited mission complete	限定ミッション達成	Misión limitada cumplida	Missão limitada concluída	限時任務完成	no code caller or prefab binding found; meaning rests on the key name
-mission.recieveLimit	Claim by	受取期限	Reclamar antes de	Resgatar até	領取期限	no code caller or prefab binding found; meaning rests on the key name
-missionWindow.limitTitleFormat	Deadline: {0}	期限: {0}	Plazo: {0}	Prazo: {0}	期限：{0}	no code caller or prefab binding found; meaning rests on the key name
-noInputNotification.forceDisconnectMessage	You were disconnected for inactivity.	操作がなかったため切断されました	Desconectado por inactividad.	Desconectado por inatividade.	因閒置過久已中斷連線。	no code caller or prefab binding found; meaning rests on the key name
-noInputNotification.forceDisconnectTitle	Disconnected	切断されました	Desconectado	Desconectado	已中斷連線	no code caller or prefab binding found; meaning rests on the key name
-pickUp.by	By	by	Por	Por	由	no code caller or prefab binding found; meaning rests on the key name
-premium.popText	Great value!	お得！	¡Oferta!	Vale a pena!	超級划算！	no code caller or prefab binding found; meaning rests on the key name
-premium.remainingDays	Days left	残り日数	Días restantes	Dias restantes	剩餘天數	no code caller or prefab binding found; meaning rests on the key name
-premium.remainingHours	Hours left	残り時間	Horas restantes	Horas restantes	剩餘小時	no code caller or prefab binding found; meaning rests on the key name
-premium.remainingMinutes	Minutes left	残り分	Minutos restantes	Minutos restantes	剩餘分鐘	no code caller or prefab binding found; meaning rests on the key name
-premium.remainingSeconds	Seconds left	残り秒	Segundos restantes	Segundos restantes	剩餘秒數	no code caller or prefab binding found; meaning rests on the key name
-present.limitTitle	Expires	期限	Vence	Expira	到期	no code caller or prefab binding found; meaning rests on the key name
-present.limitTitleLongFormat	Expires: {0}	期限: {0}	Vence: {0}	Expira: {0}	到期時間：{0}	no code caller or prefab binding found; meaning rests on the key name
-present.receiveDay	Received	受取日	Recibido	Recebido	已領取	no code caller or prefab binding found; meaning rests on the key name
-present.receiveDayLongFormat	Received: {0}	受取日: {0}	Recibido: {0}	Recebido: {0}	領取時間：{0}	no code caller or prefab binding found; meaning rests on the key name
-purchaseAlert.message	Please check before purchasing.	購入前にご確認ください	Revisa antes de comprar.	Verifique antes de comprar.	購買前請確認。	no code caller or prefab binding found; meaning rests on the key name
-ranking.aggregate	Tallying	集計中	Contando	Apurando	統計中	no code caller or prefab binding found; meaning rests on the key name
-ranking.empty	No rankings yet	ランキングはまだありません	Aún no hay clasificación	Ainda sem classificação	尚無排名	no code caller or prefab binding found; meaning rests on the key name
-ranking.finish	Finished	終了	Finalizado	Encerrado	已結束	no code caller or prefab binding found; meaning rests on the key name
-ranking.followEmpty	You are not following anyone	フォローしているプレイヤーはいません	No sigues a nadie	Você não segue ninguém	你尚未追蹤任何人	no code caller or prefab binding found; meaning rests on the key name
-ranking.localEmpty	No local ranking	ローカルランキングはありません	Sin clasificación local	Sem classificação local	沒有地區排名	no code caller or prefab binding found; meaning rests on the key name
-ranking.rank	Rank	順位	Puesto	Posição	名次	no code caller or prefab binding found; meaning rests on the key name
-rankingReward.rankFormat	Rank {0}	{0}位	Puesto {0}	Posição {0}	第{0}名	no code caller or prefab binding found; meaning rests on the key name
-realFriend.rewardDetail.afterRenewal	After the update	リニューアル後	Después de la renovación	Depois da renovação	更新後	no code caller or prefab binding found; meaning rests on the key name
-realFriend.rewardDetail.beforeRenewal	Before the update	リニューアル前	Antes de la renovación	Antes da renovação	更新前	no code caller or prefab binding found; meaning rests on the key name
-realFriend.rewardNumberFormat	Reward {0}	報酬{0}	Premio {0}	Prêmio {0}	獎勵{0}	no code caller or prefab binding found; meaning rests on the key name
-realFriend.rewardProgressFormat	Progress: {0}	進捗: {0}	Progreso: {0}	Progresso: {0}	進度：{0}	no code caller or prefab binding found; meaning rests on the key name
-realFriend.warning.afterRenewal	After the update	リニューアル後	Después de la renovación	Depois da renovação	更新後	no code caller or prefab binding found; meaning rests on the key name
-realFriend.warning.beforeRenewal	Before the update	リニューアル前	Antes de la renovación	Antes da renovação	更新前	no code caller or prefab binding found; meaning rests on the key name
-replay.channelUpdateTimeAnnounce	Channels update periodically	チャンネルは定期的に更新されます	Los canales se actualizan periódicamente	Os canais são atualizados periodicamente	頻道定期更新	no code caller or prefab binding found; meaning rests on the key name
-replay.localDataAnnounce	Replays are saved on this device	リプレイは端末に保存されます	Se guardan en este dispositivo	Salvos neste aparelho	重播儲存在此裝置上	no code caller or prefab binding found; meaning rests on the key name
-replay.publishEndAttention	This replay is no longer published	このリプレイの公開は終了しました	Esta repetición ya no está publicada	Este replay não está mais publicado	此重播已不再公開	no code caller or prefab binding found; meaning rests on the key name
-replayReward.honorific	Congratulations!	おめでとうございます！	¡Felicidades!	Parabéns!	恭喜！	no code caller or prefab binding found; meaning rests on the key name
-replayReward.messageKicker	Your Kicker replay was featured	キッカーのリプレイが掲載されました	Tu repetición de Kicker fue destacada	Seu replay de Kicker foi destacado	你的踢手重播入選精選	no code caller or prefab binding found; meaning rests on the key name
-replayReward.messageKickerMvp	Your MVP replay was featured	MVPリプレイが掲載されました	Tu repetición MVP fue destacada	Seu replay MVP foi destacado	你的MVP重播入選精選	no code caller or prefab binding found; meaning rests on the key name
-replayReward.messagePickup	Your replay was picked up	ピックアップに掲載されました	Tu repetición salió en Destacados	Seu replay saiu em Destaques	你的重播獲得精選	no code caller or prefab binding found; meaning rests on the key name
-replayReward.messageRank	Your rank replay was featured	ランク部門に掲載されました	Tu repetición de rango fue destacada	Seu replay de ranque foi destacado	你的階級重播入選精選	no code caller or prefab binding found; meaning rests on the key name
-replayReward.publishTerm	Feature period	掲載期間	Periodo de publicación	Período de publicação	精選期間	no code caller or prefab binding found; meaning rests on the key name
-rule	Rules	ルール	Reglas	Regras	規則	no code caller or prefab binding found; meaning rests on the key name
-rules	Rules	ルール	Reglas	Regras	規則	no code caller or prefab binding found; meaning rests on the key name
-season.termFormat	Period: {0}	期間 {0}	Periodo: {0}	Período: {0}	期間：{0}	no code caller or prefab binding found; meaning rests on the key name
-seasonPassMission.empty	No missions	ミッションがありません	No hay misiones	Sem missões	沒有任務	no code caller or prefab binding found; meaning rests on the key name
-seasonPassMission.endMessage	This season pass has ended.	シーズンパスは終了しました	El pase ha terminado.	O passe terminou.	本賽季通行證已結束。	no code caller or prefab binding found; meaning rests on the key name
-seasonPassMission.endTitle	Ended	終了	Finalizado	Encerrado	已結束	no code caller or prefab binding found; meaning rests on the key name
-seasonPassMission.lockMessage	Buy the Season Pass to unlock	シーズンパス購入で解放	Desbloquea con el pase	Libere com o passe	購買賽季通行證即可解鎖	no code caller or prefab binding found; meaning rests on the key name
-seasonPassMission.value	Progress	達成数	Progreso	Progresso	進度	no code caller or prefab binding found; meaning rests on the key name
-shop.lockRankPackDescription	Unlocked by rank	ランクで解放	Se desbloquea por rango	Liberado por ranque	依階級解鎖	no code caller or prefab binding found; meaning rests on the key name
-shop.unlockRankFormat	Unlocks at rank {0}	ランク{0}で解放	Se desbloquea en rango {0}	Libera no ranque {0}	階級{0}解鎖	no code caller or prefab binding found; meaning rests on the key name
-shopProduct.detail	Details	詳細	Detalles	Detalhes	詳情	no code caller or prefab binding found; meaning rests on the key name
-shopProduct.notices	Notes	注意事項	Avisos	Avisos	注意事項	no code caller or prefab binding found; meaning rests on the key name
-social.accountMessage	Account linking	アカウント連携	Vincular cuenta	Vincular conta	帳號連結	no code caller or prefab binding found; meaning rests on the key name
-social.facebookAuthDescription	Log in with Facebook to find friends	Facebookで友達を探そう	Entra con Facebook para buscar amigos	Entre com o Facebook para achar amigos	登入Facebook尋找好友	also bound to HomeScene EmptyListText whose Japanese default says nobody is followed yet
-social.facebookFriendSettingDisconnectExecute	Unlink Facebook	Facebook連携を解除	Desvincular Facebook	Desvincular Facebook	解除Facebook連結	no code caller or prefab binding found; meaning rests on the key name
-social.facebookFriendSettingLinkExecute	Link Facebook	Facebook連携	Vincular Facebook	Vincular Facebook	連結Facebook	no code caller or prefab binding found; meaning rests on the key name
-social.inviteLineMessage	Let's play Fenix together!	一緒にFenixで遊ぼう！	¡Juguemos juntos a Fenix!	Vamos jogar Fenix juntos!	一起玩Fenix吧！	no code caller or prefab binding found; meaning rests on the key name
-social.twitterAccountDisconnectExecute	Unlink Twitter	Twitter連携を解除	Desvincular Twitter	Desvincular Twitter	解除Twitter連結	no code caller or prefab binding found; meaning rests on the key name
-social.twitterFriendSettingDisconnectExecute	Unlink Twitter friends	Twitter連携を解除	Desvincular Twitter	Desvincular Twitter	解除Twitter好友連結	no code caller or prefab binding found; meaning rests on the key name
-social.twitterFriendSettingLinkExecute	Link Twitter friends	Twitter連携	Vincular Twitter	Vincular Twitter	連結Twitter好友	no code caller or prefab binding found; meaning rests on the key name
-socialGiftee.footer	This campaign has ended.	このキャンペーンは終了しました	Esta campaña ha terminado.	Esta campanha terminou.	本活動已結束。	no code caller or prefab binding found; meaning rests on the key name
-socialGiftee.footerReward	This campaign has ended.	このキャンペーンは終了しました	Esta campaña ha terminado.	Esta campanha terminou.	本活動已結束。	no code caller or prefab binding found; meaning rests on the key name
-socialGiftee.lineMessage	Let's play Fenix together!	一緒にFenixで遊ぼう！	¡Juguemos juntos a Fenix!	Vamos jogar Fenix juntos!	一起玩Fenix吧！	no code caller or prefab binding found; meaning rests on the key name
-socialGiftee.rewardButton	Claim	受け取る	Recibir	Receber	領取	no code caller or prefab binding found; meaning rests on the key name
-socialGiftee.rewardButtonEnd	Ended	終了しました	Finalizado	Encerrado	已結束	no code caller or prefab binding found; meaning rests on the key name
-socialGiftee.topMessage	This campaign has ended.	このキャンペーンは終了しました	Esta campaña ha terminado.	Esta campanha terminou.	本活動已結束。	no code caller or prefab binding found; meaning rests on the key name
-socialGiftee.topMessageEnd	This campaign has ended.	このキャンペーンは終了しました	Esta campaña ha terminado.	Esta campanha terminou.	本活動已結束。	no code caller or prefab binding found; meaning rests on the key name
-socialGiftee.tweetTag	#KickFlight	#KickFlight	#KickFlight	#KickFlight	#KickFlight	no code caller or prefab binding found; meaning rests on the key name
-socialGiftee.tweetText	I'm playing Kick Flight Fenix!	Kick Flight Fenixをプレイ中！	¡Estoy jugando Kick Flight Fenix!	Estou jogando Kick Flight Fenix!	我正在玩Kick Flight Fenix！	no code caller or prefab binding found; meaning rests on the key name
-training.allClearMessage	All cleared!	全てクリア！	¡Todo completado!	Tudo concluído!	全部通關！	no code caller or prefab binding found; meaning rests on the key name
-training.homeRankerDisable	Ranked is unavailable	ランカーマッチは利用できません	Clasificatoria no disponible	Ranqueada indisponível	目前無法參加排位賽	no code caller or prefab binding found; meaning rests on the key name
-training.resultRankerDisable	Ranked is unavailable	ランカーマッチは利用できません	Clasificatoria no disponible	Ranqueada indisponível	目前無法參加排位賽	no code caller or prefab binding found; meaning rests on the key name
+key	en	ja	es	pt	zh	unknown	on_screen
+attackType.skill	Disc	ディスク	Disco	Disco	光碟	Caller GetTypeName confirmed; enum AttackType.Skill to "Disc" mapping unverified (enum not in dump.cs). Verify enum value name before accepting.	
+battleRankDiscProvisionRate	Disc drop rates by rank	ランク別ディスク出現率	Probabilidad de discos por rango	Chance de discos por ranque	各階級光碟出現率	Bare key not referenced; bound key is gacha.battleRankDiscProvisionRate. Rename key or fix reference.	
+battleRule.openRuleText2	Carry the flag to the goal and score!	フラッグをゴールまで運んで得点しよう！	¡Lleva la bandera a la meta y anota!	Leve a bandeira até o gol e marque!	把旗幟運到終點得分！	authored description of the newly opened rule (flag); original wording not in the client	
+battleRule.openRuleText3	Grab the ball and shoot to score!	ボールを手に入れてシュートを決めよう！	¡Toma el balón, lanza y anota!	Pegue a bola, arremesse e marque!	拿到球後投籃得分！	authored description of the newly opened rule (ball); original wording not in the client	
+battleRule.rule	Rules	ルール	Reglas	Regras	規則	No literal or binding found	ambiguous: home rules button shows this text; several keys share it
+capsule.setuped	Ready	セットアップ完了	Lista	Pronta	準備完成	No caller resolved; literal refs=0	
+challenge.secretBadgeGet	Secret badge obtained	シークレットバッジ獲得	Insignia secreta obtenida	Insígnia secreta obtida	已獲得隱藏徽章	No caller resolved; literal refs=0	
+common.account	Account	アカウント	Cuenta	Conta	帳號	no code caller or prefab binding found; meaning rests on the key name	
+common.achievement	Achievements	実績	Logros	Conquistas	成就	no code caller or prefab binding found; meaning rests on the key name	
+common.back	Back	戻る	Atrás	Voltar	返回	no code caller or prefab binding found; meaning rests on the key name	
+common.characterVoiceFormat	CV: {0}	CV: {0}	Voz: {0}	Voz: {0}	CV：{0}	no code caller or prefab binding found; meaning rests on the key name	
+common.gameCenterAccountLinkTitle	Link Game Center	Game Center連携	Vincular Game Center	Vincular Game Center	連結Game Center	no code caller or prefab binding found; meaning rests on the key name	
+common.getKickerTicketTitle	Kicker Ticket obtained	キッカーチケット獲得	Boleto de Kicker obtenido	Ingresso de Kicker obtido	已獲得踢手券	no code caller or prefab binding found; meaning rests on the key name	
+common.kickerPurchaseTitle	Scout Kicker	キッカースカウト	Fichar Kicker	Recrutar Kicker	招募踢手	Used as gacha group name; visible display not confirmed	
+common.lastDay	{0} days left	残り{0}日	Quedan {0} días	Restam {0} dias	剩{0}天	Passed as key to GetRemainTimeString; no binary caller resolved (refs=0), so "Last day" not confirmed	
+common.purchaseInvalidText	The purchase is invalid.	この購入は無効です	La compra no es válida.	A compra é inválida.	此筆購買無效。	no code caller or prefab binding found; meaning rests on the key name	
+common.purchaseInvalidTitle	Invalid purchase	購入エラー	Compra no válida	Compra inválida	無效的購買	no code caller or prefab binding found; meaning rests on the key name	
+common.purchaseJetCoin	Buy Jet Coins	ジェットコイン購入	Comprar Jet Coins	Comprar Jet Coins	購買Jet Coin	no code caller or prefab binding found; meaning rests on the key name	
+common.purchaseLimit	Purchase limit	購入制限	Límite de compra	Limite de compra	購買上限	Caller window (birthday registration) does not obviously show purchase limits; possible misattribution, needs manual check	
+common.purchaseNoLimit	No limit	制限なし	Sin límite	Sem limite	無上限	Same as purchaseLimit: context mismatch, needs manual check	
+common.remainCount8	8 left	残り8	Quedan 8	Restam 8	剩8個	No literal or binding; "8" in key name is suspicious	
+conditionType.dot	Damage over time	継続ダメージ	Daño continuo	Dano contínuo	持續傷害	no caller or prefab binding found; meaning rests on the key/getter name	
+conditionType.pullIn	Pull in	引き寄せ	Atracción	Atração	吸引	no caller or prefab binding found; meaning rests on the key/getter name	
+conditionType.restraint	Restraint	拘束	Inmovilización	Imobilização	束縛	no caller or prefab binding found; meaning rests on the key/getter name	
+conditionType.restrainted	Restrained	拘束中	Inmovilizado	Imobilizado	束縛中	no caller or prefab binding found; meaning rests on the key/getter name	
+conditionType.rocketLauncherTarget	Rocket lock-on	ロケット照準	Apuntado por cohete	Mira do foguete	火箭鎖定	no caller or prefab binding found; meaning rests on the key/getter name	
+conditionType.smog	Smoke	煙幕	Humo	Fumaça	煙幕	no caller or prefab binding found; meaning rests on the key/getter name	
+conditionType.smogDisturb	Smoke interference	煙幕妨害	Interferencia de humo	Interferência da fumaça	煙幕干擾	no caller or prefab binding found; meaning rests on the key/getter name	
+conditionType.smogProtection	Smoke immunity	煙幕耐性	Inmune al humo	Imune à fumaça	煙幕免疫	no caller or prefab binding found; meaning rests on the key/getter name	
+custom.join	Join Battle	バトルに参加	Unirse a batalla	Entrar na batalha	參加對戰	no caller or prefab binding found; meaning rests on the key/getter name	
+custom.search	Find players	参加者を検索	Buscar jugadores	Buscar jogadores	尋找玩家	no caller or prefab binding found; meaning rests on the key/getter name	
+dataTransfer.purchaseIncompleteDescription	There is an unfinished purchase.	未完了の購入があります	Hay una compra sin completar.	Há uma compra não concluída.	有尚未完成的購買。	no caller or prefab binding found; meaning rests on the key/getter name	
+dataTransfer.registerExecuteDescription	Register data transfer?	引き継ぎ登録を行いますか？	¿Registrar la transferencia?	Registrar a transferência?	要註冊資料轉移嗎？	no caller or prefab binding found; meaning rests on the key/getter name	
+dataTransfer.registerFinishedDescription	Data transfer is registered.	引き継ぎ登録が完了しました	Transferencia registrada.	Transferência registrada.	已註冊資料轉移。	no caller or prefab binding found; meaning rests on the key/getter name	
+dataTransfer.registerSelectGameCenter	Game Center	Game Center	Game Center	Game Center	Game Center	no caller or prefab binding found; meaning rests on the key/getter name	
+dataTransfer.registerSelectGooglePlay	Google Play	Google Play	Google Play	Google Play	Google Play	no caller or prefab binding found; meaning rests on the key/getter name	
+disc.drawFreeTitle	Free draw	無料抽選	Sorteo gratis	Sorteio grátis	免費抽獎	no caller or prefab binding found; meaning rests on the key/getter name	
+disc.sort	Sort	ソート	Ordenar	Ordenar	排序	no caller or prefab binding found; meaning rests on the key/getter name	seen: disc list sort button (es, pt)
+error.message.blueRoomPlayerOver	The blue team is full.	ブルーチームは満員です	El equipo azul está lleno.	A equipe azul está cheia.	藍隊已滿。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.codeNothing	No room matches that code.	コードに該当するルームがありません	No hay sala con ese código.	Não há sala com esse código.	找不到符合該代碼的房間。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.matchingError	Matchmaking failed.	マッチングに失敗しました	Error al buscar partida.	Falha ao buscar partida.	配對失敗。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.pingAlert	Your connection is unstable.	通信環境が不安定です	Tu conexión es inestable.	Sua conexão está instável.	連線不穩定。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.purchaseInit	The store could not be started.	ストアに接続できませんでした	No se pudo iniciar la tienda.	Não foi possível iniciar a loja.	無法啟動商店。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.purchaseMonthlyLimit	You reached the monthly purchase limit.	今月の購入上限に達しました	Alcanzaste el límite mensual de compra.	Você atingiu o limite mensal de compras.	已達本月購買上限。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.reconnectFailed	Could not reconnect.	再接続に失敗しました	No se pudo reconectar.	Não foi possível reconectar.	無法重新連線。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.reconnectRoomFailed	Could not rejoin the battle.	バトルに再接続できませんでした	No se pudo volver a la batalla.	Não foi possível voltar à batalha.	無法重新加入對戰。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.redRoomPlayerOver	The red team is full.	レッドチームは満員です	El equipo rojo está lleno.	A equipe vermelha está cheia.	紅隊已滿。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.roomEnd	The room has closed.	ルームは解散しました	La sala se cerró.	A sala foi encerrada.	房間已關閉。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.roomPlayerOver	The room is full.	ルームは満員です	La sala está llena.	A sala está cheia.	房間已滿。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.teamDissolution	The team was disbanded.	チームが解散されました	El equipo se disolvió.	A equipe foi desfeita.	隊伍已解散。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.message.teamTimeout	The team timed out.	チームの待機時間が終了しました	Se agotó el tiempo del equipo.	O tempo da equipe esgotou.	隊伍等待逾時。	no caller or prefab binding found; meaning rests on the key/getter name	
+error.title.battleJoin	Team disbanded	チーム解散	Equipo disuelto	Equipe desfeita	隊伍解散	getter is TITLE_TEAM_DISSOLUTION_CUSTOM with no caller	
+error.title.matchingError	Matchmaking error	マッチングエラー	Error de emparejamiento	Erro de partida	配對錯誤	no caller or prefab binding found; meaning rests on the key/getter name	
+error.title.purchaseInit	Store error	ストアエラー	Error de tienda	Erro na loja	商店錯誤	no caller or prefab binding found; meaning rests on the key/getter name	
+error.title.purchaseMonthlyLimit	Purchase limit	購入上限	Límite de compra	Limite de compra	購買上限	no caller or prefab binding found; meaning rests on the key/getter name	
+error.title.reconnectFailed	Reconnection failed	再接続失敗	Error de reconexión	Falha na reconexão	重新連線失敗	no caller or prefab binding found; meaning rests on the key/getter name	
+error.title.teamBattle	Team Battle	チームバトル	Batalla en equipo	Batalha em equipe	組隊對戰	no caller or prefab binding found; meaning rests on the key/getter name	
+error.title.teamDissolution	Team disbanded	チーム解散	Equipo disuelto	Equipe desfeita	隊伍解散	no caller or prefab binding found; meaning rests on the key/getter name	
+error.title.timeout	Timeout	タイムアウト	Tiempo agotado	Tempo esgotado	逾時	no caller or prefab binding found; meaning rests on the key/getter name	
+error.title.warning	Warning	警告	Advertencia	Aviso	警告	no caller or prefab binding found; meaning rests on the key/getter name	
+exchange.end	Ended	終了	Finalizado	Encerrado	已結束	no caller or prefab binding found; meaning rests on the key/getter name	
+exchange.limit	Limit	上限	Límite	Limite	上限	no caller or prefab binding found; meaning rests on the key/getter name	
+exchange.monthEnd	Until month end	月末まで	Hasta fin de mes	Até o fim do mês	至月底	no caller or prefab binding found; meaning rests on the key/getter name	
+exchange.monthLimit	Monthly limit	月間上限	Límite mensual	Limite mensal	每月上限	no caller or prefab binding found; meaning rests on the key/getter name	
+exchangeComfirm.discAmount	Discs owned	所持数	Discos en posesión	Discos que possui	持有光碟	no caller or prefab binding found; meaning rests on the key/getter name	
+exchangeComfirm.discMessage	Disc	ディスク	Disco	Disco	光碟	no caller or prefab binding found; meaning rests on the key/getter name	
+exchangeConfirm.amount	Amount	数量	Cantidad	Quantidade	數量	no caller or prefab binding found; meaning rests on the key/getter name	
+exchangeRefresh.impossibleDescription	The exchange cannot be refreshed now.	今は更新できません	No se puede renovar ahora.	Não é possível renovar agora.	目前無法更新交換所。	no caller or prefab binding found; meaning rests on the key/getter name	
+exchangeRefresh.impossibleTitle	Cannot refresh	更新できません	No se puede renovar	Não é possível renovar	無法更新	no caller or prefab binding found; meaning rests on the key/getter name	
+exchangeRefresh.notUpdateDescription	There is nothing to update.	更新はありません	No hay cambios.	Não há atualizações.	沒有可更新的項目。	no caller or prefab binding found; meaning rests on the key/getter name	
+exchangeRefresh.notUpdateTitle	No update	更新なし	Sin cambios	Sem atualização	無需更新	no caller or prefab binding found; meaning rests on the key/getter name	
+exchangeResult.direct	Added to your items	アイテムは直接付与されました	Añadido a tus objetos	Adicionado aos seus itens	已加入你的道具	no caller or prefab binding found; meaning rests on the key/getter name	
+exchangeResult.present	Sent to Presents	プレゼントに送りました	Enviado a Regalos	Enviado aos Presentes	已寄至禮物箱	no caller or prefab binding found; meaning rests on the key/getter name	
+festival.aggregate	Tallying	集計中	Contando	Apurando	統計中	no caller or prefab binding found; meaning rests on the key/getter name	
+festival.detailTeam	Team details	チーム詳細	Detalles del equipo	Detalhes da equipe	隊伍詳情	no caller or prefab binding found; meaning rests on the key/getter name	
+festival.missionValue	Progress	達成数	Progreso	Progresso	進度	no caller or prefab binding found; meaning rests on the key/getter name	
+festival.pointRatio	Point ratio	ポイント倍率	Multiplicador	Multiplicador	點數倍率	no caller or prefab binding found; meaning rests on the key/getter name	
+festival.pointRatioIfWin	Multiplier if you win	勝利時倍率	Multiplicador al ganar	Multiplicador ao vencer	獲勝時倍率	no caller or prefab binding found; meaning rests on the key/getter name	
+festival.resultDraw	Draw	引き分け	Empate	Empate	平手	no caller or prefab binding found; meaning rests on the key/getter name	
+festival.resultMessage	Result	結果	Resultado	Resultado	結果	no caller or prefab binding found; meaning rests on the key/getter name	
+festival.ruleTitle	Rules	ルール	Reglas	Regras	規則	no caller or prefab binding found; meaning rests on the key/getter name	ambiguous: home rules button shows this text; several keys share it
+friendMatch.invited	Invited	招待済み	Invitado	Convidado	已邀請	no code caller or prefab binding found; meaning rests on the key name	
+friendMatch.inviting	Inviting...	招待中	Invitando...	Convidando...	邀請中……	no code caller or prefab binding found; meaning rests on the key name	
+friendMatch.rankerDisable	Ranked unavailable	ランカーマッチは利用できません	Clasificatoria no disponible	Ranqueada indisponível	排位賽無法參加	no code caller or prefab binding found; meaning rests on the key name	
+gacha.dailyLimitMessage	Daily limit reached	1日の上限に達しました	Límite diario alcanzado	Limite diário atingido	已達每日上限	no code caller or prefab binding found; meaning rests on the key name	
+gacha.discPurchaseConfirm	Do you wish to confirm your purchase?	購入しますか？	¿Confirmar la compra?	Confirmar a compra?	確定要購買嗎？	no code caller or prefab binding found; meaning rests on the key name	
+gacha.limitCount	Remaining draws: {0}	残り{0}回	Tiradas restantes: {0}	Sorteios restantes: {0}	剩餘抽獎次數：{0}	no code caller or prefab binding found; meaning rests on the key name	
+gacha.limitMessage	Limit reached	上限に達しました	Límite alcanzado	Limite atingido	已達上限	no code caller or prefab binding found; meaning rests on the key name	
+gacha.paidOnlyMessage	Paid Jet Coins only	有償ジェットコイン限定	Solo Jet Coins de pago	Apenas Jet Coins pagas	僅限付費Jet Coin	no code caller or prefab binding found; meaning rests on the key name	
+gachaDetail.getDiscRank	Disc Rank {0}	ディスクランク {0}	Rango de disco {0}	Ranque do disco {0}	光碟階級{0}	no code caller or prefab binding found; meaning rests on the key name	
+gachaDetail.unlockRank	Unlocked at rank {0}	ランク{0}で解放	Se desbloquea en rango {0}	Libera no ranque {0}	階級{0}解鎖	no code caller or prefab binding found; meaning rests on the key name	ambiguous: shop header shows this text; also shop.unlockRankFormat
+game.lastMinutes1	1 minute left	残り1分	Queda 1 minuto	Falta 1 minuto	剩下1分鐘	no code caller or prefab binding found; meaning rests on the key name	
+game.lastSeconds30	30 seconds left	残り30秒	Quedan 30 segundos	Faltam 30 segundos	剩下30秒	no code caller or prefab binding found; meaning rests on the key name	
+game.skillDescriptionAttributeChange	Attribute changes	属性が変化	Cambia el atributo	Muda o atributo	屬性變化	no code caller or prefab binding found; meaning rests on the key name	
+game.skillDescriptionAttributeChanged	Attribute changed	属性が変化しました	Atributo cambiado	Atributo alterado	屬性已變化	no code caller or prefab binding found; meaning rests on the key name	
+gameReady.ruleBallShoot	Score by shooting balls!	ボールをシュートしよう！	¡Anota lanzando balones!	Marque lançando bolas!	投球得分！	no code caller or prefab binding found; meaning rests on the key name	
+gameReady.ruleFlagBattle	Capture the flag!	フラッグを奪え！	¡Captura la bandera!	Capture a bandeira!	奪取旗幟！	no code caller or prefab binding found; meaning rests on the key name	
+gameReady.ruleScramble50	Collect the crystals!	クリスタルを集めろ！	¡Reúne cristales!	Colete cristais!	收集水晶！	no code caller or prefab binding found; meaning rests on the key name	
+gameReady.ruleTitle	Rules	ルール	Reglas	Regras	規則	no code caller or prefab binding found; meaning rests on the key name	ambiguous: home rules button shows this text; several keys share it
+gear.notSetDesripction	No gear equipped	ギアが装着されていません	Sin engranaje equipado	Nenhuma engrenagem equipada	未裝備齒輪	no code caller or prefab binding found; meaning rests on the key name	
+inApp.discLevelUpTitle	Disc level up	ディスクLvアップ	Disco sube de nivel	Disco sobe de nível	光碟升級	no code caller or prefab binding found; meaning rests on the key name	
+inApp.trainingTitle	Training	トレーニング	Entrenamiento	Treino	訓練	no code caller or prefab binding found; meaning rests on the key name	
+inGameTutorial.attackGuardianDescription	Attack the enemy guardian.	敵のガーディアンを攻撃しよう	Ataca al guardián rival.	Ataque o guardião inimigo.	攻擊敵方守護者。	no code caller or prefab binding found; meaning rests on the key name	
+inGameTutorial.attackGuardianTitle	Attack the Guardian	ガーディアン攻撃	Ataca al guardián	Ataque o guardião	攻擊守護者	no code caller or prefab binding found; meaning rests on the key name	
+inGameTutorial.attackTitle	Attack	攻撃	Ataque	Ataque	攻擊	no code caller or prefab binding found; meaning rests on the key name	
+inGameTutorial.endDescriptionFormat	Well done!	お疲れさまでした！	¡Bien hecho!	Muito bem!	做得好！	no code caller or prefab binding found; meaning rests on the key name	
+inGameTutorial.startDescriptionFormat	Let's start!	さあ始めよう！	¡Empecemos!	Vamos começar!	開始吧！	no code caller or prefab binding found; meaning rests on the key name	seen: tutorial (pt), before the color-code fix; not replayed after
+inGameTutorial.timesUnit	times	回	veces	vezes	次	no code caller or prefab binding found; meaning rests on the key name	
+inGameTutorial.toBattleDescription	Time to battle!	バトルに挑もう	¡A la batalla!	Para a batalha!	對戰時間到！	no code caller or prefab binding found; meaning rests on the key name	
+itemExchange.message	Exchange this item?	このアイテムを交換しますか？	¿Canjear este objeto?	Trocar este item?	要交換此道具嗎？	no code caller or prefab binding found; meaning rests on the key name	
+itemExchange.title	Item exchange	アイテム交換	Canje de objetos	Troca de itens	道具交換	no code caller or prefab binding found; meaning rests on the key name	
+kicker.ticketGetTitle	Ticket obtained	チケット獲得	Boleto obtenido	Ingresso obtido	已獲得票券	no code caller or prefab binding found; meaning rests on the key name	
+killLog.defeatFormat	Defeated {0}	{0}を倒した	Derribó a {0}	Derrubou {0}	已擊倒{0}	no code caller or prefab binding found; meaning rests on the key name	
+killLog.guardianFormat	{0} Guardian	{0}のガーディアン	Guardián {0}	Guardião {0}	{0}守護者	no code caller or prefab binding found; meaning rests on the key name	
+killLog.unknowsAttackText	Unknown attack	不明な攻撃	Ataque desconocido	Ataque desconhecido	不明攻擊	no code caller or prefab binding found; meaning rests on the key name	
+localPush.gachaFree	A free capsule draw is ready!	無料カプセルが引けます！	¡Tienes una cápsula gratis!	Sua cápsula grátis está pronta!	可以免費抽膠囊了！	no code caller or prefab binding found; meaning rests on the key name	
+localPush.setupCapsule	Your capsule is ready to open!	カプセルが開封できます！	¡Tu cápsula está lista!	Sua cápsula está pronta!	膠囊可以開啟了！	no code caller or prefab binding found; meaning rests on the key name	
+loginBonus.day	Day	日目	Día	Dia	日	no code caller or prefab binding found; meaning rests on the key name	
+matching.codeTitleFormat	Room code: {0}	ルームコード: {0}	Código de sala: {0}	Código da sala: {0}	房間代碼：{0}	no code caller or prefab binding found; meaning rests on the key name	
+matching.customCodeTitleFormat	Custom code: {0}	カスタムコード: {0}	Código personalizado: {0}	Código personalizado: {0}	自訂代碼：{0}	no code caller or prefab binding found; meaning rests on the key name	
+matching.customDiscDescription	Custom discs	ディスク設定	Discos personalizados	Discos personalizados	自訂光碟	no code caller or prefab binding found; meaning rests on the key name	
+matching.customKickerDescription	Custom Kicker	キッカー設定	Kicker personalizado	Kicker personalizado	自訂踢手	no code caller or prefab binding found; meaning rests on the key name	
+matching.festivalFixedLevelDescription	Levels are fixed in Fes battles	フェスバトルはLv固定です	Nivel fijo en el festival	Nível fixo no festival	祭典對戰中等級固定	no code caller or prefab binding found; meaning rests on the key name	
+matching.inputCustomCode	Enter custom code	カスタムコードを入力	Escribe el código	Digite o código	輸入自訂代碼	no code caller or prefab binding found; meaning rests on the key name	
+matching.join	Join Battle	バトルに参加	Unirse a batalla	Entrar na batalha	參加對戰	no code caller or prefab binding found; meaning rests on the key name	
+matching.search	Search players	参加者を検索	Buscar jugadores	Buscar jogadores	搜尋玩家	no code caller or prefab binding found; meaning rests on the key name	
+matching.waitCount	Waiting: {0}	待機中: {0}	En espera: {0}	Aguardando: {0}	等待中：{0}	no code caller or prefab binding found; meaning rests on the key name	seen: matchmaking (es, pt)
+mission.clearTitle	Mission complete	ミッション達成	Misión cumplida	Missão concluída	任務完成	no code caller or prefab binding found; meaning rests on the key name	
+mission.dailyClearTitle	Daily mission complete	デイリーミッション達成	Misión diaria cumplida	Missão diária concluída	每日任務完成	no code caller or prefab binding found; meaning rests on the key name	
+mission.festivalClearTitle	Fes mission complete	フェスミッション達成	Misión de festival cumplida	Missão do festival concluída	祭典任務完成	no code caller or prefab binding found; meaning rests on the key name	
+mission.limitTitle	Time limit	期限	Plazo	Prazo	時間限制	no code caller or prefab binding found; meaning rests on the key name	
+mission.limitedClearTitle	Limited mission complete	限定ミッション達成	Misión limitada cumplida	Missão limitada concluída	限時任務完成	no code caller or prefab binding found; meaning rests on the key name	
+mission.recieveLimit	Claim by	受取期限	Reclamar antes de	Resgatar até	領取期限	no code caller or prefab binding found; meaning rests on the key name	
+missionWindow.limitTitleFormat	Deadline: {0}	期限: {0}	Plazo: {0}	Prazo: {0}	期限：{0}	no code caller or prefab binding found; meaning rests on the key name	
+noInputNotification.forceDisconnectMessage	You were disconnected for inactivity.	操作がなかったため切断されました	Desconectado por inactividad.	Desconectado por inatividade.	因閒置過久已中斷連線。	no code caller or prefab binding found; meaning rests on the key name	
+noInputNotification.forceDisconnectTitle	Disconnected	切断されました	Desconectado	Desconectado	已中斷連線	no code caller or prefab binding found; meaning rests on the key name	
+pickUp.by	By	by	Por	Por	由	no code caller or prefab binding found; meaning rests on the key name	
+premium.popText	Great value!	お得！	¡Oferta!	Vale a pena!	超級划算！	no code caller or prefab binding found; meaning rests on the key name	
+premium.remainingDays	Days left	残り日数	Días restantes	Dias restantes	剩餘天數	no code caller or prefab binding found; meaning rests on the key name	
+premium.remainingHours	Hours left	残り時間	Horas restantes	Horas restantes	剩餘小時	no code caller or prefab binding found; meaning rests on the key name	
+premium.remainingMinutes	Minutes left	残り分	Minutos restantes	Minutos restantes	剩餘分鐘	no code caller or prefab binding found; meaning rests on the key name	
+premium.remainingSeconds	Seconds left	残り秒	Segundos restantes	Segundos restantes	剩餘秒數	no code caller or prefab binding found; meaning rests on the key name	
+present.limitTitle	Expires	期限	Vence	Expira	到期	no code caller or prefab binding found; meaning rests on the key name	
+present.limitTitleLongFormat	Expires: {0}	期限: {0}	Vence: {0}	Expira: {0}	到期時間：{0}	no code caller or prefab binding found; meaning rests on the key name	
+present.receiveDay	Received	受取日	Recibido	Recebido	已領取	no code caller or prefab binding found; meaning rests on the key name	
+present.receiveDayLongFormat	Received: {0}	受取日: {0}	Recibido: {0}	Recebido: {0}	領取時間：{0}	no code caller or prefab binding found; meaning rests on the key name	
+purchaseAlert.message	Please check before purchasing.	購入前にご確認ください	Revisa antes de comprar.	Verifique antes de comprar.	購買前請確認。	no code caller or prefab binding found; meaning rests on the key name	
+ranking.aggregate	Tallying	集計中	Contando	Apurando	統計中	no code caller or prefab binding found; meaning rests on the key name	
+ranking.empty	No rankings yet	ランキングはまだありません	Aún no hay clasificación	Ainda sem classificação	尚無排名	no code caller or prefab binding found; meaning rests on the key name	
+ranking.finish	Finished	終了	Finalizado	Encerrado	已結束	no code caller or prefab binding found; meaning rests on the key name	
+ranking.followEmpty	You are not following anyone	フォローしているプレイヤーはいません	No sigues a nadie	Você não segue ninguém	你尚未追蹤任何人	no code caller or prefab binding found; meaning rests on the key name	seen: social follow tab (es, pt)
+ranking.localEmpty	No local ranking	ローカルランキングはありません	Sin clasificación local	Sem classificação local	沒有地區排名	no code caller or prefab binding found; meaning rests on the key name	
+ranking.rank	Rank	順位	Puesto	Posição	名次	no code caller or prefab binding found; meaning rests on the key name	
+rankingReward.rankFormat	Rank {0}	{0}位	Puesto {0}	Posição {0}	第{0}名	no code caller or prefab binding found; meaning rests on the key name	
+realFriend.rewardDetail.afterRenewal	After the update	リニューアル後	Después de la renovación	Depois da renovação	更新後	no code caller or prefab binding found; meaning rests on the key name	
+realFriend.rewardDetail.beforeRenewal	Before the update	リニューアル前	Antes de la renovación	Antes da renovação	更新前	no code caller or prefab binding found; meaning rests on the key name	
+realFriend.rewardNumberFormat	Reward {0}	報酬{0}	Premio {0}	Prêmio {0}	獎勵{0}	no code caller or prefab binding found; meaning rests on the key name	
+realFriend.rewardProgressFormat	Progress: {0}	進捗: {0}	Progreso: {0}	Progresso: {0}	進度：{0}	no code caller or prefab binding found; meaning rests on the key name	
+realFriend.warning.afterRenewal	After the update	リニューアル後	Después de la renovación	Depois da renovação	更新後	no code caller or prefab binding found; meaning rests on the key name	
+realFriend.warning.beforeRenewal	Before the update	リニューアル前	Antes de la renovación	Antes da renovação	更新前	no code caller or prefab binding found; meaning rests on the key name	
+replay.channelUpdateTimeAnnounce	Channels update periodically	チャンネルは定期的に更新されます	Los canales se actualizan periódicamente	Os canais são atualizados periodicamente	頻道定期更新	no code caller or prefab binding found; meaning rests on the key name	
+replay.localDataAnnounce	Replays are saved on this device	リプレイは端末に保存されます	Se guardan en este dispositivo	Salvos neste aparelho	重播儲存在此裝置上	no code caller or prefab binding found; meaning rests on the key name	seen: replay window footer (es, pt)
+replay.publishEndAttention	This replay is no longer published	このリプレイの公開は終了しました	Esta repetición ya no está publicada	Este replay não está mais publicado	此重播已不再公開	no code caller or prefab binding found; meaning rests on the key name	
+replayReward.honorific	Congratulations!	おめでとうございます！	¡Felicidades!	Parabéns!	恭喜！	no code caller or prefab binding found; meaning rests on the key name	
+replayReward.messageKicker	Your Kicker replay was featured	キッカーのリプレイが掲載されました	Tu repetición de Kicker fue destacada	Seu replay de Kicker foi destacado	你的踢手重播入選精選	no code caller or prefab binding found; meaning rests on the key name	
+replayReward.messageKickerMvp	Your MVP replay was featured	MVPリプレイが掲載されました	Tu repetición MVP fue destacada	Seu replay MVP foi destacado	你的MVP重播入選精選	no code caller or prefab binding found; meaning rests on the key name	
+replayReward.messagePickup	Your replay was picked up	ピックアップに掲載されました	Tu repetición salió en Destacados	Seu replay saiu em Destaques	你的重播獲得精選	no code caller or prefab binding found; meaning rests on the key name	
+replayReward.messageRank	Your rank replay was featured	ランク部門に掲載されました	Tu repetición de rango fue destacada	Seu replay de ranque foi destacado	你的階級重播入選精選	no code caller or prefab binding found; meaning rests on the key name	
+replayReward.publishTerm	Feature period	掲載期間	Periodo de publicación	Período de publicação	精選期間	no code caller or prefab binding found; meaning rests on the key name	
+rule	Rules	ルール	Reglas	Regras	規則	no code caller or prefab binding found; meaning rests on the key name	ambiguous: home rules button shows this text; several keys share it
+rules	Rules	ルール	Reglas	Regras	規則	no code caller or prefab binding found; meaning rests on the key name	ambiguous: home rules button shows this text; several keys share it
+season.termFormat	Period: {0}	期間 {0}	Periodo: {0}	Período: {0}	期間：{0}	no code caller or prefab binding found; meaning rests on the key name	
+seasonPassMission.empty	No missions	ミッションがありません	No hay misiones	Sem missões	沒有任務	no code caller or prefab binding found; meaning rests on the key name	
+seasonPassMission.endMessage	This season pass has ended.	シーズンパスは終了しました	El pase ha terminado.	O passe terminou.	本賽季通行證已結束。	no code caller or prefab binding found; meaning rests on the key name	
+seasonPassMission.endTitle	Ended	終了	Finalizado	Encerrado	已結束	no code caller or prefab binding found; meaning rests on the key name	
+seasonPassMission.lockMessage	Buy the Season Pass to unlock	シーズンパス購入で解放	Desbloquea con el pase	Libere com o passe	購買賽季通行證即可解鎖	no code caller or prefab binding found; meaning rests on the key name	
+seasonPassMission.value	Progress	達成数	Progreso	Progresso	進度	no code caller or prefab binding found; meaning rests on the key name	
+shop.lockRankPackDescription	Unlocked by rank	ランクで解放	Se desbloquea por rango	Liberado por ranque	依階級解鎖	no code caller or prefab binding found; meaning rests on the key name	
+shop.unlockRankFormat	Unlocks at rank {0}	ランク{0}で解放	Se desbloquea en rango {0}	Libera no ranque {0}	階級{0}解鎖	no code caller or prefab binding found; meaning rests on the key name	ambiguous: shop header shows this text; also gachaDetail.unlockRank
+shopProduct.detail	Details	詳細	Detalles	Detalhes	詳情	no code caller or prefab binding found; meaning rests on the key name	
+shopProduct.notices	Notes	注意事項	Avisos	Avisos	注意事項	no code caller or prefab binding found; meaning rests on the key name	
+social.accountMessage	Account linking	アカウント連携	Vincular cuenta	Vincular conta	帳號連結	no code caller or prefab binding found; meaning rests on the key name	
+social.facebookAuthDescription	Log in with Facebook to find friends	Facebookで友達を探そう	Entra con Facebook para buscar amigos	Entre com o Facebook para achar amigos	登入Facebook尋找好友	also bound to HomeScene EmptyListText whose Japanese default says nobody is followed yet	
+social.facebookFriendSettingDisconnectExecute	Unlink Facebook	Facebook連携を解除	Desvincular Facebook	Desvincular Facebook	解除Facebook連結	no code caller or prefab binding found; meaning rests on the key name	
+social.facebookFriendSettingLinkExecute	Link Facebook	Facebook連携	Vincular Facebook	Vincular Facebook	連結Facebook	no code caller or prefab binding found; meaning rests on the key name	
+social.inviteLineMessage	Let's play Fenix together!	一緒にFenixで遊ぼう！	¡Juguemos juntos a Fenix!	Vamos jogar Fenix juntos!	一起玩Fenix吧！	no code caller or prefab binding found; meaning rests on the key name	
+social.twitterAccountDisconnectExecute	Unlink Twitter	Twitter連携を解除	Desvincular Twitter	Desvincular Twitter	解除Twitter連結	no code caller or prefab binding found; meaning rests on the key name	
+social.twitterFriendSettingDisconnectExecute	Unlink Twitter friends	Twitter連携を解除	Desvincular Twitter	Desvincular Twitter	解除Twitter好友連結	no code caller or prefab binding found; meaning rests on the key name	
+social.twitterFriendSettingLinkExecute	Link Twitter friends	Twitter連携	Vincular Twitter	Vincular Twitter	連結Twitter好友	no code caller or prefab binding found; meaning rests on the key name	
+socialGiftee.footer	This campaign has ended.	このキャンペーンは終了しました	Esta campaña ha terminado.	Esta campanha terminou.	本活動已結束。	no code caller or prefab binding found; meaning rests on the key name	
+socialGiftee.footerReward	This campaign has ended.	このキャンペーンは終了しました	Esta campaña ha terminado.	Esta campanha terminou.	本活動已結束。	no code caller or prefab binding found; meaning rests on the key name	
+socialGiftee.lineMessage	Let's play Fenix together!	一緒にFenixで遊ぼう！	¡Juguemos juntos a Fenix!	Vamos jogar Fenix juntos!	一起玩Fenix吧！	no code caller or prefab binding found; meaning rests on the key name	
+socialGiftee.rewardButton	Claim	受け取る	Recibir	Receber	領取	no code caller or prefab binding found; meaning rests on the key name	
+socialGiftee.rewardButtonEnd	Ended	終了しました	Finalizado	Encerrado	已結束	no code caller or prefab binding found; meaning rests on the key name	
+socialGiftee.topMessage	This campaign has ended.	このキャンペーンは終了しました	Esta campaña ha terminado.	Esta campanha terminou.	本活動已結束。	no code caller or prefab binding found; meaning rests on the key name	
+socialGiftee.topMessageEnd	This campaign has ended.	このキャンペーンは終了しました	Esta campaña ha terminado.	Esta campanha terminou.	本活動已結束。	no code caller or prefab binding found; meaning rests on the key name	
+socialGiftee.tweetTag	#KickFlight	#KickFlight	#KickFlight	#KickFlight	#KickFlight	no code caller or prefab binding found; meaning rests on the key name	
+socialGiftee.tweetText	I'm playing Kick Flight Fenix!	Kick Flight Fenixをプレイ中！	¡Estoy jugando Kick Flight Fenix!	Estou jogando Kick Flight Fenix!	我正在玩Kick Flight Fenix！	no code caller or prefab binding found; meaning rests on the key name	
+training.allClearMessage	All cleared!	全てクリア！	¡Todo completado!	Tudo concluído!	全部通關！	no code caller or prefab binding found; meaning rests on the key name	
+training.homeRankerDisable	Ranked is unavailable	ランカーマッチは利用できません	Clasificatoria no disponible	Ranqueada indisponível	目前無法參加排位賽	no code caller or prefab binding found; meaning rests on the key name	
+training.resultRankerDisable	Ranked is unavailable	ランカーマッチは利用できません	Clasificatoria no disponible	Ranqueada indisponível	目前無法參加排位賽	no code caller or prefab binding found; meaning rests on the key name	

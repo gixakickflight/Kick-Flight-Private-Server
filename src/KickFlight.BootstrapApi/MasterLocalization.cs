@@ -82,28 +82,43 @@ public sealed class MasterLocalization
             logger?.LogWarning("No {Directory}; every client gets English masters", directory);
             return localization;
         }
-        foreach (var file in Directory.GetFiles(directory, "*.psv").Order(StringComparer.Ordinal))
+        var files = Directory.GetFiles(directory, "*.psv").Order(StringComparer.Ordinal).ToArray();
+        if (files.Length == 0)
+            logger?.LogWarning("No *.psv files in {Directory}; every client gets English masters", directory);
+        foreach (var file in files)
         {
-            var byEnglish = Path.GetFileName(file) == "masters.psv";
-            foreach (var line in File.ReadLines(file))
+            try
             {
-                if (line.Length == 0 || line.StartsWith("# ", StringComparison.Ordinal)) continue;
-                var cells = line.Split('|').Select(c => c.Replace("\\n", "\n")).ToArray();
-                // key|en|ja|es|pt|zh or en|ja|es|pt|zh
-                var first = byEnglish ? 1 : 2;
-                if (cells.Length != first + Languages.Length)
-                {
-                    logger?.LogWarning("{File}: ignored malformed line starting {Start}", Path.GetFileName(file), cells[0]);
-                    continue;
-                }
-                var target = byEnglish ? localization._byEnglish : localization._byKey;
-                for (var i = 0; i < Languages.Length; i++)
-                {
-                    if (cells[first + i].Length > 0) target[Languages[i]][cells[0]] = cells[first + i];
-                }
+                localization.Add(file, logger);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                logger?.LogWarning("Could not read {File}; its texts stay in English: {Error}", file, ex.Message);
             }
         }
         return localization;
+    }
+
+    private void Add(string file, ILogger? logger)
+    {
+        var byEnglish = Path.GetFileName(file) == "masters.psv";
+        foreach (var line in File.ReadLines(file))
+        {
+            if (line.Length == 0 || line.StartsWith("# ", StringComparison.Ordinal)) continue;
+            var cells = line.Split('|').Select(c => c.Replace("\\n", "\n")).ToArray();
+            // key|en|ja|es|pt|zh or en|ja|es|pt|zh
+            var first = byEnglish ? 1 : 2;
+            if (cells.Length != first + Languages.Length)
+            {
+                logger?.LogWarning("{File}: ignored malformed line starting {Start}", Path.GetFileName(file), cells[0]);
+                continue;
+            }
+            var target = byEnglish ? _byEnglish : _byKey;
+            for (var i = 0; i < Languages.Length; i++)
+            {
+                if (cells[first + i].Length > 0) target[Languages[i]][cells[0]] = cells[first + i];
+            }
+        }
     }
 
     /// <summary>A server-generated sentence in the given language, or the sentence itself.</summary>

@@ -116,7 +116,7 @@ app.MapGet("/webview/{**rest}", (HttpContext context, string? rest, DemoSessionA
 <title>/webview/{rest}</title>
 <body style="font-family:sans-serif;padding:24px;max-width:640px">
 <h2>/webview/{rest}</h2>
-<p>{api.PageText(context, "This page is not available on this server.") ?? "Pagina no disponible en este servidor."}</p>
+<p>{api.PageText(context, "This page is not available on this server.") ?? "This page is not available on this server."}</p>
 </body></html>
 """, "text/html; charset=utf-8"));
 // APK download for phones: http://<server>:18080/apk (LAN build) and /apk/remote (kickflightsg.ddns.net build).

@@ -233,7 +233,7 @@ common.purchaseResultTitle|Purchase complete|購入完了|Compra completada|Comp
 common.purchaseRetryText|Retry the purchase?|購入を再試行しますか？|¿Reintentar la compra?|Tentar a compra novamente?|要重新嘗試購買嗎？
 common.purchaseRetryTitle|Retry purchase|購入再試行|Reintentar compra|Repetir compra|重新嘗試購買
 common.random||ランダム|Aleatorio|Aleatório|隨機
-common.rank||ランク|Rango|Ranque|階級
+common.rank||ランク|Liga|Liga|階級
 common.rankFormat||ランク {0}|Rango {0}|Ranque {0}|階級{0}
 common.rankUp||ランクアップ！|¡Subes de rango!|Subiu de ranque!|階級提升！
 common.rankUpDiscCountDescriptionFormat|New discs unlocked: {0}|解放されたディスク: {0}|Discos desbloqueados: {0}|Discos liberados: {0}|解鎖新光碟：{0}
