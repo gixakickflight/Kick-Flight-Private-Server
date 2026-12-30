@@ -8,8 +8,8 @@ Art number 4 is only passed to path helpers, never stored. Without a bundle the 
 
 The server keeps KotH's standing under progression key 10. `/home/index` sends it as a fourth `userBattleRankList`
 entry only to Android clients at or above `Harness:KothRankMinClientVersion` (env `Harness__KothRankMinClientVersion`).
-It is empty by default. **Set it at release** to the first version that ships these hooks; while empty, KotH shows no
-rank. The hooks redirect type 2 to 10 for the lobby card, result rank row, published room rank and rank-up popup.
+It defaults to `2.11.900`, the first APK with these hooks. Without the entry the KotH row shows "-" (the hooked lookup
+of key 10 finds nothing). The hooks redirect type 2 to 10 for the lobby card, result rank row, published room rank and rank-up popup.
 Unlocks follow the client rule for every mode: the highest rank over all entries, KotH included.
 
 ## Gained and blocked (result screen)

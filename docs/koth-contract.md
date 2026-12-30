@@ -241,16 +241,17 @@ The ranked push text names no mode.
 
 ## Activation and rollback
 
-A KotH-unaware client would play plain Flag under the KotH name, so the order matters. Note that
-`Harness__KothRankMinClientVersion` is **empty** by default: while empty, the server does **not** send the KotH rank
-entry (`battleRuleType 10`) in `/home/index`.
+A KotH-unaware client would play plain Flag under the KotH name, so the order matters.
+`Harness__KothRankMinClientVersion` defaults to `2.11.900` (code and compose; an empty env value gets the default too):
+`/home/index` sends the KotH rank entry (`battleRuleType 10`) to Android clients from that version on. Set it to `off`
+to stop sending it.
 
 1. Merge PR #104 to `main` (deploys server with KotH disabled by default, `koth_bot_profiles.json` separate for safe
    rollback, and catalog revision `47` additive over `46`).
 2. Build & publish the signed Android APK with `KF_NATIVE=1` (passing the mandatory release gate in `AGENTS.md`
    against the live VPS).
-3. Raise the Android minimum client version (after release-gate proof) and set `Harness__KothRankMinClientVersion` to
-   the KotH APK version (so clients receive KotH rank `battleRuleType 10` in `/home/index`).
+3. Raise the Android minimum client version (after release-gate proof). `Harness__KothRankMinClientVersion` already
+   defaults to the first KotH APK (`2.11.900`).
 4. Set `KF_KOTH_ENABLED=true` in `/opt/kickflight/.env` and recreate the `api` container with `--force-recreate`.
 
 `docker restart` (the panel's Apply button) does **not** re-read `.env`. A normal deploy recreates the container

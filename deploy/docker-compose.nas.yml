@@ -108,7 +108,7 @@ services:
       KF_EXPERIMENTAL_AI_ROLES: ${KF_EXPERIMENTAL_AI_ROLES:-0}
       # King of the Hill. Stays off (logged) unless the published session.rank names king_of_the_hill.
       Harness__EnableKoth: ${KF_KOTH_ENABLED:-false}
-      Harness__KothRankMinClientVersion: ${KF_KOTH_RANK_MIN_CLIENT_VERSION:-}
+      Harness__KothRankMinClientVersion: ${KF_KOTH_RANK_MIN_CLIENT_VERSION:-2.11.900}
       # The festival event of config/festival_settings.json (or the masters override of that name).
       Harness__EnableFestival: ${KF_FESTIVAL_ENABLED:-false}
 
