@@ -13,8 +13,8 @@ from the 2.11.0 dump. Static reading, plus the on-device screenshots of the publ
 | Confirm popup, message | same method: `exchangeComfirm.discMessage` if 303, else `exchangeConfirm.message` | Text only |
 | "Insufficient" popup | `ShopExchangeCellView.<>c.<SetData>b__16_5` `0x14BC0E8`: always `common.lackKickPoint` | Text only |
 | Balance and price colour | `GoodsUtil.GetItemAmount(CostGoodsId)` in `SetData` `0x14BAC20` | Yes, already correct |
-| Row price icon | `SetData` touches no cost icon; green KP image (inferred: static in the cell prefab) | No |
-| Tab header icon and "owned" | Exchange tab's Kick Point group (`SetKickPoint` `0x14B8BD8`; balance source not traced) | No served field found |
+| Row price icon | `SetData` touches no cost icon; green KP image (static sprite in the cell prefab) | No; patched in the APK, below |
+| Tab header icon and "owned" | Exchange tab's Kick Point group (`SetKickPoint` `0x14B8BD8`; toggled by `ChangeTab`) | No; patched in the APK, below |
 
 No other tab draws a `GoodsShopProduct` in a confirmed way: Disc and Kicker tabs are fed by gacha groups, and no
 consumer of `GoodsShopType` 1 or 3 was found. So the chip product stays in the Exchange tab, and the two text keys
