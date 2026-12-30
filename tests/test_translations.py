@@ -252,6 +252,31 @@ class RenamedModeTest(unittest.TestCase):
                 self.assertNotIn("Barullo", row[width - 2], row[0])
 
 
+class ExchangeShopTextTest(unittest.TestCase):
+    """The client's Kick Point exchange keys describe the only goods-shop product, which costs Jet Coin."""
+
+    def rows(self):
+        return {r[0]: r[1:] for r in psv("ui*.psv", 6)}
+
+    def test_exchange_popups_name_jet_coin(self):
+        rows = self.rows()
+        for key in ("exchangeConfirm.message", "common.lackKickPoint"):
+            english, japanese, spanish, portuguese, chinese = rows[key]
+            self.assertIn("ジェットコイン", japanese, key)
+            for text in (english, spanish, portuguese, chinese):
+                self.assertIn("Jet Coin", text, key)
+                self.assertNotIn("Kick P", text, key)
+
+    def test_limit_label_reads_as_unlimited(self):
+        # The client draws this label without a number; no listed product has a purchase limit.
+        self.assertEqual(self.rows()["exchange.limit"], ["No limit", "無制限", "Sin límite", "Sem limite", "無上限"])
+
+    def test_gear_equip_confirmation_fits_one_line(self):
+        # GearSetConfirmWindow shows one line only; "¿Equipar este engranaje?" was cut after "este".
+        for text in self.rows()["gear.setConfirm"][1:]:
+            self.assertLessEqual(len(text), 13, text)
+
+
 class IntentionalBlankTest(unittest.TestCase):
     def test_generator_keeps_listed_blank_rows_blank(self):
         module = generator()

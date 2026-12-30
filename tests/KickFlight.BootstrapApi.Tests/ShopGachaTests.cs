@@ -190,6 +190,8 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
         // The Exchange tab lists the allow-listed product only (DemoSessionApi.Shop.cs, ListedGoodsShopProductIds).
         var product = Assert.Single(home.GetProperty("goodsShopProductList").EnumerateArray().ToList());
         Assert.Equal(3, product.GetProperty("id").GetInt32());
+        // The exchange popups are worded for a Jet Coin price (config/i18n).
+        Assert.Equal(101, product.GetProperty("costGoodsType").GetInt32());
         Assert.Empty(home.GetProperty("shopProductList").EnumerateArray().ToList());
     }
 

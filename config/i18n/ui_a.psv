@@ -177,7 +177,7 @@ common.kickerPurchaseTitle|Scout Kicker|キッカースカウト|Fichar Kicker|R
 common.kickerSkill||キッカースキル|Habilidad de Kicker|Habilidade do Kicker|踢手技能
 common.kickerTicket||キッカーチケット|Boleto de Kicker|Ingresso de Kicker|踢手券
 common.lackJetCoinText|Not enough Jet Coins|ジェットコインが足りません|Jet Coins insuficientes|Jet Coins insuficientes|Jet Coin不足
-common.lackKickPoint|Not enough Kick Points|キックポイントが足りません|Kick Points insuficientes|Kick Points insuficientes|Kick Point不足
+common.lackKickPoint|Not enough Jet Coins|ジェットコインが足りません|Jet Coins insuficientes|Jet Coins insuficientes|Jet Coin不足
 common.lackTicket|Not enough tickets|チケットが足りません|Boletos insuficientes|Ingressos insuficientes|票券不足
 common.last|Remaining: {0}|残り{0}|Quedan: {0}|Restam: {0}|剩餘：{0}
 common.lastDay|{0} days left|残り{0}日|Quedan {0} días|Restam {0} dias|剩{0}天
