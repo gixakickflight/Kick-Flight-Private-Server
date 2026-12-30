@@ -73,10 +73,10 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
 
         Assert.Equal(5, new[] { english.Hash, japanese.Hash, spanish.Hash, portuguese.Hash, chinese.Hash }.Distinct().Count());
         Assert.Equal("設定", await TextAsync(chinese.Urls["Translation"], "setting.title"));
-        // en and es have help pictures (blanked table); zh has none.
+        // en, es and zh have help pictures (blanked table).
         Assert.Equal("/demo-master/Translation.banners", english.Urls["Translation"]);
         Assert.Equal("/demo-master/es/Translation.banners", spanish.Urls["Translation"]);
-        Assert.Equal("/demo-master/zh/Translation", chinese.Urls["Translation"]);
+        Assert.Equal("/demo-master/zh/Translation.banners", chinese.Urls["Translation"]);
 
         const string key = "battleRuleType.flagBattle";
         Assert.Equal("Flag Flight", await TextAsync(english.Urls["Translation"], key));
@@ -184,15 +184,17 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
         }
     }
 
-    // The rule help pictures exist for en/es/ja/pt: those clients get their own language's table with the page texts
-    // blanked; Chinese and the other languages have no picture and keep the texts.
+    // The rule help pictures exist for en/es/ja/pt/zh: those clients get their own language's table with the page texts
+    // blanked; the other languages have no picture and keep the texts.
     [Theory]
     [InlineData("en", true)]
     [InlineData("es", true)]
     [InlineData("ja", true)]
     [InlineData("pt", true)]
-    [InlineData("zh", false)]
+    [InlineData("zh", true)]
     [InlineData("fr", false)]
+    [InlineData("ko", false)]
+    [InlineData("de", false)]
     public async Task HelpBannerClientsGetBlankPageTextsInTheirLanguage(string language, bool banners)
     {
         var list = await MasterListAsync(language);
