@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib.util
 from pathlib import Path
 import struct
 import sys
@@ -13,6 +14,27 @@ import zipfile
 DEFAULT_MIN_APK_BYTES = 50_000_000  # 50 MB
 REQUIRED_ZIP_ENTRIES = ("AndroidManifest.xml", "classes.dex", "lib/arm64-v8a/libil2cpp.so")
 ARM64_ELF_EMACHINE = 183  # EM_AARCH64
+# Releases published before the client feature check existed. The deploy still validates these exact files.
+PRE_FEATURE_RELEASE_SHA256 = frozenset({
+    "208b6aef319fd585c3448db09d70177c54ef1292a74c9c0d81cd2f05ed58d7bb",  # Fenix 2.11.900
+})
+
+
+def required_client_patches() -> list[dict[str, object]]:
+    """Patches every new release must carry: five-language list and hidden disc exchange."""
+    spec = importlib.util.spec_from_file_location(
+        "patch_il2cpp_endpoints", Path(__file__).with_name("patch-il2cpp-endpoints.py"))
+    patcher = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(patcher)
+    return [*patcher.LANGUAGE_PATCHES_ARM64, *patcher.DISC_EXCHANGE_PATCHES_ARM64]
+
+
+def missing_client_patches(il2cpp: bytes) -> list[str]:
+    return [
+        f"0x{p['offset']:X} {p['description']}"
+        for p in required_client_patches()
+        if il2cpp[p["offset"]:p["offset"] + len(p["replacement"])] != p["replacement"]
+    ]
 
 
 def sha256_file(path: Path) -> str:
@@ -54,10 +76,16 @@ def validate_apk(path: Path, expected_sha256: str | None = None, min_bytes: int 
         if not has_meta:
             sys.exit("APK archive missing META-INF signature files")
 
+    actual_sha = sha256_file(path)
     if expected_sha256:
-        actual_sha = sha256_file(path)
         if actual_sha != expected_sha256.strip().lower():
             sys.exit(f"APK SHA-256 mismatch: expected {expected_sha256.lower()}, got {actual_sha}")
+
+    if actual_sha not in PRE_FEATURE_RELEASE_SHA256:
+        with zipfile.ZipFile(path) as zf:
+            missing = missing_client_patches(zf.read("lib/arm64-v8a/libil2cpp.so"))
+        if missing:
+            sys.exit("APK is missing required client patches:\n  " + "\n  ".join(missing))
 
 
 def main() -> None:

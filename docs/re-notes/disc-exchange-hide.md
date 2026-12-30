@@ -24,5 +24,10 @@ Notes:
 - `Initialize`, `OnInitializeDisplay` (still loads the exchange banner sprite), Kickers/Exchange tabs are untouched.
 - Same bytes in pristine base.apk 2.11.0 and the 2.11.5 builds. armeabi-v7a is not patched.
 
-Build: `SOURCE_APK=<2.11.5 apk> OUTPUT_APK=.local/KickFlight-2.11.5-nofrag.apk scripts/build-nofrag-apk.sh`
+Build: every normal build applies it. `scripts/patch-il2cpp-endpoints.py` (run by `build-direct-apk.sh` and `.ps1`)
+loads the three entries from `patch-hide-disc-exchange.py` and aborts if a byte guard does not match.
+`scripts/validate-apk-artifact.py` rejects a release APK without them or without the five-language list (the already
+published 2.11.900 is exempt by SHA-256).
+
+Overlay on an existing APK only: `SOURCE_APK=<apk> OUTPUT_APK=.local/KickFlight-nofrag.apk scripts/build-nofrag-apk.sh`
 (community key by default; `KEYSTORE`/`KEY_ALIAS` to match another installed signer).

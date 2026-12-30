@@ -11,8 +11,8 @@ their own tutorial branch, so the tab lists exactly the gacha groups and nothing
   0x14B3A18  GetCellView       tbnz w0, #0, 0x14B3A98 -> b 0x14B3A98         (never SetDiscExchangeData)
   0x14B370C  GetCellHeight     tbnz w0, #0, 0x14B37C4 -> b 0x14B37C4         (never the exchange cell height)
 
-RVA == file offset in this binary. The bytes are the same in base.apk (2.11.0) and every 2.11.5 build, since
-patch-il2cpp-endpoints.py does not touch ShopDiscScroller. ShopDiscCellView.SetData already deactivates
+RVA == file offset in this binary. Every normal build applies PATCHES: patch-il2cpp-endpoints.py loads this list
+into its arm64 patch set. Running this script by hand is only needed to overlay an already built APK. ShopDiscCellView.SetData already deactivates
 _exchangeParent, so recycled cells stay clean. armeabi-v7a is not patched.
 
     python3 scripts/patch-hide-disc-exchange.py --so <libil2cpp.so> [--dry-run]

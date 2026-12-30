@@ -24,6 +24,7 @@ KF_NO_READY_SCENE=1 the pre-2026-09-21 ready-scene bypass (no intro cinematic / 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import json
 import socket
@@ -944,6 +945,22 @@ LANGUAGE_PATCHES_ARM64 = [
         "replacement": bytes.fromhex("09008052"),  # mov w9, #0
     },
 ]
+
+def _disc_exchange_patches() -> list[dict[str, object]]:
+    """The offsets and byte guards live in patch-hide-disc-exchange.py (also usable to overlay an existing APK)."""
+    spec = importlib.util.spec_from_file_location(
+        "patch_hide_disc_exchange", Path(__file__).with_name("patch-hide-disc-exchange.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [
+        {"description": desc, "offset": rva, "expected": bytes.fromhex(orig), "replacement": bytes.fromhex(new)}
+        for rva, orig, new, desc in module.PATCHES
+    ]
+
+
+# Shop > Discs: no Disc Fragment exchange block (docs/re-notes/disc-exchange-hide.md).
+DISC_EXCHANGE_PATCHES_ARM64 = _disc_exchange_patches()
+
 
 def _attack_interval_patches() -> list[dict[str, object]]:
     import struct as _struct
@@ -2853,6 +2870,7 @@ NATIVE_PATCHES: dict[str, list[dict[str, object]]] = {
             "replacement": bytes.fromhex("e00313aae1031f2a3f0000941c000014"),
         },
         *LANGUAGE_PATCHES_ARM64,
+        *DISC_EXCHANGE_PATCHES_ARM64,
         *_attack_interval_patches(),
         # Diagnostics: KF_DIAG=1 installs the full KFDIAG probe set (regions relocated out of LoadDeckSummonModel on
         # 2026-09-20 so disc pets still load); KF_RESULT_DIAG=1 installs only the isolated ResultManager/ResultScene
