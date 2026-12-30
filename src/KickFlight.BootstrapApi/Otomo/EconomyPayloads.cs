@@ -161,9 +161,17 @@ public sealed class EconomyPayloads
     // ResponseDropDisc[]: what each draw landed on, in draw order. A draw on a disc the player already had is a
     // duplicate; when the pool converts it to Disc Force the amount is shown in discForceAmount, which is the
     // client's own column for exactly that.
-    public object[] BuildDropDiscList(IReadOnlyList<EconomyDraw>? draws)
+    //
+    // The client marks a card NEW from the inventory it held before the draw, so a disc that arrives new and is drawn
+    // again in the same roll reads NEW on both cards. That second copy's Disc Force is left off its card and stays in
+    // the reward list (BuildReceivedRewards), which keeps the summary total right without a NEW card showing a payout.
+    public object[] BuildDropDiscList(IReadOnlyList<EconomyDraw>? draws) => BuildDropDiscList(draws, out _);
+
+    public object[] BuildDropDiscList(IReadOnlyList<EconomyDraw>? draws, out long discForceOnCards)
     {
         var rows = new List<object>();
+        var newInThisRoll = new HashSet<int>();
+        discForceOnCards = 0;
         foreach (var draw in draws ?? [])
         {
             if (!EconomyCatalog.TryDiscId(draw.Item, out var discId))
@@ -171,10 +179,12 @@ public sealed class EconomyPayloads
                 _logger.LogWarning("Economy drew {Item} from a disc pool; the client cannot show it", draw.Item);
                 continue;
             }
-            var discForce = draw.Duplicate &&
+            if (!draw.Duplicate) newInThisRoll.Add(discId);
+            var discForce = draw.Duplicate && !newInThisRoll.Contains(discId) &&
                             EconomyCatalog.TryItemIdForCurrency(draw.PaidCurrency, out var itemId) && itemId == EconomyCatalog.DiscForceItemId
                 ? ToClientAmount(draw.PaidAmount)
                 : 0;
+            discForceOnCards += discForce;
             rows.Add(new { discId, amount = 1, discForceAmount = discForce });
         }
         return rows.ToArray();
@@ -200,7 +210,11 @@ public sealed class EconomyPayloads
 
     // ResponseReceivedReward[]: what a call paid, as (goodsType, goodsId, amount) deltas - the popup that lists a
     // mission's or a capsule's reward. originalReceivedReward is the same row: nothing here is converted.
-    public object[] BuildReceivedRewards(IReadOnlyList<EconomyEntry>? entries, IReadOnlyList<EconomyItemMove>? moves)
+    //
+    // discForceOnCards is the Disc Force a draw already shows per card (dropDiscList). The client's summary adds the
+    // cards and the 302 reward together, so only what is not on a card may be listed here.
+    public object[] BuildReceivedRewards(IReadOnlyList<EconomyEntry>? entries, IReadOnlyList<EconomyItemMove>? moves,
+        long discForceOnCards = 0)
     {
         var rows = new List<object>();
         void Add(int goodsType, int goodsId, long amount) => rows.Add(BuildReceivedReward(goodsType, goodsId, amount));
@@ -208,7 +222,8 @@ public sealed class EconomyPayloads
         foreach (var (currency, delta) in PlayerDeltas(entries))
         {
             if (delta <= 0 || !EconomyCatalog.TryItemIdForCurrency(currency, out var itemId)) continue;
-            if (EconomyCatalog.TryGoodsTypeForItemId(itemId, out var goodsType)) Add(goodsType, itemId, delta);
+            var listed = itemId == EconomyCatalog.DiscForceItemId ? delta - discForceOnCards : delta;
+            if (listed > 0 && EconomyCatalog.TryGoodsTypeForItemId(itemId, out var goodsType)) Add(goodsType, itemId, listed);
         }
         foreach (var move in moves ?? [])
         {

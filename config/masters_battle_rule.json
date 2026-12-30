@@ -1,7 +1,7 @@
 [
  {
   "id": 1,
-  "name": "Crystal Scramble",
+  "name": "Scramble",
   "seasonName": "Season 1",
   "festivalName": "",
   "matchType": 1,
@@ -69,7 +69,7 @@
  },
  {
   "id": 5,
-  "name": "Crystal Scramble",
+  "name": "Scramble",
   "seasonName": "Season 1",
   "festivalName": "",
   "matchType": 3,
@@ -103,7 +103,7 @@
  },
  {
   "id": 7,
-  "name": "Crystal Scramble",
+  "name": "Scramble",
   "seasonName": "",
   "festivalName": "",
   "matchType": 2,

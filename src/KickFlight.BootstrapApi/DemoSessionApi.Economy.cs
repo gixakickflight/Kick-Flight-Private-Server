@@ -185,7 +185,7 @@ public sealed partial class DemoSessionApi
     // What one battle paid: the experience after it, and one ResponseUserItem per item-backed currency the class paid,
     // carrying the total afterwards. The result screen shows the Disc Force line as that total minus what the client
     // held (ResultManager.<SendResult>b__56_0, 0x18A55C4..0x18A5630) and then takes the totals as its own.
-    internal sealed record BattleReward(long UserExp, object[] ReceivedUserItems, long ExpGained = 0);
+    internal sealed record BattleReward(long UserExp, object[] ReceivedUserItems, long ExpGained = 0, bool Paid = false);
 
     internal static object[] ReceivedItemsOf(EconomyGrantResult? grant)
     {
@@ -232,7 +232,8 @@ public sealed partial class DemoSessionApi
                     exp?.Balance ?? await ReadPlayerExpAsync(ticket, "/battle/result", cancellationToken),
                     ReceivedItemsOf(grant),
                     grant.Entries?.Where(entry => entry.Currency == PlayerExpCurrency && (entry.OwnerKind is null or "player"))
-                        .Sum(entry => entry.Delta) ?? 0);
+                        .Sum(entry => entry.Delta) ?? 0,
+                    Paid: true);
             }
         }
         catch (Exception exception) when (exception is OtomoEconomyException or HttpRequestException)

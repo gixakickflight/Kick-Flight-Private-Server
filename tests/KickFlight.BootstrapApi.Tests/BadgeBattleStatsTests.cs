@@ -385,16 +385,10 @@ public sealed class BadgeBattleStatsTests
         Assert.DoesNotContain(economy.Requests, call => call.Path.EndsWith("/tasks/claim", StringComparison.Ordinal)
             && call.Body is not null && call.Body.Contains("badge.", StringComparison.Ordinal));
 
-        // The client retries with different numbers: economy answers its first report, nothing is counted twice.
+        // The client retries with different numbers: the settled battle is answered from the store, nothing is reported again.
         var (retryRaw, _) = await PostAsync(client, player, "/battle/result", Result(entryId, 50, 9, 1));
-        Assert.Equal(5, Assert.Single(economy.FactReports, fact => fact.Key == key && !fact.Replayed)
-            .Fields.GetProperty("kills").GetInt64());
-        Assert.Contains(economy.FactReports, fact => fact.Key == key && fact.Replayed);
-        using (var a = JsonDocument.Parse(firstRaw))
-        using (var b = JsonDocument.Parse(retryRaw))
-            Assert.Equal(
-                a.RootElement.GetProperty("receivedUserHonorList").GetRawText(),
-                b.RootElement.GetProperty("receivedUserHonorList").GetRawText());
+        Assert.Equal(5, Assert.Single(economy.FactReports, fact => fact.Key == key).Fields.GetProperty("kills").GetInt64());
+        Assert.Equal(firstRaw, retryRaw);
 
         cancel.Cancel();
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => task);

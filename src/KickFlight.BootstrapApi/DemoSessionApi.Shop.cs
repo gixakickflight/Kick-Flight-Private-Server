@@ -45,7 +45,7 @@ public sealed partial class DemoSessionApi
     // from missions now, so the tab has nothing left worth showing and is hidden wholesale.
     private static readonly bool ServeExchangeProducts = false;
 
-    private object[] BuildGoodsShopProducts(EconomySnapshot economy) =>
+    private object[] BuildGoodsShopProducts(EconomySnapshot economy, string language) =>
         !ServeExchangeProducts ? [] :
 
         GoodsShopProducts.Select(product =>
@@ -65,7 +65,7 @@ public sealed partial class DemoSessionApi
             {
                 id = product.Id,
                 goodsShopType = product.GoodsShopType,
-                name = product.Name,
+                name = _localization.Text(language, product.Name),
                 costGoodsType = product.CostGoodsType,
                 costGoodsId = product.CostGoodsId,
                 costAmount,
@@ -116,7 +116,7 @@ public sealed partial class DemoSessionApi
                 return BinaryJson(JsonSerializer.Serialize(new
                 {
                     userItemList = Payloads(state).BuildUserItemList(snapshot),
-                    goodsShopProductList = BuildGoodsShopProducts(snapshot)
+                    goodsShopProductList = BuildGoodsShopProducts(snapshot, RequestLanguage(context))
                 }), key);
             }
 

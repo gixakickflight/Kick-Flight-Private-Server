@@ -8,6 +8,7 @@ using Grpc.Core;
 using KickFlight.BootstrapApi;
 using KickFlight.BootstrapApi.Ops;
 using KickFlight.BootstrapApi.Otomo;
+using KickFlight.BootstrapApi.PlayerStore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -65,7 +66,8 @@ public sealed partial class KothTests : IDisposable
             Encoding.UTF8.GetString(D2CCodec.Decode(Bodies[name], Encoding.ASCII.GetBytes(CommonCode)));
     }
 
-    private WebApplicationFactory<Program> Server(bool? koth, Clock? clock = null, string? contentName = null)
+    private WebApplicationFactory<Program> Server(bool? koth, Clock? clock = null, string? contentName = null,
+        string? playerStore = null)
     {
         var contentRoot = Path.Combine(_root, contentName ?? Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(contentRoot);
@@ -90,6 +92,7 @@ public sealed partial class KothTests : IDisposable
             builder.UseSetting("Otomo:Economy:InternalBaseUrl", OtomoTestEnvironment.Economy.BaseUrl);
             builder.UseSetting("Otomo:Economy:ServiceKey", "kf-test-gameserver-key");
             if (koth is not null) builder.UseSetting("Harness:EnableKoth", koth.Value ? "true" : "false");
+            if (playerStore is not null) builder.UseSetting(PlayerStoreFactory.ConnectionStringKey, playerStore);
             if (clock is not null)
                 builder.ConfigureTestServices(services =>
                 {

@@ -191,15 +191,15 @@ app.MapGet("/admin/ops/battle/{battleId}", (HttpContext context, OpsTelemetrySer
 app.Map("/admin/{**rest}", () => Results.NotFound());
 // The client's noticeboard opens a WebView and paints its network-error page for any non-200 answer, so every
 // /webview/ URL has to return HTML: the real one below, and the catch-all for every other page it may link to.
-app.MapGet("/webview/information/index", (HttpContext context, LatestInformationState latestInformation) =>
-    latestInformation.Serve(context));
-app.MapGet("/webview/{**rest}", (string? rest) => Results.Content($"""
-<!doctype html><html lang="es"><meta charset="utf-8">
+app.MapGet("/webview/information/index", (HttpContext context, LatestInformationState latestInformation, DemoSessionApi api) =>
+    latestInformation.Serve(context, english => api.PageText(context, english)));
+app.MapGet("/webview/{**rest}", (HttpContext context, string? rest, DemoSessionApi api) => Results.Content($"""
+<!doctype html><html><meta charset="utf-8">
 <meta name=viewport content="width=device-width,initial-scale=1">
 <title>/webview/{rest}</title>
 <body style="font-family:sans-serif;padding:24px;max-width:640px">
 <h2>/webview/{rest}</h2>
-<p>Pagina no disponible en este servidor.</p>
+<p>{api.PageText(context, "This page is not available on this server.") ?? "This page is not available on this server."}</p>
 </body></html>
 """, "text/html; charset=utf-8"));
 // APK download for phones: http://<server>:18080/apk (LAN build) and /apk/remote (kickflightsg.ddns.net build).

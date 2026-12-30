@@ -585,7 +585,7 @@ public sealed class HarnessTests : IClassFixture<ServerTestHostFixture>
         var ruleBytes = await getRuleResponse.Content.ReadAsByteArrayAsync();
         var decryptedRule = D2CCodec.Decode(ruleBytes, Encoding.ASCII.GetBytes("1a837b9ee2ae11a07a0f529a4cd4b61c"));
         using var ruleDoc = JsonDocument.Parse(decryptedRule);
-        Assert.Equal("Crystal Scramble", ruleDoc.RootElement[0].GetProperty("name").GetString());
+        Assert.Equal("Scramble", ruleDoc.RootElement[0].GetProperty("name").GetString());
         Assert.Equal("Rapid Ball", ruleDoc.RootElement[2].GetProperty("name").GetString());
 
         // 6. Request POST /startup/index (verify 14 kickers unlocked)

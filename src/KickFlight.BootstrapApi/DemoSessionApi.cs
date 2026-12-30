@@ -18,7 +18,18 @@ namespace KickFlight.BootstrapApi;
 public sealed partial class DemoSessionApi : IDisposable
 {
     private sealed record ApplicationAssetRevision(int platform, int revision);
-    private sealed record MasterCatalogState(FrozenDictionary<string, byte[]> Masters, string MasterVersion);
+    // Localized holds one catalog per non-English language whose text differs; each has its own master hash, so a
+    // client re-downloads exactly the tables of its language. Banner clients (HelpBanners) get their own Translation
+    // table, built from that language's table, and their own version so they re-download it.
+    private sealed record MasterCatalogState(FrozenDictionary<string, byte[]> Masters, string MasterVersion,
+        byte[] BannerTranslation, string BannerMasterVersion,
+        IReadOnlyDictionary<string, MasterCatalogState>? Localized = null)
+    {
+        public MasterCatalogState For(string language) =>
+            Localized is not null && Localized.TryGetValue(language, out var state) ? state : this;
+    }
+
+    private const string BannerTranslationName = "Translation.banners";
 
     private const string CommonCode = "1a837b9ee2ae11a07a0f529a4cd4b61c";
     // The client keeps its downloaded masters until this header changes, so it must follow the content:
@@ -29,8 +40,9 @@ public sealed partial class DemoSessionApi : IDisposable
     // The catalogue is one immutable snapshot swapped under the lock: a publish can replace a table at any
     // moment, so a reader must see one release's version, never half of two.
     public string MasterVersion => Volatile.Read(ref _masterState).MasterVersion;
-    private MasterCatalogState _masterState = new(FrozenDictionary<string, byte[]>.Empty, "demo-master-initial");
+    private MasterCatalogState _masterState = new(FrozenDictionary<string, byte[]>.Empty, "demo-master-initial", [], "demo-master-initial");
     private readonly object _masterLock = new();
+    private readonly MasterLocalization _localization;
     private string? _baseAiParamRows;
     private readonly IBotAiProfileProvider _botAiProfiles;
     private const string AccessToken = "demo-access-token-0000000000000000000000000000";
@@ -203,6 +215,7 @@ public sealed partial class DemoSessionApi : IDisposable
         BattleMatchmakingService.UnchosenDeckDiscLevel = _tuning.CasualDiscLevel;
         _tutorialLadder = configuration.GetValue("Tutorial:Ladder", false);
         _mastersOverrides = new MasterOverrides(configuration[MasterOverrides.ConfigurationKey], environment.ContentRootPath);
+        _localization = MasterLocalization.Load(environment.ContentRootPath, logger);
         InitializeMasters(environment.ContentRootPath);
         // A publish replaces a table under the running process: re-encrypt it and recompute the version the client
         // compares, so the next /download/master advertises the new content and /demo-master serves it.
@@ -227,18 +240,18 @@ public sealed partial class DemoSessionApi : IDisposable
     }
 
     // Inline fallbacks for a checkout without config/ (InitializeMasters). Public so tests can validate the rules
-    // the client receives on that path too. Rules 7 (Crystal Scramble) and 8 (Flag Flight) are the matchType-2
+    // the client receives on that path too. Rules 7 (Scramble) and 8 (Flag Flight) are the matchType-2
     // entries the hourly RankedModeRotation needs; they must stay byte-for-byte equivalent to
     // config/masters_battle_rule.json.
     public const string BattleRuleFallbackJson = """
         [
-          {"id":1,"name":"Crystal Scramble","seasonName":"Season 1","festivalName":"","matchType":1,"battleRuleType":1,"regularMatchFlag":true,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
+          {"id":1,"name":"Scramble","seasonName":"Season 1","festivalName":"","matchType":1,"battleRuleType":1,"regularMatchFlag":true,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":2,"name":"Flag Flight","seasonName":"Season 1","festivalName":"","matchType":1,"battleRuleType":2,"regularMatchFlag":true,"guardianAmount":0,"crystalAmount":0,"flagAmount":1,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":3,"name":"Rapid Ball","seasonName":"Season 1","festivalName":"","matchType":1,"battleRuleType":3,"regularMatchFlag":true,"guardianAmount":1,"crystalAmount":0,"flagAmount":0,"generalAmount":1,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":4,"name":"Rapid Ball","seasonName":"","festivalName":"","matchType":2,"battleRuleType":3,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":0,"flagAmount":0,"generalAmount":1,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
-          {"id":5,"name":"Crystal Scramble","seasonName":"Season 1","festivalName":"","matchType":3,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2020-01-01 00:00:00"},
+          {"id":5,"name":"Scramble","seasonName":"Season 1","festivalName":"","matchType":3,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2020-01-01 00:00:00"},
           {"id":6,"name":"Fenix Festival","seasonName":"","festivalName":"Fenix Festival","matchType":4,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2020-01-01 00:00:00"},
-          {"id":7,"name":"Crystal Scramble","seasonName":"","festivalName":"","matchType":2,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
+          {"id":7,"name":"Scramble","seasonName":"","festivalName":"","matchType":2,"battleRuleType":1,"regularMatchFlag":false,"guardianAmount":1,"crystalAmount":50,"flagAmount":0,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"},
           {"id":8,"name":"Flag Flight","seasonName":"","festivalName":"","matchType":2,"battleRuleType":2,"regularMatchFlag":false,"guardianAmount":0,"crystalAmount":0,"flagAmount":1,"generalAmount":0,"minimapVisibleType":1,"battleTimeSecond":180,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"}
         ]
         """;
@@ -1060,10 +1073,11 @@ public sealed partial class DemoSessionApi : IDisposable
                 return;
             }
         }
-        var masterVersion = ComputeMasterVersion(served);
-        Volatile.Write(ref _masterState,
-            new MasterCatalogState(served.ToFrozenDictionary(StringComparer.Ordinal), masterVersion));
-        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", masterVersion, _masterState.Masters.Count);
+        // Per-language tables and the help-banner blanking are derived from the finished English set, so a release
+        // from otomo, a balance publish and a bot profile reload all pass through the same localization.
+        var state = CreateMasterState(served);
+        Volatile.Write(ref _masterState, state);
+        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", state.MasterVersion, state.Masters.Count);
     }
 
     // Decided once, at startup, after every table is resolved. Two things must hold, or the mode stays completely off:
@@ -1134,6 +1148,49 @@ public sealed partial class DemoSessionApi : IDisposable
                 MasterVersion, snapshot.Version);
         }
     }
+
+    private MasterCatalogState CreateMasterState(IReadOnlyDictionary<string, byte[]> english)
+    {
+        var key = Encoding.ASCII.GetBytes(CommonCode);
+        var decoded = english.ToDictionary(t => t.Key,
+            t => Encoding.UTF8.GetString(D2CCodec.Decode(t.Value, key)), StringComparer.Ordinal);
+        var localized = new Dictionary<string, MasterCatalogState>(StringComparer.Ordinal);
+        foreach (var language in MasterLocalization.Languages)
+        {
+            var tables = new Dictionary<string, byte[]>(english, StringComparer.Ordinal);
+            var changed = false;
+            foreach (var (name, json) in decoded)
+            {
+                if (_localization.Localize(language, name, json) is not { } text) continue;
+                tables[name] = EncryptMaster(text);
+                changed = true;
+            }
+            if (changed) localized[language] = BuildMasterState(tables);
+        }
+        return BuildMasterState(english) with { Localized = localized };
+    }
+
+    private static MasterCatalogState BuildMasterState(IReadOnlyDictionary<string, byte[]> masters)
+    {
+        var translation = Encoding.UTF8.GetString(D2CCodec.Decode(masters["Translation"], Encoding.ASCII.GetBytes(CommonCode)));
+        var banner = EncryptMaster(HelpBanners.BlankPageTexts(translation));
+        var bannerMasters = new Dictionary<string, byte[]>(masters, StringComparer.Ordinal) { ["Translation"] = banner };
+        return new MasterCatalogState(masters.ToFrozenDictionary(StringComparer.Ordinal), ComputeMasterVersion(masters),
+            banner, ComputeMasterVersion(bannerMasters));
+    }
+
+    /// <summary>A sentence of a WebView page in the browser's language, or null when it says nothing usable.</summary>
+    public string? PageText(HttpContext context, string english)
+    {
+        var header = context.Request.Headers[MasterLocalization.HeaderName].ToString();
+        if (header.Length == 0) header = context.Request.Headers.AcceptLanguage.ToString().Split(',', ';')[0];
+        var language = MasterLocalization.Normalize(header);
+        if (language == MasterLocalization.English && !header.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return null;
+        return _localization.Text(language, english);
+    }
+
+    private static string RequestLanguage(HttpContext context) =>
+        MasterLocalization.Normalize(context.Request.Headers[MasterLocalization.HeaderName]);
 
     // The client's cache key: a SHA-256 over every served table, name and bytes.
     private static string ComputeMasterVersion(IReadOnlyDictionary<string, byte[]> masters)
@@ -1302,15 +1359,30 @@ public sealed partial class DemoSessionApi : IDisposable
 
     public async Task<IResult?> TryHandleAsync(HttpContext context)
     {
-        var masterState = Volatile.Read(ref _masterState);
+        var catalog = Volatile.Read(ref _masterState);
+        var language = RequestLanguage(context);
+        var masterState = catalog.For(language);
         context.Response.Headers["x-app-datetime"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-        context.Response.Headers["x-app-master-hash"] = masterState.MasterVersion;
+        var bannerClient = HelpBanners.Applies(context.Request);
+        var masterVersion = bannerClient ? masterState.BannerMasterVersion : masterState.MasterVersion;
+        context.Response.Headers["x-app-master-hash"] = masterVersion;
         var path = context.Request.Path.Value ?? "/";
 
         if (HttpMethods.IsGet(context.Request.Method) && path.StartsWith("/demo-master/", StringComparison.Ordinal))
         {
+            // The client downloads these with a plain GET (no x-app-language), so the language is in the URL.
             var masterName = path["/demo-master/".Length..];
-            if (masterState.Masters.TryGetValue(masterName, out var masterBytes))
+            var fileState = catalog;
+            var slash = masterName.IndexOf('/');
+            if (slash >= 0)
+            {
+                fileState = catalog.For(masterName[..slash]);
+                masterName = masterName[(slash + 1)..];
+            }
+            var masterBytes = masterName == BannerTranslationName
+                ? fileState.BannerTranslation
+                : fileState.Masters.GetValueOrDefault(masterName);
+            if (masterBytes is not null)
             {
                 context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
                 context.Response.Headers["ETag"] = $"\"{Convert.ToHexString(SHA256.HashData(masterBytes)).ToLowerInvariant()}\"";
@@ -1462,8 +1534,9 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
-            context.Response.Headers["x-app-master-hash"] = masterState.MasterVersion;
-            var json = BuildDownloadMasterJson(context.Request, masterState);
+            context.Response.Headers["x-app-master-hash"] = masterVersion;
+            var json = BuildDownloadMasterJson(context.Request, masterState,
+                ReferenceEquals(masterState, catalog) ? "" : language + "/");
             _logger.LogInformation("Serving dynamic master list ({Count} masters)", masterState.Masters.Count);
             return BinaryJson(json, key);
         }
@@ -1526,7 +1599,8 @@ public sealed partial class DemoSessionApi : IDisposable
             var (capsules, capsuleError) = await TryBuildUserCapsuleListAsync(ticket, context.RequestAborted);
             if (capsules is null) return EconomyUnavailable(context, path, capsuleError);
             var equippedHonor = await EquippedHonorAsync(ticket, context.RequestAborted);
-            var json = BuildHomeJson(state, snapshot, ranks, own, capsules, equippedHonor, IncludesKothRank(context.Request));
+            var json = BuildHomeJson(state, snapshot, ranks, own, capsules, equippedHonor, IncludesKothRank(context.Request),
+                RequestLanguage(context));
             _logger.LogInformation("Serving dynamic home index (active kickerId={KickerId}, costumeId={CostumeId}, activeDeck={Deck}, offers={Offers}, pools={Pools})",
                 state.KickerId, state.KickerCostumeId, own.Loadout.ActiveDeck, snapshot.Offers.Count, snapshot.Pools.Count);
             return BinaryJson(json, key);
@@ -2002,13 +2076,16 @@ public sealed partial class DemoSessionApi : IDisposable
     // without D2C-decoding. 2502 (GoodsUnreceivable) is not one of the codes NetworkManager.OpenErrorWindowOnFailed
     // (0x31B7F98) special-cases, so the dialog prints this title and message. 2002-2004 would not do: that function
     // replaces their text with the localized name-rule messages.
-    private static IResult BuildupRefused(HttpContext context, string message) =>
+    private IResult BuildupRefused(HttpContext context, string message) =>
         InsufficientFundsRefused(context, "Disc level-up", message);
 
     // The same answer for any spend the wallet cannot cover (an early capsule open is one): the title names the screen.
-    private static IResult InsufficientFundsRefused(HttpContext context, string title, string message)
+    private IResult InsufficientFundsRefused(HttpContext context, string title, string message)
     {
         const string code = "2502";
+        var language = RequestLanguage(context);
+        title = _localization.Text(language, title);
+        message = _localization.Text(language, message);
         context.Response.Headers["x-app-status-code"] = code;
         var body = JsonSerializer.Serialize(new { error = new { code, title, message } });
         return Results.Text(body, "application/json", Encoding.UTF8, StatusCodes.Status200OK);
@@ -2314,7 +2391,8 @@ public sealed partial class DemoSessionApi : IDisposable
             isIos ? "iOS" : "Android",
             string.IsNullOrWhiteSpace(clientVersion) ? "(missing)" : clientVersion);
         context.Response.Headers["x-app-status-code"] = "1";
-        return Results.Text(_clientUpdate.BuildForcedUpdateJson(message), "application/json", Encoding.UTF8,
+        var language = RequestLanguage(context);
+        return Results.Text(_clientUpdate.BuildForcedUpdateJson(message, text => _localization.Text(language, text)), "application/json", Encoding.UTF8,
             StatusCodes.Status200OK);
     }
 
@@ -2354,7 +2432,8 @@ public sealed partial class DemoSessionApi : IDisposable
         }
 
         _logger.LogInformation("Maintenance: refused {Path} with 503", path);
-        return Results.Text(_maintenance.BuildHardErrorJson(), "application/json", Encoding.UTF8,
+        var language = RequestLanguage(context);
+        return Results.Text(_maintenance.BuildHardErrorJson(text => _localization.Text(language, text)), "application/json", Encoding.UTF8,
             StatusCodes.Status503ServiceUnavailable);
     }
 
@@ -2365,7 +2444,8 @@ public sealed partial class DemoSessionApi : IDisposable
     // KF_CHAT_EXP=1: serve a non-empty chat connection id so the client attempts Firebase chat setup (experiment only).
 
     private string BuildHomeJson(SessionState state, EconomySnapshot economy, IReadOnlyList<BattleRankLine> ranks,
-        OwnLoadout own, object[] userCapsuleList, int equippedHonor, bool includeKothRank)
+        OwnLoadout own, object[] userCapsuleList, int equippedHonor, bool includeKothRank,
+        string language = MasterLocalization.English)
     {
         NormalizeCostume(state);
 
@@ -2406,14 +2486,14 @@ public sealed partial class DemoSessionApi : IDisposable
             // from these two lists through GachaGroupListInfo(ResponseGachaGroup[]); serving them empty left the
             // scroller with a data list shorter than the cell range EnhancedScroller._Resize walks and GetCellHeight
             // threw ArgumentOutOfRangeException (List<T>.get_Item).
-            discGachaGroupList = BuildHomeDiscGachaGroupList(economy),
-            kickerGachaGroupList = BuildHomeKickerGachaGroupList(economy),
+            discGachaGroupList = BuildHomeDiscGachaGroupList(economy, language),
+            kickerGachaGroupList = BuildHomeKickerGachaGroupList(economy, language),
             userBattleRankList = BuildBattleRankList(ranks, includeKothRank),
             userMissionProgressList = MissionRows(state, economy.Tracks),
             // shopProductList is the real-money IAP list, which this server does not sell; the goods shop is the
             // JetCoin one and is served in full.
             shopProductList = Array.Empty<object>(),
-            goodsShopProductList = BuildGoodsShopProducts(economy),
+            goodsShopProductList = BuildGoodsShopProducts(economy, language),
             // GoodsShopProductListInfo carries these two counts beside the product list, and the Discs tab draws its
             // fragment-conversion section from them: without the fields the client falls back to its own baked
             // numbers and the section renders with a blank banner. Zero products cost fragments, so both are zero.
@@ -2450,13 +2530,13 @@ public sealed partial class DemoSessionApi : IDisposable
             teamBattleCampaign = (object?)null,
             userTeamBattleCampaignList = Array.Empty<object>(),
             // One notice window per entry, shown each time Home is entered: the maintenance warning, when it is on.
-            userNoticeList = _maintenance.BuildUserNoticeList()
+            userNoticeList = _maintenance.BuildUserNoticeList(text => _localization.Text(language, text))
         };
 
         return JsonSerializer.Serialize(data);
     }
 
-    private string BuildDownloadMasterJson(HttpRequest request, MasterCatalogState state)
+    private string BuildDownloadMasterJson(HttpRequest request, MasterCatalogState state, string languagePath)
     {
         var configuredOrigin = _harnessOptions.MasterDownloadOriginsByHost.FirstOrDefault(pair =>
             string.Equals(pair.Key, request.Host.Host, StringComparison.OrdinalIgnoreCase)).Value;
@@ -2465,12 +2545,17 @@ public sealed partial class DemoSessionApi : IDisposable
             : configuredOrigin.TrimEnd('/');
         return JsonSerializer.Serialize(new
         {
-            masterDownloadList = state.Masters.Select(kvp => new
+            masterDownloadList = state.Masters.Select(kvp =>
             {
-                name = kvp.Key,
-                hash = Convert.ToHexString(SHA256.HashData(kvp.Value)).ToLowerInvariant(),
-                url = $"{origin}/demo-master/{kvp.Key}",
-                size = kvp.Value.Length
+                var banner = kvp.Key == "Translation" && HelpBanners.Applies(request);
+                var bytes = banner ? state.BannerTranslation : kvp.Value;
+                return new
+                {
+                    name = kvp.Key,
+                    hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
+                    url = $"{origin}/demo-master/{languagePath}{(banner ? BannerTranslationName : kvp.Key)}",
+                    size = bytes.Length
+                };
             }).ToArray()
         });
     }
@@ -2624,7 +2709,7 @@ public sealed partial class DemoSessionApi : IDisposable
     // answers: NetworkManager.GetResponseErrorFromResponse (0x31B2AE0) JsonUtility-parses downloadHandler.text
     // without D2C-decoding it, so an encrypted body parsed to an empty code and TutorialInputNameWindow's error
     // callback (0x146F858) took the generic path (network error, tutorial closed, player left unnamed).
-    private static IResult NameRejected(HttpContext context, byte[] key, string reason)
+    private IResult NameRejected(HttpContext context, byte[] key, string reason)
     {
         context.Response.Headers["x-app-status-code"] = "2005";
         var body = JsonSerializer.Serialize(new
@@ -2632,11 +2717,11 @@ public sealed partial class DemoSessionApi : IDisposable
             error = new
             {
                 code = "2005",
-                title = "Invalid name",
+                title = _localization.Text(RequestLanguage(context), "Invalid name"),
                 message = reason switch
                 {
-                    "taken" => "That name is already used by another player.",
-                    _ => "That name cannot be used."
+                    "taken" => _localization.Text(RequestLanguage(context), "That name is already used by another player."),
+                    _ => _localization.Text(RequestLanguage(context), "That name cannot be used.")
                 }
             }
         });
@@ -3290,20 +3375,26 @@ public sealed partial class DemoSessionApi : IDisposable
             if (body.Length > 16)
             {
                 resultBodyJson = Encoding.UTF8.GetString(D2CCodec.Decode(body, key));
-                using var document = JsonDocument.Parse(resultBodyJson);
-                if (document.RootElement.TryGetProperty("battleEntryId", out var entryProp)
-                    && entryProp.ValueKind == JsonValueKind.String)
-                    battleEntryId = entryProp.GetString() ?? "";
-                if (document.RootElement.TryGetProperty("killCount", out var killProp) &&
-                    killProp.ValueKind == JsonValueKind.Number && killProp.TryGetInt32(out var reportedKills))
-                {
-                    killCount = (int)Math.Clamp(reportedKills, 0, BadgeStatLimits.MaxKills);
-                }
+                (battleEntryId, killCount) = ReadBattleResult(resultBodyJson);
             }
         }
         catch (Exception ex)
         {
             _logger.LogWarning("Failed to parse battle result body: {Error}", ex.Message);
+        }
+
+        using var turn = await EnterBattleResultAsync(state, context.RequestAborted);
+        var settled = string.IsNullOrEmpty(battleEntryId) ? null : SettledBattleOf(state, battleEntryId);
+        if (settled?.Response is { } answered)
+        {
+            _logger.LogInformation("Battle result for {UserId} entry {BattleEntryId} sent again, answered as before",
+                state.UserId, battleEntryId);
+            return BattleResultAnswer(context, answered, key);
+        }
+        if (settled is not null)
+        {
+            resultBodyJson = settled.Request;
+            (_, killCount) = ReadBattleResult(resultBodyJson);
         }
 
         // Only an issued entry owned by this session can be ranked. Missing/forged IDs (including custom battle
@@ -3350,6 +3441,14 @@ public sealed partial class DemoSessionApi : IDisposable
                     state.UserId, battleEntryId, statReport.Reason);
         }
 
+        // Only a match pays: an entry this server issued to this player that was matched into a room with the player
+        // on its roster. An invented id, another player's entry or an entry that never reached a room earns nothing.
+        // There is no server-side proof that the match was played to the end, so no time floor is applied here: it
+        // would withhold a short legitimate result. Each payout below is keyed by the entry and happens once.
+        var playedMatch = ownedEntry is not null && _matchmaking.GetBadgeBattleContext(battleEntryId)
+            is { RoomFinalizedUtc: not null, OwnTeamType: not null };
+        if (playedMatch && settled is null) RememberBattle(state, battleEntryId, resultBodyJson!);
+
         // Non-sensitive numeric summary of the client's report, kept permanently to validate field units live
         // (movingDistance raw value + JSON type). The user is identified by a short hash only.
         _logger.LogInformation("Battle result parsed: user={UserHash} {Summary} outcome={Outcome} credited={Credited} capReason={CapReason}",
@@ -3388,12 +3487,6 @@ public sealed partial class DemoSessionApi : IDisposable
                 state.UserId, battleEntryId);
             return SocialUnavailable(context, "/battle/result", exception);
         }
-        // Only a match pays: an entry this server issued to this player that was matched into a room with the player
-        // on its roster. An invented id, another player's entry or an entry that never reached a room earns nothing.
-        // There is no server-side proof that the match was played to the end, so no time floor is applied here: it
-        // would withhold a short legitimate result. Each payout below is keyed by the entry and happens once.
-        var playedMatch = ownedEntry is not null && _matchmaking.GetBadgeBattleContext(battleEntryId)
-            is { RoomFinalizedUtc: not null, OwnTeamType: not null };
         // The battle goes to economy as a declared fact, once per verified battle (keyed by the entry); the tenant's
         // tracks decide what it earns, and the rungs it reached are claimed here so the result can say so.
         var battleHonors = !playedMatch || statReport is null
@@ -3458,12 +3551,13 @@ public sealed partial class DemoSessionApi : IDisposable
             lotteryFestivalPointId = 0
         };
 
-        context.Response.Headers["x-app-status-code"] = "0";
-        context.Response.Headers["x-kickflight-fixture"] = "dynamic-battle-result";
         _ops.RecordBattleResult(state.UserId, battleEntryId, OpsClientInfo.FromRequest(context));
         _logger.LogInformation("Handled /battle/result for {UserId}: entry={BattleEntryId} rule={RuleId} type={RuleType} matchType={MatchType} ranked={Applied}",
             state.UserId, battleEntryId, entry?.BattleRuleId, battleRuleType, entry?.MatchType, applyProgression);
-        return BinaryJson(JsonSerializer.Serialize(resp), key);
+        var response = JsonSerializer.Serialize(resp);
+        // An unpaid reward is tried again, with the first outcome, when the result is sent again.
+        if (playedMatch && reward.Paid) RememberBattleAnswer(state, battleEntryId, response);
+        return BattleResultAnswer(context, response, key);
     }
 
     private int _missingWinOutcomeLogged;

@@ -104,6 +104,20 @@ def copy_files(source: Path, target: Path, pattern: str = "*.json") -> None:
         shutil.copyfile(path, target / path.name)
 
 
+def refuse_blank_help(staged: Path) -> None:
+    """The rule-help texts must reach Otomo whole: the API blanks them itself, and only for clients that have the
+    banner pictures. A blank one published here would leave every other client with an empty help window."""
+    for path in (staged / "config/masters_translation.json", staged / ".local/masters-overrides/masters_translation.json"):
+        if not path.is_file():
+            continue
+        rows = json.loads(path.read_text(encoding="utf-8-sig"))
+        rows = rows.get("rows", []) if isinstance(rows, dict) else rows
+        blank = sorted(str(row.get("key")) for row in rows if isinstance(row, dict)
+                       and str(row.get("key", "")).startswith("battleRuleDescription.") and not str(row.get("text", "")).strip())
+        if blank:
+            raise PublishError(f"{path.name} has blank rule help texts, which must not be published: " + ", ".join(blank[:5]))
+
+
 def stage(app: Path, target: Path) -> None:
     """A private copy of what publish.sh reads from the server directory, checked to be JSON."""
     copy_files(app / "config", target / "config")
@@ -113,6 +127,7 @@ def stage(app: Path, target: Path) -> None:
             json.loads(path.read_text(encoding="utf-8-sig"))
         except ValueError as error:
             raise PublishError(f"balance override {path.name} is not valid JSON: {error}") from None
+    refuse_blank_help(target)
     for name in (".local/deployed-masters-commit", ".ci/current-sha"):
         source = app / name
         if not source.is_file() or source.is_symlink():

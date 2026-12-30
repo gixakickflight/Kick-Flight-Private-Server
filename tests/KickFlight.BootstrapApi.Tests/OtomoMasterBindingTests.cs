@@ -112,6 +112,55 @@ public sealed class OtomoMasterBindingTests
     }
 
     [Fact]
+    public async Task A_released_Translation_is_localized_and_blanked_per_language_at_boot_and_on_a_publish()
+    {
+        await using var release = FakeOtomoSocial.Start();
+        var root = RepositoryPaths.FindRoot(AppContext.BaseDirectory);
+        var file = File.ReadAllText(Path.Combine(root, "config", "masters_translation.json"));
+        // Stands for an edit made in Otomo: a text nothing has a translation for.
+        string Released(string marker) => file.TrimEnd().TrimEnd(']') +
+            $",{{\"id\":999999,\"key\":\"test.releasedInOtomo\",\"text\":\"{marker}\"}}]";
+        release.ReplaceMasterRows("kf.masters.translation", Released("first release"));
+
+        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseContentRoot(AppContext.BaseDirectory);
+            builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["Otomo:Masters:BaseUrl"] = release.BaseUrl,
+                ["Otomo:Masters:CacheDir"] = Path.Combine(Path.GetTempPath(), "kf-test-masters-" + Guid.NewGuid().ToString("N"))
+            }));
+        });
+
+        async Task Check(string marker)
+        {
+            foreach (var (path, title) in new[]
+                     {
+                         ("Translation", "Settings"), ("ja/Translation", "設定"), ("es/Translation", "Ajustes"),
+                         ("pt/Translation", "Ajustes"), ("zh/Translation", "設定")
+                     })
+            {
+                foreach (var suffix in new[] { "", ".banners" })
+                {
+                    var rows = await ServedTableAsync(factory, path + suffix);
+                    string Text(string key) => rows.First(row => row.GetProperty("key").GetString() == key)
+                        .GetProperty("text").GetString()!;
+                    Assert.Equal(title, Text("setting.title"));
+                    Assert.Equal(marker, Text("test.releasedInOtomo"));
+                    Assert.Equal(suffix.Length > 0, Text("battleRuleDescription.scramble1").Length == 0);
+                }
+            }
+        }
+
+        await Check("first release");
+
+        release.ReplaceMasterRows("kf.masters.translation", Released("second release"));
+        release.Release = "translation-" + Guid.NewGuid().ToString("N");
+        Assert.True(await factory.Services.GetRequiredService<KickFlight.BootstrapApi.Otomo.OtomoMasters>().RefreshAsync(CancellationToken.None));
+        await Check("second release");
+    }
+
+    [Fact]
     public async Task GuardianParameter_is_generated_from_the_released_GuardianBalance_and_regenerated_on_a_publish()
     {
         await using var release = FakeOtomoSocial.Start();
@@ -183,6 +232,15 @@ public sealed class OtomoMasterBindingTests
         using var list = JsonDocument.Parse(D2CCodec.Decode(await response.Content.ReadAsByteArrayAsync(), Encoding.ASCII.GetBytes(SessionKey)));
         return list.RootElement.GetProperty("masterDownloadList").EnumerateArray()
             .Select(entry => entry.GetProperty("name").GetString()!).ToHashSet();
+    }
+
+    private static async Task<bool> HasTableAsync(WebApplicationFactory<Program> factory, string master)
+    {
+        var client = factory.CreateClient();
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/demo-master/" + master);
+        request.Headers.Host = Host;
+        using var response = await client.SendAsync(request);
+        return response.StatusCode == HttpStatusCode.OK;
     }
 
     private static async Task<List<JsonElement>> ServedTableAsync(WebApplicationFactory<Program> factory, string master)

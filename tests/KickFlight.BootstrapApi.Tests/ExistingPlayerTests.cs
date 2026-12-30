@@ -37,6 +37,8 @@ public sealed class ExistingPlayerTests : IDisposable
         // The name stays; the kicker goes back to the one everybody owns, as otomo starts the economy empty.
         Assert.Equal(("Oldtimer", 1, 207), (state.UserName, state.KickerId, state.TutorialProgress));
         Assert.True(state.StarterDiscForcePaid);
+        // Level 1: experience is not carried over, and the starter pays none.
+        Assert.Equal((0L, 0), (_economy.BalanceOf(old.Account, "player_exp"), state.LevelRewarded));
         Assert.Equal(old.PlayerId, Assert.Single(store.FindOtomoPlayers([old.Account])).PlayerId);
         // The fields the new code no longer writes survive beside the save.
         Assert.Contains("\"Decks\"", File.ReadAllText(SavePath(old.PlayerId) + ".pre-otomo"));
