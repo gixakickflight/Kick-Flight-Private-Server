@@ -18,8 +18,8 @@
 set -euo pipefail
 host="${1:?usage: $0 <host> <tools-dir> [version-name] [version-code]}"
 tools="$(cd "${2:?tools dir}" && pwd)"
-version_name="${3:-2.11.900}"
-version_code="${4:-74}"
+version_name="${3:-2.11.1000}"
+version_code="${4:-75}"
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 sdk="$(cd "${ANDROID_HOME:?set ANDROID_HOME to an Android SDK for Linux (see the header)}" && pwd)"
 for need in "ndk/*/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android26-clang" "platforms/android-3?/android.jar" \
