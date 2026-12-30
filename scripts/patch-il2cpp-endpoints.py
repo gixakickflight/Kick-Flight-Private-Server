@@ -869,22 +869,22 @@ _ORIGINAL_RANGED_ATTACK_INTERVALS = {"TwoGuns": 0.8, "Gun": 0.6, "Bowgun": 1.4, 
 _ORIGINAL_SINGLE_INSN = {"Drone": bytes.fromhex("e8030232"), "RocketLauncher": bytes.fromhex("e81f0a32")}  # orr w8, wzr, #imm
 
 
-# Language choice: only English, Japanese, Spanish and Portuguese (docs/re-notes/language-choice.md).
+# Language choice: only English, Japanese, Chinese, Spanish and Portuguese (docs/re-notes/language-choice.md).
 # GRE.LanguageType: None=-1, English=0, Japanese=1, TraditionalChinese=2, Korean=3, French=4, German=5,
 # Spanish=6, Portuguese=7. The language list is built in code (no per-language prefab buttons), so no asset change can
 # hide entries. Everything here is an in-place rewrite (no cave, no hook): these run at boot, before kfpatch slots exist.
 LANGUAGE_PATCHES_ARM64 = [
     {
-        "description": "LanguageListWindowContent.Initialize: 4 language cells instead of 8",
+        "description": "LanguageListWindowContent.Initialize: 5 language cells instead of 8",
         "offset": 0x16D5528,
         "expected": bytes.fromhex("e8031d32"),     # mov w8, #8
-        "replacement": bytes.fromhex("88008052"),  # mov w8, #4
+        "replacement": bytes.fromhex("a8008052"),  # mov w8, #5
     },
     {
-        # Cell 0 stays the current language. Cells 1-3 list the other allowed languages in enum order:
-        # rank = cur < 2 ? cur : cur - 4; k = d-1 < rank ? d-1 : d; language = k < 2 ? k : k + 4.
+        # Cell 0 stays the current language. Cells 1-4 list the other allowed languages in enum order:
+        # rank = cur < 3 ? cur : cur - 3; k = d-1 < rank ? d-1 : d; language = k < 3 ? k : k + 3.
         # The unused Singleton lookup is dropped (get_LanguageType ignores `this`); the NRE path at 0x16D57F0 stays.
-        "description": "LanguageListWindowContent.OnUpdateCell: cells 1-3 pick from en/ja/es/pt only",
+        "description": "LanguageListWindowContent.OnUpdateCell: cells 1-4 pick from en/ja/zh/es/pt only",
         "offset": 0x16D57B8,
         "expected": bytes.fromhex(
             "a86d01d0085546f9b7060051000140f9ed2c4994f60300aa560000b586faec97e00316aae1031faa45e70294ff02006b"
@@ -892,23 +892,23 @@ LANGUAGE_PATCHES_ARM64 = [
         ),
         "replacement": bytes.fromhex(
             "b70600514ee70294"  # sub w23, w21, #1; bl LocalizeManager.get_LanguageType
-            "081000511f080071"  # sub w8, w0, #4; cmp w0, #2
+            "080c00511f0c0071"  # sub w8, w0, #3; cmp w0, #3
             "08b0881aff02086b"  # csel w8, w0, w8, lt; cmp w23, w8
-            "f5b2951aa8120011"  # csel w21, w23, w21, lt; add w8, w21, #4
-            "bf0a0071b5b2881a"  # cmp w21, #2; csel w21, w21, w8, lt
+            "f5b2951aa80e0011"  # csel w21, w23, w21, lt; add w8, w21, #3
+            "bf0e0071b5b2881a"  # cmp w21, #3; csel w21, w21, w8, lt
             "1f2003d51f2003d51f2003d5"  # nop x3
         ),
     },
     {
         # Read side only: the saved value is not rewritten, so nothing in the account or archive is lost.
-        "description": "LocalizeManager.get_LanguageType: a saved zh/ko/fr/de reads as English",
+        "description": "LocalizeManager.get_LanguageType: a saved ko/fr/de reads as English",
         "offset": 0x178F550,
         "expected": bytes.fromhex("530000b52613ea97fd7b41a9e00313aae1031faaf30742f815956914"),
         "replacement": bytes.fromhex(
             "608e40b9"  # ldr w0, [x19, #0x8c]   (ArchiveData._languageType)
-            "08080051"  # sub w8, w0, #2
-            "1f110071"  # cmp w8, #4
-            "e033801a"  # csel w0, wzr, w0, lo   (2..5 -> 0; None = -1 is kept)
+            "080c0051"  # sub w8, w0, #3
+            "1f0d0071"  # cmp w8, #3
+            "e033801a"  # csel w0, wzr, w0, lo   (3..5 -> 0; None = -1 is kept)
             "fd7b41a9f30742f8c0035fd6"  # ldp x29, x30; ldr x19; ret
         ),
     },
@@ -925,10 +925,11 @@ LANGUAGE_PATCHES_ARM64 = [
         "replacement": bytes.fromhex("039b9697"),  # bl LocalizeManager.get_LanguageType
     },
     {
-        "description": "SystemLanguageExtensions.GetLanguageCode: French/Chinese device -> English (part 1)",
+        # SystemLanguage Chinese (6, 40, 41) keeps mapping to TraditionalChinese, the client's only Chinese option.
+        "description": "SystemLanguageExtensions.GetLanguageCode: French device -> English",
         "offset": 0x1CB50E0,
-        "expected": bytes.fromhex("08751e53e9031f32"),     # lsl w8, w8, #2; mov w9, #2
-        "replacement": bytes.fromhex("0800805209008052"),  # mov w8, #0; mov w9, #0
+        "expected": bytes.fromhex("08751e53"),     # lsl w8, w8, #2
+        "replacement": bytes.fromhex("08008052"),  # mov w8, #0
     },
     {
         "description": "SystemLanguageExtensions.GetLanguageCode: Korean device -> English",
@@ -941,12 +942,6 @@ LANGUAGE_PATCHES_ARM64 = [
         "offset": 0x1CB511C,
         "expected": bytes.fromhex("a9008052"),     # mov w9, #5
         "replacement": bytes.fromhex("09008052"),  # mov w9, #0
-    },
-    {
-        "description": "SystemLanguageExtensions.GetLanguageCode: Chinese (Simplified/Traditional) device -> English",
-        "offset": 0x1CB5144,
-        "expected": bytes.fromhex("00791f53"),     # lsl w0, w8, #1
-        "replacement": bytes.fromhex("00008052"),  # mov w0, #0
     },
 ]
 

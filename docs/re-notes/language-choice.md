@@ -1,6 +1,6 @@
 # Language choice (Android, 2.11.0 base)
 
-Players can choose English, Japanese, Spanish and Portuguese only. Patch: `LANGUAGE_PATCHES_ARM64` in
+Players can choose English, Japanese, Chinese, Spanish and Portuguese only. Patch: `LANGUAGE_PATCHES_ARM64` in
 `scripts/patch-il2cpp-endpoints.py`; test: `tests/test_language_choice_patch.py`.
 
 ## How the client picks a language
@@ -18,8 +18,11 @@ Players can choose English, Japanese, Spanish and Portuguese only. Patch: `LANGU
 
 ## Behavior for hidden languages
 
-A device set to Chinese, Korean, French or German starts in English. A saved zh/ko/fr/de reads as English everywhere;
-the saved value itself is not rewritten until the player picks a language.
+A device set to Korean, French or German starts in English. A saved ko/fr/de reads as English everywhere; the saved
+value itself is not rewritten until the player picks a language. Chinese is kept: the client has one Chinese option
+(`TraditionalChinese`, code `zh`, shown as 繁體中文), and device Chinese (simplified or traditional) maps to it as
+before. There is no Simplified option: the built-in table `Localize/zh/BuiltinTranslation` is Traditional and the font
+comes from the `font/localize/zh/font` bundle.
 
 ## Not covered
 

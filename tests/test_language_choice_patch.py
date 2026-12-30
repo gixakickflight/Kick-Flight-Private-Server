@@ -1,4 +1,4 @@
-"""The client offers only English, Japanese, Spanish and Portuguese (docs/re-notes/language-choice.md).
+"""The client offers only English, Japanese, Chinese, Spanish and Portuguese (docs/re-notes/language-choice.md).
 
 The rewritten instruction blocks are executed with Unicorn. The device-language and byte-guard tests also need the
 original game library and are skipped without it: set KF_LIBIL2CPP, or keep base.apk in the repository root.
@@ -23,8 +23,8 @@ SPEC.loader.exec_module(patcher)
 
 PATCHES = {p["offset"]: p for p in patcher.LANGUAGE_PATCHES_ARM64}
 GET_LANGUAGE_TYPE = 0x178F4F4
-ALLOWED = (0, 1, 6, 7)  # English, Japanese, Spanish, Portuguese
-HIDDEN = (2, 3, 4, 5)  # TraditionalChinese, Korean, French, German
+ALLOWED = (0, 1, 2, 6, 7)  # English, Japanese, TraditionalChinese, Spanish, Portuguese
+HIDDEN = (3, 4, 5)  # Korean, French, German
 STACK, DATA, RETURN = 0x10000000, 0x20000000, 0x30000000
 
 
@@ -69,9 +69,9 @@ class LanguageChoicePatchTest(unittest.TestCase):
             clashes = [d for start, stop, d in spans if start < end and offset < stop and d != patch["description"]]
             self.assertEqual([], clashes)
 
-    def test_list_has_four_cells(self):
+    def test_list_has_five_cells(self):
         word = struct.unpack("<I", PATCHES[0x16D5528]["replacement"])[0]
-        self.assertEqual(0x52800088, word)  # movz w8, #4
+        self.assertEqual(0x528000A8, word)  # movz w8, #5
 
     @unittest.skipIf(unicorn is None, "unicorn not installed")
     def test_saved_language_reads_as_english_only_when_hidden(self):
@@ -88,13 +88,13 @@ class LanguageChoicePatchTest(unittest.TestCase):
             self.assertEqual(saved, struct.unpack("<i", bytes(mu.mem_read(DATA + 0x8C, 4)))[0])
 
     @unittest.skipIf(unicorn is None, "unicorn not installed")
-    def test_cells_list_the_four_allowed_languages(self):
+    def test_cells_list_the_five_allowed_languages(self):
         block = PATCHES[0x16D57B8]["replacement"]
         start, end = 0x16D57B8, 0x16D57EC
         self.assertEqual(end - start, len(block))
         for current in ALLOWED:
             listed = [current]  # cell 0 keeps the game's own path
-            for cell in (1, 2, 3):
+            for cell in (1, 2, 3, 4):
                 mu = _machine(start, block)
                 mu.mem_map(GET_LANGUAGE_TYPE & ~0xFFF, 0x1000)
                 stub = struct.pack("<II", 0x52800000 | (current << 5), 0xD65F03C0)  # movz w0, #current; ret
@@ -121,7 +121,8 @@ class LanguageChoicePatchTest(unittest.TestCase):
         for offset, patch in PATCHES.items():
             if start <= offset < start + size:
                 code[offset - start:offset - start + len(patch["replacement"])] = patch["replacement"]
-        expected = {22: 1, 34: 6, 28: 7}  # UnityEngine.SystemLanguage: Japanese, Spanish, Portuguese
+        # UnityEngine.SystemLanguage: Japanese, Spanish, Portuguese, Chinese, ChineseSimplified, ChineseTraditional
+        expected = {22: 1, 34: 6, 28: 7, 6: 2, 40: 2, 41: 2}
         for system_language in range(0, 43):
             mu = _machine(start, bytes(code))
             mu.reg_write(reg.UC_ARM64_REG_W0, system_language)
