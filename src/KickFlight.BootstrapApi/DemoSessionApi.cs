@@ -3290,20 +3290,26 @@ public sealed partial class DemoSessionApi : IDisposable
             if (body.Length > 16)
             {
                 resultBodyJson = Encoding.UTF8.GetString(D2CCodec.Decode(body, key));
-                using var document = JsonDocument.Parse(resultBodyJson);
-                if (document.RootElement.TryGetProperty("battleEntryId", out var entryProp)
-                    && entryProp.ValueKind == JsonValueKind.String)
-                    battleEntryId = entryProp.GetString() ?? "";
-                if (document.RootElement.TryGetProperty("killCount", out var killProp) &&
-                    killProp.ValueKind == JsonValueKind.Number && killProp.TryGetInt32(out var reportedKills))
-                {
-                    killCount = (int)Math.Clamp(reportedKills, 0, BadgeStatLimits.MaxKills);
-                }
+                (battleEntryId, killCount) = ReadBattleResult(resultBodyJson);
             }
         }
         catch (Exception ex)
         {
             _logger.LogWarning("Failed to parse battle result body: {Error}", ex.Message);
+        }
+
+        using var turn = await EnterBattleResultAsync(state, context.RequestAborted);
+        var settled = string.IsNullOrEmpty(battleEntryId) ? null : SettledBattleOf(state, battleEntryId);
+        if (settled?.Response is { } answered)
+        {
+            _logger.LogInformation("Battle result for {UserId} entry {BattleEntryId} sent again, answered as before",
+                state.UserId, battleEntryId);
+            return BattleResultAnswer(context, answered, key);
+        }
+        if (settled is not null)
+        {
+            resultBodyJson = settled.Request;
+            (_, killCount) = ReadBattleResult(resultBodyJson);
         }
 
         // Only an issued entry owned by this session can be ranked. Missing/forged IDs (including custom battle
@@ -3350,6 +3356,14 @@ public sealed partial class DemoSessionApi : IDisposable
                     state.UserId, battleEntryId, statReport.Reason);
         }
 
+        // Only a match pays: an entry this server issued to this player that was matched into a room with the player
+        // on its roster. An invented id, another player's entry or an entry that never reached a room earns nothing.
+        // There is no server-side proof that the match was played to the end, so no time floor is applied here: it
+        // would withhold a short legitimate result. Each payout below is keyed by the entry and happens once.
+        var playedMatch = ownedEntry is not null && _matchmaking.GetBadgeBattleContext(battleEntryId)
+            is { RoomFinalizedUtc: not null, OwnTeamType: not null };
+        if (playedMatch && settled is null) RememberBattle(state, battleEntryId, resultBodyJson!);
+
         // Non-sensitive numeric summary of the client's report, kept permanently to validate field units live
         // (movingDistance raw value + JSON type). The user is identified by a short hash only.
         _logger.LogInformation("Battle result parsed: user={UserHash} {Summary} outcome={Outcome} credited={Credited} capReason={CapReason}",
@@ -3388,12 +3402,6 @@ public sealed partial class DemoSessionApi : IDisposable
                 state.UserId, battleEntryId);
             return SocialUnavailable(context, "/battle/result", exception);
         }
-        // Only a match pays: an entry this server issued to this player that was matched into a room with the player
-        // on its roster. An invented id, another player's entry or an entry that never reached a room earns nothing.
-        // There is no server-side proof that the match was played to the end, so no time floor is applied here: it
-        // would withhold a short legitimate result. Each payout below is keyed by the entry and happens once.
-        var playedMatch = ownedEntry is not null && _matchmaking.GetBadgeBattleContext(battleEntryId)
-            is { RoomFinalizedUtc: not null, OwnTeamType: not null };
         // The battle goes to economy as a declared fact, once per verified battle (keyed by the entry); the tenant's
         // tracks decide what it earns, and the rungs it reached are claimed here so the result can say so.
         var battleHonors = !playedMatch || statReport is null
@@ -3458,12 +3466,13 @@ public sealed partial class DemoSessionApi : IDisposable
             lotteryFestivalPointId = 0
         };
 
-        context.Response.Headers["x-app-status-code"] = "0";
-        context.Response.Headers["x-kickflight-fixture"] = "dynamic-battle-result";
         _ops.RecordBattleResult(state.UserId, battleEntryId, OpsClientInfo.FromRequest(context));
         _logger.LogInformation("Handled /battle/result for {UserId}: entry={BattleEntryId} rule={RuleId} type={RuleType} matchType={MatchType} ranked={Applied}",
             state.UserId, battleEntryId, entry?.BattleRuleId, battleRuleType, entry?.MatchType, applyProgression);
-        return BinaryJson(JsonSerializer.Serialize(resp), key);
+        var response = JsonSerializer.Serialize(resp);
+        // An unpaid reward is tried again, with the first outcome, when the result is sent again.
+        if (playedMatch && reward.Paid) RememberBattleAnswer(state, battleEntryId, response);
+        return BattleResultAnswer(context, response, key);
     }
 
     private int _missingWinOutcomeLogged;

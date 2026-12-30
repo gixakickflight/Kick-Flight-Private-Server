@@ -79,6 +79,10 @@ public sealed class SessionState
     // The last player level whose reward was paid (DemoSessionApi.LevelUp.cs). 0 until the first battle after levels
     // began to pay.
     public int LevelRewarded { get; set; }
+
+    // The latest played battles this player sent a result for, oldest first (DemoSessionApi.BattleSettlement.cs).
+    public List<SettledBattle> SettledBattles { get; set; } = [];
+
     // The parts of the one-time legacy import already done for this row (DemoSessionApi.LegacyImport.cs).
     public HashSet<string> LegacyImported { get; set; } = new(StringComparer.Ordinal);
 
@@ -90,6 +94,14 @@ public sealed class SessionState
 
     // The primary key as a number. 0 means UserId was not numeric, which no store should ever see.
     public long PlayerId => long.TryParse(UserId, out var id) ? id : 0;
+}
+
+// One battle's result: the first request accepted for it, and the answer once its reward was paid.
+public sealed class SettledBattle
+{
+    public string EntryId { get; set; } = "";
+    public string Request { get; set; } = "";
+    public string? Response { get; set; }
 }
 
 public sealed class UserDiscState

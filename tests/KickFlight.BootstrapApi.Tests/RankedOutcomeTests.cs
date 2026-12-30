@@ -238,28 +238,27 @@ public sealed class RankedOutcomeTests
         Assert.Equal(afterLoss, f.ClientPoints(player, ruleType));
 
         // Tie, flagged caller, no scores, caller missing and malformed scores: unchanged.
-        var (open, openCtx) = await f.EnterAsync(player);
-        var openTeam = openCtx.OwnTeamType!.Value;
-        var unchangedBodies = new[]
+        var unchangedBodies = new Func<string, int, string>[]
         {
-            Result(open, player.PlayerId, openTeam, 5, 5),                                  // tie
-            Result(open, player.PlayerId, openTeam, 9, 1, breakaway: true),                 // flagged caller
-            Result(open, player.PlayerId, openTeam, 9, 1, includeScores: false),            // no teamScoreList
-            Result(open, player.PlayerId, openTeam, 9, 1, includeCaller: false),            // caller not in userScoreList
-            Result(open, player.PlayerId, openTeam, -3, 1),                                 // malformed (negative) score
+            (id, side) => Result(id, player.PlayerId, side, 5, 5),                          // tie
+            (id, side) => Result(id, player.PlayerId, side, 9, 1, breakaway: true),         // flagged caller
+            (id, side) => Result(id, player.PlayerId, side, 9, 1, includeScores: false),    // no teamScoreList
+            (id, side) => Result(id, player.PlayerId, side, 9, 1, includeCaller: false),    // caller not in userScoreList
+            (id, side) => Result(id, player.PlayerId, side, -3, 1),                         // malformed (negative) score
         };
         foreach (var body in unchangedBodies)
         {
-            using var response = await Post(open, body);
-            Assert.Equal((afterLoss, StartRank), Rank(response.RootElement, "beforeUserBattleRank"));
-            Assert.Equal((afterLoss, StartRank), Rank(response.RootElement, "userBattleRank"));
-            Assert.Equal(afterLoss, f.ClientPoints(player, ruleType));
+            var (open, openCtx) = await f.EnterAsync(player);
+            var ownTeam = openCtx.OwnTeamType!.Value;
+            // The first report settles the battle, so a later decided one for the same entry is answered the same.
+            foreach (var sent in new[] { body(open, ownTeam), Result(open, player.PlayerId, ownTeam, 9, 1) })
+            {
+                using var response = await Post(open, sent);
+                Assert.Equal((afterLoss, StartRank), Rank(response.RootElement, "beforeUserBattleRank"));
+                Assert.Equal((afterLoss, StartRank), Rank(response.RootElement, "userBattleRank"));
+                Assert.Equal(afterLoss, f.ClientPoints(player, ruleType));
+            }
         }
-
-        // Undecidable attempts cached nothing, so the same entry can still be decided once by a valid result.
-        using (var decided = await Post(open, Result(open, player.PlayerId, openTeam, 9, 1)))
-            Assert.Equal((afterLoss + WinBattlePoint, StartRank), Rank(decided.RootElement, "userBattleRank"));
-        Assert.Equal(afterLoss + WinBattlePoint, f.ClientPoints(player, ruleType));
     }
 
     [Fact]
