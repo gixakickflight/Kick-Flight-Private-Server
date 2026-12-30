@@ -38,7 +38,7 @@ battleRule.openRank|Rank|ランク|Rango|Ranque|階級
 battleRule.openText|New rule unlocked|新ルールが解放されました|Nueva regla desbloqueada|Nova regra desbloqueada|新規則已解鎖
 battleRule.rankerOpen|Ranked Match always has\ntwo rules open.\nCheck the schedule and join!|ランカーマッチは常時\n2つのルールが開催されています\nスケジュールをチェックして参加しよう！|La partida clasificatoria siempre\ntiene dos reglas activas.\n¡Mira el horario y participa!|A partida ranqueada sempre\ntem duas regras ativas.\nVeja a agenda e participe!|排位賽隨時\n開放兩種規則。\n查看時間表參加吧！
 battleRule.rule|Rules|ルール|Reglas|Regras|規則
-battleRuleType.ballShoot||ラピッドボール|Balón Veloz|Bola Veloz|極速球
+battleRuleType.ballShoot||ラピッドボール|Bola Rápida|Bola Veloz|極速球
 battleRuleType.flagBattle||フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
 battleRuleType.scramble50||スクランブル|Barullo|Barulho|爭奪戰
 battleRuleType.trial||おためし|Prueba|Teste|試用
@@ -301,15 +301,15 @@ battleRuleDescription.flagBattle4Title|Flag Flight|フラッグフライト|Vuel
 battleRuleDescription.flagBattle4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.|比賽時間為3分鐘。
 battleRuleDescription.flagBattle5Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
 battleRuleDescription.flagBattle5|Carry the flag to the goal to score.|フラッグをゴールまで運んで得点しよう|Lleva la bandera a la meta para anotar.|Leve a bandeira até o gol para marcar.|把旗幟運到終點得分。
-battleRuleDescription.ballShoot1Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
+battleRuleDescription.ballShoot1Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
 battleRuleDescription.ballShoot1|Grab the ball.|ボールを手に入れよう|Toma el balón.|Pegue a bola.|拿起球。
-battleRuleDescription.ballShoot2Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
+battleRuleDescription.ballShoot2Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
 battleRuleDescription.ballShoot2|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.|投球得分。
-battleRuleDescription.ballShoot3Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
+battleRuleDescription.ballShoot3Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
 battleRuleDescription.ballShoot3|Grabbing and shooting the ball add to your score.|ボールの獲得やシュートでスコアが増える|Tomar y lanzar el balón suma puntuación.|Pegar e arremessar a bola soma pontuação.|拿球和投球都能增加分數。
-battleRuleDescription.ballShoot4Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
+battleRuleDescription.ballShoot4Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
 battleRuleDescription.ballShoot4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.|比賽時間為3分鐘。
-battleRuleDescription.ballShoot5Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
+battleRuleDescription.ballShoot5Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
 battleRuleDescription.ballShoot5|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.|投球得分。
-battleRuleDescription.ballShoot6Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
+battleRuleDescription.ballShoot6Title|Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
 battleRuleDescription.ballShoot6|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.|投球得分。

@@ -2,7 +2,7 @@
 # Approved mode and match type names, en|ja|es|pt|zh. Use these everywhere a mode or match type is named:
 #   Scramble|スクランブル|Barullo|Barulho|爭奪戰
 #   Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
-#   Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
+#   Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
 #   King of the Hill|キング・オブ・ザ・ヒル|Rey de la colina|Rei da colina|山丘之王
 #   Regular Match|レギュラーマッチ|Partida normal|Partida normal|常規比賽
 #   Ranked Match|ランカーマッチ|Partida clasificatoria|Partida ranqueada|排位賽
@@ -175,7 +175,7 @@ Sid - Alt Color 2|Sid - 別カラー2|Sid - Color alternativo 2|Sid - Cor altern
 Sid - Legendary Outfit|Sid - レジェンド衣装|Sid - Traje legendario|Sid - Traje lendário|Sid - 傳說服裝
 Scramble|スクランブル|Barullo|Barulho|爭奪戰
 Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
-Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
+Rapid Ball|ラピッドボール|Bola Rápida|Bola Veloz|極速球
 Fenix Festival|フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
 Trial|おためし|Prueba|Teste|試用
 Season 1|シーズン1|Temporada 1|Temporada 1|第1賽季
@@ -618,7 +618,7 @@ Top Flag Scorer|フラッグ得点王|Máximo anotador de banderas|Artilheiro de
 B Crest — Three Stars (Yellow)|Bエンブレム 三つ星(黄)|Emblema B: tres estrellas (amarillo)|Brasão B: três estrelas (amarelo)|B紋章 三星（黃）
 B Crest — Two Stars (Blue)|Bエンブレム 二つ星(青)|Emblema B: dos estrellas (azul)|Brasão B: duas estrelas (azul)|B紋章 二星（藍）
 B Crest — One Star (Magenta)|Bエンブレム 一つ星(赤紫)|Emblema B: una estrella (magenta)|Brasão B: uma estrela (magenta)|B紋章 一星（紫紅）
-Rapid Ball King|ラピッドボール王|Rey de Balón Veloz|Rei do Bola Veloz|極速球之王
+Rapid Ball King|ラピッドボール王|Rey de Bola Rápida|Rei do Bola Veloz|極速球之王
 Rapid Hero|ラピッドヒーロー|Héroe de Rapid|Herói do Rapid|速球英雄
 Rapid Master|ラピッドマスター|Maestro de Rapid|Mestre do Rapid|速球大師
 Rapid Legend|ラピッドレジェンド|Leyenda de Rapid|Lenda do Rapid|速球傳說
@@ -797,10 +797,10 @@ Amateur Graduate|アマチュア卒業|Graduado amateur|Formado amador|業餘畢
 Underpinning Support|縁の下の力持ち|Apoyo en las sombras|Apoio nos bastidores|幕後支援
 Ruffian|暴れん坊|Revoltoso|Encrenqueiro|暴徒
 Seven Falls, Eight Rises|七転び八起き|Siete caídas, ocho alzadas|Cai sete vezes, levanta oito|百折不撓
-Rapid Conqueror|ラピッド制覇者|Conquistador de Balón Veloz|Conquistador de Bola Veloz|極速球征服者
+Rapid Conqueror|ラピッド制覇者|Conquistador de Bola Rápida|Conquistador de Bola Veloz|極速球征服者
 Div.1|Div.1|División 1|Divisão 1|分組1
 Scramble guardian|スクランブルのガーディアン|Guardián de Barullo|Guardião do Barulho|爭奪戰守護者
-Rapid Ball goal guardian|ラピッドボールのゴールガーディアン|Guardián de la meta de Balón Veloz|Guardião do gol de Bola Veloz|極速球球門守護者
+Rapid Ball goal guardian|ラピッドボールのゴールガーディアン|Guardián de la meta de Bola Rápida|Guardião do gol de Bola Veloz|極速球球門守護者
 Gym guardian|ジムのガーディアン|Guardián del gimnasio|Guardião do ginásio|道場守護者
 Disc Gacha Ticket|ディスクガチャチケット|Boleto de gacha de discos|Bilhete de gacha de discos|圓盤轉蛋券
 Kicker Gacha Ticket|キッカーガチャチケット|Boleto de gacha de kickers|Bilhete de gacha de kickers|踢者轉蛋券

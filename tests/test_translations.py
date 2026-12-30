@@ -220,22 +220,22 @@ class UntranslatedTextTest(unittest.TestCase):
         self.assertEqual(left, [])
 
 
-# Names the Scramble mode had before; they must not come back in anything a player reads.
-OLD_SCRAMBLE_NAMES = ("crystal scramble", "クリスタルスクランブル", "disputa de cristales", "disputa de cristais", "水晶爭奪戰")
+# Names that Scramble and Rapid Ball had before; they must not come back in anything a player reads.
+OLD_MODE_NAMES = ("crystal scramble", "クリスタルスクランブル", "disputa de cristales", "disputa de cristais", "水晶爭奪戰", "balón veloz", "balon veloz")
 PLAYER_TEXT_SOURCES = (
     "config/i18n/*.psv", "config/masters_*.json", "config/koth_translation.json", "config/badge_rule_catalog.json",
     "src/KickFlight.BootstrapApi/*.cs", "scripts/generate_translations.py", "assets/generated/help-banners/texts.json")
 
 
 class RenamedModeTest(unittest.TestCase):
-    def test_old_scramble_names_are_gone(self):
+    def test_old_mode_names_are_gone(self):
         found = []
         for pattern in PLAYER_TEXT_SOURCES:
             for path in ROOT.glob(pattern):
                 for number, line in enumerate(path.read_text(encoding="utf-8-sig").split("\n"), 1):
                     if path.suffix == ".cs":
                         line = re.split(r"(?:^|\s)//", line)[0]  # comments are not player text
-                    found += [(path.name, number, old) for old in OLD_SCRAMBLE_NAMES if old in line.lower()]
+                    found += [(path.name, number, old) for old in OLD_MODE_NAMES if old in line.lower()]
         self.assertEqual(found, [])
 
     def test_spanish_calls_ranked_matches_clasificatoria(self):
