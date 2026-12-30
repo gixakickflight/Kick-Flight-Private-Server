@@ -101,6 +101,9 @@ public sealed class SettledBattle
 {
     public string EntryId { get; set; } = "";
     public string Request { get; set; } = "";
+    // Whether that first request was judged a victory. Judging the same body hours later can answer differently, so
+    // every retry pays by this. Null on a row saved before it was recorded.
+    public bool? Won { get; set; }
     public string? Response { get; set; }
 }
 

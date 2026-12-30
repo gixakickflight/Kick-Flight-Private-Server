@@ -46,6 +46,9 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
     // The account whose internal-plane posts answer 503 until this is cleared.
     public string? InternalDownFor { get; set; }
 
+    // One player's grants of one class that answer this status and code instead of paying, until removed.
+    public ConcurrentDictionary<(string PlayerId, string Class), (int Status, string Code)> GrantFailures { get; } = new();
+
     public IReadOnlyList<RecordedRequest> Requests => _requests.ToArray();
 
     // When true, POST /internal/economy/items/advance answers 503 and moves nothing. It is how a test proves the
@@ -514,6 +517,10 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
             {
                 return Error(context, StatusCodes.Status404NotFound, "unknown_class", "no such grant class");
             }
+            if (GrantFailures.TryGetValue((playerId, grantClass), out var refusal))
+            {
+                return Error(context, refusal.Status, refusal.Code, "grant failed by the test");
+            }
 
             lock (_lock)
             {
@@ -909,6 +916,9 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
         ["level.up"] = [new Grant("kicker_ticket", null, 1)],
         // What a battle pays, win or loss: experience and Disc Force (kf-otomo economy.rules).
         ["match.reward.win"] = [new Grant("player_exp", null, MatchExpWin), new Grant("disc_force", null, MatchDiscForceWin)],
+        // A victory's Jet Coin, normal and ranked (kf-otomo economy.rules).
+        ["match.casual"] = [new Grant("jetcoin", null, CasualVictoryCoins)],
+        ["match.ranked"] = [new Grant("jetcoin", null, RankedVictoryCoins)],
         // One badge class, for the legacy honor import.
         ["badge.6010002"] = [new Grant(null, "honor:6010002", 1)],
         ["match.reward.loss"] = [new Grant("player_exp", null, MatchExpLoss), new Grant("disc_force", null, MatchDiscForceLoss)]
@@ -918,6 +928,8 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
     public const long MatchExpLoss = 400;
     public const long MatchDiscForceWin = 200;
     public const long MatchDiscForceLoss = 100;
+    public const long CasualVictoryCoins = 60;
+    public const long RankedVictoryCoins = 120;
 
     // Kept below the tutorial lesson's price (DiscBuildup R level 3, 260 Disc Force) so a fresh account in this suite
     // is one that cannot pay the lesson; a test that wants the lesson paid seeds the rest.

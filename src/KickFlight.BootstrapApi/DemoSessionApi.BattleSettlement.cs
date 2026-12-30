@@ -4,9 +4,9 @@ using System.Text.Json;
 namespace KickFlight.BootstrapApi;
 
 // A battle is settled once per player. The reward classes are keyed by outcome (match.reward.win / .loss), so a result
-// sent again with the other outcome would be a second payment: the first body accepted for a played match is kept, and
-// every later one for that entry is answered from it. Once the reward is paid the answer itself is kept and returned as
-// it was. The economy keys are unchanged.
+// sent again with the other outcome would be a second payment: the first body accepted for a played match is kept with
+// the outcome it was judged to have, and every later one for that entry is answered from it. Once the reward (and a
+// victory's Jet Coin) is paid the answer itself is kept and returned as it was. The economy keys are unchanged.
 public sealed partial class DemoSessionApi
 {
     // Matchmaking entries live in memory, so a result is only ever sent again shortly after its battle.
@@ -33,11 +33,11 @@ public sealed partial class DemoSessionApi
     }
 
     // Before anything is paid for it, so that a payment that half succeeds is finished with the same outcome.
-    private void RememberBattle(SessionState state, string battleEntryId, string request)
+    private void RememberBattle(SessionState state, string battleEntryId, string request, bool won)
     {
         lock (state)
         {
-            state.SettledBattles.Add(new SettledBattle { EntryId = battleEntryId, Request = request });
+            state.SettledBattles.Add(new SettledBattle { EntryId = battleEntryId, Request = request, Won = won });
             if (state.SettledBattles.Count > MaxRememberedBattles) state.SettledBattles.RemoveAt(0);
             SaveUserState(state);
         }

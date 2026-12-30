@@ -150,6 +150,29 @@ a game server: it must not hold a payout-capable key. The three options, and why
 So rank-up rewards wait for a producer that can tell economy a match happened. Nothing else in this port depends on
 it.
 
+## Jet Coin for a victory
+
+`/battle/result` grants a second class for a victory, apart from the `match.reward.win|loss` reward, by the match
+type of the entry this server issued (never of the request body):
+
+| Match type | Class | Jet Coin | Tenant ceiling per 24 h |
+|---|---|---|---|
+| 1, normal | `match.casual` | 60 | 2000 |
+| 2, ranked | `match.ranked` | 120 | 4000 |
+
+The amounts and ceilings are the tenant's (`kf-otomo` economy.rules). The key is `<class>:<battleEntryId>`.
+
+- A loss, a draw, an undetermined or uncredited result, a custom battle, an entry that never reached a room and any
+  other match type (festival included) pay nothing.
+- Whether the battle was won is judged once, on the first body accepted for the entry, and saved with it: a retry
+  pays by that answer even when the same body would now be judged too old.
+- The new balance is a `receivedUserItemList` row (item 1010001) of the result. `/battle/end` answers `jetCoin: 0`;
+  the client reads only `replayUploadFlag` there, and no result screen has a Jet Coin line.
+- At the ceiling economy answers 409 `budget_exceeded`. The result succeeds without the coins, the refusal is logged
+  and the battle is not paid later.
+- On an outage the grant waits for redelivery (see Failures). Any other refusal is logged; while either grant is
+  unpaid the answer is not saved, so a result sent again tries both under the same keys.
+
 ## The progress report
 
 `/battle/result` reports four counters to `POST /internal/economy/progress`: `battle.play` (1 per battle),

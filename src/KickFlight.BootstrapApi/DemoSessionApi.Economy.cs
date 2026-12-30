@@ -247,6 +247,47 @@ public sealed partial class DemoSessionApi
         return new BattleReward(await ReadPlayerExpAsync(ticket, "/battle/result", cancellationToken), []);
     }
 
+    internal const string CasualVictoryClass = "match.casual";
+    internal const string RankedVictoryClass = "match.ranked";
+
+    // economy's refusal of a grant that would pass the class's 24 h ceiling.
+    private const string BudgetExceededCode = "budget_exceeded";
+
+    // The Jet Coin row of a victory, and whether there is anything left to try. Its own grant, apart from the reward
+    // class, so that neither one failing loses or repeats the other.
+    private sealed record VictoryCoins(object[] ReceivedUserItems, bool Settled);
+
+    private async Task<VictoryCoins> PayVictoryCoinsAsync(KfIdentityTicket ticket, string battleEntryId, int? matchType,
+        CancellationToken cancellationToken)
+    {
+        var victoryClass = matchType switch { 1 => CasualVictoryClass, 2 => RankedVictoryClass, _ => null };
+        if (victoryClass is null) return new VictoryCoins([], Settled: true);
+
+        var key = $"{victoryClass}:{battleEntryId}";
+        Task<EconomyGrantResult?> Grant(CancellationToken token) =>
+            GrantClassAsync(ticket, victoryClass, key, "battle_result", battleEntryId, token);
+        try
+        {
+            var grant = await Grant(cancellationToken);
+            return new VictoryCoins(ReceivedItemsOf(grant), Settled: grant is not null);
+        }
+        // Final: the player's ceiling for the day is used up, and this battle is not owed once it frees up.
+        catch (OtomoEconomyException exception) when (exception.Code == BudgetExceededCode)
+        {
+            _logger.LogWarning("Victory Jet Coin {Class} for entry {Entry} not paid, daily ceiling reached: {Error}",
+                victoryClass, battleEntryId, exception.Message);
+            return new VictoryCoins([], Settled: true);
+        }
+        catch (Exception exception) when (exception is OtomoEconomyException or HttpRequestException)
+        {
+            _logger.LogWarning("Victory Jet Coin {Class} for entry {Entry} was not paid: {Error}",
+                victoryClass, battleEntryId, exception.Message);
+            if (EconomyRedelivery.IsOutage(exception))
+                _economyRedelivery.Add($"{ticket.OtomoPlayerId}:{key}", Grant);
+            return new VictoryCoins([], Settled: false);
+        }
+    }
+
     // One class paid on the internal plane, keyed by the fact it pays for. Null when the internal plane is off (the
     // caller decides what "nothing to pay with" means for its route); the economy's failure is thrown as it came,
     // so a caller can tell an outage (answer 503) from a refusal (answer the error contract).

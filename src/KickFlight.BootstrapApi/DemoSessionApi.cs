@@ -3476,7 +3476,10 @@ public sealed partial class DemoSessionApi : IDisposable
         // would withhold a short legitimate result. Each payout below is keyed by the entry and happens once.
         var playedMatch = ownedEntry is not null && _matchmaking.GetBadgeBattleContext(battleEntryId)
             is { RoomFinalizedUtc: not null, OwnTeamType: not null };
-        if (playedMatch && settled is null) RememberBattle(state, battleEntryId, resultBodyJson!);
+        // Won is the validated report's, not the match type, and the first judgement of this entry is the one kept.
+        var creditedReport = statReport is { CreditStats: true } ? statReport : null;
+        var wonBattle = settled?.Won ?? RankWinFor(creditedReport, out _) == true;
+        if (playedMatch && settled is null) RememberBattle(state, battleEntryId, resultBodyJson!, wonBattle);
 
         // Non-sensitive numeric summary of the client's report, kept permanently to validate field units live
         // (movingDistance raw value + JSON type). The user is identified by a short hash only.
@@ -3526,10 +3529,8 @@ public sealed partial class DemoSessionApi : IDisposable
 
         // The battle's counters go to economy as facts, before the client is told the battle is over: what they
         // are worth is a track's step, claimed later on the player's own plane.
-        // Won and MVP are the validated report's, not the match type: a regular-match win counts, and the MVP flag is
-        // the caller's own row in userScoreList (the result body has no top-level mvpFlag).
-        var creditedReport = statReport is { CreditStats: true } ? statReport : null;
-        var wonBattle = RankWinFor(creditedReport, out _) == true;
+        // A regular-match win counts, and the MVP flag is the validated report's: the caller's own row in userScoreList
+        // (the result body has no top-level mvpFlag).
         var mvpBattle = creditedReport is not null && creditedReport.Stats.GetValueOrDefault(BadgeStatNames.Mvp) > 0;
         if (playedMatch)
         {
@@ -3543,6 +3544,10 @@ public sealed partial class DemoSessionApi : IDisposable
             ? new BattleReward(await ReadPlayerExpAsync(ticket, "/battle/result", context.RequestAborted), [])
             : await PayBattleRewardAsync(ticket, battleEntryId, wonBattle, context.RequestAborted);
         var userExp = reward.UserExp;
+        // A victory also pays Jet Coin, by the match type of the server's entry (DemoSessionApi.Economy.cs).
+        var coins = playedMatch && wonBattle
+            ? await PayVictoryCoinsAsync(ticket, battleEntryId, ownedEntry!.MatchType, context.RequestAborted)
+            : new VictoryCoins([], Settled: true);
         var levelUp = ownedEntry is null
             ? new LevelUpReward([], [])
             : await PayLevelUpsAsync(ticket, state, reward, context.RequestAborted);
@@ -3562,7 +3567,8 @@ public sealed partial class DemoSessionApi : IDisposable
             beforeUserBattleRank = new { battleRuleType, battlePoint = before.BattlePoint, rank = before.Rank },
             playerLevelUpRewardList = levelUp.Levels,
             receivedUserCapsuleList = capsule is null ? Array.Empty<object>() : [UserCapsuleRow(capsule)],
-            receivedUserItemList = reward.ReceivedUserItems.Concat(levelUp.ReceivedUserItems).ToArray(),
+            receivedUserItemList = reward.ReceivedUserItems.Concat(coins.ReceivedUserItems)
+                .Concat(levelUp.ReceivedUserItems).ToArray(),
             receivedUserPresentList = Array.Empty<object>(),
             userMissionProgressList = missionProgress,
             userDailyRandomMissionTaskList = Array.Empty<object>(),
@@ -3585,7 +3591,7 @@ public sealed partial class DemoSessionApi : IDisposable
             state.UserId, battleEntryId, entry?.BattleRuleId, battleRuleType, entry?.MatchType, applyProgression);
         var response = JsonSerializer.Serialize(resp);
         // An unpaid reward is tried again, with the first outcome, when the result is sent again.
-        if (playedMatch && reward.Paid) RememberBattleAnswer(state, battleEntryId, response);
+        if (playedMatch && reward.Paid && coins.Settled) RememberBattleAnswer(state, battleEntryId, response);
         return BattleResultAnswer(context, response, key);
     }
 
@@ -3625,7 +3631,9 @@ public sealed partial class DemoSessionApi : IDisposable
             battlePoint = PublishedWinBattlePoint(),
             exp = 800,
             kickPoint = 200,
-            jetCoin = 1000
+            // Nothing is paid by this route: a victory's Jet Coin is granted by /battle/result, whose
+            // receivedUserItemList carries the new balance. BattleEndResponseData reads only replayUploadFlag.
+            jetCoin = 0
         };
 
         context.Response.Headers["x-app-status-code"] = "0";
