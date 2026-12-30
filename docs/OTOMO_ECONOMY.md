@@ -62,7 +62,7 @@ Kick-Flight vocabulary appears upstream. `EconomyCatalog` is the only place the 
 | `disc:<discId>` (item) | a disc in `userDiscList`, at the save's level (`SessionState.DiscLevels`, default the rarity's start level) |
 | `disc_copy:<discId>` (item) | a duplicate of that disc, counted in `userDisc.amount` |
 | `skin:<kickerCostumeId>` (item) | a costume in `userKickerList`; owning one owns its kicker |
-| `(no offer)`, `ticket.single`, `(no offer)`, `(no offer)` (offers) | goods-shop products 1-4 |
+| `(no offer)`, `ticket.single`, `gear_chip.10` (offers) | goods-shop products 1-3; only product 3 (gear chips) is listed |
 | `cosmetic.standard` (pool) | the kicker gacha (`ResponseGacha.id` 1) |
 | `disc.standard`, `disc.eleven` (pools) | the disc tab's single draw and eleven-draw (`DiscGacha` rows 1 and 2) |
 
@@ -77,7 +77,7 @@ item economy holds that has no row here is logged and skipped; it is never folde
 | `userItemList` | `wallet.balances` + `inventory.items`, mapped by `EconomyCatalog` |
 | `userDiscList` | `inventory.items` with the `disc:` prefix at the save's level, filtered to the served Disc master; `amount` is held + copies the level already spent (see below) |
 | `userKickerList` / `userKickerCostumeList` | `inventory.items` with the `skin:` prefix, grouped by kicker, **plus** the save's active costume and kicker 1's tutorial costume |
-| `goodsShopProductList` | the adapter's four product rows, priced and gated by the matching shop offer |
+| `goodsShopProductList` | the adapter's product rows named in `ListedGoodsShopProductIds` (only 3, gear chips: 100 Jet Coin for 10), priced and gated by the matching shop offer |
 | `kickerGachaGroupList` | the served `KickerGacha` row, priced from the matching pool, drawable only while that pool is open |
 | `discGachaGroupList` | the served `DiscGacha` rows, each priced from its pool |
 | `/gacha/discDraw` drops | the roll's `draws`, each `disc:<discId>`; a disc the player already holds pays a `disc_copy:<discId>` and Disc Force |
@@ -87,6 +87,9 @@ item economy holds that has no row here is logged and skipped; it is never folde
 Two deliberate additions: the active costume and kicker 1's tutorial costume are always served even when the
 inventory says nothing, because they are the player's own selection from the save (identity, not value) and a client
 handed no kicker cannot render the player at all.
+
+The product allow-list only filters what is listed. `/goodsShop/buy` still resolves any product with an offer, so a
+hand-made request for product 2 reaches economy; product 1 has no offer and is refused by the adapter.
 
 A disc's level is the player's own progress, kept in the save (`SessionState.DiscLevels`); a disc with no entry is
 at its rarity's start level (`economy-tuning.json` `startLevels`). Casual battles fight at the tuning's flat level

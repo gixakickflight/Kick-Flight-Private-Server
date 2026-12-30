@@ -95,13 +95,14 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     }
 
     [Fact]
-    public async Task Goods_shop_reset_repeats_the_item_list_and_sells_nothing()
+    public async Task Goods_shop_reset_repeats_the_item_list_and_lists_only_gear_chips()
     {
         var session = await CreateSessionAsync();
         var reset = await PostAsync(session, "/goodsShop/reset", null);
 
         Assert.Equal(7, reset.GetProperty("userItemList").GetArrayLength());
-        Assert.Equal(0, reset.GetProperty("goodsShopProductList").GetArrayLength());
+        var product = Assert.Single(reset.GetProperty("goodsShopProductList").EnumerateArray().ToList());
+        Assert.Equal(3, product.GetProperty("id").GetInt32());
     }
 
     // The gacha DTOs, field for field: a missing field is a NullReferenceException while the client deserializes.
@@ -151,7 +152,7 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     // ShopDiscScroller._data, so both must carry a group and a gacha row (an empty list is what made GetCellHeight
     // throw).
     [Fact]
-    public async Task Home_lists_both_gacha_groups_and_an_empty_goods_shop()
+    public async Task Home_lists_both_gacha_groups_and_the_gear_chip_product()
     {
         var session = await CreateSessionAsync();
         var home = await PostAsync(session, "/home/index", null);
@@ -186,8 +187,9 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
         Assert.Equal(101, kickerGroups[0].GetProperty("gachaList")[0].GetProperty("costGoodsType").GetInt32());
         Assert.Equal(300, kickerGroups[0].GetProperty("gachaList")[0].GetProperty("costAmount").GetInt32());
 
-        // The Exchange tab is hidden (DemoSessionApi.Shop.cs, ServeExchangeProducts): its cells have no art.
-        Assert.Empty(home.GetProperty("goodsShopProductList").EnumerateArray().ToList());
+        // The Exchange tab lists the allow-listed product only (DemoSessionApi.Shop.cs, ListedGoodsShopProductIds).
+        var product = Assert.Single(home.GetProperty("goodsShopProductList").EnumerateArray().ToList());
+        Assert.Equal(3, product.GetProperty("id").GetInt32());
         Assert.Empty(home.GetProperty("shopProductList").EnumerateArray().ToList());
     }
 

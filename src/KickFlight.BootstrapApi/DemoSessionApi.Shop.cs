@@ -40,15 +40,13 @@ public sealed partial class DemoSessionApi
     ];
 
     // ResponseGoodsShopProduct, field for field (goodsShopProductGoodsList carries exactly one grant here).
-    // Nothing is served in the Exchange tab. GoodsShopType.Exchange (2) is what draws those cells, and every one
-    // of them rendered with a white icon because the sprite lookup has no key for our invented goods. Tickets come
-    // from missions now, so the tab has nothing left worth showing and is hidden wholesale.
-    private static readonly bool ServeExchangeProducts = false;
+    // Only the products named here are listed (in the Exchange tab and the home payload). The rest stay hidden:
+    // the tickets come from missions now. Gear chips are listed because this is the only way to get them, and
+    // without them nobody can roll a gear. The list filters what is shown, not what /goodsShop/buy accepts.
+    private static readonly int[] ListedGoodsShopProductIds = [3];
 
     private object[] BuildGoodsShopProducts(EconomySnapshot economy, string language) =>
-        !ServeExchangeProducts ? [] :
-
-        GoodsShopProducts.Select(product =>
+        GoodsShopProducts.Where(product => ListedGoodsShopProductIds.Contains(product.Id)).Select(product =>
         {
             var offer = OfferFor(economy, product.Id);
             var cost = offer?.Cost?.FirstOrDefault(grant =>

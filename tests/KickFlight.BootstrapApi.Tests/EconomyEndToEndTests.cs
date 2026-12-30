@@ -81,14 +81,23 @@ public sealed class EconomyEndToEndTests : IClassFixture<ServerTestHostFixture>
     }
 
     [Fact]
-    public async Task Home_prices_the_gacha_from_economy_and_hides_the_goods_shop()
+    public async Task Home_prices_the_gacha_and_the_gear_chips_from_economy()
     {
         var session = await CreateSessionAsync();
 
         var home = await PostAsync(session, "/home/index", null);
 
-        // The Exchange tab is hidden (DemoSessionApi.Shop.cs, ServeExchangeProducts): its cells have no art.
-        Assert.Empty(home.GetProperty("goodsShopProductList").EnumerateArray());
+        // Only the gear chips are listed in the Exchange tab: 100 JetCoin for 10.
+        var product = Assert.Single(home.GetProperty("goodsShopProductList").EnumerateArray().ToList());
+        Assert.Equal(3, product.GetProperty("id").GetInt32());
+        Assert.Equal(EconomyCatalog.JetCoinItemId, product.GetProperty("costGoodsId").GetInt32());
+        Assert.Equal(100, product.GetProperty("costAmount").GetInt32());
+        Assert.Equal(9999, product.GetProperty("purchasableCount").GetInt32());
+        // The limit shown is the offer's own; the fake economy publishes 3 per 168h.
+        Assert.Equal(3, product.GetProperty("limitedCount").GetInt32());
+        var goods = Assert.Single(product.GetProperty("goodsShopProductGoodsList").EnumerateArray().ToList());
+        Assert.Equal(EconomyCatalog.GearMaterialItemId, goods.GetProperty("goodsId").GetInt32());
+        Assert.Equal(10, goods.GetProperty("amount").GetInt32());
 
         var kickerGroup = Assert.Single(home.GetProperty("kickerGachaGroupList").EnumerateArray().ToList());
         Assert.Equal(2, kickerGroup.GetProperty("gachaGroupId").GetInt32());
@@ -159,6 +168,66 @@ public sealed class EconomyEndToEndTests : IClassFixture<ServerTestHostFixture>
         Assert.Equal(0, _economy.BalanceOf(session.Account, "kicker_ticket"));
         // It really asked: the refusal came from economy, not from a local guess.
         Assert.Single(CallsFor(session.Account, "/api/player/economy/shop/purchase"));
+    }
+
+    [Fact]
+    public async Task Gear_chip_purchase_charges_100_jet_coin_and_grants_10_chips()
+    {
+        var session = await CreateSessionAsync();
+        _economy.Seed(session.Account, balances: [("jetcoin", 250)]);
+
+        var buy = await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 3 });
+
+        var items = buy.GetProperty("userItemList").EnumerateArray().ToList();
+        Assert.Equal(150, ItemAmount(items, EconomyCatalog.JetCoinItemId));
+        Assert.Equal(10, ItemAmount(items, EconomyCatalog.GearMaterialItemId));
+        Assert.Equal(150, _economy.BalanceOf(session.Account, "jetcoin"));
+        Assert.Equal(10, _economy.BalanceOf(session.Account, "gear_chip"));
+
+        var purchase = Assert.Single(CallsFor(session.Account, "/api/player/economy/shop/purchase"));
+        using var body = JsonDocument.Parse(purchase.Body!);
+        Assert.Equal("gear_chip.10", body.RootElement.GetProperty("offer_id").GetString());
+        Assert.Equal(1, body.RootElement.GetProperty("quantity").GetInt64());
+    }
+
+    [Fact]
+    public async Task Gear_chip_purchase_without_enough_jet_coin_moves_nothing()
+    {
+        var session = await CreateSessionAsync();
+        _economy.Seed(session.Account, balances: [("jetcoin", 99)]);
+
+        await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 3 }, expectStatusZero: false);
+
+        Assert.Equal(99, _economy.BalanceOf(session.Account, "jetcoin"));
+        Assert.Equal(0, _economy.BalanceOf(session.Account, "gear_chip"));
+    }
+
+    [Fact]
+    public async Task Gear_chip_purchase_retried_with_the_same_cache_id_is_charged_once()
+    {
+        var session = await CreateSessionAsync();
+        _economy.Seed(session.Account, balances: [("jetcoin", 250)]);
+        session.Client.DefaultRequestHeaders.Add("x-app-response-cache-id", Guid.NewGuid().ToString());
+
+        await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 3 });
+        var retry = await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 3 });
+
+        Assert.Equal(150, ItemAmount(retry.GetProperty("userItemList").EnumerateArray().ToList(),
+            EconomyCatalog.JetCoinItemId));
+        Assert.Equal(150, _economy.BalanceOf(session.Account, "jetcoin"));
+        Assert.Equal(10, _economy.BalanceOf(session.Account, "gear_chip"));
+    }
+
+    [Fact]
+    public async Task Hidden_disc_ticket_product_is_refused_without_asking_economy()
+    {
+        var session = await CreateSessionAsync();
+        _economy.Seed(session.Account, balances: [("jetcoin", 500)]);
+
+        await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 1 }, expectStatusZero: false);
+
+        Assert.Equal(500, _economy.BalanceOf(session.Account, "jetcoin"));
+        Assert.Empty(CallsFor(session.Account, "/api/player/economy/shop/purchase"));
     }
 
     [Fact]
