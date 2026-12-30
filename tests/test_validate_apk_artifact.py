@@ -143,6 +143,12 @@ class ValidateApkArtifactTests(unittest.TestCase):
             validator.validate_apk(apk, min_bytes=50)
         self.assertIn("5 language cells", str(ctx.exception))
 
+    def test_apk_with_kick_point_exchange_header_is_rejected(self) -> None:
+        apk = self._create_mock_apk(so_bytes=_build_release_elf(skip="_kickPointGroup hidden"))
+        with self.assertRaises(SystemExit) as ctx:
+            validator.validate_apk(apk, min_bytes=50)
+        self.assertIn("_kickPointGroup hidden", str(ctx.exception))
+
     def test_normal_build_patch_set_includes_required_patches(self) -> None:
         spec = importlib.util.spec_from_file_location(
             "patch_il2cpp_endpoints", SCRIPT.with_name("patch-il2cpp-endpoints.py"))

@@ -962,6 +962,30 @@ def _disc_exchange_patches() -> list[dict[str, object]]:
 DISC_EXCHANGE_PATCHES_ARM64 = _disc_exchange_patches()
 
 
+# Shop > Exchange header: everything sold there costs Jet Coin, so show the game's own Jet Coin group instead of the Kick Point one
+# (docs/re-notes/exchange-shop-currency.md). ShopDisplayView.ChangeTab 0x14B8FC0, w19 = tab (Disc 0, Kicker 1, Exchange 3).
+SHOP_CURRENCY_PATCHES_ARM64 = [
+    {
+        "description": "Shop header: ChangeTab _jetCoinGroup visible for Disc and Exchange (cmp w19,#0 -> eon w1,w19,w19,lsr #1)",
+        "offset": 0x14B905C,
+        "expected": bytes.fromhex("7f020071"),
+        "replacement": bytes.fromhex("6106734a"),
+    },
+    {
+        "description": "Shop header: ChangeTab _jetCoinGroup visible for Disc and Exchange (cset w1,eq -> and w1,w1,#1)",
+        "offset": 0x14B9060,
+        "expected": bytes.fromhex("e1179f1a"),
+        "replacement": bytes.fromhex("21000012"),
+    },
+    {
+        "description": "Shop header: ChangeTab _kickPointGroup hidden (cset w1,eq -> mov w1,#0)",
+        "offset": 0x14B9084,
+        "expected": bytes.fromhex("e1179f1a"),
+        "replacement": bytes.fromhex("01008052"),
+    },
+]
+
+
 def _attack_interval_patches() -> list[dict[str, object]]:
     import struct as _struct
     out = []
@@ -2871,6 +2895,7 @@ NATIVE_PATCHES: dict[str, list[dict[str, object]]] = {
         },
         *LANGUAGE_PATCHES_ARM64,
         *DISC_EXCHANGE_PATCHES_ARM64,
+        *SHOP_CURRENCY_PATCHES_ARM64,
         *_attack_interval_patches(),
         # Diagnostics: KF_DIAG=1 installs the full KFDIAG probe set (regions relocated out of LoadDeckSummonModel on
         # 2026-09-20 so disc pets still load); KF_RESULT_DIAG=1 installs only the isolated ResultManager/ResultScene

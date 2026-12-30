@@ -21,12 +21,12 @@ PRE_FEATURE_RELEASE_SHA256 = frozenset({
 
 
 def required_client_patches() -> list[dict[str, object]]:
-    """Patches every new release must carry: five-language list and hidden disc exchange."""
+    """Patches every new release must carry: five-language list, hidden disc exchange and Jet Coin in the Exchange header."""
     spec = importlib.util.spec_from_file_location(
         "patch_il2cpp_endpoints", Path(__file__).with_name("patch-il2cpp-endpoints.py"))
     patcher = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(patcher)
-    return [*patcher.LANGUAGE_PATCHES_ARM64, *patcher.DISC_EXCHANGE_PATCHES_ARM64]
+    return [*patcher.LANGUAGE_PATCHES_ARM64, *patcher.DISC_EXCHANGE_PATCHES_ARM64, *patcher.SHOP_CURRENCY_PATCHES_ARM64]
 
 
 def missing_client_patches(il2cpp: bytes) -> list[str]:
