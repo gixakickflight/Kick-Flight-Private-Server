@@ -15,7 +15,7 @@
   "bundle_count": 44,
   "integrated_title_minimum": true,
   "resource_catalog_regenerated": false,
-  "output_dir": "/Users/marcochavez/Documents/variedad/Kick-Flight-Private-Server/content/resources/ui-kicker-skin-thumbnails",
+  "output_dir": "/home/gixarde3/Proyectos/KickFlight/worktrees/image-translations/content/resources/ui-kicker-skin-thumbnails",
   "bundles": [
     {
       "logical_name": "ui/kicker/thumbnail_pc_001_022.unity3d",
