@@ -79,6 +79,19 @@
       "sha256": "c0973c1afaeff3a715c724bebf333eb8f70cca099bb90f8e858bb19a570ce77b"
     },
     {
+      "id": "apk-remote-2111000",
+      "enabled": true,
+      "host": "10.0.2.2",
+      "requestPath": "/apk/Fenix-2.11.1000.apk",
+      "logicalName": "Fenix Android APK download (2.11.1000)",
+      "description": "Android 2.11.1000: new account, economy and ranked system, gears, menus in five languages. Updates Fenix 2.11.900 in place. Signed with the publication key (cert 81ca6334); local tests only, live-VPS gate waived by the owner for this release.",
+      "sourcePath": ".local/Fenix-2.11.1000.apk",
+      "contentType": "application/vnd.android.package-archive",
+      "sha256": "b92f1d0a9bf2d0ee4ccef56c84ae22120d0fa1ebe72e45516c29a2036d2ccafd",
+      "bytes": 149409429,
+      "releaseTag": "android-2.11.1000"
+    },
+    {
       "id": "apk-remote-211900",
       "enabled": true,
       "host": "10.0.2.2",
