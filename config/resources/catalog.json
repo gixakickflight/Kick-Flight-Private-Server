@@ -29627,6 +29627,908 @@
       "sha256": "eed09f637bfde3ca6fd369853e76780f3df5427b02b01df608967f1cb1baaf62"
     },
     {
+      "id": "help-en-banner_battle_rule_1_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wutoq3",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/417775746F7133_f20a58d2798aa58a2a64c284afdcaf3f.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "534f54d499744daf017f8cb75032873824d2d7ef8ada6f4f2db7f14e3c8071bf"
+    },
+    {
+      "id": "help-en-banner_battle_rule_1_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wnfLa3",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776E664C6133_94fe71d3766c975d2ec74b3d68ea97ab.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "f1893d43010364ca4f0ff27ba96e533bb534a59a30d91865b61889e278ccd90c"
+    },
+    {
+      "id": "help-en-banner_battle_rule_1_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wOp1vY",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774F70317659_893ccc3efca36de6381fb628356dd12d.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "b909dc37fdf13d419f4cdc5dccf1221b02e07af85b77d5a1c7ee0cc73bcb6fbb"
+    },
+    {
+      "id": "help-en-banner_battle_rule_1_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wbvdk8",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776276646B38_0f7c3b5e75aa5c484e2fbc46c4e379bd.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "33271decbf9daf30924ff47fac3aeffbe557d47676080de3e8098a54d96af6aa"
+    },
+    {
+      "id": "help-en-banner_battle_rule_2_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w7Q8gZ",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177375138675A_66afe4ac29550d36a16858a7e8a8b109.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "4396b2ee55ba038e63267156f0f356fd759ac5f339e8407728e216accddbb1a8"
+    },
+    {
+      "id": "help-en-banner_battle_rule_2_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/woAS7a",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776F41533761_829532a87e263fc4b98bca012b3377b3.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "444314d13c5974682aeb577b10757aa9ab3097e328f2e76a8b65eb93ab9d8070"
+    },
+    {
+      "id": "help-en-banner_battle_rule_2_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wst7MB",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777374374D42_c531dbbef44b785eddd14ef09e62f90c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "ab8fe5410ec1ed8d80f6af73a66726c1e2e44ce7501b3f29933bc51e31b364df"
+    },
+    {
+      "id": "help-en-banner_battle_rule_2_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/ws6xSV",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777336785356_b80df48d5be96f18a42df8f28366cc98.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "eeb54183b582ef49ba6c6d1f9d02f0590681ba19bbf10ba0a44d5cc8e1921638"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wZcZDz",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41775A635A447A_f297c99e110a5bb2a6b4dcfd519a3585.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "6a5269c8c7a963697c83467448c122794ce27ebf5be4cb08bdf0d8985c74321f"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w81dgb",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41773831646762_993450f7467abb7695d3949a851d65ca.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "2977d0b269618b81817c0ff2507e5e0e076c0d88a572beef063c566f115ccadf"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w2an1W",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/417732616E3157_a25086a49773a8473c47707aedfd15e9.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "1239ccc89c4b4de69402a777002378d4aee054cc0307a7b1fa7638a693a561e2"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wsBsLZ",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777342734C5A_49aca17f888ed584d36760d19bacc93e.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "cc7ead3ea28b688c64b8c93216d48c81c7198a733fa79518704d2d922bba3ce5"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_5",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wo1zgp",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776F317A6770_046d7d337ee321faeb7c1eac8c58a73a.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "8af524721ea182cd139e0d470e67b168b2b506e1f964f2349d01bba7cb568706"
+    },
+    {
+      "id": "help-en-banner_battle_rule_4_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w8xSg5",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_4_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41773878536735_d506fff5b692ef1e87d79108a2364c3c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "2648dbec3e4e8d2e3416e38b8390273e07b7f3fd0a574266bf1edc982c0bec2c"
+    },
+    {
+      "id": "help-en-banner_battle_rule_4_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wFDgUy",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_4_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774644675579_5b702d2cf1791d8661cafde6b349b494.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "5b6bdca6a342b1647909ad82a5bf3daf90f93ee6085ac68de51ecbc9ebb8d2fd"
+    },
+    {
+      "id": "help-en-banner_battle_rule_4_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wWmXUJ",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_4_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177576D58554A_b582cf81dc782a2cc598da3ba2cc006d.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "7061b8a610a4c210947017c87f734e0ce35789bba3f6be96c58212be4c1bef14"
+    },
+    {
+      "id": "help-es-banner_battle_rule_1_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wJMfPK",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774A4D66504B_e743b247dbaec6b385f20af76aa8c938.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "50b2d2373fa8fe4e6b31f5c6aabbb65a6c0d8f005b3ff99da8b9a01e8e301a85"
+    },
+    {
+      "id": "help-es-banner_battle_rule_1_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wutgG2",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777574674732_ac0ca596538544663ab98c277081409c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "b3dece053e329cd22880e5bdc7ea59192e01c83a2cbee1a35c1944a53ca5fbc5"
+    },
+    {
+      "id": "help-es-banner_battle_rule_1_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w1OgOf",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177314F674F66_c6f4f3d9ce246f24ad575d1c97749cda.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "635f84157fa2feb6e6ebd4e9519a170ed2dd0fc9314befeef32997266616314a"
+    },
+    {
+      "id": "help-es-banner_battle_rule_1_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wNk7S9",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774E6B375339_49fe45d6a0e380aaa16fa520e9469daa.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "8efa273ba0402a97468600fa8dd1cda54615ec0cc39109a12567e2f90cfbc50d"
+    },
+    {
+      "id": "help-es-banner_battle_rule_2_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wmiZ1r",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776D695A3172_db324177765de4d11840da2f6fd7b431.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "805c866c0d6811c34e8c04d5294623e1497261488f9e4bd798c637565061e8d5"
+    },
+    {
+      "id": "help-es-banner_battle_rule_2_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wKQ6Fv",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774B51364676_a562a1472475127f308b608011ebfad4.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "2eccebfeca33b503c1ae1d7d65409c1002486349891c8ff699de0acc77ca4656"
+    },
+    {
+      "id": "help-es-banner_battle_rule_2_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wCINSt",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/417743494E5374_2c9029a767424265fee9ddd80f05816c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "a7b3c1dc3640c9078085224c690bd03c3b6356f414f8f165801afcf9abdf96c3"
+    },
+    {
+      "id": "help-es-banner_battle_rule_2_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wi9FO0",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776939464F30_772bb7fb345a83f4aac849a2cee7ea97.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "a6a1042da12b3aa6c60efb86b131fc67b4e600cd79a9ad26d6e41f1e0e177561"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w2uGIF",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41773275474946_d7f8a55f475cf32d98b5d2f266476c40.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "d3d656673b2e6467dd9212b9d77fc5cfabecece515532ce4faf3b3d76d56f697"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/whz9oE",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177687A396F45_4b7b12e066fcb7efda59df60be16f611.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "a5d0c4ddaaba7bf6ec6fbebaf62e4317bd817fa36dd8c2afb70a5968a81c715b"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wRq8pj",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177527138706A_b893d2eca9dfb88cf403e4cb2a84ff5e.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "31213e718477daeacbe04dc31825b4779c716bd781530fdbb96d996893c2cd11"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w7D5Wm",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177374435576D_e66f9f8c348fb3362511b49093ea8a83.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "1981a3c071cf38c91a35b4129740e8a15377c30d82e1c41cd2d9474a132fe33e"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_5",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wU9Zqs",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/417755395A7173_b282409894e50f93e3811d66ad1cddc3.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "14d22ea92235f67b05a0963b5f1f07cde8420f657587d564abdd50a5bbe9473c"
+    },
+    {
+      "id": "help-es-banner_battle_rule_4_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wrMWZ1",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_4_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177724D575A31_5ae0ccd4abbeaf406dd72d241cdb8311.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "54d6ad2c852e8ad5c17ee98ebce6696e5793f445e9cd9f0b745cec1f814ddc72"
+    },
+    {
+      "id": "help-es-banner_battle_rule_4_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w9EODa",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_4_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/417739454F4461_f664e3699e22be424ddddeed0a1c13be.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "15a99c35447733b2eb2888c5986e47806b707824367c78a040990d665a8a0d47"
+    },
+    {
+      "id": "help-es-banner_battle_rule_4_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wgjdU4",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_4_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177676A645534_c8e1664cb0c42bdd869428fdab4169b0.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "bfa9d9932e043dc8ed7c2fa759e602b357d657242a3b040dff4d48d8386c231b"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_1_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/woNu9l",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776F4E75396C_cc48709bbd9f6105d637e25f34dbbcb4.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "6f84cb96a9d9bb9bfe0f4cb6d7d2420bae6ce56d5bc83aec706a180436ba7ba8"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_1_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wwbZk9",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/417777625A6B39_b55cf37bb3f9d427f79fbe4f19c03469.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "095d00be29a5e8b25f4cefa2b55e0f48be199a5a4fe742f25bf8de0c0970124e"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_1_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wguwDM",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177677577444D_613022778ec1621f12b0c293a19c7880.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "cd816f3c8af2a9a189ac7dff0082400c7ca11942aa132c665e8b304a0cd00682"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_1_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wFLPU6",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177464C505536_3f892e7fdf8c97178c689ea49da943f1.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "27a3264530978bb4d4eb0380119935d31c46563266bac87a8f1777acfa2cd16f"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wPDVog",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41775044566F67_46b6fbf923cbb544515b18b5d311990c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "dfcc1d785376b0f8c77b7b696dc061b39a4b51e1e1ecd85e550e1ea61ef92b43"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wQy8Bd",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41775179384264_eace076fd60089301d0f3e86e35f4aec.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "6805a4d673fb9b7761f97278a118b6eeed3bc233bf5aa9fcd81a4c0318865337"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w6dv4U",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41773664763455_d3a9adf43a942dfabd2e70b779f3de4c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "5599cdeb2d8f9e82a800646e15a122e3a7a5bdc371aaf56e3e4a330e3294c48e"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wr6erd",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777236657264_ed86373f291e4f3a1c66a69425a65602.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "bfa9116b2d2841d4a464eae9c17f4f699ce91997b0d38ce97f8d06d66a0ee911"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_5",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wqZgJj",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177715A674A6A_300f4737a0e5d21f258afaf6cacbe99c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "bae6f6196f1ffbfd2a76693359435a00fcb5187dd77a98d3567aab49107e3f12"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wFthx2",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774674687832_5bb640e49fd9f8791f9d8d86df5db810.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "019ea5b2e2c8194c8f93f0984f576a3669c28a1a1f9234351ad7c604bd6b64a1"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wDZtst",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177445A747374_2ba4b9bd12b0d1d3a5200c0f007c4b01.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "e9fb7cda1c4c42dfda3b1c5271a2fc3622009e61b27c532dad1a475bceba25bb"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wMKLFn",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774D4B4C466E_1c9c9d0bd6b3be0d5049f4cff5403f42.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "b485c248cc424707c57a1549139032f5895325e6d735627000d1e2cb4b6cfb34"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w3NJDE",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177334E4A4445_52499fddee885cff88d3c98287a6d491.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "a64b8a751aefcfa3128352770a2b1cddee5a7532978871593d69d3eee8b3b88c"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_5",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w9o1XF",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177396F315846_7c6b8278e59de91ccd2916dab28d460f.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "cb530229250c85576798beaf2c7c015d97f8c8e388b16f33561a92dcb609623c"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_6",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/waWtfD",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_6.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776157746644_a916803d7ac4c4b9e07d1be58da27acf.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "40fb780b0cc6d795c563dd15c13feaac3507421a2e0924bc67930a9b9ef8a5cb"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_4_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wgWnW9",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_4_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/417767576E5739_0238b7ea5c098b8d6927ca9719991f97.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "9a41747907e77ac0e9dfbbeebcb67f608aa816cb0b9f695ca14d9e2964a34494"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_4_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wxOfvK",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_4_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177784F66764B_0fc261e9f8fc9cc3bd663f02ea52d60e.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "5b3be9869f8b83d12e5074c5bbe605d8643ae2bcb2f0cf356df6ee0604712355"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_4_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wSxr0Y",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_4_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41775378723059_fe40f85d26a99352c391903f1a6bed55.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "1154015cca281a1284a5c9ceef2c033240e72b9745a3aca070e59b476816b879"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_1_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wPnnRF",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177506E6E5246_2435f891c33e9e7502cb1cb637557830.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "c45902b241e51aa1a9aa3b7f52b6ca7e697dae085555778446d7886e50759ba9"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_1_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wG1v4t",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774731763474_4a12584a0ffa9de76134b673265fad75.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "c62589fdd0fdd58ac6f65345e2b173cfb533cd36565cf624fa2e351453f9d9da"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_1_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wETHaB",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774554486142_93bf6bcf83f698c93f6048bce48ae9d7.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "68e019bfb68cf86c83db477eebeb58c9a7e2cf19f299beb6deaf35b009eb9cb3"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_1_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wQRH4K",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177515248344B_ea0c6cc0957a13f8a0aea56c43353901.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "4994d633643b4eafb3732e3659d4c2c79ae49a9bc987a56eb071cf289daca7a1"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_2_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wasdJq",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776173644A71_4f6b9db112ea7698cbde2f77dba896a3.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "220cc50dcc586436dbb327aced84d34682c19fe3bc88c8139728bc2490866552"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_2_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wLBFiu",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774C42466975_28ee5ed2637f50af323ccd922eefb8d6.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "a800160fdc1647d3c8d66a7175a34a9bfc21153bbffc6ddd66251ed5ab8586fd"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_2_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/woOF9L",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776F4F46394C_fe5912c824749a58576584fd55f8496d.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "0123012f872f68a78c9c541d4eb5cc474e3aeaca5f9d06a6e90d08545e7681f9"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_2_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wNQRcw",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774E51526377_ca64606a1e17a9e1d0037e726306e3a7.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "f923c947e60cd805558166e7c8cbe2390a19955fdcb7c499ea7e7f5e8768cb53"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wOMsrF",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774F4D737246_593a8a996590d0d34eeee483bec47d16.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "0e497c8c379a48d12e5fb46a6c1ebc787e0582c82f6f05504202ac444c0c7d33"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wGlXPe",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177476C585065_58dc08fd397c30be7504ee284603fd70.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "75b6e7a0a9df9d13c07dd16a654825d21643a2ef6d388fbdda28f728c46bcff4"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wgOv4N",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177674F76344E_01b0faf9f976ad3bebe879780067bc24.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "e2b8a78e8e8104618473ada9d08f378ddfd8eaf7f4d1e0c07e4f57184c9aaa29"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wJN9FN",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774A4E39464E_3c9c53d5f5a88f39274d586baa81b26c.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "c02b8fab7d8e45c86a1aa7e9a9438514d4857ce4ea3d16a61e6f862adb731dd3"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_5",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wphsCp",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777068734370_aa6e05b5727354fe793fd867ca1c75b5.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "993426de9d1c58f073d5472eac611736d63480703fc386e0098109f2487ec15a"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_4_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wJcS4X",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_4_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774A63533458_d82629ac640f5ae7a1bea46baaa06134.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "02cb62be02986c1f7a2216e4de5eba457a828a65333bf8b74ffdf996be5a1968"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_4_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wzV3QC",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_4_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777A56335143_53d3abbe3fb368ba9444f4740cb9c078.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "5e55167f637397077bbae999b6cc9a0f4689a52fa4e72910c92326e3500af510"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_4_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wFNbiN",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_4_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177464E62694E_f59f6aaeb3c9f932da9c543e634c11d0.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "d5ca2e2f5c0dac22709f33c13001fe189991484530e57e74a166c76a7ed46a8d"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_1_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/whRYqR",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_1_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41776852597152_748dc3eb9221a3d87f764bd17a86a467.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "9ebcc6d9c793b3c593e43ce0cf9427aebca2a989306f6fc27485cf9d1e4395f2"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_1_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wAfPVW",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_1_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774166505657_158112c6dd16882226bb2e45541bc8ba.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "eb13703f6a50a7048fb09c38003677713986f51b94d89b0a728bc2bb950cccd5"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_1_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wpKehb",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_1_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177704B656862_5159518fb8a667ce019c888d31d69d32.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "0547b7794f29f9b66d64c2108663cfaf3f6953335b91cb9759858631f51ce23c"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_1_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w1sMMq",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_1_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/417731734D4D71_9ae1ee639eff654a2bed0e8b4350cb89.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "f06897e6adda04aaefb1e4d5c25a36b96939ef1836f5e907ff7b19bde03c1b27"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_2_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wRIPE8",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_2_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41775249504538_59678c9d989264f9ad21762eda3e4c07.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "4bafd51c97b58f9f8d976f16062319668466ee068655840b5ba5f1a1939b6948"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_2_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wUS9ZV",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_2_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41775553395A56_51ed98381e6f0940250a3b0147201634.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "9ffbcc2c94ffbbdb0cdf03e8d29e23d0f11bd84cb707a11049ef8744d0ed88ed"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_2_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wJ1xIh",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_2_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774A31784968_b33f48faae411895f0f7f46155ae4759.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "8ec62bead3949d67303711d5165ce9faeced0aa32e770276cd69fffaadc32140"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_2_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wxpw9C",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_2_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777870773943_a2cb9c87c5eb3175ef91526f8d45eaaf.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "5fd035d0cd57646c6c8f03425676d087b81c34264c86eccd572fc55ffcae33d0"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_3_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wvJU4k",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177764A55346B_ba5f8b87ad1a0d53cea421b9395716ba.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "b6eed7ede4021c39ac2f09b6026d020a56d8413bccb1bf5bd4131eb57720675b"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_3_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wIA5NB",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774941354E42_5a5e837d73bb4ee14ab38a96f0be9d66.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "62a638f8c4d178b2ecf43bfc5874005dd7169e493800c9625e605fb66d45fd8a"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_3_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wqCbua",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777143627561_b4850247de099b7457be38893fbb0974.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "4c5ff09a48d4296c75ce140e91e1570f2d3da751024aa82473a5ceb61d4c2364"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_3_4",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/ww91sI",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41777739317349_57de75f4f821dc8c0d83d0bcbbcb0851.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "5204b807c2e724607f201b7990f6e0919ad9f9eaf5eee6741107aeccec037306"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_3_5",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wDJLRN",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177444A4C524E_c47f3fe7da3b1fc31eb00779f3294b6a.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "8932a5c6e679951c7f37ba9d81995235bb4e62d867214aaba187768e09cde00b"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_4_1",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wVJmgb",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_4_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/4177564A6D6762_4fd1fc365e78e7b0d9fa5f522430f1cd.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "5ede39f1999087469f86572d5741f15ae5553655f69905b81737aec11ef8ad07"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_4_2",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/wG5QmP",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_4_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/41774735516D50_d184c356323224967301d6312a397e03.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "444e923c6a9b7ff13a216c758788eb4a25900ab77ec19b87d459794fe3ceede9"
+    },
+    {
+      "id": "help-zh-banner_battle_rule_4_3",
+      "enabled": true,
+      "host": "kick-flight-fenix.us.ci",
+      "requestPath": "/cdn/w65kJC",
+      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_4_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
+      "sourcePath": "content/resources/ui-help-banners/417736356B4A43_c8daaea4f21be5a99d2b74316f02b175.bundle",
+      "contentType": "application/octet-stream",
+      "sha256": "e95e37c05c1cac4f1d5a3542abe4765c27fb6770fe8a24e9f490f8b9afae952f"
+    },
+    {
       "id": "weapon-costume-fallback-k001-m022-p001",
       "enabled": true,
       "host": "kick-flight-fenix.us.ci",
@@ -31195,9 +32097,9 @@
       "requestPath": "/cdn/lRycQG",
       "logicalName": "Unity AssetBundle ui/localize/en/atlas/in_game_00.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/atlas/in_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C5279635147_b8af1aa7279f61effe863ed0ce924ff9.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C5279635147_45101e2474098ac081c8da2044de99f7.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "fd5c7b2cae29ade28017a1caef19f24ce70436d92b34bdf697bb2743f92e2bf9"
+      "sha256": "91cd9a55d857840f8235fab0588bde5266d99c055743f093ae0a48d25ac8ad8a"
     },
     {
       "id": "localize-en-unity-bundle-2337",
@@ -31217,9 +32119,9 @@
       "requestPath": "/cdn/l5wNv5",
       "logicalName": "Unity AssetBundle ui/localize/en/atlas/in_game_02.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/atlas/in_game_02.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C35774E7635_6c93bd925fabfd745bf08fdd3f2122af.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C35774E7635_e9fd7f4f497d435e7a898a2bd62dc8ac.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "275434cbb4b9f7c9c28c4232a8c74da5748b2345f102d23aad6f57b7b56749f9"
+      "sha256": "4fa97af865d005a70d69fae538737075ec1669040ec4e3cb5798df7f67d13e6a"
     },
     {
       "id": "localize-en-unity-bundle-511",
@@ -31228,9 +32130,9 @@
       "requestPath": "/cdn/lxCemk",
       "logicalName": "Unity AssetBundle ui/localize/en/atlas/in_game_03.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/atlas/in_game_03.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C7843656D6B_23f0c2872943a1c674666a0df5d54191.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C7843656D6B_996d3f338a12a22e2ddbb4a21b91898c.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "44a69a6f5d7f6a2db91fd6a324e668a57f8cd200dc4c7e6f20d1f4ff39707845"
+      "sha256": "7dddb4e40fa86e367f0ac08ef489af032ba3aeda95638a994060319dec38a1cc"
     },
     {
       "id": "localize-en-unity-bundle-729",
@@ -31239,9 +32141,9 @@
       "requestPath": "/cdn/lTt4hQ",
       "logicalName": "Unity AssetBundle ui/localize/en/atlas/out_game_00.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/atlas/out_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C5474346851_29031c44ec71a02d28486ac60cc1d19d.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C5474346851_c5dd765457388794489764dfe0a10d9d.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "1fee3db2d81cc9b4a5b204abfec5fa1afea8581321a922ce733911dc0a0d9de8"
+      "sha256": "b3c7c58c86b637c6d7e70f606a08a3aa761e793c6bfa8ba6e693342067b40b97"
     },
     {
       "id": "localize-en-unity-bundle-1560",
@@ -31250,9 +32152,9 @@
       "requestPath": "/cdn/lrqJ9j",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/gacha/banner_gacha_000.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_000.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C72714A396A_7c832b11008f452e6d239741211f854f.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C72714A396A_a9f6cb8102c8a7afe66dbbe25a52593e.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "1557ccb88198562b936a23678fcff54e65ad38cf7dd7480a8267abed7c322b37"
+      "sha256": "711470424f3797f5632a7885dc7592cf84f3c20dc9e9743d6fb9b854a88151c6"
     },
     {
       "id": "localize-en-unity-bundle-748",
@@ -31261,9 +32163,9 @@
       "requestPath": "/cdn/l9nUWZ",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/gacha/banner_gacha_101.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_101.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C396E55575A_f762f01350088192a1c017ece514ab56.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C396E55575A_969a7b0a1f89eb4aba7f1ec2d17fea55.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "ffd3bb58af0fa127600eb47d8d358ed139c8670cd28869baaf52753714f4b0f2"
+      "sha256": "20e6f8b4becdd3ad7e44864346efd94e1a580783d64ae545b561755a07f170b0"
     },
     {
       "id": "localize-en-unity-bundle-1543",
@@ -32141,9 +33043,9 @@
       "requestPath": "/cdn/lIpizf",
       "logicalName": "Unity AssetBundle ui/localize/en/tips/tips_01.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/tips/tips_01.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C4970697A66_a1a67026aa5ba016c40040ae02675083.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C4970697A66_42a8380538142c42b6f8291158e686e3.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "2c23fb41f2ad13b6342ad24f3452e5fe7b997d0348abaa4f6946315976e235ce"
+      "sha256": "67a41bfe0ff0f5773cae1eb0940edada4b64ce3ceac60b4f6e5abfb5ab308646"
     },
     {
       "id": "localize-en-unity-bundle-1558",
@@ -32218,9 +33120,9 @@
       "requestPath": "/cdn/lW0Fau",
       "logicalName": "Unity AssetBundle ui/localize/es/atlas/in_game_00.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/atlas/in_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C5730466175_6e74708356583c51b265a3ed13d590c1.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C5730466175_0cad1e519c2272743502d9f3a8549334.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "304267fe2e2f57b1a1b75c59158b46d7cff136feeed7952af5b96ede828eca6f"
+      "sha256": "655e21615f7c6f9baeb76112eca93ab3e83b75b3b219d0c065932ec2aae2ade4"
     },
     {
       "id": "localize-es-unity-bundle-2337",
@@ -32240,9 +33142,9 @@
       "requestPath": "/cdn/lDbcXy",
       "logicalName": "Unity AssetBundle ui/localize/es/atlas/in_game_02.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/atlas/in_game_02.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C4462635879_effb05d860dd2b8ebc55642e0bd492d7.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C4462635879_f2ba9f2b037cd85c696c2013a7f366e0.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "095d9810cb77e199d788b65ab95b84f99401498d16fffa9d4a2dca912edf3c8c"
+      "sha256": "09e7ca2aa55010c7f43640469329e5fc778f993ae62113b6a376ff1afec0f6e7"
     },
     {
       "id": "localize-es-unity-bundle-511",
@@ -32251,9 +33153,9 @@
       "requestPath": "/cdn/l36CSv",
       "logicalName": "Unity AssetBundle ui/localize/es/atlas/in_game_03.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/atlas/in_game_03.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C3336435376_3adbb3b60514531d9cf758103d27f0f5.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C3336435376_77d386838d43073cd816b95fab295870.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "c359c33e46bff032ffa5323f95f7de93153323dc5b77e5a546cbf0769581fcae"
+      "sha256": "8987ddacd05cc04e5354074480cdf4564c2d18f5763b2af49090fb0001dc2ae6"
     },
     {
       "id": "localize-es-unity-bundle-729",
@@ -32262,9 +33164,9 @@
       "requestPath": "/cdn/leeoB2",
       "logicalName": "Unity AssetBundle ui/localize/es/atlas/out_game_00.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/atlas/out_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C65656F4232_dbe4067572b8592d4b40fb979ba349a9.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C65656F4232_94d205081c1181b02cb88d9c787e5c7c.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "e3e24e461e3cee9355a8b51624e4277db508a9a9166e188cc7825cd15ee6de69"
+      "sha256": "948f73c3f3139fe3f8cdc7fe830aa482fa467c7851e1ead6a57ef318b749ea2c"
     },
     {
       "id": "localize-es-unity-bundle-1560",
@@ -32273,9 +33175,9 @@
       "requestPath": "/cdn/lGcSmm",
       "logicalName": "Unity AssetBundle ui/localize/es/banner/gacha/banner_gacha_000.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_000.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C4763536D6D_8cda23e4ed22951cdc502f24e3ec40dd.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C4763536D6D_cc1ce1f7822bef841546abe469866309.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "4e3e0eb970d93a7020ba6a73cc813ccf44834e4db1267a7d9ada0eb4965bc976"
+      "sha256": "2d5dc41bd76cad05b7a8d93c8763725922d6d7f79da173369b6d14808170d970"
     },
     {
       "id": "localize-es-unity-bundle-748",
@@ -32284,9 +33186,9 @@
       "requestPath": "/cdn/lIy9DF",
       "logicalName": "Unity AssetBundle ui/localize/es/banner/gacha/banner_gacha_101.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_101.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C4979394446_55dcf247c19f9ca91aef5361b50d768f.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C4979394446_b85d7a991201372990d6c8c9a930480c.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "96972ad29371f463de5756f6d2ccf78985541a238e324ea6a21db13987a3b963"
+      "sha256": "739c39a7c994c59d409611315a966ec96bfc631ec817df07bc79ca41daa3baaf"
     },
     {
       "id": "localize-es-unity-bundle-1543",
@@ -33164,9 +34066,9 @@
       "requestPath": "/cdn/lj0Wg1",
       "logicalName": "Unity AssetBundle ui/localize/es/tips/tips_01.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/tips/tips_01.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C6A30576731_5423323e9aacf9eed9bfe6ba5b298dd5.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C6A30576731_a00a18219fc73ce974d572c8226ca2e7.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "1e42790de30c2c68ed0b5f688165da7a707cbdaa0f204b7cc24a1931722a5112"
+      "sha256": "e457cc794253bd2aa8ed772f613dff51375a31d1a17845ffd982f33a14c5c095"
     },
     {
       "id": "localize-es-unity-bundle-1558",
@@ -34264,9 +35166,9 @@
       "requestPath": "/cdn/lWbjRv",
       "logicalName": "Unity AssetBundle ui/localize/ja/atlas/in_game_00.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/atlas/in_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C57626A5276_245a850de2e065adbc66ac2e8daf6d73.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C57626A5276_34cb25340eee5564e597e15194e45bb3.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "c6a1430e935b5cf7e4ed34bf2acf35fba99925308da1d59c74e1ae6af120ba2e"
+      "sha256": "1324799689384dceaf280abaa0db4bacda15211d652668f0e334b6c7a6b8f192"
     },
     {
       "id": "localize-ja-unity-bundle-2337",
@@ -34286,9 +35188,9 @@
       "requestPath": "/cdn/lb9XUT",
       "logicalName": "Unity AssetBundle ui/localize/ja/atlas/in_game_02.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/atlas/in_game_02.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C6239585554_47a8f12f403e5ca92b41d6130a7217aa.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C6239585554_223d35978af9b55562583d5c8f285907.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "7ad8b5eff4f0b7ae8b7d40633bdc7d98d30b23d2f11a4aebde2c3567984aef66"
+      "sha256": "bda420e44c199c4f274cf6cd653d6e058220060476fb16a6f8524a585e20d113"
     },
     {
       "id": "localize-ja-unity-bundle-511",
@@ -34297,9 +35199,9 @@
       "requestPath": "/cdn/ltB49P",
       "logicalName": "Unity AssetBundle ui/localize/ja/atlas/in_game_03.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/atlas/in_game_03.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C7442343950_4435c7b690f916c42a9355130bc68def.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C7442343950_ab8b07067f66661b87536d8ac646f228.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "16513e4a02aa46dc62f5fc3c2438f748ccc6144357a4124eb882c55019eb2616"
+      "sha256": "05a45bdfae1771f358c7d80c4b6b4db6563c31f71de639c0ac4cbedc5e033c81"
     },
     {
       "id": "localize-ja-unity-bundle-729",
@@ -34308,9 +35210,9 @@
       "requestPath": "/cdn/lqck2T",
       "logicalName": "Unity AssetBundle ui/localize/ja/atlas/out_game_00.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/atlas/out_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C71636B3254_439786c0b7b3afc6e7afc54466ee2526.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C71636B3254_3353d20bb72460b082c16cecd53b7d7c.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "bd2154379a50fe98d1ef124c37bcb8299b7139ff7330f72c050aabb8b1783ad5"
+      "sha256": "7aaba24010b473fd9825e68b6a4667362d35004da91a6e093f497b0932479701"
     },
     {
       "id": "localize-ja-unity-bundle-1560",
@@ -34319,9 +35221,9 @@
       "requestPath": "/cdn/loDIJm",
       "logicalName": "Unity AssetBundle ui/localize/ja/banner/gacha/banner_gacha_000.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_000.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C6F44494A6D_c3808aa68cdf9ab2436e0f2b9d829e30.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C6F44494A6D_43bb9013500c61bc790df0df0122ff71.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "85fe574246fc48ae51293391431cffd00d7692a5c57530b5bd1319fc795d408b"
+      "sha256": "51174453aa8f24c5302c2009b52d91c35196e6a70f90c9c65cb6441077962b6d"
     },
     {
       "id": "localize-ja-unity-bundle-748",
@@ -34330,9 +35232,9 @@
       "requestPath": "/cdn/lE6slB",
       "logicalName": "Unity AssetBundle ui/localize/ja/banner/gacha/banner_gacha_101.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_101.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C4536736C42_47cc53d9d19e8ee91a2dd0d377f98734.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C4536736C42_c69a98a6d74d60fb5ba6f0cd74d6e262.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "8e0ac638ac65d6eda97ede171275457f3dad381d2f71a81e6582ea812013adfc"
+      "sha256": "3e390d47d30b36eb541985c5308ebb381689ede56c7417660f43cd3693e054d7"
     },
     {
       "id": "localize-ja-unity-bundle-1543",
@@ -35210,9 +36112,9 @@
       "requestPath": "/cdn/l7dbmW",
       "logicalName": "Unity AssetBundle ui/localize/ja/tips/tips_01.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/tips/tips_01.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C3764626D57_51303ff86952509ccbea326a80cf0503.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C3764626D57_50ca11a08362b3e84815cb9208bf9b7d.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "0c566746fa4c1f9058c2ca528f4ee55bbaf63d47761c8ff73d8b02b1303507a1"
+      "sha256": "58c5f238d99d05e5be7dbf8bfc337589753e2a9ee73e5d7f475a9df2a4ed459f"
     },
     {
       "id": "localize-ja-unity-bundle-1558",
@@ -36310,9 +37212,9 @@
       "requestPath": "/cdn/lq0zhe",
       "logicalName": "Unity AssetBundle ui/localize/pt/atlas/in_game_00.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/atlas/in_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C71307A6865_6eab7c45345ccdd0f1aed81d16f9e4ec.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C71307A6865_8e18de8d6e76ac78a98cb75b87e47618.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "ac6383a16217806f03fcd9f3ebc2c2dca2cca8aaabc7c3663c0b93b557ccb987"
+      "sha256": "1c26a2c6de0f9887e6d242bdb1f120a20935d82a9998df55180e63d3dbb1787e"
     },
     {
       "id": "localize-pt-unity-bundle-2337",
@@ -36332,9 +37234,9 @@
       "requestPath": "/cdn/lDSWw0",
       "logicalName": "Unity AssetBundle ui/localize/pt/atlas/in_game_02.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/atlas/in_game_02.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C4453577730_c77811573a01a3a3353dbb42cb333615.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C4453577730_10d9c55790adbdac04282c3daeecafa2.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "d6b6d94dd8940ea95c5d0555617cb1e247007f0ebe836af57516f82094c9336f"
+      "sha256": "b413cff1e45ae4a5d9fcd4e805a1ce678f5733bce1f5f2122156a25da6d9b597"
     },
     {
       "id": "localize-pt-unity-bundle-511",
@@ -36343,9 +37245,9 @@
       "requestPath": "/cdn/lsC3GI",
       "logicalName": "Unity AssetBundle ui/localize/pt/atlas/in_game_03.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/atlas/in_game_03.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C7343334749_f8ae0ff14c7527385668dc1623b7cfad.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C7343334749_a92bfd23ad31b3f81ee45a8663f260a4.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "23bcf994c87db033bb34298f88fe2a1c408df015ce248b5e57e1e673d98554b0"
+      "sha256": "f20f64cc3433e235246a88108fbc765ce8e221cab9886df560cc11c54bbd6b31"
     },
     {
       "id": "localize-pt-unity-bundle-729",
@@ -36354,9 +37256,9 @@
       "requestPath": "/cdn/l1xBMt",
       "logicalName": "Unity AssetBundle ui/localize/pt/atlas/out_game_00.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/atlas/out_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C3178424D74_f90b9f7a3c9e26c5b914154e99fcdb94.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C3178424D74_dfc27930f31bf06cce14fc60bb45d2ea.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "0d5a7ee3202b7a2927ff279643be90087a7299013fd5bcfeb3dc78785be3e3c0"
+      "sha256": "c8ead2d9f5ea8218d51aa080add83802cda7bc9c8c886e86d47cc68662ee30e7"
     },
     {
       "id": "localize-pt-unity-bundle-1560",
@@ -36365,9 +37267,9 @@
       "requestPath": "/cdn/lo5dUw",
       "logicalName": "Unity AssetBundle ui/localize/pt/banner/gacha/banner_gacha_000.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_000.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C6F35645577_904bc47ca423d82365c1403361214ec0.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C6F35645577_09967e906228777d46bae67aa1b611a4.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "02ea424215cdf634fce738d02fd4f030367c3447124b232555828b2d72a56158"
+      "sha256": "0c0833a5174db445b752a3b5f6a1c34b31f59181361b5b317d8d734f47483e85"
     },
     {
       "id": "localize-pt-unity-bundle-748",
@@ -36376,9 +37278,9 @@
       "requestPath": "/cdn/lPskvR",
       "logicalName": "Unity AssetBundle ui/localize/pt/banner/gacha/banner_gacha_101.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_101.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C50736B7652_d0a55f9fa88c87abee7b0f773a279c57.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C50736B7652_2daf8508b1042f35a9a722a3d06892f3.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "af081a873ff83992db1e45382acf14b1682daaa3572280cdc2a306c56600eaf4"
+      "sha256": "bb9badd97bfdc91956d1b317a94797b28c14c6653011703ddb7e7a1950f3d260"
     },
     {
       "id": "localize-pt-unity-bundle-1543",
@@ -37256,9 +38158,9 @@
       "requestPath": "/cdn/lJ7WGY",
       "logicalName": "Unity AssetBundle ui/localize/pt/tips/tips_01.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/tips/tips_01.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
-      "sourcePath": ".local/localize-bundles/416C4A37574759_d26e6e9db2655c1c4a619e979d082b7e.bundle",
+      "sourcePath": "content/resources/ui-localize-art/416C4A37574759_a89d7e34739c423e76452175860b3300.bundle",
       "contentType": "application/octet-stream",
-      "sha256": "573a031097767d6954028856b5c98ce9d310c001078259471ce3a11f3d6bbbc6"
+      "sha256": "c410f8cc815652cfd646af27762b03c0e1a5918a747616f7a52f25fef173be26"
     },
     {
       "id": "localize-pt-unity-bundle-1558",
@@ -37325,908 +38227,6 @@
       "sourcePath": "content/resources/fenix-localize/416C534C646879_92fb6f838360dbeb0716d471473d7258.bundle",
       "contentType": "application/octet-stream",
       "sha256": "79284730dc43de602fe4fba40b12069761011e57734b39600c9dbab53eba4af2"
-    },
-    {
-      "id": "help-en-banner_battle_rule_1_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wutoq3",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/417775746F7133_f20a58d2798aa58a2a64c284afdcaf3f.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "534f54d499744daf017f8cb75032873824d2d7ef8ada6f4f2db7f14e3c8071bf"
-    },
-    {
-      "id": "help-en-banner_battle_rule_1_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wnfLa3",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776E664C6133_94fe71d3766c975d2ec74b3d68ea97ab.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "f1893d43010364ca4f0ff27ba96e533bb534a59a30d91865b61889e278ccd90c"
-    },
-    {
-      "id": "help-en-banner_battle_rule_1_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wOp1vY",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774F70317659_893ccc3efca36de6381fb628356dd12d.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "b909dc37fdf13d419f4cdc5dccf1221b02e07af85b77d5a1c7ee0cc73bcb6fbb"
-    },
-    {
-      "id": "help-en-banner_battle_rule_1_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wbvdk8",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776276646B38_0f7c3b5e75aa5c484e2fbc46c4e379bd.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "33271decbf9daf30924ff47fac3aeffbe557d47676080de3e8098a54d96af6aa"
-    },
-    {
-      "id": "help-en-banner_battle_rule_2_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w7Q8gZ",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177375138675A_66afe4ac29550d36a16858a7e8a8b109.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "4396b2ee55ba038e63267156f0f356fd759ac5f339e8407728e216accddbb1a8"
-    },
-    {
-      "id": "help-en-banner_battle_rule_2_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/woAS7a",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776F41533761_829532a87e263fc4b98bca012b3377b3.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "444314d13c5974682aeb577b10757aa9ab3097e328f2e76a8b65eb93ab9d8070"
-    },
-    {
-      "id": "help-en-banner_battle_rule_2_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wst7MB",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777374374D42_c531dbbef44b785eddd14ef09e62f90c.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "ab8fe5410ec1ed8d80f6af73a66726c1e2e44ce7501b3f29933bc51e31b364df"
-    },
-    {
-      "id": "help-en-banner_battle_rule_2_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/ws6xSV",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777336785356_b80df48d5be96f18a42df8f28366cc98.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "eeb54183b582ef49ba6c6d1f9d02f0590681ba19bbf10ba0a44d5cc8e1921638"
-    },
-    {
-      "id": "help-en-banner_battle_rule_3_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wZcZDz",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41775A635A447A_f297c99e110a5bb2a6b4dcfd519a3585.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "6a5269c8c7a963697c83467448c122794ce27ebf5be4cb08bdf0d8985c74321f"
-    },
-    {
-      "id": "help-en-banner_battle_rule_3_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w81dgb",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41773831646762_993450f7467abb7695d3949a851d65ca.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "2977d0b269618b81817c0ff2507e5e0e076c0d88a572beef063c566f115ccadf"
-    },
-    {
-      "id": "help-en-banner_battle_rule_3_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w2an1W",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/417732616E3157_a25086a49773a8473c47707aedfd15e9.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "1239ccc89c4b4de69402a777002378d4aee054cc0307a7b1fa7638a693a561e2"
-    },
-    {
-      "id": "help-en-banner_battle_rule_3_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wsBsLZ",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777342734C5A_49aca17f888ed584d36760d19bacc93e.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "cc7ead3ea28b688c64b8c93216d48c81c7198a733fa79518704d2d922bba3ce5"
-    },
-    {
-      "id": "help-en-banner_battle_rule_3_5",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wo1zgp",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_5.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776F317A6770_046d7d337ee321faeb7c1eac8c58a73a.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "8af524721ea182cd139e0d470e67b168b2b506e1f964f2349d01bba7cb568706"
-    },
-    {
-      "id": "help-en-banner_battle_rule_4_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w8xSg5",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_4_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41773878536735_d506fff5b692ef1e87d79108a2364c3c.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "2648dbec3e4e8d2e3416e38b8390273e07b7f3fd0a574266bf1edc982c0bec2c"
-    },
-    {
-      "id": "help-en-banner_battle_rule_4_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wFDgUy",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_4_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774644675579_5b702d2cf1791d8661cafde6b349b494.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "5b6bdca6a342b1647909ad82a5bf3daf90f93ee6085ac68de51ecbc9ebb8d2fd"
-    },
-    {
-      "id": "help-en-banner_battle_rule_4_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wWmXUJ",
-      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_4_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177576D58554A_b582cf81dc782a2cc598da3ba2cc006d.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "7061b8a610a4c210947017c87f734e0ce35789bba3f6be96c58212be4c1bef14"
-    },
-    {
-      "id": "help-es-banner_battle_rule_1_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wJMfPK",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774A4D66504B_e743b247dbaec6b385f20af76aa8c938.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "50b2d2373fa8fe4e6b31f5c6aabbb65a6c0d8f005b3ff99da8b9a01e8e301a85"
-    },
-    {
-      "id": "help-es-banner_battle_rule_1_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wutgG2",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777574674732_ac0ca596538544663ab98c277081409c.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "b3dece053e329cd22880e5bdc7ea59192e01c83a2cbee1a35c1944a53ca5fbc5"
-    },
-    {
-      "id": "help-es-banner_battle_rule_1_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w1OgOf",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177314F674F66_c6f4f3d9ce246f24ad575d1c97749cda.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "635f84157fa2feb6e6ebd4e9519a170ed2dd0fc9314befeef32997266616314a"
-    },
-    {
-      "id": "help-es-banner_battle_rule_1_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wNk7S9",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774E6B375339_49fe45d6a0e380aaa16fa520e9469daa.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "8efa273ba0402a97468600fa8dd1cda54615ec0cc39109a12567e2f90cfbc50d"
-    },
-    {
-      "id": "help-es-banner_battle_rule_2_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wmiZ1r",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776D695A3172_db324177765de4d11840da2f6fd7b431.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "805c866c0d6811c34e8c04d5294623e1497261488f9e4bd798c637565061e8d5"
-    },
-    {
-      "id": "help-es-banner_battle_rule_2_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wKQ6Fv",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774B51364676_a562a1472475127f308b608011ebfad4.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "2eccebfeca33b503c1ae1d7d65409c1002486349891c8ff699de0acc77ca4656"
-    },
-    {
-      "id": "help-es-banner_battle_rule_2_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wCINSt",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/417743494E5374_2c9029a767424265fee9ddd80f05816c.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "a7b3c1dc3640c9078085224c690bd03c3b6356f414f8f165801afcf9abdf96c3"
-    },
-    {
-      "id": "help-es-banner_battle_rule_2_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wi9FO0",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776939464F30_772bb7fb345a83f4aac849a2cee7ea97.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "a6a1042da12b3aa6c60efb86b131fc67b4e600cd79a9ad26d6e41f1e0e177561"
-    },
-    {
-      "id": "help-es-banner_battle_rule_3_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w2uGIF",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41773275474946_d7f8a55f475cf32d98b5d2f266476c40.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "d3d656673b2e6467dd9212b9d77fc5cfabecece515532ce4faf3b3d76d56f697"
-    },
-    {
-      "id": "help-es-banner_battle_rule_3_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/whz9oE",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177687A396F45_4b7b12e066fcb7efda59df60be16f611.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "a5d0c4ddaaba7bf6ec6fbebaf62e4317bd817fa36dd8c2afb70a5968a81c715b"
-    },
-    {
-      "id": "help-es-banner_battle_rule_3_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wRq8pj",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177527138706A_b893d2eca9dfb88cf403e4cb2a84ff5e.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "31213e718477daeacbe04dc31825b4779c716bd781530fdbb96d996893c2cd11"
-    },
-    {
-      "id": "help-es-banner_battle_rule_3_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w7D5Wm",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177374435576D_e66f9f8c348fb3362511b49093ea8a83.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "1981a3c071cf38c91a35b4129740e8a15377c30d82e1c41cd2d9474a132fe33e"
-    },
-    {
-      "id": "help-es-banner_battle_rule_3_5",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wU9Zqs",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_5.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/417755395A7173_b282409894e50f93e3811d66ad1cddc3.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "14d22ea92235f67b05a0963b5f1f07cde8420f657587d564abdd50a5bbe9473c"
-    },
-    {
-      "id": "help-es-banner_battle_rule_4_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wrMWZ1",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_4_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177724D575A31_5ae0ccd4abbeaf406dd72d241cdb8311.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "54d6ad2c852e8ad5c17ee98ebce6696e5793f445e9cd9f0b745cec1f814ddc72"
-    },
-    {
-      "id": "help-es-banner_battle_rule_4_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w9EODa",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_4_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/417739454F4461_f664e3699e22be424ddddeed0a1c13be.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "15a99c35447733b2eb2888c5986e47806b707824367c78a040990d665a8a0d47"
-    },
-    {
-      "id": "help-es-banner_battle_rule_4_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wgjdU4",
-      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_4_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177676A645534_c8e1664cb0c42bdd869428fdab4169b0.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "bfa9d9932e043dc8ed7c2fa759e602b357d657242a3b040dff4d48d8386c231b"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_1_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/woNu9l",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776F4E75396C_cc48709bbd9f6105d637e25f34dbbcb4.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "6f84cb96a9d9bb9bfe0f4cb6d7d2420bae6ce56d5bc83aec706a180436ba7ba8"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_1_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wwbZk9",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/417777625A6B39_b55cf37bb3f9d427f79fbe4f19c03469.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "095d00be29a5e8b25f4cefa2b55e0f48be199a5a4fe742f25bf8de0c0970124e"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_1_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wguwDM",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177677577444D_613022778ec1621f12b0c293a19c7880.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "cd816f3c8af2a9a189ac7dff0082400c7ca11942aa132c665e8b304a0cd00682"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_1_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wFLPU6",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177464C505536_3f892e7fdf8c97178c689ea49da943f1.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "27a3264530978bb4d4eb0380119935d31c46563266bac87a8f1777acfa2cd16f"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_2_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wPDVog",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41775044566F67_46b6fbf923cbb544515b18b5d311990c.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "dfcc1d785376b0f8c77b7b696dc061b39a4b51e1e1ecd85e550e1ea61ef92b43"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_2_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wQy8Bd",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41775179384264_eace076fd60089301d0f3e86e35f4aec.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "6805a4d673fb9b7761f97278a118b6eeed3bc233bf5aa9fcd81a4c0318865337"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_2_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w6dv4U",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41773664763455_d3a9adf43a942dfabd2e70b779f3de4c.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "5599cdeb2d8f9e82a800646e15a122e3a7a5bdc371aaf56e3e4a330e3294c48e"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_2_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wr6erd",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777236657264_ed86373f291e4f3a1c66a69425a65602.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "bfa9116b2d2841d4a464eae9c17f4f699ce91997b0d38ce97f8d06d66a0ee911"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_2_5",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wqZgJj",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_5.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177715A674A6A_300f4737a0e5d21f258afaf6cacbe99c.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "bae6f6196f1ffbfd2a76693359435a00fcb5187dd77a98d3567aab49107e3f12"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_3_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wFthx2",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774674687832_5bb640e49fd9f8791f9d8d86df5db810.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "019ea5b2e2c8194c8f93f0984f576a3669c28a1a1f9234351ad7c604bd6b64a1"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_3_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wDZtst",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177445A747374_2ba4b9bd12b0d1d3a5200c0f007c4b01.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "e9fb7cda1c4c42dfda3b1c5271a2fc3622009e61b27c532dad1a475bceba25bb"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_3_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wMKLFn",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774D4B4C466E_1c9c9d0bd6b3be0d5049f4cff5403f42.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "b485c248cc424707c57a1549139032f5895325e6d735627000d1e2cb4b6cfb34"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_3_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w3NJDE",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177334E4A4445_52499fddee885cff88d3c98287a6d491.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "a64b8a751aefcfa3128352770a2b1cddee5a7532978871593d69d3eee8b3b88c"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_3_5",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w9o1XF",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_5.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177396F315846_7c6b8278e59de91ccd2916dab28d460f.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "cb530229250c85576798beaf2c7c015d97f8c8e388b16f33561a92dcb609623c"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_3_6",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/waWtfD",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_6.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776157746644_a916803d7ac4c4b9e07d1be58da27acf.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "40fb780b0cc6d795c563dd15c13feaac3507421a2e0924bc67930a9b9ef8a5cb"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_4_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wgWnW9",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_4_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/417767576E5739_0238b7ea5c098b8d6927ca9719991f97.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "9a41747907e77ac0e9dfbbeebcb67f608aa816cb0b9f695ca14d9e2964a34494"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_4_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wxOfvK",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_4_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177784F66764B_0fc261e9f8fc9cc3bd663f02ea52d60e.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "5b3be9869f8b83d12e5074c5bbe605d8643ae2bcb2f0cf356df6ee0604712355"
-    },
-    {
-      "id": "help-ja-banner_battle_rule_4_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wSxr0Y",
-      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_4_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41775378723059_fe40f85d26a99352c391903f1a6bed55.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "1154015cca281a1284a5c9ceef2c033240e72b9745a3aca070e59b476816b879"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_1_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wPnnRF",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177506E6E5246_2435f891c33e9e7502cb1cb637557830.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "c45902b241e51aa1a9aa3b7f52b6ca7e697dae085555778446d7886e50759ba9"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_1_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wG1v4t",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774731763474_4a12584a0ffa9de76134b673265fad75.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "c62589fdd0fdd58ac6f65345e2b173cfb533cd36565cf624fa2e351453f9d9da"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_1_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wETHaB",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774554486142_93bf6bcf83f698c93f6048bce48ae9d7.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "68e019bfb68cf86c83db477eebeb58c9a7e2cf19f299beb6deaf35b009eb9cb3"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_1_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wQRH4K",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177515248344B_ea0c6cc0957a13f8a0aea56c43353901.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "4994d633643b4eafb3732e3659d4c2c79ae49a9bc987a56eb071cf289daca7a1"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_2_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wasdJq",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776173644A71_4f6b9db112ea7698cbde2f77dba896a3.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "220cc50dcc586436dbb327aced84d34682c19fe3bc88c8139728bc2490866552"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_2_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wLBFiu",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774C42466975_28ee5ed2637f50af323ccd922eefb8d6.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "a800160fdc1647d3c8d66a7175a34a9bfc21153bbffc6ddd66251ed5ab8586fd"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_2_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/woOF9L",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776F4F46394C_fe5912c824749a58576584fd55f8496d.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "0123012f872f68a78c9c541d4eb5cc474e3aeaca5f9d06a6e90d08545e7681f9"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_2_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wNQRcw",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774E51526377_ca64606a1e17a9e1d0037e726306e3a7.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "f923c947e60cd805558166e7c8cbe2390a19955fdcb7c499ea7e7f5e8768cb53"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_3_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wOMsrF",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774F4D737246_593a8a996590d0d34eeee483bec47d16.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "0e497c8c379a48d12e5fb46a6c1ebc787e0582c82f6f05504202ac444c0c7d33"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_3_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wGlXPe",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177476C585065_58dc08fd397c30be7504ee284603fd70.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "75b6e7a0a9df9d13c07dd16a654825d21643a2ef6d388fbdda28f728c46bcff4"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_3_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wgOv4N",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177674F76344E_01b0faf9f976ad3bebe879780067bc24.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "e2b8a78e8e8104618473ada9d08f378ddfd8eaf7f4d1e0c07e4f57184c9aaa29"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_3_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wJN9FN",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774A4E39464E_3c9c53d5f5a88f39274d586baa81b26c.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "c02b8fab7d8e45c86a1aa7e9a9438514d4857ce4ea3d16a61e6f862adb731dd3"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_3_5",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wphsCp",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_5.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777068734370_aa6e05b5727354fe793fd867ca1c75b5.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "993426de9d1c58f073d5472eac611736d63480703fc386e0098109f2487ec15a"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_4_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wJcS4X",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_4_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774A63533458_d82629ac640f5ae7a1bea46baaa06134.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "02cb62be02986c1f7a2216e4de5eba457a828a65333bf8b74ffdf996be5a1968"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_4_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wzV3QC",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_4_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777A56335143_53d3abbe3fb368ba9444f4740cb9c078.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "5e55167f637397077bbae999b6cc9a0f4689a52fa4e72910c92326e3500af510"
-    },
-    {
-      "id": "help-pt-banner_battle_rule_4_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wFNbiN",
-      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_4_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177464E62694E_f59f6aaeb3c9f932da9c543e634c11d0.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "d5ca2e2f5c0dac22709f33c13001fe189991484530e57e74a166c76a7ed46a8d"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_1_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/whRYqR",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_1_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41776852597152_748dc3eb9221a3d87f764bd17a86a467.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "9ebcc6d9c793b3c593e43ce0cf9427aebca2a989306f6fc27485cf9d1e4395f2"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_1_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wAfPVW",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_1_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774166505657_158112c6dd16882226bb2e45541bc8ba.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "eb13703f6a50a7048fb09c38003677713986f51b94d89b0a728bc2bb950cccd5"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_1_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wpKehb",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_1_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177704B656862_5159518fb8a667ce019c888d31d69d32.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "0547b7794f29f9b66d64c2108663cfaf3f6953335b91cb9759858631f51ce23c"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_1_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w1sMMq",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_1_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/417731734D4D71_9ae1ee639eff654a2bed0e8b4350cb89.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "f06897e6adda04aaefb1e4d5c25a36b96939ef1836f5e907ff7b19bde03c1b27"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_2_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wRIPE8",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_2_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41775249504538_59678c9d989264f9ad21762eda3e4c07.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "4bafd51c97b58f9f8d976f16062319668466ee068655840b5ba5f1a1939b6948"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_2_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wUS9ZV",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_2_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41775553395A56_51ed98381e6f0940250a3b0147201634.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "9ffbcc2c94ffbbdb0cdf03e8d29e23d0f11bd84cb707a11049ef8744d0ed88ed"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_2_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wJ1xIh",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_2_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774A31784968_b33f48faae411895f0f7f46155ae4759.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "8ec62bead3949d67303711d5165ce9faeced0aa32e770276cd69fffaadc32140"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_2_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wxpw9C",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_2_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777870773943_a2cb9c87c5eb3175ef91526f8d45eaaf.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "5fd035d0cd57646c6c8f03425676d087b81c34264c86eccd572fc55ffcae33d0"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_3_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wvJU4k",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177764A55346B_ba5f8b87ad1a0d53cea421b9395716ba.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "b6eed7ede4021c39ac2f09b6026d020a56d8413bccb1bf5bd4131eb57720675b"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_3_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wIA5NB",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774941354E42_5a5e837d73bb4ee14ab38a96f0be9d66.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "62a638f8c4d178b2ecf43bfc5874005dd7169e493800c9625e605fb66d45fd8a"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_3_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wqCbua",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777143627561_b4850247de099b7457be38893fbb0974.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "4c5ff09a48d4296c75ce140e91e1570f2d3da751024aa82473a5ceb61d4c2364"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_3_4",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/ww91sI",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_4.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41777739317349_57de75f4f821dc8c0d83d0bcbbcb0851.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "5204b807c2e724607f201b7990f6e0919ad9f9eaf5eee6741107aeccec037306"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_3_5",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wDJLRN",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_3_5.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177444A4C524E_c47f3fe7da3b1fc31eb00779f3294b6a.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "8932a5c6e679951c7f37ba9d81995235bb4e62d867214aaba187768e09cde00b"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_4_1",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wVJmgb",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_4_1.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/4177564A6D6762_4fd1fc365e78e7b0d9fa5f522430f1cd.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "5ede39f1999087469f86572d5741f15ae5553655f69905b81737aec11ef8ad07"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_4_2",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/wG5QmP",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_4_2.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/41774735516D50_d184c356323224967301d6312a397e03.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "444e923c6a9b7ff13a216c758788eb4a25900ab77ec19b87d459794fe3ceede9"
-    },
-    {
-      "id": "help-zh-banner_battle_rule_4_3",
-      "enabled": true,
-      "host": "kick-flight-fenix.us.ci",
-      "requestPath": "/cdn/w65kJC",
-      "logicalName": "Unity AssetBundle ui/localize/zh/banner/battlerule/banner_battle_rule_4_3.unity3d",
-      "description": "Rule-help page (new art); built by scripts/build-help-banners.py",
-      "sourcePath": "content/resources/ui-help-banners/417736356B4A43_c8daaea4f21be5a99d2b74316f02b175.bundle",
-      "contentType": "application/octet-stream",
-      "sha256": "e95e37c05c1cac4f1d5a3542abe4765c27fb6770fe8a24e9f490f8b9afae952f"
     }
   ]
 }
