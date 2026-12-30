@@ -17,6 +17,11 @@
     <Protobuf Include="Protos/openmatch.proto" GrpcServices="Server" />
   </ItemGroup>
   <ItemGroup>
+    <!-- Reference disc data for the balance-change posts. A copy of docs/disc_cards.json, because the container
+         build only sees src/. -->
+    <EmbeddedResource Include="BalanceUpdates\reference-discs.json" LogicalName="BalanceUpdates.reference-discs.json" />
+  </ItemGroup>
+  <ItemGroup>
     <None Update="catalog-ios-12346.json;boot-index-ios-platform-2.json"
           CopyToOutputDirectory="PreserveNewest"
           CopyToPublishDirectory="PreserveNewest" />
