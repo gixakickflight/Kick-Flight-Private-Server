@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Every player-visible text exists in ja/es/pt, keeps its placeholders and tags, and is not a stub."""
+"""Every player-visible text exists in ja/es/pt/zh, keeps its placeholders and tags, and is not a stub."""
 import contextlib
 import importlib.util
 import io
@@ -12,7 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 I18N = ROOT / "config" / "i18n"
-LANGUAGES = ("ja", "es", "pt")
+LANGUAGES = ("ja", "es", "pt", "zh")
 TOKEN = re.compile(r"\{\d+(?::[^}]*)?\}|</?(?:color|size|b|i)(?:=[^>]*)?>")
 
 # Keys whose real meaning is not known (help pages of modes nobody can open); they stay as generated English.
@@ -69,7 +69,7 @@ def tokens(text):
 class UiTextTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        rows = psv("ui*.psv", 5) + psv("official.psv", 5)
+        rows = psv("ui*.psv", 6) + psv("official.psv", 6)
         cls.rows = {r[0]: r[1:] for r in rows}
         assert len(cls.rows) == len(rows), "a key appears twice"
         cls.english = {r["key"]: r["text"] for r in load("masters_translation")}
@@ -98,7 +98,7 @@ class UiTextTest(unittest.TestCase):
 
     @staticmethod
     def official_keys():
-        return {r[0] for r in psv("official.psv", 5)}
+        return {r[0] for r in psv("official.psv", 6)}
 
     def test_no_stub_text(self):
         for key, text in self.english.items():
@@ -118,7 +118,7 @@ class UiTextTest(unittest.TestCase):
 class MasterTextTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        rows = psv("masters.psv", 4)
+        rows = psv("masters.psv", 5)
         cls.rows = {r[0]: r[1:] for r in rows}
         assert len(cls.rows) == len(rows), "an English text appears twice"
 

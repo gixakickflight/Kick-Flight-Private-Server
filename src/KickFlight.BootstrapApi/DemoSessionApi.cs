@@ -17,20 +17,24 @@ public sealed partial class DemoSessionApi : IDisposable
 {
     private sealed record ApplicationAssetRevision(int platform, int revision);
     // Localized holds one catalog per non-English language whose text differs; each has its own master hash, so a
-    // client re-downloads exactly the tables of its language.
+    // client re-downloads exactly the tables of its language. Banner clients (HelpBanners) get their own Translation
+    // table, built from that language's table, and their own version so they re-download it.
     private sealed record MasterCatalogState(FrozenDictionary<string, byte[]> Masters, string MasterVersion,
+        byte[] BannerTranslation, string BannerMasterVersion,
         IReadOnlyDictionary<string, MasterCatalogState>? Localized = null)
     {
         public MasterCatalogState For(string language) =>
             Localized is not null && Localized.TryGetValue(language, out var state) ? state : this;
     }
 
+    private const string BannerTranslationName = "Translation.banners";
+
     private const string CommonCode = "1a837b9ee2ae11a07a0f529a4cd4b61c";
     // The client keeps its downloaded masters until this header changes, so it must follow the content:
     // a SHA-256 over every served table (see the end of the constructor). Editing any config/masters_*.json
     // and restarting the server therefore makes the client re-download on its next launch.
     public string MasterVersion => Volatile.Read(ref _masterState).MasterVersion;
-    private MasterCatalogState _masterState = new(FrozenDictionary<string, byte[]>.Empty, "demo-master-initial");
+    private MasterCatalogState _masterState = new(FrozenDictionary<string, byte[]>.Empty, "demo-master-initial", [], "demo-master-initial");
     private readonly object _masterLock = new();
     private readonly MasterLocalization _localization;
     private string? _baseAiParamRows;
@@ -914,7 +918,7 @@ public sealed partial class DemoSessionApi : IDisposable
             var newMasterVersion = next.MasterVersion;
             Volatile.Write(ref _masterState, next);
             _logger.LogInformation("Master version {MasterVersion} updated atomically after bot AI profile reload (version {ProfileVersion})",
-                newMasterVersion, snapshot.Version);
+                next.MasterVersion, snapshot.Version);
         }
     }
 
@@ -934,13 +938,18 @@ public sealed partial class DemoSessionApi : IDisposable
                 tables[name] = EncryptMaster(text);
                 changed = true;
             }
-            if (changed)
-            {
-                localized[language] = new MasterCatalogState(tables.ToFrozenDictionary(StringComparer.Ordinal),
-                    ComputeMasterVersion(tables));
-            }
+            if (changed) localized[language] = BuildMasterState(tables);
         }
-        return new MasterCatalogState(english.ToFrozenDictionary(StringComparer.Ordinal), ComputeMasterVersion(english), localized);
+        return BuildMasterState(english) with { Localized = localized };
+    }
+
+    private static MasterCatalogState BuildMasterState(IReadOnlyDictionary<string, byte[]> masters)
+    {
+        var translation = Encoding.UTF8.GetString(D2CCodec.Decode(masters["Translation"], Encoding.ASCII.GetBytes(CommonCode)));
+        var banner = EncryptMaster(HelpBanners.BlankPageTexts(translation));
+        var bannerMasters = new Dictionary<string, byte[]>(masters, StringComparer.Ordinal) { ["Translation"] = banner };
+        return new MasterCatalogState(masters.ToFrozenDictionary(StringComparer.Ordinal), ComputeMasterVersion(masters),
+            banner, ComputeMasterVersion(bannerMasters));
     }
 
     private static string RequestLanguage(HttpContext context) =>
@@ -1146,7 +1155,9 @@ public sealed partial class DemoSessionApi : IDisposable
         var language = RequestLanguage(context);
         var masterState = catalog.For(language);
         context.Response.Headers["x-app-datetime"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-        context.Response.Headers["x-app-master-hash"] = masterState.MasterVersion;
+        var bannerClient = HelpBanners.Applies(context.Request);
+        var masterVersion = bannerClient ? masterState.BannerMasterVersion : masterState.MasterVersion;
+        context.Response.Headers["x-app-master-hash"] = masterVersion;
         var path = context.Request.Path.Value ?? "/";
 
         if (HttpMethods.IsGet(context.Request.Method) && path.StartsWith("/demo-master/", StringComparison.Ordinal))
@@ -1160,7 +1171,10 @@ public sealed partial class DemoSessionApi : IDisposable
                 fileState = catalog.For(masterName[..slash]);
                 masterName = masterName[(slash + 1)..];
             }
-            if (fileState.Masters.TryGetValue(masterName, out var masterBytes))
+            var masterBytes = masterName == BannerTranslationName
+                ? fileState.BannerTranslation
+                : fileState.Masters.GetValueOrDefault(masterName);
+            if (masterBytes is not null)
             {
                 context.Response.Headers["Cache-Control"] = "no-cache, no-store, must-revalidate";
                 context.Response.Headers["ETag"] = $"\"{Convert.ToHexString(SHA256.HashData(masterBytes)).ToLowerInvariant()}\"";
@@ -1299,7 +1313,7 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
-            context.Response.Headers["x-app-master-hash"] = masterState.MasterVersion;
+            context.Response.Headers["x-app-master-hash"] = masterVersion;
             var json = BuildDownloadMasterJson(context.Request, masterState,
                 ReferenceEquals(masterState, catalog) ? "" : language + "/");
             _logger.LogInformation("Serving dynamic master list ({Count} masters)", masterState.Masters.Count);
@@ -1998,12 +2012,17 @@ public sealed partial class DemoSessionApi : IDisposable
             : configuredOrigin.TrimEnd('/');
         return JsonSerializer.Serialize(new
         {
-            masterDownloadList = state.Masters.Select(kvp => new
+            masterDownloadList = state.Masters.Select(kvp =>
             {
-                name = kvp.Key,
-                hash = Convert.ToHexString(SHA256.HashData(kvp.Value)).ToLowerInvariant(),
-                url = $"{origin}/demo-master/{languagePath}{kvp.Key}",
-                size = kvp.Value.Length
+                var banner = kvp.Key == "Translation" && HelpBanners.Applies(request);
+                var bytes = banner ? state.BannerTranslation : kvp.Value;
+                return new
+                {
+                    name = kvp.Key,
+                    hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
+                    url = $"{origin}/demo-master/{languagePath}{(banner ? BannerTranslationName : kvp.Key)}",
+                    size = bytes.Length
+                };
             }).ToArray()
         });
     }

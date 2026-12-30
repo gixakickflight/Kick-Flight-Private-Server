@@ -69,10 +69,14 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
         var japanese = await MasterListAsync("ja");
         var spanish = await MasterListAsync("es");
         var portuguese = await MasterListAsync("pt");
+        var chinese = await MasterListAsync("zh");
 
-        Assert.Equal(4, new[] { english.Hash, japanese.Hash, spanish.Hash, portuguese.Hash }.Distinct().Count());
-        Assert.Equal("/demo-master/Translation", english.Urls["Translation"]);
-        Assert.Equal("/demo-master/es/Translation", spanish.Urls["Translation"]);
+        Assert.Equal(5, new[] { english.Hash, japanese.Hash, spanish.Hash, portuguese.Hash, chinese.Hash }.Distinct().Count());
+        Assert.Equal("設定", await TextAsync(chinese.Urls["Translation"], "setting.title"));
+        // en and es have help pictures (blanked table); zh has none.
+        Assert.Equal("/demo-master/Translation.banners", english.Urls["Translation"]);
+        Assert.Equal("/demo-master/es/Translation.banners", spanish.Urls["Translation"]);
+        Assert.Equal("/demo-master/zh/Translation", chinese.Urls["Translation"]);
 
         const string key = "battleRuleType.flagBattle";
         Assert.Equal("Flag Flight", await TextAsync(english.Urls["Translation"], key));
@@ -86,16 +90,15 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
 
     [Theory]
     [InlineData(null)]
-    [InlineData("zh")]
     [InlineData("fr")]
     [InlineData("xx/../es")]
     [InlineData("")]
     [InlineData("en-US")]
-    [InlineData("zh-TW")]
+    [InlineData("ko")]
     public async Task OtherLanguagesFallBackToEnglish(string? language)
     {
         var other = await MasterListAsync(language);
-        var english = await MasterListAsync("en");
+        var english = await MasterListAsync("de");
 
         Assert.Equal(english.Hash, other.Hash);
         Assert.Equal(english.Urls, other.Urls);
@@ -107,25 +110,30 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
     [InlineData("pt_BR", "pt")]
     [InlineData("ja-JP", "ja")]
     [InlineData(" ES ", "es")]
+    [InlineData("zh-CN", "zh")]
+    [InlineData("zh-Hans", "zh")]
+    [InlineData("zh-TW", "zh")]
+    [InlineData("zh_Hant", "zh")]
     public async Task RegionalCodesUseTheirLanguage(string header, string language)
     {
         var regional = await MasterListAsync(header);
         var plain = await MasterListAsync(language);
 
-        Assert.Equal(plain.Hash, regional.Hash);
-        Assert.Equal(plain.Urls, regional.Urls);
+        // Translation itself may differ: only the exact codes the client sends get the help-picture blanks.
+        Assert.Equal(plain.Hashes.Where(h => h.Key != "Translation").OrderBy(h => h.Key),
+            regional.Hashes.Where(h => h.Key != "Translation").OrderBy(h => h.Key));
     }
 
     [Fact]
     public async Task ClientsInDifferentLanguagesAtTheSameTimeDoNotMix()
     {
-        string[] languages = ["es", "ja", "en", "pt"];
-        var lists = await Task.WhenAll(Enumerable.Range(0, 24).Select(async i =>
-            (Language: languages[i % 4], List: await MasterListAsync(languages[i % 4]))));
+        string[] languages = ["es", "ja", "en", "pt", "zh"];
+        var lists = await Task.WhenAll(Enumerable.Range(0, 25).Select(async i =>
+            (Language: languages[i % 5], List: await MasterListAsync(languages[i % 5]))));
 
         var expected = new Dictionary<string, string>
         {
-            ["es"] = "Ajustes", ["pt"] = "Ajustes", ["ja"] = "設定", ["en"] = "Settings",
+            ["es"] = "Ajustes", ["pt"] = "Ajustes", ["ja"] = "設定", ["en"] = "Settings", ["zh"] = "設定",
         };
         foreach (var group in lists.GroupBy(l => l.Language))
         {
@@ -139,8 +147,9 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
     [Fact]
     public async Task OnlyTranslatedTablesDifferFromTheEnglishOnes()
     {
-        var english = await MasterListAsync("en");
-        var spanish = await MasterListAsync("es");
+        // No help pictures for either header, so no blanked table is involved.
+        var english = await MasterListAsync("fr");
+        var spanish = await MasterListAsync("es-419");
 
         Assert.All(english.Urls, entry => Assert.Equal($"/demo-master/{entry.Key}", entry.Value));
         Assert.Equal(english.Urls.Keys.Order(), spanish.Urls.Keys.Order());
@@ -173,6 +182,28 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    // The rule help pictures exist for en/es/ja/pt: those clients get their own language's table with the page texts
+    // blanked; Chinese and the other languages have no picture and keep the texts.
+    [Theory]
+    [InlineData("en", true)]
+    [InlineData("es", true)]
+    [InlineData("ja", true)]
+    [InlineData("pt", true)]
+    [InlineData("zh", false)]
+    [InlineData("fr", false)]
+    public async Task HelpBannerClientsGetBlankPageTextsInTheirLanguage(string language, bool banners)
+    {
+        var list = await MasterListAsync(language);
+
+        var table = await TableAsync(list.Urls["Translation"]);
+        string Value(string key) => (string)table.Single(r => (string)r!["key"]! == key)!["text"]!;
+
+        Assert.Equal(banners, list.Urls["Translation"].EndsWith("/Translation.banners", StringComparison.Ordinal));
+        Assert.Equal(banners, Value("battleRuleDescription.scramble1") == "");
+        var expected = language switch { "es" or "pt" => "Ajustes", "ja" or "zh" => "設定", _ => "Settings" };
+        Assert.Equal(expected, Value("setting.title"));
     }
 
     [Fact]

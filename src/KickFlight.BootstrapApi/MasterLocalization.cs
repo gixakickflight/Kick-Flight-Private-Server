@@ -7,17 +7,17 @@ namespace KickFlight.BootstrapApi;
 /// <summary>
 /// Per-language master text. The client sends its language as x-app-language on every API request (including
 /// POST /download/master) and clears its translation masters when the player changes language, so the server only
-/// has to answer with that language's tables and master hash. English is the served config itself; ja/es/pt are
+/// has to answer with that language's tables and master hash. English is the served config itself; ja/es/pt/zh (Traditional, the only Chinese the client has) are
 /// overlays from config/i18n/*.psv, and anything without an entry stays in English.
 ///
-/// UI files (ui*.psv, official.psv): key|en|ja|es|pt, matched against Translation.key.
-/// masters.psv: en|ja|es|pt, matched against the exact English value of the columns in <see cref="TextColumns"/>.
+/// UI files (ui*.psv, official.psv): key|en|ja|es|pt|zh, matched against Translation.key.
+/// masters.psv: en|ja|es|pt|zh, matched against the exact English value of the columns in <see cref="TextColumns"/>.
 /// </summary>
 public sealed class MasterLocalization
 {
     public const string English = "en";
     public const string HeaderName = "x-app-language";
-    public static readonly string[] Languages = ["ja", "es", "pt"];
+    public static readonly string[] Languages = ["ja", "es", "pt", "zh"];
 
     private static readonly Dictionary<string, string[]> TextColumns = new(StringComparer.Ordinal)
     {
@@ -62,7 +62,7 @@ public sealed class MasterLocalization
 
     /// <summary>
     /// The language served for a client's x-app-language value. Regional codes (es-419, pt_BR, ja-JP) use their
-    /// language; anything unsupported or missing is English.
+    /// language (every Chinese variant gets the Traditional text); anything unsupported or missing is English.
     /// </summary>
     public static string Normalize(string? header)
     {
@@ -86,7 +86,7 @@ public sealed class MasterLocalization
             {
                 if (line.Length == 0 || line.StartsWith("# ", StringComparison.Ordinal)) continue;
                 var cells = line.Split('|').Select(c => c.Replace("\\n", "\n")).ToArray();
-                // key|en|ja|es|pt or en|ja|es|pt
+                // key|en|ja|es|pt|zh or en|ja|es|pt|zh
                 var first = byEnglish ? 1 : 2;
                 if (cells.Length != first + Languages.Length)
                 {
