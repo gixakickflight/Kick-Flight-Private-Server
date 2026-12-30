@@ -3,16 +3,19 @@
 Optional RE dependencies: keystone-engine, capstone, unicorn==2.1.4.
 This checks machine-code behavior, not Android gameplay or native HP decoding.
 """
+import os
 import struct
 import unittest
 import sys
 import runpy
 import tempfile
 from pathlib import Path
+from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.re.ai_role_deposit_cave import generate_deposit_cave_bytes, get_deposit_patches
-from scripts.re.ai_role_cave import CAVE_DEPOSIT_START, RET_SCRAMBLE_DEPOSIT, TARGET_DAMAGE_RATE_RVA, LOG_PRINT_PLT
+from scripts.re.ai_role_cave import (CAVE_DEPOSIT_START, RET_SCRAMBLE_DEPOSIT, TARGET_DAMAGE_RATE_RVA,
+                                     LOG_PRINT_PLT, role_log_enabled)
 from scripts.re.ai_role_diag_read import count_low_hp_deposit_events, parse_kfdiag_lines, decode_probe_value
 
 try:
@@ -81,10 +84,13 @@ class DepositMachineCodeTests(unittest.TestCase):
                 self.assertEqual(final[31 + index], original[31 + index], f'q{index} corruption')
         self.assertEqual(machine.reg_read(reg.UC_ARM64_REG_SP), 0x60ff00)
         self.assertEqual(machine.reg_read(reg.UC_ARM64_REG_NZCV), 0xa0000000)
-        self.assertEqual(probes, [7650] if machine.reg_read(reg.UC_ARM64_REG_Q1) == 1 else [])
+        logged = role_log_enabled() and machine.reg_read(reg.UC_ARM64_REG_Q1) == 1
+        self.assertEqual(probes, [7650] if logged else [])
         return machine.reg_read(reg.UC_ARM64_REG_Q1), calls
 
     def test_low_hp_changes_integer_threshold_and_preserves_context(self):
+        with mock.patch.dict(os.environ, {'KF_AI_ROLE_LOG': '1'}):
+            self.assertEqual(self.run_cave(), (1, [0x500000]))
         self.assertEqual(self.run_cave(), (1, [0x500000]))
         self.assertEqual(self.run_cave(damage=.65), (1, [0x500000]))
         self.assertEqual(self.run_cave(damage=1), (1, [0x500000]))

@@ -37,6 +37,11 @@ def _build_release_elf(skip: str = "") -> bytes:
     return bytes(data)
 
 
+def _icon_payload(unpatched: tuple[str, int] | None = None) -> bytes:
+    """Every Image the icon step writes, except `unpatched`, which keeps its original bytes."""
+    return b"".join(old if key == unpatched else new for key, (old, new) in validator.shop_icon.IMAGES.items())
+
+
 def _build_data_bundle(payload: bytes) -> bytes:
     """Smallest UnityFS bundle holding `payload` in one uncompressed block."""
     table = bytes(16) + struct.pack(">IIIH", 1, len(payload), len(payload), 0) + struct.pack(">I", 0)
@@ -73,7 +78,7 @@ class ValidateApkArtifactTests(unittest.TestCase):
             if include_so:
                 zf.writestr("lib/arm64-v8a/libil2cpp.so", so_bytes if so_bytes is not None else _build_release_elf())
             zf.writestr("assets/bin/Data/data.unity3d",
-                        _build_data_bundle(validator.shop_icon.NEW_IMAGE if icon_object is None else icon_object))
+                        _build_data_bundle(_icon_payload() if icon_object is None else icon_object))
             if include_meta:
                 zf.writestr("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\n")
             if pad_size > 0:
@@ -161,10 +166,23 @@ class ValidateApkArtifactTests(unittest.TestCase):
         self.assertIn("_kickPointGroup hidden", str(ctx.exception))
 
     def test_apk_with_kick_point_exchange_row_icon_is_rejected(self) -> None:
-        apk = self._create_mock_apk(icon_object=validator.shop_icon.OLD_IMAGE)
+        apk = self._create_mock_apk(icon_object=_icon_payload(unpatched=("sharedassets3.assets", 2323)))
         with self.assertRaises(SystemExit) as ctx:
             validator.validate_apk(apk, min_bytes=50)
         self.assertIn("Jet Coin price icon", str(ctx.exception))
+
+    def test_apk_with_fragment_icon_in_exchange_confirmation_is_rejected(self) -> None:
+        for path_id in (29765, 25000, 27175, 28625):
+            apk = self._create_mock_apk(icon_object=_icon_payload(unpatched=("resources.assets", path_id)))
+            with self.assertRaises(SystemExit) as ctx:
+                validator.validate_apk(apk, min_bytes=50)
+            self.assertIn("confirmation", str(ctx.exception))
+
+    def test_apk_with_kick_point_cost_compare_in_confirmation_is_rejected(self) -> None:
+        apk = self._create_mock_apk(so_bytes=_build_release_elf(skip="_costKpIcons shown only"))
+        with self.assertRaises(SystemExit) as ctx:
+            validator.validate_apk(apk, min_bytes=50)
+        self.assertIn("_costKpIcons shown only", str(ctx.exception))
 
     def test_lz4_block_with_overlapping_match_decodes(self) -> None:
         # 3 literals "abc", then a 9 byte match at distance 3, then 2 literals.

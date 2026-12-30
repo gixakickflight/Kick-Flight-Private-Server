@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """test_ai_role_telemetry.py - Comprehensive tests for AI role telemetry, parser, cave safety, and byte guards."""
+import os
 import unittest
 from pathlib import Path
 import sys
+from unittest import mock
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
@@ -122,6 +124,16 @@ class AIRoleCaveSafetyTests(unittest.TestCase):
         end = start + len(cave_bytes)
         self.assertLessEqual(end, FREE_CAVE_WINDOW_END)
         self.assertEqual(len(cave_bytes), 716)
+
+    def test_logging_is_opt_in_and_keeps_the_layout(self):
+        with mock.patch.dict(os.environ, {"KF_AI_ROLE_LOG": "0"}):
+            silent = generate_ai_role_cave_bytes()
+        with mock.patch.dict(os.environ, {"KF_AI_ROLE_LOG": "1"}):
+            logging = generate_ai_role_cave_bytes()
+        nop = bytes.fromhex("1f2003d5")
+        self.assertEqual(len(silent), len(logging))
+        self.assertEqual(silent.count(nop), 12)
+        self.assertEqual(logging.count(nop), 0)
 
     def test_displaced_instruction_once(self):
         # Must execute `str w0, [x19, #0x7c]` (hex 60 7e 00 b9) exactly once in cave

@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""Shop > Exchange row: draw the Jet Coin instead of the Kick Point in front of the price.
+"""Shop > Exchange: draw the Jet Coin instead of the Kick Point / disc fragment on the row and in the confirmation.
 
 Usage: patch-shop-exchange-icon.py <decoded-apk-dir>   (needs UnityPy; docs/re-notes/exchange-shop-currency.md)
 
-The cell prefab (ShopExchangeCell/Base/Button/LayoutGroup/Icon) is in assets/bin/Data/data.unity3d, sharedassets3.assets.
-Its Image points at sprite icon_kp_small (resources.assets 859, 53x46); it is repointed to thumbnail_jet_coin_small
-(resources.assets 755, square, same atlas) and its height goes 46 -> 53 so the coin is not squashed. Width, and so the
-layout, is unchanged. Nothing else draws this prefab.
+Both prefabs are in assets/bin/Data/data.unity3d.
+- Row: ShopExchangeCell/Base/Button/LayoutGroup/Icon (sharedassets3.assets). icon_kp_small (resources.assets 859, 53x46)
+  -> thumbnail_jet_coin_small (755, square, same atlas), height 46 -> 53 so the coin is not squashed. Nothing else draws
+  this prefab.
+- Confirmation: ExchangeConfirmWindow (resources.assets), which the disc-fragment exchange opens too. With the
+  SHOP_CURRENCY il2cpp patches it shows _costKpIcons for cost type 303 only and _costIcons for everything else, so the
+  _costIcons images go from thumbnail_disc_fragment_small (794) to the Jet Coin and the two KpIcon images take the
+  fragment (square too, hence the same 53 height).
 
 icon_patched() is stdlib only: validate-apk-artifact.py runs where UnityPy is not installed.
 """
@@ -19,17 +23,34 @@ import sys
 from pathlib import Path
 
 DATA_PATH = "assets/bin/Data/data.unity3d"
-ASSETS_FILE = "sharedassets3.assets"
-IMAGE_ID = 2323      # UnityEngine.UI.Image on GameObject 522 "Icon"
-RECT_ID = 1677       # its RectTransform
+KP, JET_COIN, FRAGMENT = 859, 755, 794  # sprites in resources.assets
 OLD_SIZE, NEW_SIZE = (53.0, 46.0), (53.0, 53.0)
 
-# Raw bytes of the Image object. m_Sprite (PPtr at +68: fileID 3 = resources.assets, pathID) is the only difference.
+
+# (assets file, Image path id): (original bytes, patched bytes). The sprite is the only difference.
 OLD_IMAGE = bytes.fromhex(
     "000000000a020000000000000100000001000000" "5d000000000000000000000000000000000000000000000000"
     "00803f0000803f0000803f0000803f0000000000000000030000005b03000000000000000000000000000001000000"
     "040000000000803f010000000000000000000000")
-NEW_IMAGE = OLD_IMAGE[:72] + struct.pack("<q", 755) + OLD_IMAGE[80:]
+NEW_IMAGE = OLD_IMAGE[:72] + struct.pack("<q", JET_COIN) + OLD_IMAGE[80:]
+
+
+def _window_image(game_object: int, sprite: int) -> bytes:
+    """Same Image layout as the row's: m_GameObject at +4, m_Sprite PPtr at +68 (fileID 0: the sprites are in its file)."""
+    return OLD_IMAGE[:4] + struct.pack("<q", game_object) + OLD_IMAGE[12:68] + struct.pack("<iq", 0, sprite) + OLD_IMAGE[80:]
+
+
+IMAGES = {
+    ("sharedassets3.assets", 2323): (OLD_IMAGE, NEW_IMAGE),
+    # _costIcons
+    ("resources.assets", 29765): (_window_image(4286, FRAGMENT), _window_image(4286, JET_COIN)),
+    ("resources.assets", 25000): (_window_image(4602, FRAGMENT), _window_image(4602, JET_COIN)),
+    # _costKpIcons
+    ("resources.assets", 27175): (_window_image(7830, KP), _window_image(7830, FRAGMENT)),
+    ("resources.assets", 28625): (_window_image(4901, KP), _window_image(4901, FRAGMENT)),
+}
+# RectTransforms that hold a KP-shaped sprite slot: the row icon and the two KpIcons of the confirmation.
+RECTS = (("sharedassets3.assets", 1677), ("resources.assets", 19996), ("resources.assets", 18763))
 
 
 def _lz4_block(src: bytes, size: int) -> bytes:
@@ -126,33 +147,36 @@ def icon_patched(bundle: bytes) -> bool:
         payload = unityfs_payload(bundle)
     except (ValueError, IndexError, struct.error, lzma.LZMAError):
         return False
-    return NEW_IMAGE in payload and OLD_IMAGE not in payload
+    return all(new in payload and old not in payload for old, new in IMAGES.values())
 
 
 def patch(path: Path) -> None:
     import UnityPy
 
     env = UnityPy.load(str(path))
-    found = {o.path_id: o for o in env.objects
-             if o.assets_file.name == ASSETS_FILE and o.path_id in (IMAGE_ID, RECT_ID)}
-    if sorted(found) != sorted((IMAGE_ID, RECT_ID)):
-        sys.exit(f"exchange icon: objects missing from {ASSETS_FILE} (different base APK?)")
-    image, rect = found[IMAGE_ID], found[RECT_ID]
-    raw = bytes(image.get_raw_data())
-    transform = rect.read()
-    size = (transform.m_SizeDelta.x, transform.m_SizeDelta.y)
-    if raw == NEW_IMAGE and size == NEW_SIZE:
+    wanted = set(IMAGES) | set(RECTS)
+    found = {key: o for o in env.objects if (key := (o.assets_file.name, o.path_id)) in wanted}
+    if set(found) != wanted:
+        sys.exit(f"exchange icon: objects missing, {sorted(wanted - set(found))} (different base APK?)")
+    rects = [(found[key], found[key].read()) for key in RECTS]
+    sizes = [(t.m_SizeDelta.x, t.m_SizeDelta.y) for _, t in rects]
+    raws = {key: bytes(found[key].get_raw_data()) for key in IMAGES}
+    if all(raws[key] == new for key, (_, new) in IMAGES.items()) and all(size == NEW_SIZE for size in sizes):
         print("exchange icon: already patched")
         return
-    if raw != OLD_IMAGE or rect.type.name != "RectTransform" or size != OLD_SIZE:
+    # Check everything before the first write.
+    if (any(raws[key] != old for key, (old, _) in IMAGES.items())
+            or any(o.type.name != "RectTransform" for o, _ in rects) or any(size != OLD_SIZE for size in sizes)):
         sys.exit("exchange icon: Image/RectTransform do not match the expected objects (different base APK?)")
-    image.set_raw_data(NEW_IMAGE)
-    transform.m_SizeDelta.y = NEW_SIZE[1]
-    transform.save()
+    for key, (_, new) in IMAGES.items():
+        found[key].set_raw_data(new)
+    for _, transform in rects:
+        transform.m_SizeDelta.y = NEW_SIZE[1]
+        transform.save()
     path.write_bytes(env.file.save(packer="original"))
     if not icon_patched(path.read_bytes()):
-        sys.exit("exchange icon: repacked bundle does not contain the patched Image")
-    print("exchange icon: ShopExchangeCell price icon -> thumbnail_jet_coin_small, 53x53")
+        sys.exit("exchange icon: repacked bundle does not contain the patched Images")
+    print("exchange icon: Exchange row and confirmation price icons -> thumbnail_jet_coin_small")
 
 
 if __name__ == "__main__":

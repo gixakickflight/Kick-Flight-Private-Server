@@ -9,7 +9,7 @@ from the 2.11.0 dump. Static reading, plus the on-device screenshots of the publ
 
 | Screen part | Chosen by | Server can change it |
 | :--- | :--- | :--- |
-| Confirm popup, cost icon | `ExchangeConfirmWindow.SetData` `0x17AB4E4`: `_costKpIcons` if `CostGoodsType == 701`, else `_costIcons` (`0x17AB9C8`-`0x17ABAB8`) | Yes, `costGoodsType` (101 already draws Jet Coin) |
+| Confirm popup, cost icon | `ExchangeConfirmWindow.SetData` `0x17AB4E4`: `_costKpIcons` if `CostGoodsType == 701`, else `_costIcons` (`0x17AB9B8`, `0x17ABA88`); both are static prefab sprites | No (101 draws the disc fragment); patched in the APK, below |
 | Confirm popup, message | same method: `exchangeComfirm.discMessage` if 303, else `exchangeConfirm.message` | Text only |
 | "Insufficient" popup | `ShopExchangeCellView.<>c.<SetData>b__16_5` `0x14BC0E8`: always `common.lackKickPoint` | Text only |
 | Balance and price colour | `GoodsUtil.GetItemAmount(CostGoodsId)` in `SetData` `0x14BAC20` | Yes, already correct |
@@ -25,10 +25,24 @@ product gets a purchase limit, revisit these texts and `exchange.limit`.
 it reads "No limit" (the `gear_chip.10` offer in kf-otomo's `economy.shop.json` has `limit.count` 0; the test fake
 gives every offer a limit of 3). The hide condition of the label is unresolved.
 
-## Client patch (static verification only, not yet seen on a device)
+## Client patch (static verification only; the confirmation part not yet seen on a device)
 
-Neither part needs a hook or a served bundle: no libkfpatch code, no catalog revision bump. The published 2.11.900
-keeps the Kick Point icons, since both things live inside the APK.
+No part needs a hook or a served bundle: no libkfpatch code, no catalog revision bump. The published 2.11.900
+keeps the old icons, since everything here lives inside the APK.
+
+**Confirmation popup.** `ExchangeConfirmWindow` is one prefab (`resources.assets`), opened by
+`ShopExchangeCellView.<SetData>b__7` `0x14BC314` and by `DiscExchangeCellView.<SetData>b__5` `0x1630994` (disc-fragment
+exchange, cost type 303, hidden in new builds). Its icons are static: `_costIcons` (+0x88) draw
+`thumbnail_disc_fragment_small` (794; Images 29765 and 25000, in the button and the owned bar) and `_costKpIcons`
+(+0x90) draw `icon_kp_small` (859; Images 27175 and 28625). `SetData` only `SetActive`s one array. An earlier version
+of this note said cost type 101 already drew the Jet Coin; that was wrong (seen on device).
+
+The icon follows the cost type with two immediates in `SHOP_CURRENCY_PATCHES_ARM64`, `cmp w22,#701` ->
+`cmp w22,#303` at `0x17AB9B8` (`_costIcons` active if not equal) and `0x17ABA88` (`_costKpIcons` active if equal).
+`patch-shop-exchange-icon.py` then puts the Jet Coin (755) in `_costIcons` and the fragment (794) in `_costKpIcons`,
+raising the two KpIcon RectTransforms (19996, 18763) from 46 to 53. So 303 draws the fragment (at the smaller KpIcon
+size) and every other type, 701 included, draws the Jet Coin; nothing sold costs Kick Points. The 303 message
+compare (`0x17AB5A4`, register `w27`) is separate and untouched.
 
 **Header**, `scripts/patch-il2cpp-endpoints.py` `SHOP_CURRENCY_PATCHES_ARM64` (byte-guarded, arm64).
 `ShopDisplayView.ChangeTab` `0x14B8FC0` holds the tab in `w19` (Disc 0, Kicker 1, Exchange 3) and toggles
@@ -49,6 +63,7 @@ child, has a separate toggle and stays Disc-only).
 **Row icon**, `scripts/patch-shop-exchange-icon.py` (UnityPy, run by both APK build scripts). In
 `assets/bin/Data/data.unity3d`, `sharedassets3.assets`: Image 2323 (`ShopExchangeCell/Base/Button/LayoutGroup/Icon`)
 `m_Sprite` goes from `icon_kp_small` (`resources.assets` 859, 53x46) to `thumbnail_jet_coin_small` (755, square, same
-atlas), and its RectTransform 1677 height from 46 to 53. Only those two objects differ after the repack.
-`validate-apk-artifact.py` requires the header words and the patched Image object (stdlib decoder, no UnityPy);
+atlas), and its RectTransform 1677 height from 46 to 53. After the repack only those two objects and the six of the
+confirmation popup differ.
+`validate-apk-artifact.py` requires the code words and the five patched Image objects (stdlib decoder, no UnityPy);
 the published 2.11.900 stays exempt by SHA-256.

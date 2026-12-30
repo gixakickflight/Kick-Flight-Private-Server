@@ -7,7 +7,7 @@ Native evidence: docs/re-notes/ai-role-low-hp-deposit.md.
 from scripts.re.ai_role_cave import (
     CAVE_DEPOSIT_START, FREE_CAVE_WINDOW_END, HOOK_SCRAMBLE_DEPOSIT,
     RET_SCRAMBLE_DEPOSIT, TARGET_DAMAGE_RATE_RVA,
-    LOG_PRINT_PLT,
+    LOG_PRINT_PLT, role_log_enabled,
 )
 
 PROBE_LOW_HP_DEPOSIT_THRESHOLD = 7650
@@ -36,10 +36,13 @@ def generate_deposit_cave_bytes():
         'fmov s1, w9', 'fcmp s0, s1', 'b.vs restore', 'b.lt restore',
         # s1 is subsequently converted from integer bits by stock SCVTF.
         'mov w9, #1', 'str w9, [sp, #0x110]',
-        'mov w0, #3', 'adr x1, log_tag', 'adr x2, log_format',
-        f'mov w3, #{PROBE_LOW_HP_DEPOSIT_THRESHOLD}', f'bl 0x{LOG_PRINT_PLT:x}',
-        'restore:',
     ]
+    if role_log_enabled():
+        code += [
+            'mov w0, #3', 'adr x1, log_tag', 'adr x2, log_format',
+            f'mov w3, #{PROBE_LOW_HP_DEPOSIT_THRESHOLD}', f'bl 0x{LOG_PRINT_PLT:x}',
+        ]
+    code += ['restore:']
     code += [f'ldp q{i}, q{i+1}, [sp, #{0x100+i*16}]' for i in range(0, 32, 2)]
     code += ['ldr x9, [sp, #0xf8]', 'msr nzcv, x9', 'ldr x30, [sp, #0xf0]']
     code += [f'ldp x{i}, x{i+1}, [sp, #{i*8}]' for i in range(0, 30, 2)]

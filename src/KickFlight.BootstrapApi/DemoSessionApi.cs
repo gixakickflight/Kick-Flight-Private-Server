@@ -648,7 +648,7 @@ public sealed partial class DemoSessionApi : IDisposable
               {"id":1020001,"goodsType":102,"name":"PaidJetCoin","maxAmount":9999999},
               {"id":3020001,"goodsType":302,"name":"DiscForce","maxAmount":9999999},
               {"id":7010001,"goodsType":701,"name":"KickPoint","maxAmount":9999999},
-              {"id":2020001,"goodsType":202,"name":"GearMaterial","maxAmount":9999999},
+              {"id":2020001,"goodsType":202,"name":"Gear Stamps","maxAmount":9999999},
               {"id":3030001,"goodsType":303,"name":"DiscFragment","maxAmount":9999999},
               {"id":4010001,"goodsType":401,"name":"Kicker Ticket","maxAmount":9999999},
               {"id":4020001,"goodsType":402,"name":"Disc Ticket","maxAmount":9999999}
