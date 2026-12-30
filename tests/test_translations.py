@@ -143,6 +143,50 @@ class MasterTextTest(unittest.TestCase):
                 self.assertEqual(tokens(text), tokens(english), english)
 
 
+# Reviewed values that are meant to read the same as English. Anything else identical is untranslated text.
+PROPER_NAMES = re.compile(
+    r"^(Tsubame|Ruriha|Coco|Kite|Owlbert|Pitophy|Grenhawk|Anna|Jay|Yuyan|Diatrius|Buzzy Big|Hitagi|Sid"
+    r"|Coco Guamrail|Anna Starling|Fenix|Kick-Flight|Scramble S|Anarchy in the KF|Aeroheads"  # kickers, brand, channels
+    r"|(CV: )?(Yuma Uchida|Ayane Sakura|Hiromi Igarashi|Kaito Ishikawa|Nobuhiko Okamoto|Shizuka Ishigami"
+    r"|Tomokazu Sugita|Saori Hayami|Hiroyuki Yoshino|Koki Uchiyama|Hiroki Yasumoto|Subaru Kimura|Houko Kuwashima"
+    r"|Showtaro Morikubo|Azumi Waki|Yuki Kuwahara|Kouki Uchiyama|Mutsumi Tamura|Miku Ito|Shizuka Ito"
+    r"|Yu Kobayashi|Tetsu Inada|Rika Tachibana)"  # voice actors
+    r"|\d+cm)$")
+ALLOWED_KEYS = {
+    "all": {"common.copy", "dataTransfer.loginSelectGameCenter", "dataTransfer.loginSelectGooglePlay",
+            "dataTransfer.registerSelectGameCenter", "dataTransfer.registerSelectGooglePlay",
+            "datetimeFormat.hour", "datetimeFormat.month", "leftDatetimeFormat.hm", "leftDatetimeFormat.hms",
+            "leftDatetimeFormat.ms", "ranking.world", "socialGiftee.tweetTag"},
+    # The game's own ja/zh wording keeps these in English.
+    "ja": {"common.loading", "common.ok", "common.tips", "common.characterVoiceFormat", "gacha.discSystem",
+           "gacha.newDisc", "gacha.skip"},
+    "zh": {"common.loading", "common.ok", "common.tips", "common.officialTwitter", "gacha.discSystem",
+           "gacha.newDisc", "gacha.skip"},
+    # Words that are the same in the language.
+    "es": {"common.officialTwitter", "error.title.chatRoomCommentMaxLength", "error.title.chatRoomCommentMinLength",
+           "error.title.chatRoomCommentNgWord", "error.title.invalidSpd", "ranking.local"},
+    "pt": {"common.menuTitle", "common.ok", "common.officialTwitter", "error.title.chatRoomCommentMaxLength",
+           "error.title.chatRoomCommentMinLength", "error.title.chatRoomCommentNgWord", "ranking.local"},
+}
+LETTERS = re.compile("[A-Za-z]")
+
+
+class UntranslatedTextTest(unittest.TestCase):
+    def test_no_translation_is_left_in_english(self):
+        left = []
+        for row in psv("ui*.psv", 6) + psv("official.psv", 6):
+            key, english = row[0], row[1]
+            for language, text in zip(LANGUAGES, row[2:]):
+                if (text == english and LETTERS.search(english)
+                        and key not in ALLOWED_KEYS["all"] | ALLOWED_KEYS[language]):
+                    left.append((key, language, english))
+        for english, *translated in psv("masters.psv", 5):
+            for language, text in zip(LANGUAGES, translated):
+                if text == english and LETTERS.search(english) and not PROPER_NAMES.match(english):
+                    left.append(("masters", language, english))
+        self.assertEqual(left, [])
+
+
 class IntentionalBlankTest(unittest.TestCase):
     def test_generator_keeps_listed_blank_rows_blank(self):
         module = generator()

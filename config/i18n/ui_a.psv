@@ -38,9 +38,9 @@ battleRule.openRank|Rank|ランク|Rango|Ranque|階級
 battleRule.openText|New rule unlocked|新ルールが解放されました|Nueva regla desbloqueada|Nova regra desbloqueada|新規則已解鎖
 battleRule.rankerOpen|Ranked Match always has\ntwo rules open.\nCheck the schedule and join!|ランカーマッチは常時\n2つのルールが開催されています\nスケジュールをチェックして参加しよう！|La partida de rango siempre\ntiene dos reglas activas.\n¡Mira el horario y participa!|A partida ranqueada sempre\ntem duas regras ativas.\nVeja a agenda e participe!|排位賽隨時\n開放兩種規則。\n查看時間表參加吧！
 battleRule.rule|Rules|ルール|Reglas|Regras|規則
-battleRuleType.ballShoot||ラピッドボール|Rapid Ball|Rapid Ball|Rapid Ball
-battleRuleType.flagBattle||フラッグフライト|Flag Flight|Flag Flight|Flag Flight
-battleRuleType.scramble50||クリスタルスクランブル|Crystal Scramble|Crystal Scramble|Crystal Scramble
+battleRuleType.ballShoot||ラピッドボール|Balón Veloz|Bola Veloz|極速球
+battleRuleType.flagBattle||フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+battleRuleType.scramble50||クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
 battleRuleType.trial||おためし|Prueba|Teste|試用
 battleSummary.acquiredCrystalCount|Crystals collected: {0}|獲得クリスタル数 {0}|Cristales obtenidos: {0}|Cristais obtidos: {0}|收集水晶數：{0}
 battleSummary.assistCount|Assists: {0}|アシスト数 {0}|Asistencias: {0}|Assistências: {0}|助攻：{0}
@@ -283,33 +283,33 @@ common.watching||視聴する|Ver|Assistir|觀戰中
 common.winReward||勝利報酬|Premios por ganar|Prêmios de vitória|勝利獎勵
 battleRule.openRuleText2|Carry the flag to the goal and score!|フラッグをゴールまで運んで得点しよう！|¡Lleva la bandera a la meta y anota!|Leve a bandeira até o gol e marque!|把旗幟運到終點得分！
 battleRule.openRuleText3|Grab the ball and shoot to score!|ボールを手に入れてシュートを決めよう！|¡Toma el balón, lanza y anota!|Pegue a bola, arremesse e marque!|拿到球後投籃得分！
-battleRuleDescription.scramble1Title|Crystal Scramble|クリスタルスクランブル|Crystal Scramble|Crystal Scramble|Crystal Scramble
+battleRuleDescription.scramble1Title|Crystal Scramble|クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
 battleRuleDescription.scramble1|Collect the crystals on the stage.|ステージのクリスタルを集めよう|Reúne los cristales del escenario.|Colete os cristais do cenário.|收集舞台上的水晶。
-battleRuleDescription.scramble2Title|Crystal Scramble|クリスタルスクランブル|Crystal Scramble|Crystal Scramble|Crystal Scramble
+battleRuleDescription.scramble2Title|Crystal Scramble|クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
 battleRuleDescription.scramble2|Take the crystals to your team's guardian to score.|クリスタルを味方のガーディアンに納品してポイントを獲得しよう|Lleva los cristales a tu guardián para sumar puntos.|Leve os cristais ao seu guardião para marcar pontos.|將水晶交給我方守護者即可得分。
-battleRuleDescription.scramble3Title|Crystal Scramble|クリスタルスクランブル|Crystal Scramble|Crystal Scramble|Crystal Scramble
+battleRuleDescription.scramble3Title|Crystal Scramble|クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
 battleRuleDescription.scramble3|Deposit your crystals before you get taken down.|倒される前に納品しよう|Deposita antes de que te derriben.|Deposite antes de ser derrubado.|請在被擊倒前交出水晶。
-battleRuleDescription.scramble4Title|Crystal Scramble|クリスタルスクランブル|Crystal Scramble|Crystal Scramble|Crystal Scramble
+battleRuleDescription.scramble4Title|Crystal Scramble|クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
 battleRuleDescription.scramble4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.|比賽時間為3分鐘。
-battleRuleDescription.flagBattle1Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle1Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
 battleRuleDescription.flagBattle1|Take the flag.|フラッグを手に入れよう|Toma la bandera.|Pegue a bandeira.|拿起旗幟。
-battleRuleDescription.flagBattle2Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle2Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
 battleRuleDescription.flagBattle2|Carry the flag to the goal to score.|フラッグをゴールまで運んで得点しよう|Lleva la bandera a la meta para anotar.|Leve a bandeira até o gol para marcar.|把旗幟運到終點得分。
-battleRuleDescription.flagBattle3Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle3Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
 battleRuleDescription.flagBattle3|Goals, takedowns and carrying the flag add to your score.|ゴール・撃破・フラッグの運搬でスコアが増える|Goles, bajas y llevar la bandera suman puntuación.|Gols, abates e carregar a bandeira somam pontuação.|進球、擊倒和搬運旗幟都能增加分數。
-battleRuleDescription.flagBattle4Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle4Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
 battleRuleDescription.flagBattle4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.|比賽時間為3分鐘。
-battleRuleDescription.flagBattle5Title|Flag Flight|フラッグフライト|Flag Flight|Flag Flight|Flag Flight
+battleRuleDescription.flagBattle5Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
 battleRuleDescription.flagBattle5|Carry the flag to the goal to score.|フラッグをゴールまで運んで得点しよう|Lleva la bandera a la meta para anotar.|Leve a bandeira até o gol para marcar.|把旗幟運到終點得分。
-battleRuleDescription.ballShoot1Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot1Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
 battleRuleDescription.ballShoot1|Grab the ball.|ボールを手に入れよう|Toma el balón.|Pegue a bola.|拿起球。
-battleRuleDescription.ballShoot2Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot2Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
 battleRuleDescription.ballShoot2|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.|投球得分。
-battleRuleDescription.ballShoot3Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot3Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
 battleRuleDescription.ballShoot3|Grabbing and shooting the ball add to your score.|ボールの獲得やシュートでスコアが増える|Tomar y lanzar el balón suma puntuación.|Pegar e arremessar a bola soma pontuação.|拿球和投球都能增加分數。
-battleRuleDescription.ballShoot4Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot4Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
 battleRuleDescription.ballShoot4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.|比賽時間為3分鐘。
-battleRuleDescription.ballShoot5Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot5Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
 battleRuleDescription.ballShoot5|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.|投球得分。
-battleRuleDescription.ballShoot6Title|Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball|Rapid Ball
+battleRuleDescription.ballShoot6Title|Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
 battleRuleDescription.ballShoot6|Shoot the ball to score.|ボールをシュートして得点しよう|Lanza el balón para anotar.|Arremesse a bola para marcar.|投球得分。

@@ -161,9 +161,9 @@ Sid - Standard Color|Sid - 標準カラー|Sid - Color estándar|Sid - Cor padr�
 Sid - Alt Color 1|Sid - 別カラー1|Sid - Color alternativo 1|Sid - Cor alternativa 1|Sid - 別色1
 Sid - Alt Color 2|Sid - 別カラー2|Sid - Color alternativo 2|Sid - Cor alternativa 2|Sid - 別色2
 Sid - Legendary Outfit|Sid - レジェンド衣装|Sid - Traje legendario|Sid - Traje lendário|Sid - 傳說服裝
-Crystal Scramble|クリスタルスクランブル|Crystal Scramble|Crystal Scramble|Crystal Scramble
-Flag Flight|フラッグフライト|Flag Flight|Flag Flight|Flag Flight
-Rapid Ball|ラピッドボール|Rapid Ball|Rapid Ball|Rapid Ball
+Crystal Scramble|クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
+Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
+Rapid Ball|ラピッドボール|Balón Veloz|Bola Veloz|極速球
 Fenix Festival|フェニックスフェス|Festival Fenix|Festival Fenix|Fenix祭典
 Trial|おためし|Prueba|Teste|試用
 Season 1|シーズン1|Temporada 1|Temporada 1|第1賽季
@@ -192,16 +192,16 @@ Standard Frame|スタンダードフレーム|Marco estándar|Moldura padrão|�
 Standard Capsule|スタンダードカプセル|Cápsula estándar|Cápsula padrão|標準膠囊
 Golden Capsule|ゴールドカプセル|Cápsula dorada|Cápsula dourada|黃金膠囊
 Wooden Capsule|ウッドカプセル|Cápsula de madera|Cápsula de madeira|木製膠囊
-JetCoin|ジェットコイン|Jet Coin|Jet Coin|JetCoin
+JetCoin|ジェットコイン|Jet Coin|Jet Coin|噴射幣
 PaidJetCoin|有償ジェットコイン|Jet Coin de pago|Jet Coin paga|付費JetCoin
 DiscForce|ディスクフォース|Disc Force|Disc Force|光碟之力
-KickPoint|キックポイント|Kick Point|Kick Point|KickPoint
+KickPoint|キックポイント|Kick Point|Kick Point|Kick點數
 GearMaterial|ギア素材|Material de engranaje|Material de engrenagem|齒輪素材
 DiscFragment|ディスクの欠片|Fragmento de disco|Fragmento de disco|光碟碎片
 KickerGachaTicket|キッカーガチャチケット|Boleto de Kicker|Ingresso de Kicker|踢手轉蛋券
 DiscGachaTicket|ディスクガチャチケット|Boleto de discos|Ingresso de discos|光碟轉蛋券
 Fenix|フェニックス|Fenix|Fenix|Fenix
-King of the Hill|キング・オブ・ザ・ヒル|Rey de la colina|Rei da colina|King of the Hill
+King of the Hill|キング・オブ・ザ・ヒル|Rey de la colina|Rei da colina|山丘之王
 Maintenance|メンテナンス中|En mantenimiento|Em manutenção|維護中
 The server is under maintenance. Please try again in a few minutes.|サーバーはメンテナンス中です。数分後にもう一度お試しください。|El servidor está en mantenimiento. Inténtalo en unos minutos.|O servidor está em manutenção. Tente novamente em alguns minutos.|伺服器維護中。請稍候幾分鐘再試。
 The server will go down for maintenance shortly. Please finish your match.|まもなくメンテナンスを開始します。試合を終了してください。|El servidor entrará en mantenimiento pronto. Termina tu partida.|O servidor entrará em manutenção em breve. Termine sua partida.|伺服器即將進行維護。請完成目前的比賽。
@@ -332,49 +332,49 @@ Gear Mixed Synergy: ATK and Speed (N)|複合シンクロ: 攻撃力・速度ギ�
 Gear Mixed Synergy: ATK and Speed (R)|複合シンクロ: 攻撃力・速度ギア (R)|Engranaje: Sinergia mixta: ATQ y velocidad (R)|Engrenagem: Sinergia mista: ATQ e velocidade (R)|齒輪 複合加成：攻擊與速度（R）
 Gear Mixed Synergy: ATK and Speed (SR)|複合シンクロ: 攻撃力・速度ギア (SR)|Engranaje: Sinergia mixta: ATQ y velocidad (SR)|Engrenagem: Sinergia mista: ATQ e velocidade (SR)|齒輪 複合加成：攻擊與速度（SR）
 Gear Mixed Synergy: ATK and Speed (UR)|複合シンクロ: 攻撃力・速度ギア (UR)|Engranaje: Sinergia mixta: ATQ y velocidad (UR)|Engrenagem: Sinergia mista: ATQ e velocidade (UR)|齒輪 複合加成：攻擊與速度（UR）
-Sonic Rush|ソニックラッシュ|Sonic Rush|Sonic Rush|音速突擊
-Back-Step Shot|バックステップショット|Back-Step Shot|Back-Step Shot|後躍射擊
-Shock Dive|ショックダイブ|Shock Dive|Shock Dive|衝擊俯衝
-Art of Illusion|幻影の術|Art of Illusion|Art of Illusion|幻影之術
-Hacking Drone|ハッキングドローン|Hacking Drone|Hacking Drone|駭客無人機
-Reverse Joker|リバースジョーカー|Reverse Joker|Reverse Joker|逆轉小丑
-Slow Shot|スローショット|Slow Shot|Slow Shot|緩速射擊
-Binding Ray|バインディングレイ|Binding Ray|Binding Ray|束縛光線
-Stealth Paint|ステルスペイント|Stealth Paint|Stealth Paint|隱身塗料
-Nunchaku Nirvana|ヌンチャクニルヴァーナ|Nunchaku Nirvana|Nunchaku Nirvana|雙節棍涅槃
-Meteor Impact|メテオインパクト|Meteor Impact|Meteor Impact|流星衝擊
-Front Barrier|フロントバリア|Front Barrier|Front Barrier|前方屏障
-Demonic Shadow|デモニックシャドウ|Demonic Shadow|Demonic Shadow|惡魔之影
-Sculpt Make|スカルプトメイク|Sculpt Make|Sculpt Make|雕塑創作
-Burst Glide|バーストグライド|Burst Glide|Burst Glide|爆發滑翔
-Cure Light Stage|キュアライトステージ|Cure Light Stage|Cure Light Stage|治癒之光舞台
-Coco Swing Tornado|ココスイングトルネード|Coco Swing Tornado|Coco Swing Tornado|Coco迴旋龍捲風
-Wind-Fanged Throwing Star|風牙手裏剣|Wind-Fanged Throwing Star|Wind-Fanged Throwing Star|風牙手裏劍
-Formation Cloud|フォーメーションクラウド|Formation Cloud|Formation Cloud|陣形雲
-Missile Party|ミサイルパーティー|Missile Party|Missile Party|飛彈派對
-Operation Wing|オペレーションウィング|Operation Wing|Operation Wing|行動之翼
-Aeroprison|エアロプリズン|Aeroprison|Aeroprison|空中牢籠
-Halcynation Graffiti|ハルシネーショングラフィティ|Halcynation Graffiti|Halcynation Graffiti|幻覺塗鴉
-Panda Rush|パンダラッシュ|Panda Rush|Panda Rush|熊貓衝鋒
-Mega Graviton|メガグラビトン|Mega Graviton|Mega Graviton|超重力
-Crew Protection|クループロテクション|Crew Protection|Crew Protection|成員防護
-Demon God Marionette|鬼神マリオネット|Demon God Marionette|Demon God Marionette|鬼神傀儡
-Engraving Laser|エングレービングレーザー|Engraving Laser|Engraving Laser|雕刻雷射
-Accel Charge|アクセルチャージ|Accel Charge|Accel Charge|加速衝能
-#neversurrender|#不屈|#neversurrender|#neversurrender|#不屈
-Coco Rhythm|ココリズム|Coco Rhythm|Coco Rhythm|Coco節奏
-Mystery Moment|ミステリーモーメント|Mystery Moment|Mystery Moment|神秘時刻
-Trap Theory|トラップセオリー|Trap Theory|Trap Theory|陷阱理論
-Damage Raiser|ダメージレイザー|Damage Raiser|Damage Raiser|傷害提升者
-Battlefield Memories|戦場の記憶|Battlefield Memories|Battlefield Memories|戰場記憶
-Star Chaser|スターチェイサー|Star Chaser|Star Chaser|追星者
-Present 4 U|プレゼント4U|Present 4 U|Present 4 U|送你的禮物
-God Combo Strike|ゴッドコンボストライク|God Combo Strike|God Combo Strike|神之連擊
-Boot Nanomachine|ブートナノマシン|Boot Nanomachine|Boot Nanomachine|啟動奈米機器
-B.B. in da House|B.B. in da House|B.B. in da House|B.B. in da House|B.B. in da House
-Demonic Reincarnation|鬼の転生|Demonic Reincarnation|Demonic Reincarnation|鬼之轉生
-Artistic High|アーティスティックハイ|Artistic High|Artistic High|藝術高潮
-Bat bomb (kicker ability)|バット爆弾|Bat bomb (kicker ability)|Bat bomb (kicker ability)|蝙蝠炸彈
+Sonic Rush|ソニックラッシュ|Embate sónico|Investida sônica|音速突擊
+Back-Step Shot|バックステップショット|Disparo en retroceso|Tiro em recuo|後躍射擊
+Shock Dive|ショックダイブ|Picado de choque|Mergulho de choque|衝擊俯衝
+Art of Illusion|幻影の術|Arte ilusorio|Arte da ilusão|幻影之術
+Hacking Drone|ハッキングドローン|Dron hacker|Drone hacker|駭客無人機
+Reverse Joker|リバースジョーカー|Comodín invertido|Curinga reverso|逆轉小丑
+Slow Shot|スローショット|Disparo ralentizador|Tiro de lentidão|緩速射擊
+Binding Ray|バインディングレイ|Rayo atador|Raio aprisionador|束縛光線
+Stealth Paint|ステルスペイント|Pintura furtiva|Tinta furtiva|隱身塗料
+Nunchaku Nirvana|ヌンチャクニルヴァーナ|Nirvana nunchaku|Nirvana nunchaku|雙節棍涅槃
+Meteor Impact|メテオインパクト|Impacto meteórico|Impacto meteoro|流星衝擊
+Front Barrier|フロントバリア|Barrera frontal|Barreira frontal|前方屏障
+Demonic Shadow|デモニックシャドウ|Sombra demoníaca|Sombra demoníaca|惡魔之影
+Sculpt Make|スカルプトメイク|Creación escultórica|Criação escultural|雕塑創作
+Burst Glide|バーストグライド|Planeo explosivo|Planeio explosivo|爆發滑翔
+Cure Light Stage|キュアライトステージ|Escenario de luz curativa|Palco de luz curativa|治癒之光舞台
+Coco Swing Tornado|ココスイングトルネード|Tornado giratorio de Coco|Tornado giratório da Coco|Coco迴旋龍捲風
+Wind-Fanged Throwing Star|風牙手裏剣|Shuriken colmillo de viento|Shuriken presa de vento|風牙手裏劍
+Formation Cloud|フォーメーションクラウド|Nube de formación|Nuvem de formação|陣形雲
+Missile Party|ミサイルパーティー|Fiesta de misiles|Festa de mísseis|飛彈派對
+Operation Wing|オペレーションウィング|Operación Ala|Operação Asa|行動之翼
+Aeroprison|エアロプリズン|Aeroprisión|Aeroprisão|空中牢籠
+Halcynation Graffiti|ハルシネーショングラフィティ|Grafiti alucinante|Grafite alucinante|幻覺塗鴉
+Panda Rush|パンダラッシュ|Embestida panda|Investida panda|熊貓衝鋒
+Mega Graviton|メガグラビトン|Megagravitón|Megagráviton|超重力
+Crew Protection|クループロテクション|Protección de la tripulación|Proteção da equipe|成員防護
+Demon God Marionette|鬼神マリオネット|Marioneta del dios demonio|Marionete do deus demônio|鬼神傀儡
+Engraving Laser|エングレービングレーザー|Láser grabador|Laser gravador|雕刻雷射
+Accel Charge|アクセルチャージ|Carga aceleradora|Carga aceleradora|加速衝能
+#neversurrender|#不屈|#nuncarendirse|#nuncadesistir|#不屈
+Coco Rhythm|ココリズム|Ritmo Coco|Ritmo Coco|Coco節奏
+Mystery Moment|ミステリーモーメント|Instante misterioso|Instante misterioso|神秘時刻
+Trap Theory|トラップセオリー|Teoría de trampas|Teoria das armadilhas|陷阱理論
+Damage Raiser|ダメージレイザー|Potenciador de daño|Amplificador de dano|傷害提升者
+Battlefield Memories|戦場の記憶|Recuerdos del campo de batalla|Memórias do campo de batalha|戰場記憶
+Star Chaser|スターチェイサー|Cazaestrellas|Caça-estrelas|追星者
+Present 4 U|プレゼント4U|Un regalo para ti|Um presente para você|送你的禮物
+God Combo Strike|ゴッドコンボストライク|Combo divino|Combo divino|神之連擊
+Boot Nanomachine|ブートナノマシン|Activar nanomáquinas|Ativar nanomáquinas|啟動奈米機器
+B.B. in da House|B.B.イン・ダ・ハウス|¡B.B. está en la casa!|B.B. na área|B.B.駕到
+Demonic Reincarnation|鬼の転生|Reencarnación demoníaca|Reencarnação demoníaca|鬼之轉生
+Artistic High|アーティスティックハイ|Éxtasis artístico|Êxtase artístico|藝術高潮
+Bat bomb (kicker ability)|バット爆弾|Bomba murciélago (habilidad de kicker)|Bomba morcego (habilidade de kicker)|蝙蝠炸彈
 Deals large frontal damage using high-speed dash pursuit attack|高速ダッシュの追撃で前方に大ダメージ|Gran daño frontal con persecución a alta velocidad|Grande dano frontal com perseguição em alta velocidade|以高速衝刺追擊對正面造成大傷害
 Deals medium damage to one enemy in front & movement speed down (5 seconds)|前方の敵1体に中ダメージ＆移動速度ダウン(5秒)|Daño medio a un rival al frente y baja su velocidad (5 s)|Dano médio em um inimigo à frente e reduz velocidade (5 s)|對正面1名敵人造成中傷害並降低移動速度（5秒）
 Deals medium damage to one enemy in front|前方の敵1体に中ダメージ|Daño medio a un rival al frente|Dano médio em um inimigo à frente|對正面1名敵人造成中傷害
@@ -596,17 +596,17 @@ Unrivalled in Scramble|スクランブル無双|Sin rival en Scramble|Imbatível
 Crystal Collector|クリスタルコレクター|Coleccionista de cristales|Colecionador de cristais|水晶收藏家
 Crystal Freak|クリスタルフリーク|Fanático de cristales|Fanático por cristais|水晶狂
 Crystal Enthusiast|クリスタル愛好家|Entusiasta de cristales|Entusiasta de cristais|水晶愛好者
-Flag Flight Meister|フラッグフライトマイスター|Artesano de Flag Flight|Artesão do Flag Flight|奪旗名人
-Flag Flight Hero|フラッグフライトヒーロー|Héroe de Flag Flight|Herói do Flag Flight|奪旗英雄
-Flag Flight Master|フラッグフライトマスター|Maestro de Flag Flight|Mestre do Flag Flight|奪旗大師
-Flag Flight God|フラッグフライトの神|Dios de Flag Flight|Deus do Flag Flight|奪旗之神
+Flag Flight Meister|フラッグフライトマイスター|Artesano de Vuelo de Banderas|Artesão do Voo das Bandeiras|奪旗名人
+Flag Flight Hero|フラッグフライトヒーロー|Héroe de Vuelo de Banderas|Herói do Voo das Bandeiras|奪旗英雄
+Flag Flight Master|フラッグフライトマスター|Maestro de Vuelo de Banderas|Mestre do Voo das Bandeiras|奪旗大師
+Flag Flight God|フラッグフライトの神|Dios de Vuelo de Banderas|Deus do Voo das Bandeiras|奪旗之神
 Goal Hunter|ゴールハンター|Cazagoles|Caça-gols|得分獵人
 Natural Flag Porter|天性の旗運び|Portabanderas nato|Porta-bandeira nato|天生旗手
 Top Flag Scorer|フラッグ得点王|Máximo anotador de banderas|Artilheiro de bandeiras|最佳奪旗得分王
 B Crest — Three Stars (Yellow)|Bエンブレム 三つ星(黄)|Emblema B: tres estrellas (amarillo)|Brasão B: três estrelas (amarelo)|B紋章 三星（黃）
 B Crest — Two Stars (Blue)|Bエンブレム 二つ星(青)|Emblema B: dos estrellas (azul)|Brasão B: duas estrelas (azul)|B紋章 二星（藍）
 B Crest — One Star (Magenta)|Bエンブレム 一つ星(赤紫)|Emblema B: una estrella (magenta)|Brasão B: uma estrela (magenta)|B紋章 一星（紫紅）
-Rapid Ball King|ラピッドボール王|Rey de Rapid Ball|Rei do Rapid Ball|Rapid Ball之王
+Rapid Ball King|ラピッドボール王|Rey de Balón Veloz|Rei do Bola Veloz|極速球之王
 Rapid Hero|ラピッドヒーロー|Héroe de Rapid|Herói do Rapid|速球英雄
 Rapid Master|ラピッドマスター|Maestro de Rapid|Mestre do Rapid|速球大師
 Rapid Legend|ラピッドレジェンド|Leyenda de Rapid|Lenda do Rapid|速球傳說
