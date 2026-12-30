@@ -34625,7 +34625,7 @@
         "ui/localize/en/atlas/in_game_00.unity3d"
       ],
       "objectName": "lRycQG",
-      "sourcePath": ".local/localize-bundles/416C5279635147_5744c84162a23ec2e2d33f57f38581bb.bundle",
+      "sourcePath": ".local/localize-bundles/416C5279635147_45101e2474098ac081c8da2044de99f7.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/atlas/in_game_00.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/atlas/in_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -34649,7 +34649,7 @@
         "ui/localize/en/atlas/in_game_02.unity3d"
       ],
       "objectName": "l5wNv5",
-      "sourcePath": ".local/localize-bundles/416C35774E7635_fee62c7161afe2934ce5ac41097d6024.bundle",
+      "sourcePath": ".local/localize-bundles/416C35774E7635_e9fd7f4f497d435e7a898a2bd62dc8ac.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/atlas/in_game_02.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/atlas/in_game_02.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -34661,7 +34661,7 @@
         "ui/localize/en/atlas/in_game_03.unity3d"
       ],
       "objectName": "lxCemk",
-      "sourcePath": ".local/localize-bundles/416C7843656D6B_c2ffd6838e8fa3da6fb8910812cfb219.bundle",
+      "sourcePath": ".local/localize-bundles/416C7843656D6B_7dbf2b909f80de48b152ea6fe8c85f90.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/atlas/in_game_03.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/atlas/in_game_03.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -34673,7 +34673,7 @@
         "ui/localize/en/atlas/out_game_00.unity3d"
       ],
       "objectName": "lTt4hQ",
-      "sourcePath": ".local/localize-bundles/416C5474346851_28290ef52be65db0507e6cca4e1c9514.bundle",
+      "sourcePath": ".local/localize-bundles/416C5474346851_c5dd765457388794489764dfe0a10d9d.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/atlas/out_game_00.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/atlas/out_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -34685,7 +34685,7 @@
         "ui/localize/en/banner/gacha/banner_gacha_000.unity3d"
       ],
       "objectName": "lrqJ9j",
-      "sourcePath": ".local/localize-bundles/416C72714A396A_0f2e3773e1f9ea67fdae0efdcb3f7b14.bundle",
+      "sourcePath": ".local/localize-bundles/416C72714A396A_a9f6cb8102c8a7afe66dbbe25a52593e.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/gacha/banner_gacha_000.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_000.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -34697,7 +34697,7 @@
         "ui/localize/en/banner/gacha/banner_gacha_101.unity3d"
       ],
       "objectName": "l9nUWZ",
-      "sourcePath": ".local/localize-bundles/416C396E55575A_b0d1cb3496b8c9267ca551d263dc54da.bundle",
+      "sourcePath": ".local/localize-bundles/416C396E55575A_969a7b0a1f89eb4aba7f1ec2d17fea55.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/banner/gacha/banner_gacha_101.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_101.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -35657,7 +35657,7 @@
         "ui/localize/en/tips/tips_01.unity3d"
       ],
       "objectName": "lIpizf",
-      "sourcePath": ".local/localize-bundles/416C4970697A66_4e1a8fcb490a7ae4e3ac8bcd579b1be8.bundle",
+      "sourcePath": ".local/localize-bundles/416C4970697A66_42a8380538142c42b6f8291158e686e3.bundle",
       "logicalName": "Unity AssetBundle ui/localize/en/tips/tips_01.unity3d",
       "description": "Physically independent en localize bundle cloned from ui/localize/zh/tips/tips_01.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -35742,7 +35742,7 @@
         "ui/localize/es/atlas/in_game_00.unity3d"
       ],
       "objectName": "lW0Fau",
-      "sourcePath": ".local/localize-bundles/416C5730466175_5e4ceb2732999bbf78858d0b958b8791.bundle",
+      "sourcePath": ".local/localize-bundles/416C5730466175_0cad1e519c2272743502d9f3a8549334.bundle",
       "logicalName": "Unity AssetBundle ui/localize/es/atlas/in_game_00.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/atlas/in_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -35766,7 +35766,7 @@
         "ui/localize/es/atlas/in_game_02.unity3d"
       ],
       "objectName": "lDbcXy",
-      "sourcePath": ".local/localize-bundles/416C4462635879_cf4c95ed182efc661def123e9e1c93d3.bundle",
+      "sourcePath": ".local/localize-bundles/416C4462635879_f2ba9f2b037cd85c696c2013a7f366e0.bundle",
       "logicalName": "Unity AssetBundle ui/localize/es/atlas/in_game_02.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/atlas/in_game_02.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -35778,7 +35778,7 @@
         "ui/localize/es/atlas/in_game_03.unity3d"
       ],
       "objectName": "l36CSv",
-      "sourcePath": ".local/localize-bundles/416C3336435376_b79dc67e020daaaede42a450b8b07239.bundle",
+      "sourcePath": ".local/localize-bundles/416C3336435376_77d386838d43073cd816b95fab295870.bundle",
       "logicalName": "Unity AssetBundle ui/localize/es/atlas/in_game_03.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/atlas/in_game_03.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -35790,7 +35790,7 @@
         "ui/localize/es/atlas/out_game_00.unity3d"
       ],
       "objectName": "leeoB2",
-      "sourcePath": ".local/localize-bundles/416C65656F4232_005d6ddfcc884ee31d6b7b928bfff308.bundle",
+      "sourcePath": ".local/localize-bundles/416C65656F4232_94d205081c1181b02cb88d9c787e5c7c.bundle",
       "logicalName": "Unity AssetBundle ui/localize/es/atlas/out_game_00.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/atlas/out_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -35802,7 +35802,7 @@
         "ui/localize/es/banner/gacha/banner_gacha_000.unity3d"
       ],
       "objectName": "lGcSmm",
-      "sourcePath": ".local/localize-bundles/416C4763536D6D_01851e2617a31cef466ce7ae8fd02637.bundle",
+      "sourcePath": ".local/localize-bundles/416C4763536D6D_cc1ce1f7822bef841546abe469866309.bundle",
       "logicalName": "Unity AssetBundle ui/localize/es/banner/gacha/banner_gacha_000.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_000.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -35814,7 +35814,7 @@
         "ui/localize/es/banner/gacha/banner_gacha_101.unity3d"
       ],
       "objectName": "lIy9DF",
-      "sourcePath": ".local/localize-bundles/416C4979394446_20e9e4a48c25f282d8a42f7bb3c25f43.bundle",
+      "sourcePath": ".local/localize-bundles/416C4979394446_b85d7a991201372990d6c8c9a930480c.bundle",
       "logicalName": "Unity AssetBundle ui/localize/es/banner/gacha/banner_gacha_101.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_101.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -36774,7 +36774,7 @@
         "ui/localize/es/tips/tips_01.unity3d"
       ],
       "objectName": "lj0Wg1",
-      "sourcePath": ".local/localize-bundles/416C6A30576731_e152c27a0bfb75d1c7d7391db0305079.bundle",
+      "sourcePath": ".local/localize-bundles/416C6A30576731_a00a18219fc73ce974d572c8226ca2e7.bundle",
       "logicalName": "Unity AssetBundle ui/localize/es/tips/tips_01.unity3d",
       "description": "Physically independent es localize bundle cloned from ui/localize/zh/tips/tips_01.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -37976,7 +37976,7 @@
         "ui/localize/ja/atlas/in_game_00.unity3d"
       ],
       "objectName": "lWbjRv",
-      "sourcePath": ".local/localize-bundles/416C57626A5276_7d894443e6c99b7d0c3c792f353ca576.bundle",
+      "sourcePath": ".local/localize-bundles/416C57626A5276_34cb25340eee5564e597e15194e45bb3.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ja/atlas/in_game_00.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/atlas/in_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -38000,7 +38000,7 @@
         "ui/localize/ja/atlas/in_game_02.unity3d"
       ],
       "objectName": "lb9XUT",
-      "sourcePath": ".local/localize-bundles/416C6239585554_75212c54d3abae42f099ebc96f3d1049.bundle",
+      "sourcePath": ".local/localize-bundles/416C6239585554_223d35978af9b55562583d5c8f285907.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ja/atlas/in_game_02.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/atlas/in_game_02.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -38012,7 +38012,7 @@
         "ui/localize/ja/atlas/in_game_03.unity3d"
       ],
       "objectName": "ltB49P",
-      "sourcePath": ".local/localize-bundles/416C7442343950_2b422fcae9f310facb35ebe598ed2c7b.bundle",
+      "sourcePath": ".local/localize-bundles/416C7442343950_ab8b07067f66661b87536d8ac646f228.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ja/atlas/in_game_03.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/atlas/in_game_03.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -38024,7 +38024,7 @@
         "ui/localize/ja/atlas/out_game_00.unity3d"
       ],
       "objectName": "lqck2T",
-      "sourcePath": ".local/localize-bundles/416C71636B3254_bcc87c2e9ed626f59f3130dbf7b41f1a.bundle",
+      "sourcePath": ".local/localize-bundles/416C71636B3254_3353d20bb72460b082c16cecd53b7d7c.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ja/atlas/out_game_00.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/atlas/out_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -38036,7 +38036,7 @@
         "ui/localize/ja/banner/gacha/banner_gacha_000.unity3d"
       ],
       "objectName": "loDIJm",
-      "sourcePath": ".local/localize-bundles/416C6F44494A6D_70f9c7b3ea690fc39a9dd2c2e7b76009.bundle",
+      "sourcePath": ".local/localize-bundles/416C6F44494A6D_43bb9013500c61bc790df0df0122ff71.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ja/banner/gacha/banner_gacha_000.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_000.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -38048,7 +38048,7 @@
         "ui/localize/ja/banner/gacha/banner_gacha_101.unity3d"
       ],
       "objectName": "lE6slB",
-      "sourcePath": ".local/localize-bundles/416C4536736C42_3a26b9dec303d7b0b0309adc3c19cacb.bundle",
+      "sourcePath": ".local/localize-bundles/416C4536736C42_c69a98a6d74d60fb5ba6f0cd74d6e262.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ja/banner/gacha/banner_gacha_101.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_101.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -39008,7 +39008,7 @@
         "ui/localize/ja/tips/tips_01.unity3d"
       ],
       "objectName": "l7dbmW",
-      "sourcePath": ".local/localize-bundles/416C3764626D57_1335241a824bd51cce50bb143008ef8f.bundle",
+      "sourcePath": ".local/localize-bundles/416C3764626D57_50ca11a08362b3e84815cb9208bf9b7d.bundle",
       "logicalName": "Unity AssetBundle ui/localize/ja/tips/tips_01.unity3d",
       "description": "Physically independent ja localize bundle cloned from ui/localize/zh/tips/tips_01.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -40210,7 +40210,7 @@
         "ui/localize/pt/atlas/in_game_00.unity3d"
       ],
       "objectName": "lq0zhe",
-      "sourcePath": ".local/localize-bundles/416C71307A6865_b1626ed2cfcc7c3f5d87619cd7fcde7c.bundle",
+      "sourcePath": ".local/localize-bundles/416C71307A6865_8e18de8d6e76ac78a98cb75b87e47618.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/atlas/in_game_00.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/atlas/in_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -40234,7 +40234,7 @@
         "ui/localize/pt/atlas/in_game_02.unity3d"
       ],
       "objectName": "lDSWw0",
-      "sourcePath": ".local/localize-bundles/416C4453577730_1cbc4d09d69c346c7112554f47f99a0c.bundle",
+      "sourcePath": ".local/localize-bundles/416C4453577730_10d9c55790adbdac04282c3daeecafa2.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/atlas/in_game_02.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/atlas/in_game_02.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -40246,7 +40246,7 @@
         "ui/localize/pt/atlas/in_game_03.unity3d"
       ],
       "objectName": "lsC3GI",
-      "sourcePath": ".local/localize-bundles/416C7343334749_cab8c502131d094431b8115327bbaedc.bundle",
+      "sourcePath": ".local/localize-bundles/416C7343334749_a92bfd23ad31b3f81ee45a8663f260a4.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/atlas/in_game_03.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/atlas/in_game_03.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -40258,7 +40258,7 @@
         "ui/localize/pt/atlas/out_game_00.unity3d"
       ],
       "objectName": "l1xBMt",
-      "sourcePath": ".local/localize-bundles/416C3178424D74_024a98a01d30aaca86444e2f1c1f6293.bundle",
+      "sourcePath": ".local/localize-bundles/416C3178424D74_dfc27930f31bf06cce14fc60bb45d2ea.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/atlas/out_game_00.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/atlas/out_game_00.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -40270,7 +40270,7 @@
         "ui/localize/pt/banner/gacha/banner_gacha_000.unity3d"
       ],
       "objectName": "lo5dUw",
-      "sourcePath": ".local/localize-bundles/416C6F35645577_4e5c19d751a0c99e63d65d6e7a7b48fa.bundle",
+      "sourcePath": ".local/localize-bundles/416C6F35645577_09967e906228777d46bae67aa1b611a4.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/banner/gacha/banner_gacha_000.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_000.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -40282,7 +40282,7 @@
         "ui/localize/pt/banner/gacha/banner_gacha_101.unity3d"
       ],
       "objectName": "lPskvR",
-      "sourcePath": ".local/localize-bundles/416C50736B7652_b582b7e7c13eb40a19d081a093cc265c.bundle",
+      "sourcePath": ".local/localize-bundles/416C50736B7652_2daf8508b1042f35a9a722a3d06892f3.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/banner/gacha/banner_gacha_101.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/banner/gacha/banner_gacha_101.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
@@ -41242,7 +41242,7 @@
         "ui/localize/pt/tips/tips_01.unity3d"
       ],
       "objectName": "lJ7WGY",
-      "sourcePath": ".local/localize-bundles/416C4A37574759_1badaa2cf794f1f7bee5d45244e3bbe6.bundle",
+      "sourcePath": ".local/localize-bundles/416C4A37574759_a89d7e34739c423e76452175860b3300.bundle",
       "logicalName": "Unity AssetBundle ui/localize/pt/tips/tips_01.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/tips/tips_01.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py"
     },
