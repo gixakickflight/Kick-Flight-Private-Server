@@ -40,7 +40,7 @@ battleRule.rankerOpen|Ranked Match always has\ntwo rules open.\nCheck the schedu
 battleRule.rule|Rules|ルール|Reglas|Regras|規則
 battleRuleType.ballShoot||ラピッドボール|Balón Veloz|Bola Veloz|極速球
 battleRuleType.flagBattle||フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
-battleRuleType.scramble50||クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
+battleRuleType.scramble50||スクランブル|Barullo|Barulho|爭奪戰
 battleRuleType.trial||おためし|Prueba|Teste|試用
 battleSummary.acquiredCrystalCount|Crystals collected: {0}|獲得クリスタル数 {0}|Cristales obtenidos: {0}|Cristais obtidos: {0}|收集水晶數：{0}
 battleSummary.assistCount|Assists: {0}|アシスト数 {0}|Asistencias: {0}|Assistências: {0}|助攻：{0}
@@ -283,13 +283,13 @@ common.watching||視聴する|Ver|Assistir|觀戰中
 common.winReward||勝利報酬|Premios por ganar|Prêmios de vitória|勝利獎勵
 battleRule.openRuleText2|Carry the flag to the goal and score!|フラッグをゴールまで運んで得点しよう！|¡Lleva la bandera a la meta y anota!|Leve a bandeira até o gol e marque!|把旗幟運到終點得分！
 battleRule.openRuleText3|Grab the ball and shoot to score!|ボールを手に入れてシュートを決めよう！|¡Toma el balón, lanza y anota!|Pegue a bola, arremesse e marque!|拿到球後投籃得分！
-battleRuleDescription.scramble1Title|Crystal Scramble|クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
+battleRuleDescription.scramble1Title|Scramble|スクランブル|Barullo|Barulho|爭奪戰
 battleRuleDescription.scramble1|Collect the crystals on the stage.|ステージのクリスタルを集めよう|Reúne los cristales del escenario.|Colete os cristais do cenário.|收集舞台上的水晶。
-battleRuleDescription.scramble2Title|Crystal Scramble|クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
+battleRuleDescription.scramble2Title|Scramble|スクランブル|Barullo|Barulho|爭奪戰
 battleRuleDescription.scramble2|Take the crystals to your team's guardian to score.|クリスタルを味方のガーディアンに納品してポイントを獲得しよう|Lleva los cristales a tu guardián para sumar puntos.|Leve os cristais ao seu guardião para marcar pontos.|將水晶交給我方守護者即可得分。
-battleRuleDescription.scramble3Title|Crystal Scramble|クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
+battleRuleDescription.scramble3Title|Scramble|スクランブル|Barullo|Barulho|爭奪戰
 battleRuleDescription.scramble3|Deposit your crystals before you get taken down.|倒される前に納品しよう|Deposita antes de que te derriben.|Deposite antes de ser derrubado.|請在被擊倒前交出水晶。
-battleRuleDescription.scramble4Title|Crystal Scramble|クリスタルスクランブル|Disputa de Cristales|Disputa de Cristais|水晶爭奪戰
+battleRuleDescription.scramble4Title|Scramble|スクランブル|Barullo|Barulho|爭奪戰
 battleRuleDescription.scramble4|A match lasts 3 minutes.|バトル時間は3分|La partida dura 3 minutos.|A partida dura 3 minutos.|比賽時間為3分鐘。
 battleRuleDescription.flagBattle1Title|Flag Flight|フラッグフライト|Vuelo de Banderas|Voo das Bandeiras|奪旗飛行
 battleRuleDescription.flagBattle1|Take the flag.|フラッグを手に入れよう|Toma la bandera.|Pegue a bandeira.|拿起旗幟。

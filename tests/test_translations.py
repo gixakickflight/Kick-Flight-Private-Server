@@ -149,7 +149,7 @@ class MasterTextTest(unittest.TestCase):
 # Reviewed values that are meant to read the same as English. Anything else identical is untranslated text.
 PROPER_NAMES = re.compile(
     r"^(Tsubame|Ruriha|Coco|Kite|Owlbert|Pitophy|Grenhawk|Anna|Jay|Yuyan|Diatrius|Buzzy Big|Hitagi|Sid"
-    r"|Coco Guamrail|Anna Starling|Fenix|Kick-Flight|Scramble S|Anarchy in the KF|Aeroheads"  # kickers, brand, channels
+    r"|Coco Guamrail|Anna Starling|Fenix|Kick-Flight|Anarchy in the KF|Aeroheads"  # kickers, brand, channels
     r"|(CV: )?(Yuma Uchida|Ayane Sakura|Hiromi Igarashi|Kaito Ishikawa|Nobuhiko Okamoto|Shizuka Ishigami"
     r"|Tomokazu Sugita|Saori Hayami|Hiroyuki Yoshino|Koki Uchiyama|Hiroki Yasumoto|Subaru Kimura|Houko Kuwashima"
     r"|Showtaro Morikubo|Azumi Waki|Yuki Kuwahara|Kouki Uchiyama|Mutsumi Tamura|Miku Ito|Shizuka Ito"
@@ -186,7 +186,7 @@ for _language, _keys in {
                        "common.replay", "weaponType.drone", "weaponType.laser", "type.buff",
                        "skillCategoryType.buff"}}.items():
     ALLOWED_KEYS[_language] |= _keys
-MODE_NAMES = ("Crystal Scramble", "Flag Flight", "Flag Battle", "Rapid Ball", "King of the Hill",
+MODE_NAMES = ("Scramble", "Flag Flight", "Flag Battle", "Rapid Ball", "King of the Hill",
               "Regular Match", "Ranked Match", "Custom Match", "Season Match", "Fenix Festival")
 LETTERS = re.compile("[A-Za-z]")
 
@@ -214,6 +214,31 @@ class UntranslatedTextTest(unittest.TestCase):
             for row in rows:
                 left += [(row[0], name) for text in row[first:] for name in MODE_NAMES if name in text]
         self.assertEqual(left, [])
+
+
+# Names the Scramble mode had before; they must not come back in anything a player reads.
+OLD_SCRAMBLE_NAMES = ("crystal scramble", "クリスタルスクランブル", "disputa de cristales", "disputa de cristais", "水晶爭奪戰")
+PLAYER_TEXT_SOURCES = (
+    "config/i18n/*.psv", "config/masters_*.json", "config/koth_translation.json", "config/badge_rule_catalog.json",
+    "src/KickFlight.BootstrapApi/*.cs", "scripts/generate_translations.py", "assets/generated/help-banners/texts.json")
+
+
+class RenamedModeTest(unittest.TestCase):
+    def test_old_scramble_names_are_gone(self):
+        found = []
+        for pattern in PLAYER_TEXT_SOURCES:
+            for path in ROOT.glob(pattern):
+                for number, line in enumerate(path.read_text(encoding="utf-8-sig").split("\n"), 1):
+                    if path.suffix == ".cs":
+                        line = re.split(r"(?:^|\s)//", line)[0]  # comments are not player text
+                    found += [(path.name, number, old) for old in OLD_SCRAMBLE_NAMES if old in line.lower()]
+        self.assertEqual(found, [])
+
+    def test_spanish_and_portuguese_spellings_stay_apart(self):
+        for pattern, width in (("ui*.psv", 6), ("official.psv", 6), ("masters.psv", 5)):
+            for row in psv(pattern, width):
+                self.assertNotIn("Barulho", row[width - 3], row[0])
+                self.assertNotIn("Barullo", row[width - 2], row[0])
 
 
 class IntentionalBlankTest(unittest.TestCase):

@@ -83,7 +83,7 @@ TEXTS = {
     "weaponType.throwingStar": "Shuriken", "weaponType.drone": "Drone", "weaponType.rocketLauncher": "Rocket launcher",
     "weaponType.gun": "Gun", "weaponType.punchGlove": "Gauntlets", "weaponType.bowgun": "Bowgun", "weaponType.shield": "Shield",
     "weaponType.bat": "Bat", "weaponType.nunchaku": "Nunchaku", "weaponType.japaneseSword": "Katana", "weaponType.laser": "Laser",
-    "battleRuleType.scramble50": "Crystal Scramble", "battleRuleType.flagBattle": "Flag Flight",
+    "battleRuleType.scramble50": "Scramble", "battleRuleType.flagBattle": "Flag Flight",
     "battleRuleType.ballShoot": "Rapid Ball", "battleRuleType.trial": "Trial",
     "sortType.default": "Default", "sortType.level": "Lv", "sortType.rarity": "Rarity", "sortType.attack": "ATK",
     "sortType.hp": "HP", "sortType.amount": "Owned", "sortType.get": "Obtained", "sortType.kickerCompatibility": "Kicker match",

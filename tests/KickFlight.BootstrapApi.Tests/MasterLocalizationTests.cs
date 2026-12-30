@@ -208,11 +208,11 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
 
     // Game mode and match type names are translated, never kept as English brand names.
     [Theory]
-    [InlineData("en", "Crystal Scramble", "Flag Flight", "Rapid Ball", "King of the Hill", "Regular Match", "Ranked Match", "Custom Match")]
-    [InlineData("ja", "クリスタルスクランブル", "フラッグフライト", "ラピッドボール", "キング・オブ・ザ・ヒル", "レギュラーマッチ", "ランカーマッチ", "カスタムマッチ")]
-    [InlineData("es", "Disputa de Cristales", "Vuelo de Banderas", "Balón Veloz", "Rey de la colina", "Partida normal", "Partida de rango", "Partida personalizada")]
-    [InlineData("pt", "Disputa de Cristais", "Voo das Bandeiras", "Bola Veloz", "Rei da colina", "Partida normal", "Partida ranqueada", "Partida personalizada")]
-    [InlineData("zh", "水晶爭奪戰", "奪旗飛行", "極速球", "山丘之王", "常規比賽", "排位賽", "自訂比賽")]
+    [InlineData("en", "Scramble", "Flag Flight", "Rapid Ball", "King of the Hill", "Regular Match", "Ranked Match", "Custom Match")]
+    [InlineData("ja", "スクランブル", "フラッグフライト", "ラピッドボール", "キング・オブ・ザ・ヒル", "レギュラーマッチ", "ランカーマッチ", "カスタムマッチ")]
+    [InlineData("es", "Barullo", "Vuelo de Banderas", "Balón Veloz", "Rey de la colina", "Partida normal", "Partida de rango", "Partida personalizada")]
+    [InlineData("pt", "Barulho", "Voo das Bandeiras", "Bola Veloz", "Rei da colina", "Partida normal", "Partida ranqueada", "Partida personalizada")]
+    [InlineData("zh", "爭奪戰", "奪旗飛行", "極速球", "山丘之王", "常規比賽", "排位賽", "自訂比賽")]
     public async Task ModeAndMatchTypeNamesAreServedInTheClientLanguage(string language, string scramble, string flag,
         string ball, string hill, string regular, string ranked, string custom)
     {
@@ -232,6 +232,16 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
 
         var rules = (await TableAsync(list.Urls["BattleRule"])).Select(r => (string)r!["name"]!).ToHashSet();
         Assert.Superset(new HashSet<string> { scramble, flag, ball }, rules);
+
+        // The mode's old names are gone from every served text.
+        foreach (var name in new[] { "Translation", "BattleRule", "GuardianParameter" })
+        {
+            if (!list.Urls.ContainsKey(name)) continue;
+            var served = (await TableAsync(list.Urls[name])).ToJsonString(new JsonSerializerOptions
+                { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
+            Assert.All(new[] { "Crystal Scramble", "クリスタルスクランブル", "Disputa de Cristales", "Disputa de Cristais", "水晶爭奪戰" },
+                old => Assert.DoesNotContain(old, served, StringComparison.OrdinalIgnoreCase));
+        }
 
         // The shop's gacha headers.
         var gachas = (await TableAsync(list.Urls["GachaGroup"])).Select(r => (string)r!["name"]!).ToArray();
