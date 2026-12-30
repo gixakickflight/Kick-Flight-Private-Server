@@ -25,6 +25,30 @@ product gets a purchase limit, revisit these texts and `exchange.limit`.
 it reads "No limit" (the `gear_chip.10` offer in kf-otomo's `economy.shop.json` has `limit.count` 0; the test fake
 gives every offer a limit of 3). The hide condition of the label is unresolved.
 
-Fixing the row and header icons needs a client patch (libkfpatch): hook `ShopExchangeCellView.SetData` `0x14BAC20`
-(the class has no field for the icon, so it has to be found among the cell's children and given the Jet Coin sprite)
-and the Exchange branch of `ShopDisplayView.ChangeTab` `0x14B8FC0` (header group). Not implemented or prototyped.
+## Client patch (static verification only, not yet seen on a device)
+
+Neither part needs a hook or a served bundle: no libkfpatch code, no catalog revision bump. The published 2.11.900
+keeps the Kick Point icons, since both things live inside the APK.
+
+**Header**, `scripts/patch-il2cpp-endpoints.py` `SHOP_CURRENCY_PATCHES_ARM64` (byte-guarded, arm64).
+`ShopDisplayView.ChangeTab` `0x14B8FC0` holds the tab in `w19` (Disc 0, Kicker 1, Exchange 3) and toggles
+`_jetCoinGroup` (+0x68, GameObject `View/Base/BaseTop`) and `_kickPointGroup` (+0x98, `View/Base/ExchangeTop`).
+
+| RVA | Old | New | Effect |
+| :--- | :--- | :--- | :--- |
+| `0x14B905C` | `cmp w19,#0` | `eon w1,w19,w19,lsr #1` | Jet Coin group for tab 0 and 3 |
+| `0x14B9060` | `cset w1,eq` | `and w1,w1,#1` | (1 and 2 stay hidden) |
+| `0x14B9084` | `cset w1,eq` | `mov w1,#0` | Kick Point group never shown |
+
+The flags of the removed `cmp` have no consumer before the next `cmp` at `0x14B9080`. The balance needs no code:
+`ShopDisplayPresenter.OnUpdate` `0x14B41C4` calls `ShopDisplayModel.UpdateInfo` `0x14B6D14` on any tab, which reads
+the Jet Coin amounts and feeds `SetJetCoinFree` / `SetJetCoinPaid`. `ExchangeTop` also carries the Kick Point info
+button and reset line, which go away with it. `BaseTop` brings its own add button, as on the Disc tab (`Rank`, its
+child, has a separate toggle and stays Disc-only).
+
+**Row icon**, `scripts/patch-shop-exchange-icon.py` (UnityPy, run by both APK build scripts). In
+`assets/bin/Data/data.unity3d`, `sharedassets3.assets`: Image 2323 (`ShopExchangeCell/Base/Button/LayoutGroup/Icon`)
+`m_Sprite` goes from `icon_kp_small` (`resources.assets` 859, 53x46) to `thumbnail_jet_coin_small` (755, square, same
+atlas), and its RectTransform 1677 height from 46 to 53. Only those two objects differ after the repack.
+`validate-apk-artifact.py` requires the header words and the patched Image object (stdlib decoder, no UnityPy);
+the published 2.11.900 stays exempt by SHA-256.

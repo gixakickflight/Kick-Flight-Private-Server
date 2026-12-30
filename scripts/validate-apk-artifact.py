@@ -20,12 +20,20 @@ PRE_FEATURE_RELEASE_SHA256 = frozenset({
 })
 
 
+def _load_script(filename: str):
+    spec = importlib.util.spec_from_file_location(filename.removesuffix(".py").replace("-", "_"),
+                                                  Path(__file__).with_name(filename))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+shop_icon = _load_script("patch-shop-exchange-icon.py")
+
+
 def required_client_patches() -> list[dict[str, object]]:
     """Patches every new release must carry: five-language list, hidden disc exchange and Jet Coin in the Exchange header."""
-    spec = importlib.util.spec_from_file_location(
-        "patch_il2cpp_endpoints", Path(__file__).with_name("patch-il2cpp-endpoints.py"))
-    patcher = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(patcher)
+    patcher = _load_script("patch-il2cpp-endpoints.py")
     return [*patcher.LANGUAGE_PATCHES_ARM64, *patcher.DISC_EXCHANGE_PATCHES_ARM64, *patcher.SHOP_CURRENCY_PATCHES_ARM64]
 
 
@@ -84,6 +92,9 @@ def validate_apk(path: Path, expected_sha256: str | None = None, min_bytes: int 
     if actual_sha not in PRE_FEATURE_RELEASE_SHA256:
         with zipfile.ZipFile(path) as zf:
             missing = missing_client_patches(zf.read("lib/arm64-v8a/libil2cpp.so"))
+            data = zf.read(shop_icon.DATA_PATH) if shop_icon.DATA_PATH in zf.namelist() else b""
+        if not shop_icon.icon_patched(data):
+            missing.append(f"{shop_icon.DATA_PATH}: Jet Coin price icon on the shop Exchange row")
         if missing:
             sys.exit("APK is missing required client patches:\n  " + "\n  ".join(missing))
 

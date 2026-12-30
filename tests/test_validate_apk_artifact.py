@@ -37,6 +37,14 @@ def _build_release_elf(skip: str = "") -> bytes:
     return bytes(data)
 
 
+def _build_data_bundle(payload: bytes) -> bytes:
+    """Smallest UnityFS bundle holding `payload` in one uncompressed block."""
+    table = bytes(16) + struct.pack(">IIIH", 1, len(payload), len(payload), 0) + struct.pack(">I", 0)
+    header = b"UnityFS\0" + struct.pack(">I", 6) + b"5.x.x\0" + b"2018.4.11f1\0"
+    header += struct.pack(">qIII", 0, len(table), len(table), 0)
+    return header + table + payload
+
+
 class ValidateApkArtifactTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp_dir = tempfile.TemporaryDirectory()
@@ -54,6 +62,7 @@ class ValidateApkArtifactTests(unittest.TestCase):
         so_bytes: bytes | None = None,
         include_meta: bool = True,
         pad_size: int = 100,
+        icon_object: bytes | None = None,
     ) -> Path:
         apk_path = self.temp_path / name
         with zipfile.ZipFile(apk_path, "w", zipfile.ZIP_DEFLATED) as zf:
@@ -63,6 +72,8 @@ class ValidateApkArtifactTests(unittest.TestCase):
                 zf.writestr("classes.dex", b"dex\n035\x00")
             if include_so:
                 zf.writestr("lib/arm64-v8a/libil2cpp.so", so_bytes if so_bytes is not None else _build_release_elf())
+            zf.writestr("assets/bin/Data/data.unity3d",
+                        _build_data_bundle(validator.shop_icon.NEW_IMAGE if icon_object is None else icon_object))
             if include_meta:
                 zf.writestr("META-INF/MANIFEST.MF", b"Manifest-Version: 1.0\n")
             if pad_size > 0:
@@ -148,6 +159,17 @@ class ValidateApkArtifactTests(unittest.TestCase):
         with self.assertRaises(SystemExit) as ctx:
             validator.validate_apk(apk, min_bytes=50)
         self.assertIn("_kickPointGroup hidden", str(ctx.exception))
+
+    def test_apk_with_kick_point_exchange_row_icon_is_rejected(self) -> None:
+        apk = self._create_mock_apk(icon_object=validator.shop_icon.OLD_IMAGE)
+        with self.assertRaises(SystemExit) as ctx:
+            validator.validate_apk(apk, min_bytes=50)
+        self.assertIn("Jet Coin price icon", str(ctx.exception))
+
+    def test_lz4_block_with_overlapping_match_decodes(self) -> None:
+        # 3 literals "abc", then a 9 byte match at distance 3, then 2 literals.
+        block = bytes([0x35]) + b"abc" + bytes([3, 0]) + bytes([0x20]) + b"xy"
+        self.assertEqual(validator.shop_icon._lz4_block(block, 14), b"abcabcabcabcxy")
 
     def test_normal_build_patch_set_includes_required_patches(self) -> None:
         spec = importlib.util.spec_from_file_location(

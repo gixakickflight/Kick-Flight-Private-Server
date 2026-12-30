@@ -187,6 +187,9 @@ unitypy_python="${UNITYPY_PYTHON:-$repo/.local/assets-venv/bin/python}"
 [[ -x "$unitypy_python" ]] || unitypy_python="$python"
 "$unitypy_python" "$repo/scripts/patch-fenix-unity-text.py" "$work/decoded"
 
+echo "==> Shop exchange price icon: Jet Coin (needs UnityPy)"
+"$unitypy_python" "$repo/scripts/patch-shop-exchange-icon.py" "$work/decoded"
+
 echo "==> Building APK"
 apktool b "$work/decoded" -o "$work/unsigned.apk"
 
