@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "assetVersion": 12345,
-  "revision": 48,
+  "revision": 49,
   "fromRevisions": [
     0,
     1,
@@ -51,7 +51,8 @@
     45,
     46,
     47,
-    48
+    48,
+    49
   ],
   "urlPathFormat": "/cdn/{o}",
   "entries": [
@@ -40331,6 +40332,798 @@
       "logicalName": "Unity AssetBundle ui/localize/pt/title/title_logo.unity3d",
       "description": "Physically independent pt localize bundle cloned from ui/localize/zh/title/title_logo.unity3d; CAB and container keys are unique; built by scripts/build-localize-bundles.py",
       "sha256": "79284730dc43de602fe4fba40b12069761011e57734b39600c9dbab53eba4af2"
+    },
+    {
+      "id": "help-en-banner_battle_rule_1_1",
+      "kind": "assetBundle",
+      "octoId": 5395,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_1_1.unity3d"
+      ],
+      "objectName": "wutoq3",
+      "sourcePath": "content/resources/ui-help-banners/417775746F7133_f20a58d2798aa58a2a64c284afdcaf3f.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_1_2",
+      "kind": "assetBundle",
+      "octoId": 5394,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_1_2.unity3d"
+      ],
+      "objectName": "wnfLa3",
+      "sourcePath": "content/resources/ui-help-banners/41776E664C6133_94fe71d3766c975d2ec74b3d68ea97ab.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_1_3",
+      "kind": "assetBundle",
+      "octoId": 5393,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_1_3.unity3d"
+      ],
+      "objectName": "wOp1vY",
+      "sourcePath": "content/resources/ui-help-banners/41774F70317659_893ccc3efca36de6381fb628356dd12d.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_1_4",
+      "kind": "assetBundle",
+      "octoId": 5392,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_1_4.unity3d"
+      ],
+      "objectName": "wbvdk8",
+      "sourcePath": "content/resources/ui-help-banners/41776276646B38_0f7c3b5e75aa5c484e2fbc46c4e379bd.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_1_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_2_1",
+      "kind": "assetBundle",
+      "octoId": 5391,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_2_1.unity3d"
+      ],
+      "objectName": "w7Q8gZ",
+      "sourcePath": "content/resources/ui-help-banners/4177375138675A_66afe4ac29550d36a16858a7e8a8b109.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_2_2",
+      "kind": "assetBundle",
+      "octoId": 5390,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_2_2.unity3d"
+      ],
+      "objectName": "woAS7a",
+      "sourcePath": "content/resources/ui-help-banners/41776F41533761_829532a87e263fc4b98bca012b3377b3.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_2_3",
+      "kind": "assetBundle",
+      "octoId": 5389,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_2_3.unity3d"
+      ],
+      "objectName": "wst7MB",
+      "sourcePath": "content/resources/ui-help-banners/41777374374D42_c531dbbef44b785eddd14ef09e62f90c.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_2_4",
+      "kind": "assetBundle",
+      "octoId": 5388,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_2_4.unity3d"
+      ],
+      "objectName": "ws6xSV",
+      "sourcePath": "content/resources/ui-help-banners/41777336785356_b80df48d5be96f18a42df8f28366cc98.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_2_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_1",
+      "kind": "assetBundle",
+      "octoId": 5387,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_3_1.unity3d"
+      ],
+      "objectName": "wZcZDz",
+      "sourcePath": "content/resources/ui-help-banners/41775A635A447A_f297c99e110a5bb2a6b4dcfd519a3585.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_2",
+      "kind": "assetBundle",
+      "octoId": 5386,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_3_2.unity3d"
+      ],
+      "objectName": "w81dgb",
+      "sourcePath": "content/resources/ui-help-banners/41773831646762_993450f7467abb7695d3949a851d65ca.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_3",
+      "kind": "assetBundle",
+      "octoId": 5385,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_3_3.unity3d"
+      ],
+      "objectName": "w2an1W",
+      "sourcePath": "content/resources/ui-help-banners/417732616E3157_a25086a49773a8473c47707aedfd15e9.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_4",
+      "kind": "assetBundle",
+      "octoId": 5384,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_3_4.unity3d"
+      ],
+      "objectName": "wsBsLZ",
+      "sourcePath": "content/resources/ui-help-banners/41777342734C5A_49aca17f888ed584d36760d19bacc93e.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_3_5",
+      "kind": "assetBundle",
+      "octoId": 5383,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_3_5.unity3d"
+      ],
+      "objectName": "wo1zgp",
+      "sourcePath": "content/resources/ui-help-banners/41776F317A6770_046d7d337ee321faeb7c1eac8c58a73a.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_3_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_4_1",
+      "kind": "assetBundle",
+      "octoId": 5382,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_4_1.unity3d"
+      ],
+      "objectName": "w8xSg5",
+      "sourcePath": "content/resources/ui-help-banners/41773878536735_d506fff5b692ef1e87d79108a2364c3c.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_4_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_4_2",
+      "kind": "assetBundle",
+      "octoId": 5381,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_4_2.unity3d"
+      ],
+      "objectName": "wFDgUy",
+      "sourcePath": "content/resources/ui-help-banners/41774644675579_5b702d2cf1791d8661cafde6b349b494.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_4_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-en-banner_battle_rule_4_3",
+      "kind": "assetBundle",
+      "octoId": 5380,
+      "names": [
+        "ui/localize/en/banner/battlerule/banner_battle_rule_4_3.unity3d"
+      ],
+      "objectName": "wWmXUJ",
+      "sourcePath": "content/resources/ui-help-banners/4177576D58554A_b582cf81dc782a2cc598da3ba2cc006d.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/en/banner/battlerule/banner_battle_rule_4_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_1_1",
+      "kind": "assetBundle",
+      "octoId": 5379,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_1_1.unity3d"
+      ],
+      "objectName": "wJMfPK",
+      "sourcePath": "content/resources/ui-help-banners/41774A4D66504B_e743b247dbaec6b385f20af76aa8c938.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_1_2",
+      "kind": "assetBundle",
+      "octoId": 5378,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_1_2.unity3d"
+      ],
+      "objectName": "wutgG2",
+      "sourcePath": "content/resources/ui-help-banners/41777574674732_ac0ca596538544663ab98c277081409c.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_1_3",
+      "kind": "assetBundle",
+      "octoId": 5377,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_1_3.unity3d"
+      ],
+      "objectName": "w1OgOf",
+      "sourcePath": "content/resources/ui-help-banners/4177314F674F66_c6f4f3d9ce246f24ad575d1c97749cda.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_1_4",
+      "kind": "assetBundle",
+      "octoId": 5376,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_1_4.unity3d"
+      ],
+      "objectName": "wNk7S9",
+      "sourcePath": "content/resources/ui-help-banners/41774E6B375339_49fe45d6a0e380aaa16fa520e9469daa.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_1_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_2_1",
+      "kind": "assetBundle",
+      "octoId": 5375,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_2_1.unity3d"
+      ],
+      "objectName": "wmiZ1r",
+      "sourcePath": "content/resources/ui-help-banners/41776D695A3172_db324177765de4d11840da2f6fd7b431.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_2_2",
+      "kind": "assetBundle",
+      "octoId": 5374,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_2_2.unity3d"
+      ],
+      "objectName": "wKQ6Fv",
+      "sourcePath": "content/resources/ui-help-banners/41774B51364676_a562a1472475127f308b608011ebfad4.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_2_3",
+      "kind": "assetBundle",
+      "octoId": 5373,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_2_3.unity3d"
+      ],
+      "objectName": "wCINSt",
+      "sourcePath": "content/resources/ui-help-banners/417743494E5374_2c9029a767424265fee9ddd80f05816c.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_2_4",
+      "kind": "assetBundle",
+      "octoId": 5372,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_2_4.unity3d"
+      ],
+      "objectName": "wi9FO0",
+      "sourcePath": "content/resources/ui-help-banners/41776939464F30_772bb7fb345a83f4aac849a2cee7ea97.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_2_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_1",
+      "kind": "assetBundle",
+      "octoId": 5371,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_3_1.unity3d"
+      ],
+      "objectName": "w2uGIF",
+      "sourcePath": "content/resources/ui-help-banners/41773275474946_d7f8a55f475cf32d98b5d2f266476c40.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_2",
+      "kind": "assetBundle",
+      "octoId": 5370,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_3_2.unity3d"
+      ],
+      "objectName": "whz9oE",
+      "sourcePath": "content/resources/ui-help-banners/4177687A396F45_4b7b12e066fcb7efda59df60be16f611.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_3",
+      "kind": "assetBundle",
+      "octoId": 5369,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_3_3.unity3d"
+      ],
+      "objectName": "wRq8pj",
+      "sourcePath": "content/resources/ui-help-banners/4177527138706A_b893d2eca9dfb88cf403e4cb2a84ff5e.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_4",
+      "kind": "assetBundle",
+      "octoId": 5368,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_3_4.unity3d"
+      ],
+      "objectName": "w7D5Wm",
+      "sourcePath": "content/resources/ui-help-banners/4177374435576D_e66f9f8c348fb3362511b49093ea8a83.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_3_5",
+      "kind": "assetBundle",
+      "octoId": 5367,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_3_5.unity3d"
+      ],
+      "objectName": "wU9Zqs",
+      "sourcePath": "content/resources/ui-help-banners/417755395A7173_b282409894e50f93e3811d66ad1cddc3.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_3_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_4_1",
+      "kind": "assetBundle",
+      "octoId": 5366,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_4_1.unity3d"
+      ],
+      "objectName": "wrMWZ1",
+      "sourcePath": "content/resources/ui-help-banners/4177724D575A31_5ae0ccd4abbeaf406dd72d241cdb8311.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_4_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_4_2",
+      "kind": "assetBundle",
+      "octoId": 5365,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_4_2.unity3d"
+      ],
+      "objectName": "w9EODa",
+      "sourcePath": "content/resources/ui-help-banners/417739454F4461_f664e3699e22be424ddddeed0a1c13be.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_4_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-es-banner_battle_rule_4_3",
+      "kind": "assetBundle",
+      "octoId": 5364,
+      "names": [
+        "ui/localize/es/banner/battlerule/banner_battle_rule_4_3.unity3d"
+      ],
+      "objectName": "wgjdU4",
+      "sourcePath": "content/resources/ui-help-banners/4177676A645534_c8e1664cb0c42bdd869428fdab4169b0.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/es/banner/battlerule/banner_battle_rule_4_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_1_1",
+      "kind": "assetBundle",
+      "octoId": 5363,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_1_1.unity3d"
+      ],
+      "objectName": "woNu9l",
+      "sourcePath": "content/resources/ui-help-banners/41776F4E75396C_cc48709bbd9f6105d637e25f34dbbcb4.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_1_2",
+      "kind": "assetBundle",
+      "octoId": 5362,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_1_2.unity3d"
+      ],
+      "objectName": "wwbZk9",
+      "sourcePath": "content/resources/ui-help-banners/417777625A6B39_b55cf37bb3f9d427f79fbe4f19c03469.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_1_3",
+      "kind": "assetBundle",
+      "octoId": 5361,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_1_3.unity3d"
+      ],
+      "objectName": "wguwDM",
+      "sourcePath": "content/resources/ui-help-banners/4177677577444D_613022778ec1621f12b0c293a19c7880.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_1_4",
+      "kind": "assetBundle",
+      "octoId": 5360,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_1_4.unity3d"
+      ],
+      "objectName": "wFLPU6",
+      "sourcePath": "content/resources/ui-help-banners/4177464C505536_3f892e7fdf8c97178c689ea49da943f1.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_1_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_1",
+      "kind": "assetBundle",
+      "octoId": 5359,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_2_1.unity3d"
+      ],
+      "objectName": "wPDVog",
+      "sourcePath": "content/resources/ui-help-banners/41775044566F67_46b6fbf923cbb544515b18b5d311990c.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_2",
+      "kind": "assetBundle",
+      "octoId": 5358,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_2_2.unity3d"
+      ],
+      "objectName": "wQy8Bd",
+      "sourcePath": "content/resources/ui-help-banners/41775179384264_eace076fd60089301d0f3e86e35f4aec.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_3",
+      "kind": "assetBundle",
+      "octoId": 5357,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_2_3.unity3d"
+      ],
+      "objectName": "w6dv4U",
+      "sourcePath": "content/resources/ui-help-banners/41773664763455_d3a9adf43a942dfabd2e70b779f3de4c.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_4",
+      "kind": "assetBundle",
+      "octoId": 5356,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_2_4.unity3d"
+      ],
+      "objectName": "wr6erd",
+      "sourcePath": "content/resources/ui-help-banners/41777236657264_ed86373f291e4f3a1c66a69425a65602.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_2_5",
+      "kind": "assetBundle",
+      "octoId": 5355,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_2_5.unity3d"
+      ],
+      "objectName": "wqZgJj",
+      "sourcePath": "content/resources/ui-help-banners/4177715A674A6A_300f4737a0e5d21f258afaf6cacbe99c.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_2_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_1",
+      "kind": "assetBundle",
+      "octoId": 5354,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_3_1.unity3d"
+      ],
+      "objectName": "wFthx2",
+      "sourcePath": "content/resources/ui-help-banners/41774674687832_5bb640e49fd9f8791f9d8d86df5db810.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_2",
+      "kind": "assetBundle",
+      "octoId": 5353,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_3_2.unity3d"
+      ],
+      "objectName": "wDZtst",
+      "sourcePath": "content/resources/ui-help-banners/4177445A747374_2ba4b9bd12b0d1d3a5200c0f007c4b01.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_3",
+      "kind": "assetBundle",
+      "octoId": 5352,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_3_3.unity3d"
+      ],
+      "objectName": "wMKLFn",
+      "sourcePath": "content/resources/ui-help-banners/41774D4B4C466E_1c9c9d0bd6b3be0d5049f4cff5403f42.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_4",
+      "kind": "assetBundle",
+      "octoId": 5351,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_3_4.unity3d"
+      ],
+      "objectName": "w3NJDE",
+      "sourcePath": "content/resources/ui-help-banners/4177334E4A4445_52499fddee885cff88d3c98287a6d491.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_5",
+      "kind": "assetBundle",
+      "octoId": 5350,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_3_5.unity3d"
+      ],
+      "objectName": "w9o1XF",
+      "sourcePath": "content/resources/ui-help-banners/4177396F315846_7c6b8278e59de91ccd2916dab28d460f.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_3_6",
+      "kind": "assetBundle",
+      "octoId": 5349,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_3_6.unity3d"
+      ],
+      "objectName": "waWtfD",
+      "sourcePath": "content/resources/ui-help-banners/41776157746644_a916803d7ac4c4b9e07d1be58da27acf.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_3_6.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_4_1",
+      "kind": "assetBundle",
+      "octoId": 5348,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_4_1.unity3d"
+      ],
+      "objectName": "wgWnW9",
+      "sourcePath": "content/resources/ui-help-banners/417767576E5739_0238b7ea5c098b8d6927ca9719991f97.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_4_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_4_2",
+      "kind": "assetBundle",
+      "octoId": 5347,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_4_2.unity3d"
+      ],
+      "objectName": "wxOfvK",
+      "sourcePath": "content/resources/ui-help-banners/4177784F66764B_0fc261e9f8fc9cc3bd663f02ea52d60e.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_4_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-ja-banner_battle_rule_4_3",
+      "kind": "assetBundle",
+      "octoId": 5346,
+      "names": [
+        "ui/localize/ja/banner/battlerule/banner_battle_rule_4_3.unity3d"
+      ],
+      "objectName": "wSxr0Y",
+      "sourcePath": "content/resources/ui-help-banners/41775378723059_fe40f85d26a99352c391903f1a6bed55.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/ja/banner/battlerule/banner_battle_rule_4_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_1_1",
+      "kind": "assetBundle",
+      "octoId": 5345,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_1_1.unity3d"
+      ],
+      "objectName": "wPnnRF",
+      "sourcePath": "content/resources/ui-help-banners/4177506E6E5246_2435f891c33e9e7502cb1cb637557830.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_1_2",
+      "kind": "assetBundle",
+      "octoId": 5344,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_1_2.unity3d"
+      ],
+      "objectName": "wG1v4t",
+      "sourcePath": "content/resources/ui-help-banners/41774731763474_4a12584a0ffa9de76134b673265fad75.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_1_3",
+      "kind": "assetBundle",
+      "octoId": 5343,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_1_3.unity3d"
+      ],
+      "objectName": "wETHaB",
+      "sourcePath": "content/resources/ui-help-banners/41774554486142_93bf6bcf83f698c93f6048bce48ae9d7.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_1_4",
+      "kind": "assetBundle",
+      "octoId": 5342,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_1_4.unity3d"
+      ],
+      "objectName": "wQRH4K",
+      "sourcePath": "content/resources/ui-help-banners/4177515248344B_ea0c6cc0957a13f8a0aea56c43353901.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_1_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_2_1",
+      "kind": "assetBundle",
+      "octoId": 5341,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_2_1.unity3d"
+      ],
+      "objectName": "wasdJq",
+      "sourcePath": "content/resources/ui-help-banners/41776173644A71_4f6b9db112ea7698cbde2f77dba896a3.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_2_2",
+      "kind": "assetBundle",
+      "octoId": 5340,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_2_2.unity3d"
+      ],
+      "objectName": "wLBFiu",
+      "sourcePath": "content/resources/ui-help-banners/41774C42466975_28ee5ed2637f50af323ccd922eefb8d6.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_2_3",
+      "kind": "assetBundle",
+      "octoId": 5339,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_2_3.unity3d"
+      ],
+      "objectName": "woOF9L",
+      "sourcePath": "content/resources/ui-help-banners/41776F4F46394C_fe5912c824749a58576584fd55f8496d.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_2_4",
+      "kind": "assetBundle",
+      "octoId": 5337,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_2_4.unity3d"
+      ],
+      "objectName": "wNQRcw",
+      "sourcePath": "content/resources/ui-help-banners/41774E51526377_ca64606a1e17a9e1d0037e726306e3a7.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_2_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_1",
+      "kind": "assetBundle",
+      "octoId": 5335,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_3_1.unity3d"
+      ],
+      "objectName": "wOMsrF",
+      "sourcePath": "content/resources/ui-help-banners/41774F4D737246_593a8a996590d0d34eeee483bec47d16.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_2",
+      "kind": "assetBundle",
+      "octoId": 5334,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_3_2.unity3d"
+      ],
+      "objectName": "wGlXPe",
+      "sourcePath": "content/resources/ui-help-banners/4177476C585065_58dc08fd397c30be7504ee284603fd70.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_3",
+      "kind": "assetBundle",
+      "octoId": 5332,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_3_3.unity3d"
+      ],
+      "objectName": "wgOv4N",
+      "sourcePath": "content/resources/ui-help-banners/4177674F76344E_01b0faf9f976ad3bebe879780067bc24.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_4",
+      "kind": "assetBundle",
+      "octoId": 5331,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_3_4.unity3d"
+      ],
+      "objectName": "wJN9FN",
+      "sourcePath": "content/resources/ui-help-banners/41774A4E39464E_3c9c53d5f5a88f39274d586baa81b26c.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_4.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_3_5",
+      "kind": "assetBundle",
+      "octoId": 5330,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_3_5.unity3d"
+      ],
+      "objectName": "wphsCp",
+      "sourcePath": "content/resources/ui-help-banners/41777068734370_aa6e05b5727354fe793fd867ca1c75b5.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_3_5.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_4_1",
+      "kind": "assetBundle",
+      "octoId": 5329,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_4_1.unity3d"
+      ],
+      "objectName": "wJcS4X",
+      "sourcePath": "content/resources/ui-help-banners/41774A63533458_d82629ac640f5ae7a1bea46baaa06134.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_4_1.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_4_2",
+      "kind": "assetBundle",
+      "octoId": 5328,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_4_2.unity3d"
+      ],
+      "objectName": "wzV3QC",
+      "sourcePath": "content/resources/ui-help-banners/41777A56335143_53d3abbe3fb368ba9444f4740cb9c078.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_4_2.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
+    },
+    {
+      "id": "help-pt-banner_battle_rule_4_3",
+      "kind": "assetBundle",
+      "octoId": 5327,
+      "names": [
+        "ui/localize/pt/banner/battlerule/banner_battle_rule_4_3.unity3d"
+      ],
+      "objectName": "wFNbiN",
+      "sourcePath": "content/resources/ui-help-banners/4177464E62694E_f59f6aaeb3c9f932da9c543e634c11d0.bundle",
+      "logicalName": "Unity AssetBundle ui/localize/pt/banner/battlerule/banner_battle_rule_4_3.unity3d",
+      "description": "Rule-help page (new art); built by scripts/build-help-banners.py"
     }
   ]
 }

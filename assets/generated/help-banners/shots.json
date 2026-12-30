@@ -1,0 +1,21 @@
+{
+  "_comment": "Screenshots behind the rule-help pages (shots/<page>.png). Bot matches on a local test server, taken from Replay (HUD hidden where the page does not need it) or the results screen; source = capture name, crop = box in the 720x1520 capture.",
+  "1_1": {"source": "scr-011", "crop": [0, 250, 720, 960]},
+  "1_2": {"source": "scr-019", "crop": [0, 330, 720, 1040]},
+  "1_3": {"source": "scr-021", "crop": [0, 380, 720, 1090]},
+  "1_4": {"source": "res-scramble-1", "crop": [0, 130, 720, 840]},
+  "2_1": {"source": "flag-027", "crop": [0, 560, 720, 1270]},
+  "2_2": {"source": "flag-020", "crop": [0, 400, 720, 1110]},
+  "2_3": {"source": "flag-039", "crop": [0, 380, 720, 1090]},
+  "2_4": {"source": "flag-044", "crop": [0, 400, 720, 1110]},
+  "2_5": {"source": "flag-024", "crop": [0, 330, 720, 1040]},
+  "3_1": {"source": "rhud-002", "crop": [95, 545, 695, 1137]},
+  "3_2": {"source": "rapid-048", "crop": [0, 300, 720, 1010]},
+  "3_3": {"source": "rapid-029", "crop": [0, 260, 720, 970]},
+  "3_4": {"source": "rapid-053", "crop": [0, 120, 720, 830]},
+  "3_5": {"source": "res-rapid", "crop": [0, 130, 720, 840]},
+  "3_6": {"source": "rhud-009", "crop": [95, 560, 695, 1152]},
+  "4_1": {"source": "koth-041", "crop": [0, 700, 720, 1410]},
+  "4_2": {"source": "koth-047", "crop": [0, 560, 720, 1270]},
+  "4_3": {"source": "res-koth", "crop": [0, 130, 720, 840]}
+}
