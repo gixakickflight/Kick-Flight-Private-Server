@@ -70,8 +70,8 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
         Assert.All(changes, c => Assert.True(c.Visibility == ChangeVisibility.Numbers && c.Direction == ChangeDirection.Buff));
         var markdown = BalanceMarkdown.Render(changes, Catalog, "en").Markdown;
         Assert.Contains("## Buffs", markdown);
-        Assert.Contains("- {{ Leorex }}: cooldown 35s → 30s\n", markdown);
-        Assert.DoesNotContain("Lv 1", markdown);
+        Assert.Contains("- {{ Leorex }}: cooldown (Lv 10) 35s → 30s\n", markdown);
+        Assert.DoesNotContain("Lv 1)", markdown);
     }
 
     [Fact]
@@ -82,7 +82,7 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
         var markdown = BalanceMarkdown.Render(changes, Catalog, "en").Markdown;
         Assert.Contains("## Adjustments", markdown);
         Assert.Contains("cooldown (Lv 1) 41s → 45s", markdown);
-        Assert.Contains("cooldown 35s → 30s", markdown);
+        Assert.Contains("cooldown (Lv 10) 35s → 30s", markdown);
     }
 
     [Fact]

@@ -49,7 +49,8 @@ def make_post(post_id=POST_ID, title="Balance changes", body=BODY, status="draft
                  "direction": "Nerf", "visibility": "Numbers", "note": "speed: 12 -> 11"},
                 {"kind": "disc", "entityId": 102, "field": "effect.trap:1.radius", "before": 2, "after": 3,
                  "direction": "Neutral", "visibility": "Operator", "note": "x"}],
-            "notes": [{"code": "may_not_affect_game", "kind": "disc", "entityId": 102}],
+            "notes": [{"code": "may_not_affect_game", "kind": "disc", "entityId": 102},
+                      {"code": "check_value", "kind": "kicker", "entityId": 1, "field": "defense"}],
             "updatedBy": "ana", "publishedAt": None, "updatedAt": "2026-12-30T10:00:00Z"}
 
 
@@ -390,6 +391,17 @@ class NewsUiTests(unittest.TestCase):
         self.page.click("[data-act=back]")
         self.page.click(".news-card [data-act=dismiss]")
         expect(self.page.locator(".news-card")).to_have_count(0)
+
+    def test_value_to_check_is_a_team_note_that_does_not_block(self):
+        self.edit_first()
+        notes = self.page.locator("#newsChanges .news-change")
+        check = notes.filter(has_text="Revisa este valor: Defensa")
+        expect(check).to_contain_text("Solo visible para el equipo")
+        expect(check.locator("button")).to_have_count(0)
+        self.page.select_option("#langSelect", "en")
+        expect(notes.filter(has_text="Please check this value: Defense")).to_have_count(1)
+        self.page.click("[data-act=publish]")
+        expect(self.page.locator("#newsNotes")).to_contain_text("Published!", timeout=10000)
 
     def test_hostile_title_is_only_text(self):
         evil = '<img src=x onerror="window.pwned=1">'

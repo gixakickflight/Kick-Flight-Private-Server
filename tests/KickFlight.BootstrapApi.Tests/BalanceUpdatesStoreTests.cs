@@ -292,7 +292,7 @@ public sealed class BalanceUpdatesStoreTests : IDisposable
 
         var initial = Draft(service);
         Assert.Equal(BalancePostKinds.Initial, initial.Kind);
-        Assert.Contains("x1 → x3", initial.Working.Body);
+        Assert.Contains("x1.5 → x3", initial.Working.Body);
         Assert.DoesNotContain("{{ Alpha }}", initial.Working.Body);
         Assert.Contains("{{ Alpha }}", Corrections(service).Working.Body);
         Assert.DoesNotContain("{{ Beta }}", Corrections(service).Working.Body);

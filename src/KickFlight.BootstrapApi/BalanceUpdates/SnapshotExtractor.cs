@@ -107,6 +107,8 @@ public static class SnapshotExtractor
                     Copy(skill, "coolTime", fields, BalanceFields.SkillCooldown);
                     Copy(skill, "range", fields, BalanceFields.Range);
                     Copy(skill, "speed", fields, BalanceFields.Speed);
+                    Copy(skill, "targetAreaType", fields, BalanceFields.TargetArea);
+                    Copy(skill, "attributeType", fields, BalanceFields.Attribute);
                     Damage(disc, "minCoefficient", skill, fields, BalanceFields.DamageMin);
                     Damage(disc, "maxCoefficient", skill, fields, BalanceFields.DamageMax);
                 }

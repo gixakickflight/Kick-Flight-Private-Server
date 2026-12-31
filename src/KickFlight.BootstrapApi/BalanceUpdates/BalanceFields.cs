@@ -14,6 +14,8 @@ public static class BalanceFields
     public const string SkillCooldown = "skillCooldown";
     public const string Range = "range";
     public const string Speed = "speed";
+    public const string TargetArea = "targetAreaType";
+    public const string Attribute = "attributeType";
 
     /// <summary>Prefix of the change field of a sub-table value: <c>effect.{key}.{value}</c>.</summary>
     public const string EffectPrefix = "effect.";

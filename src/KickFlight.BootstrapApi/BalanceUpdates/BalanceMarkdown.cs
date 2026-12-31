@@ -311,12 +311,21 @@ public static class BalanceMarkdown
     {
         var parts = new List<string>();
         var mergeDamage = SameValues(changes, BalanceFields.DamageMin, BalanceFields.DamageMax);
-        // The level 1 cooldown is only worth a line when it does not move the same way as the max level one.
+        // The level 1 cooldown is only worth a line when it does not move the same way as the max level one,
+        // or when the cooldown now grows with the level. A level is named unless both levels read the same.
+        var cooldownMin = changes.FirstOrDefault(c => c.Field == BalanceFields.DiscCooldownMin);
         var cooldownMax = changes.FirstOrDefault(c => c.Field == BalanceFields.DiscCooldownMax);
+        var sameCooldown = SameCooldown(cooldownMin, cooldownMax);
+        var nowLonger = NowLonger(cooldownMin, cooldownMax);
         foreach (var change in changes)
         {
             if (change.Visibility == ChangeVisibility.Operator) continue;
-            if (change.Field == BalanceFields.DiscCooldownMin && change.Direction == cooldownMax?.Direction) continue;
+            if (change.Field == BalanceFields.DiscCooldownMin &&
+                (sameCooldown || (change.Direction == cooldownMax?.Direction && !nowLonger)))
+            {
+                continue;
+            }
+
             if (change.Visibility == ChangeVisibility.Line)
             {
                 parts.Add($"{texts.EffectAdjusted} {EffectName(change.Field, texts)}");
@@ -334,7 +343,8 @@ public static class BalanceMarkdown
                 BalanceFields.AttackMin => $"{texts.Attack} (Lv 1)",
                 BalanceFields.AttackMax => $"{texts.Attack} (Lv 10)",
                 BalanceFields.DiscCooldownMin => $"{texts.Cooldown} (Lv 1)",
-                BalanceFields.DiscCooldownMax => texts.Cooldown,
+                BalanceFields.DiscCooldownMax when sameCooldown => texts.Cooldown,
+                BalanceFields.DiscCooldownMax => $"{texts.Cooldown} (Lv 10)",
                 _ when change.Field.EndsWith(".coefficient", StringComparison.Ordinal) => texts.Healing,
                 _ => texts.EffectDuration,
             };
@@ -344,6 +354,18 @@ public static class BalanceMarkdown
 
         return parts.Distinct().ToList();
     }
+
+    private static string Seconds(BalanceChange change, double? value) =>
+        BalanceDiff.Format(change.Kind, change.Field, value!.Value);
+
+    private static bool SameCooldown(BalanceChange? min, BalanceChange? max) =>
+        min is not null && max is not null &&
+        Seconds(min, min.Before) == Seconds(max, max.Before) && Seconds(min, min.After) == Seconds(max, max.After);
+
+    private static bool NowLonger(BalanceChange? min, BalanceChange? max) =>
+        min is not null && max is not null &&
+        Math.Floor(min.After!.Value) < Math.Floor(max.After!.Value) &&
+        Math.Floor(min.Before!.Value) >= Math.Floor(max.Before!.Value);
 
     private static bool SameValues(List<BalanceChange> changes, string first, string second)
     {

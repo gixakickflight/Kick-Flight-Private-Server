@@ -331,9 +331,9 @@ public sealed partial class BalanceUpdatesService
         : null;
 
     /// <summary>
-    /// For discs, the reference data, except where it differs from a live value that is the shipped one: nobody changed
-    /// those, so they go to the manual corrections draft and into the baseline, and are never a buff or a nerf.
-    /// Kickers have no reference data: their baseline is the shipped config, so panel edits show in the first post.
+    /// The shipped config, so that every panel edit shows in the first post, for discs as for kickers. A disc value
+    /// nobody changed that differs from the reference data goes to the manual corrections draft instead, and is
+    /// never a buff or a nerf. Without a shipped config, the reference data.
     /// </summary>
     private BalanceSnapshot FirstBaseline(BalanceSnapshot live)
     {
@@ -341,9 +341,6 @@ public sealed partial class BalanceUpdatesService
         if (_extractShipped is null) return composed;
 
         var shipped = _extractShipped();
-        BalanceSnapshot Baseline(SortedDictionary<int, EntityStats> discs) =>
-            BalanceSnapshot.Create(discs, composed.TakenAt, composed.SchemaVersion, shipped.Kickers);
-
         var corrections = BalanceDiff.Compare(composed, live)
             .Where(change => change.Kind == EntityKind.Disc &&
                              shipped.Discs.TryGetValue(change.EntityId, out var disc) &&
@@ -351,22 +348,26 @@ public sealed partial class BalanceUpdatesService
                              BalanceDiff.Format(change.Kind, change.Field, value) ==
                              BalanceDiff.Format(change.Kind, change.Field, change.After!.Value))
             .ToList();
-        if (corrections.Count == 0) return Baseline(composed.Discs);
+        if (corrections.Count > 0) CreateCorrectionsDraft(corrections, live);
+        return BalanceSnapshot.Create(shipped.Discs, composed.TakenAt, composed.SchemaVersion, shipped.Kickers);
+    }
 
-        var discs = new SortedDictionary<int, EntityStats>(composed.Discs);
+    // The live snapshot as it would be with the reference values the corrections start from.
+    private static BalanceSnapshot BeforeCorrections(IReadOnlyList<BalanceChange> corrections, BalanceSnapshot live)
+    {
+        var discs = new SortedDictionary<int, EntityStats>(live.Discs);
         foreach (var group in corrections.GroupBy(change => change.EntityId))
         {
             var fields = new SortedDictionary<string, double>(discs[group.Key].Fields, StringComparer.Ordinal);
-            foreach (var change in group) fields[change.Field] = live.Discs[group.Key].Fields[change.Field];
+            foreach (var change in group) fields[change.Field] = change.Before!.Value;
             discs[group.Key] = discs[group.Key] with { Fields = fields };
         }
 
-        CreateCorrectionsDraft(corrections);
-        return Baseline(discs);
+        return BalanceSnapshot.Create(discs, live.TakenAt, live.SchemaVersion, live.Kickers);
     }
 
     // Saved before the state: after a crash in between, the fixed id stops a second one.
-    private void CreateCorrectionsDraft(IReadOnlyList<BalanceChange> corrections)
+    private void CreateCorrectionsDraft(IReadOnlyList<BalanceChange> corrections, BalanceSnapshot live)
     {
         if (_store.LoadPost(CorrectionsPostId) is not null) return;
         var english = BalanceMarkdown.RenderCorrections(corrections, Catalog, "en");
@@ -380,6 +381,9 @@ public sealed partial class BalanceUpdatesService
             CreatedBy = SystemActor,
             Working = Localized(language => BalanceMarkdown.RenderCorrections(corrections, Catalog, language)),
             Changes = corrections.Select(change => change with { Direction = ChangeDirection.Neutral }).ToList(),
+            Notes = BalanceDiff.Notes(BeforeCorrections(corrections, live), live)
+                .Where(note => note.Code == BalanceNoteCodes.CheckValue)
+                .ToList(),
         };
         Save(post, SystemActor, "generate-corrections");
     }

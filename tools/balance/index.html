@@ -4471,6 +4471,8 @@ const News = (function () {
     damageMin: "news.fDamageMin", damageMax: "news.fDamageMax", hpMin: "news.fHpMin", hpMax: "news.fHpMax",
     attackMin: "news.fAttackMin", attackMax: "news.fAttackMax", discCooldownMin: "news.fCooldownMin",
     discCooldownMax: "news.fCooldownMax", skillCooldown: "news.fSkillCooldown", range: "news.fRange", speed: "news.fSpeed",
+    targetAreaType: "news.fTargetArea", "skill.targetAreaType": "news.fTargetArea",
+    attributeType: "news.fAttribute", "skill.attributeType": "news.fAttribute",
     maxHp: "news.fHp", attack: "news.fAttack", defense: "news.fDefense", hpCorrection: "news.fHpScaling",
     attackCorrection: "news.fAttackScaling", height: "news.fSize", footHeight: "news.fSize",
     recoveryBoostPoint: "news.fBoost", recoveryBoostPointGround: "news.fBoost",
@@ -5614,6 +5616,7 @@ const News = (function () {
     if (code === "entity_added") return T("news.noteAdded");
     if (code === "entity_removed") return T("news.noteRemoved");
     if (code === "may_not_affect_game") return T("news.noteNoEffect");
+    if (code === "check_value") return T("news.noteCheckValue");
     return T("news.noteOther");
   }
 
@@ -5656,13 +5659,15 @@ const News = (function () {
           onclick: function () { addLine(changeLine(change)); } })));
     }
     for (const note of notes) {
+      // A value to check is advice for the team, not a line for the post.
+      const check = note.code === "check_value";
       box.append(h("div", { class: "news-change" },
         icon(note.kind, note.entityId),
         h("div", { class: "what" },
           h("strong", { text: entityName(note.kind, note.entityId) }),
-          h("div", { text: noteText(note.code) }),
+          h("div", { text: check ? "⚠️ " + noteText(note.code) + ": " + fieldLabel(note.field) : noteText(note.code) }),
           team()),
-        h("button", { type: "button", "data-act": "insert-note", text: T("news.insert"),
+        check ? null : h("button", { type: "button", "data-act": "insert-note", text: T("news.insert"),
           onclick: function () { addLine("- {{ " + entityName(note.kind, note.entityId) + " }}: "); } })));
     }
   }

@@ -38,7 +38,7 @@ public sealed record BalanceChange(
     string Note);
 
 /// <summary>A staff-only remark that is not a value change; the panel translates <see cref="Code"/>.</summary>
-public sealed record BalanceNote(string Code, EntityKind Kind, int EntityId);
+public sealed record BalanceNote(string Code, EntityKind Kind, int EntityId, string? Field = null);
 
 public static class BalanceNoteCodes
 {
@@ -47,6 +47,9 @@ public static class BalanceNoteCodes
 
     /// <summary>A value changed that the client may ignore.</summary>
     public const string MayNotAffectGame = "may_not_affect_game";
+
+    /// <summary>A value that looks like a typo; staff should check it. Never blocks publication.</summary>
+    public const string CheckValue = "check_value";
 }
 
 public static class BalanceDiff
@@ -115,7 +118,9 @@ public static class BalanceDiff
         }
     }
 
-    /// <summary>Entities present in only one of the two snapshots, and changes the client may ignore.</summary>
+    /// <summary>
+    /// Entities present in only one of the two snapshots, changes the client may ignore, and suspicious values.
+    /// </summary>
     public static IReadOnlyList<BalanceNote> Notes(BalanceSnapshot before, BalanceSnapshot after)
     {
         var notes = new List<BalanceNote>();
@@ -132,11 +137,43 @@ public static class BalanceDiff
 
         Membership(EntityKind.Disc, before.Discs, after.Discs);
         Membership(EntityKind.Kicker, before.Kickers, after.Kickers);
-        notes.AddRange(Compare(before, after)
+        var changes = Compare(before, after);
+        notes.AddRange(changes
             .Where(change => MayNotAffectGame(change, after))
             .Select(change => new BalanceNote(BalanceNoteCodes.MayNotAffectGame, change.Kind, change.EntityId))
             .Distinct());
+        notes.AddRange(changes
+            .Where(Suspicious)
+            .Select(change => (change.Kind, change.EntityId, change.Field))
+            .Concat(NowLongerWithLevel(before, after)
+                .Select(id => (Kind: EntityKind.Disc, EntityId: id, Field: BalanceFields.DiscCooldownMax)))
+            .Distinct()
+            .Select(value => new BalanceNote(BalanceNoteCodes.CheckValue, value.Kind, value.EntityId, value.Field)));
         return notes;
+    }
+
+    // More than double or less than half of a published number, a stat gone to 0, or an instant disc skill.
+    private static bool Suspicious(BalanceChange change)
+    {
+        if (change is not { Before: { } before, After: { } after }) return false;
+        if (change.Visibility == ChangeVisibility.Numbers && (after > before * 2 || after < before / 2)) return true;
+        if (change.Kind == EntityKind.Disc && change.Field == BalanceFields.SkillCooldown && after <= 1) return true;
+        // Sub-table values and the columns that select a kind of thing are not stats.
+        return after == 0 && !change.Field.StartsWith(BalanceFields.EffectPrefix, StringComparison.Ordinal) &&
+               !Structural.Contains(change.Field) && !IsDiscStructural(change.Field);
+    }
+
+    /// <summary>Discs whose cooldown, as players see it, only now grows from level 1 to the max level.</summary>
+    private static IEnumerable<int> NowLongerWithLevel(BalanceSnapshot before, BalanceSnapshot after)
+    {
+        static bool Longer(EntityStats stats) =>
+            stats.Fields.TryGetValue(BalanceFields.DiscCooldownMin, out var min) &&
+            stats.Fields.TryGetValue(BalanceFields.DiscCooldownMax, out var max) &&
+            Math.Floor(min) < Math.Floor(max);
+
+        return after.Discs
+            .Where(pair => before.Discs.TryGetValue(pair.Key, out var old) && !Longer(old) && Longer(pair.Value))
+            .Select(pair => pair.Key);
     }
 
     /// <summary>
@@ -265,7 +302,7 @@ public static class BalanceDiff
     private static (ChangeDirection, ChangeVisibility) ClassifyDisc(
         string field, double before, double after, ChangeDirection? durationDirection)
     {
-        if (field == BalanceFields.SkillCooldown || IsDiscTrapShape(field))
+        if (field == BalanceFields.SkillCooldown || IsDiscStructural(field) || IsDiscTrapShape(field))
         {
             return (ChangeDirection.Neutral, ChangeVisibility.Operator);
         }
@@ -336,6 +373,9 @@ public static class BalanceDiff
     };
 
     private static ChangeDirection Better(bool better) => better ? ChangeDirection.Buff : ChangeDirection.Nerf;
+
+    private static bool IsDiscStructural(string field) =>
+        field is BalanceFields.TargetArea or BalanceFields.Attribute;
 
     // The client may rebuild a trap's duration and radius from the clips in the APK.
     private static bool IsDiscTrapShape(string field) =>
