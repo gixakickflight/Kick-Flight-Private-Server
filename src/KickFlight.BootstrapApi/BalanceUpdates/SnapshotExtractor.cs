@@ -16,13 +16,19 @@ public sealed record BalanceMasters(
     string SkillTrap)
 {
     /// <summary>Reads the live masters, honouring overrides like the server does.</summary>
-    public static BalanceMasters Load(MasterOverrides overrides, string contentRoot)
+    public static BalanceMasters Load(MasterOverrides overrides, string contentRoot) =>
+        From(name => overrides.Read(contentRoot, $"config/masters_{name}.json", "[]"));
+
+    /// <summary>Reads the checked-in masters, ignoring any override.</summary>
+    public static BalanceMasters LoadShipped(string contentRoot) => From(name =>
     {
-        string Read(string name) => overrides.Read(contentRoot, $"config/masters_{name}.json", "[]");
-        return new BalanceMasters(
-            Read("disc"), Read("skill"), Read("skill_condition"), Read("skill_heal"),
-            Read("skill_blow_off"), Read("skill_pull_in"), Read("skill_trap"));
-    }
+        var path = RepositoryPaths.Resolve($"config/masters_{name}.json", contentRoot);
+        return File.Exists(path) ? File.ReadAllText(path) : "[]";
+    });
+
+    private static BalanceMasters From(Func<string, string> read) => new(
+        read("disc"), read("skill"), read("skill_condition"), read("skill_heal"),
+        read("skill_blow_off"), read("skill_pull_in"), read("skill_trap"));
 }
 
 /// <summary>Turns pre-offset master rows into a normalised <see cref="BalanceSnapshot"/>.</summary>

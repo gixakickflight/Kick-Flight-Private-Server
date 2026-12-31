@@ -127,6 +127,84 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
         Assert.Contains("Effect adjusted: status effect", BalanceMarkdown.Render(changes, Catalog, "en").Markdown);
     }
 
+    [Theory]
+    // Beneficial on self or own team, harmful on the enemy, harmful on self.
+    [InlineData(1, 3, 1.5, ChangeDirection.Buff)]
+    [InlineData(4, 3, 0.5, ChangeDirection.Buff)]
+    [InlineData(11, 6, 0.1, ChangeDirection.Buff)]
+    [InlineData(8, 1, 0, ChangeDirection.Buff)]
+    [InlineData(2, 1, 0.4, ChangeDirection.Buff)]
+    [InlineData(17, 5, 0.2, ChangeDirection.Buff)]
+    [InlineData(9, 3, 0, ChangeDirection.Nerf)]
+    [InlineData(4, 3, 1.5, ChangeDirection.Nerf)]
+    // Unknown target, polarity or condition.
+    [InlineData(8, 4, 0, ChangeDirection.Neutral)]
+    [InlineData(1, 1, 1.5, ChangeDirection.Neutral)]
+    [InlineData(1, 3, 1, ChangeDirection.Neutral)]
+    [InlineData(34, 3, 2, ChangeDirection.Neutral)]
+    public void ConditionDurationHasADirectionOnlyWhenAllowed(
+        int type, int trigger, double value, ChangeDirection longer)
+    {
+        BalanceSnapshot With(int duration) => Snapshot(Masters(condition: string.Create(
+            System.Globalization.CultureInfo.InvariantCulture,
+            $$"""[{"id":1,"skillId":1,"conditionType":{{type}},"triggerType":{{trigger}},"duration":{{duration}},"effectValue":{{value}}}]""")));
+
+        var change = Assert.Single(BalanceDiff.Compare(With(5), With(8)));
+
+        Assert.Equal((longer, true), (change.Direction, change.PublicSafe));
+        Assert.Contains("effect duration 5s → 8s",
+            BalanceMarkdown.Render([change], Catalog, "en").Markdown);
+    }
+
+    private static BalanceSnapshot Trap(int type, double duration, double radius = 3) => Snapshot(Masters() with
+    {
+        SkillTrap = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $$"""[{"id":1,"skillId":1,"trapType":{{type}},"duration":{{duration}},"radius":{{radius}}}]"""),
+    });
+
+    [Theory]
+    [InlineData(3, ChangeDirection.Buff)]
+    [InlineData(7, ChangeDirection.Neutral)]
+    [InlineData(10, ChangeDirection.Neutral)]
+    public void TrapDurationIsABuffOnlyForLastingTraps(int type, ChangeDirection longer)
+    {
+        var change = Assert.Single(BalanceDiff.Compare(Trap(type, 5), Trap(type, 8)));
+
+        Assert.Equal((longer, true), (change.Direction, change.PublicSafe));
+    }
+
+    [Theory]
+    [InlineData("en", "Effect adjusted: area")]
+    [InlineData("es", "Efecto ajustado: área")]
+    [InlineData("ja", "効果を調整： 範囲")]
+    [InlineData("zh", "效果调整： 范围")]
+    [InlineData("pt", "Efeito ajustado: área")]
+    public void RadiusIsAPublicAreaLineWithoutNumbers(string language, string line)
+    {
+        var change = Assert.Single(BalanceDiff.Compare(Trap(1, 5), Trap(1, 5, radius: 4.5)));
+
+        Assert.Equal((ChangeDirection.Neutral, false), (change.Direction, change.PublicSafe));
+        Assert.Equal("effect.trap:1.radius: 3 -> 4.5", change.Note);
+        Assert.Contains($"- {{{{ Leorex }}}}: {line}\n", BalanceMarkdown.Render([change], Catalog, language).Markdown);
+    }
+
+    [Fact]
+    public void RangeAndSpeedArePublicLinesWithoutNumbers()
+    {
+        var after = Masters();
+        var changes = BalanceDiff.Compare(Snapshot(Masters()), Snapshot(after with
+        {
+            Skill = after.Skill.Replace("\"range\":8,\"speed\":20", "\"range\":9,\"speed\":25"),
+        }));
+
+        Assert.All(changes, c => Assert.Equal((ChangeDirection.Neutral, false), (c.Direction, c.PublicSafe)));
+        Assert.Equal(["range: 8 -> 9", "speed: 20 -> 25"], changes.Select(c => c.Note).Order(StringComparer.Ordinal));
+        var markdown = BalanceMarkdown.Render(changes, Catalog, "en").Markdown;
+        Assert.Contains("Effect adjusted: range", markdown);
+        Assert.Contains("Effect adjusted: speed", markdown);
+        Assert.DoesNotContain("→", markdown);
+    }
+
     [Fact]
     public void ChangesThatVanishWhenRoundedAreSkipped()
     {

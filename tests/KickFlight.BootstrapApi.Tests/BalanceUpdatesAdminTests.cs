@@ -20,7 +20,9 @@ public sealed class BalanceUpdatesAdminTests : IDisposable
     {
         var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
-            .UseSetting(BalanceUpdatesAdmin.StoreDirKey, storeDir ?? _directory));
+            .UseSetting(BalanceUpdatesAdmin.StoreDirKey, storeDir ?? _directory)
+            // Overrides left on the machine must not change what these tests draft.
+            .UseSetting(MasterOverrides.ConfigurationKey, Path.Combine(_directory, "no-overrides")));
         _ = factory.Server;
         await factory.Services.GetRequiredService<BalanceUpdatesService>().Startup;
         return factory;
@@ -78,16 +80,18 @@ public sealed class BalanceUpdatesAdminTests : IDisposable
     }
 
     [Fact]
-    public async Task Real_masters_give_a_publishable_initial_draft()
+    public async Task Real_masters_give_a_publishable_corrections_draft()
     {
         await using var factory = await Server();
         var status = (await Send(factory, "GET", Root + "/status")).Body;
         Assert.Equal("ready", status.GetProperty("diffState").GetString());
         Assert.Equal(JsonValueKind.Null, status.GetProperty("storeError").ValueKind);
-        var id = status.GetProperty("autoDraftId").GetString();
+        // Without overrides every reference difference is a correction: there is no auto-draft.
+        Assert.Equal(JsonValueKind.Null, status.GetProperty("autoDraftId").ValueKind);
+        var id = BalanceUpdatesService.CorrectionsPostId;
 
         var draft = (await Send(factory, "GET", $"{Root}/posts/{id}")).Body;
-        Assert.Equal("initial", draft.GetProperty("kind").GetString());
+        Assert.Equal("manual", draft.GetProperty("kind").GetString());
         var published = await Send(factory, "POST", $"{Root}/posts/{id}/publish",
             new { actor = "ana", revision = draft.GetProperty("revision").GetInt32() });
         Assert.Equal(200, published.Status);

@@ -212,4 +212,148 @@ public sealed class BalanceUpdatesStoreTests : IDisposable
         Assert.Empty(service.List());
         Assert.Contains("\"action\":\"delete\"", File.ReadAllText(Path.Combine(_directory, "audit.jsonl")));
     }
+
+    // ---- first run: shipped values against panel overrides ----
+
+    private BalanceUpdatesService BootShipped(BalanceSnapshot live, BalanceSnapshot shipped, BalanceSnapshot? reference = null)
+    {
+        var service = new BalanceUpdatesService(
+            new BalancePostStore(_directory), () => live, _ => reference ?? Reference, Catalog,
+            new NullBalanceTranslationQueue(), TimeProvider.System, NullLogger.Instance, () => shipped);
+        service.Initialize();
+        return service;
+    }
+
+    private BalanceUpdatesService BootShipped(double alpha, double beta, double shippedAlpha, double shippedBeta) =>
+        BootShipped(Snapshot(alpha, beta), Snapshot(shippedAlpha, shippedBeta));
+
+    private static BalanceUpdatePost Corrections(BalanceUpdatesService service) =>
+        service.Get(BalanceUpdatesService.CorrectionsPostId);
+
+    [Fact]
+    public void Shipped_differences_become_a_neutral_manual_corrections_draft_only()
+    {
+        var service = BootShipped(2, 3, 2, 3);
+
+        Assert.Null(service.Status.AutoDraftId);
+        var draft = Assert.Single(service.List());
+        Assert.Equal((BalancePostKinds.Manual, BalancePostStatuses.Draft), (draft.Kind, draft.Status));
+        Assert.Equal("Damage value corrections", draft.Working.Title);
+        Assert.Contains("- {{ Alpha }}: damage x1 → x2\n", draft.Working.Body);
+        Assert.Contains("- {{ Beta }}: damage x1 → x3\n", draft.Working.Body);
+        Assert.DoesNotContain("## ", draft.Working.Body);
+        Assert.All(draft.Changes, c => Assert.Equal(ChangeDirection.Neutral, c.Direction));
+        Assert.Equal(4, draft.Working.Translations.Count);
+        Assert.All(draft.Working.Translations.Values, t =>
+        {
+            Assert.Contains("x1 → x2", t.Body);
+            Assert.DoesNotContain("## ", t.Body);
+        });
+    }
+
+    [Fact]
+    public void Overridden_values_stay_in_the_initial_draft()
+    {
+        // Alpha comes from the shipped config, beta from a panel override.
+        var service = BootShipped(2, 3, 2, 1.5);
+
+        var initial = Draft(service);
+        Assert.Equal(BalancePostKinds.Initial, initial.Kind);
+        Assert.Contains("x1 → x3", initial.Working.Body);
+        Assert.DoesNotContain("{{ Alpha }}", initial.Working.Body);
+        Assert.Contains("{{ Alpha }}", Corrections(service).Working.Body);
+        Assert.DoesNotContain("{{ Beta }}", Corrections(service).Working.Body);
+    }
+
+    [Fact]
+    public void Without_shipped_differences_there_is_no_corrections_draft()
+    {
+        var service = BootShipped(2, 1, 1, 1);
+
+        Assert.Equal(BalancePostKinds.Initial, Assert.Single(service.List()).Kind);
+    }
+
+    [Theory]
+    [InlineData("publish")]
+    [InlineData("dismiss")]
+    [InlineData("delete")]
+    public void Corrections_are_created_once_and_never_move_the_baseline_or_reappear(string action)
+    {
+        var service = BootShipped(2, 3, 2, 3);
+        var corrections = Corrections(service);
+        var baseline = new BalancePostStore(_directory).LoadState()!.Baseline;
+        _ = action switch
+        {
+            "publish" => service.Publish(corrections.Id, corrections.Revision, "ana"),
+            "dismiss" => service.Dismiss(corrections.Id, corrections.Revision, "ana"),
+            _ => service.Delete(corrections.Id, corrections.Revision, "ana"),
+        };
+
+        service = BootShipped(2, 3, 2, 3);
+        Assert.Null(service.Status.AutoDraftId);
+        Assert.Equal(action == "delete" ? 0 : 1, service.List().Count);
+        Assert.Equal(baseline, new BalancePostStore(_directory).LoadState()!.Baseline);
+
+        // A later real change starts from the corrected value, not from the reference one.
+        var next = Draft(BootShipped(4, 3, 4, 3));
+        Assert.Equal(BalancePostKinds.Auto, next.Kind);
+        Assert.Contains("x2 → x4", next.Working.Body);
+        Assert.DoesNotContain("x1 →", next.Working.Body);
+        Assert.DoesNotContain("{{ Beta }}", next.Working.Body);
+    }
+
+    // ---- discs added and removed ----
+
+    private static BalanceSnapshot Discs(int count, double damage = 1)
+    {
+        var discs = new SortedDictionary<int, DiscStats>();
+        for (var id = 1; id <= count; id++)
+        {
+            discs[id] = new DiscStats(
+                new SortedDictionary<string, double> { [BalanceFields.DamageMax] = id == 1 ? damage : 1 },
+                new SortedDictionary<string, SortedDictionary<string, double>>());
+        }
+
+        return BalanceSnapshot.Create(discs, DateTimeOffset.UnixEpoch);
+    }
+
+    [Fact]
+    public void Added_and_removed_discs_are_staff_notes_and_never_public()
+    {
+        BootShipped(Discs(8), Discs(8), Discs(8));
+
+        var service = BootShipped(Discs(9, damage: 2), Discs(8), Discs(8));
+        var draft = Draft(service);
+        Assert.Equal([new BalanceNote("disc_added", 9)], draft.Notes);
+        Assert.Equal([new BalanceNote("disc_added", 9)], service.Status.Notes);
+        Assert.All(draft.Changes, c => Assert.Equal(1, c.DiscId));
+        Assert.Equal(1, Count(draft.Working.Body, "{{"));
+
+        // Five discs gone at once is still accepted; six is not.
+        service = BootShipped(Discs(4), Discs(8), Discs(8));
+        Assert.Equal("ready", service.Status.DiffState);
+        Assert.Contains(new BalanceNote("disc_removed", 8), service.Status.Notes);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Mass_disappearance_fails_the_diff_and_writes_nothing(bool edited)
+    {
+        BootShipped(Discs(8), Discs(8), Discs(8));
+        var service = BootShipped(Discs(8, damage: 2), Discs(8), Discs(8));
+        var draft = Draft(service);
+        if (edited) service.Update(draft.Id, draft.Revision, "ana", "Mine", "text", null);
+        var store = new BalancePostStore(_directory);
+        var revision = store.LoadPost(draft.Id)!.Revision;
+        var state = store.LoadState()!;
+
+        service = BootShipped(Discs(2, damage: 3), Discs(8), Discs(8));
+
+        Assert.Equal(("failed", "discs_missing"), (service.Status.DiffState, service.Status.StoreError));
+        var after = store.LoadState()!;
+        Assert.Equal((state.Baseline, state.Live), (after.Baseline, after.Live));
+        Assert.Equal(revision, store.LoadPost(draft.Id)!.Revision);
+        Assert.Single(store.LoadPosts());
+    }
 }

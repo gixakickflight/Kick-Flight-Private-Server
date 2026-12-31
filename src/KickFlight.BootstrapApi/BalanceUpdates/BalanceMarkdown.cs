@@ -21,7 +21,8 @@ public static class BalanceMarkdown
         string Buffs, string Nerfs, string Adjustments,
         string Damage, string Hp, string Attack, string Healing, string EffectDuration, string TrapDuration,
         string Cooldown, string EffectAdjusted,
-        string StatusEffect, string Knockback, string Pull, string Trap, string Range, string Speed);
+        string StatusEffect, string Knockback, string Pull, string Trap, string Range, string Speed, string Area,
+        string CorrectionsTitle, string CorrectionsIntro);
 
     private static readonly Dictionary<string, Texts> Languages = new(StringComparer.Ordinal)
     {
@@ -33,7 +34,9 @@ public static class BalanceMarkdown
             "Buffs", "Nerfs", "Adjustments",
             "damage", "HP", "attack", "healing", "effect duration", "trap duration",
             "cooldown", "Effect adjusted:",
-            "status effect", "knockback", "pull", "trap", "range", "speed"),
+            "status effect", "knockback", "pull", "trap", "range", "speed", "area",
+            "Damage value corrections",
+            "These disc values differ from our reference disc data. The value after the arrow is the one in use. Damage multipliers are per hit."),
         ["es"] = new(
             "Cambios de equilibrio en los discos",
             "Esto es lo que cambió en los discos. Los multiplicadores de daño son por golpe.",
@@ -42,7 +45,9 @@ public static class BalanceMarkdown
             "Mejoras", "Reducciones", "Ajustes",
             "daño", "PV", "ataque", "curación", "duración del efecto", "duración de la trampa",
             "recarga", "Efecto ajustado:",
-            "efecto de estado", "empuje", "atracción", "trampa", "alcance", "velocidad"),
+            "efecto de estado", "empuje", "atracción", "trampa", "alcance", "velocidad", "área",
+            "Correcciones de valores de daño",
+            "Estos valores de los discos difieren de nuestros datos de referencia. El valor después de la flecha es el que se usa. Los multiplicadores de daño son por golpe."),
         ["ja"] = new(
             "ディスクのバランス調整",
             "ディスクの変更内容をお知らせします。ダメージ倍率は1ヒットあたりの値です。",
@@ -51,7 +56,9 @@ public static class BalanceMarkdown
             "強化", "弱体化", "調整",
             "ダメージ", "HP", "攻撃力", "回復量", "効果時間", "トラップの持続時間",
             "クールタイム", "効果を調整：",
-            "状態効果", "ノックバック", "引き寄せ", "トラップ", "射程", "速度"),
+            "状態効果", "ノックバック", "引き寄せ", "トラップ", "射程", "速度", "範囲",
+            "ダメージ数値の訂正",
+            "以下のディスクの数値は、当方の参照用データと異なります。矢印の後の値が実際に使われている値です。ダメージ倍率は1ヒットあたりの値です。"),
         ["zh"] = new(
             "唱片平衡性调整",
             "以下是本次唱片的改动内容。伤害倍率为每次命中的数值。",
@@ -60,7 +67,9 @@ public static class BalanceMarkdown
             "增强", "削弱", "调整",
             "伤害", "HP", "攻击力", "治疗量", "效果持续时间", "陷阱持续时间",
             "冷却时间", "效果调整：",
-            "状态效果", "击退", "牵引", "陷阱", "射程", "速度"),
+            "状态效果", "击退", "牵引", "陷阱", "射程", "速度", "范围",
+            "伤害数值更正",
+            "以下唱片数值与我们的参考数据不同。箭头后的数值为实际使用的数值。伤害倍率为每次命中的数值。"),
         ["pt"] = new(
             "Mudanças de equilíbrio nos discos",
             "Veja o que mudou nos discos. Os multiplicadores de dano são por acerto.",
@@ -69,7 +78,9 @@ public static class BalanceMarkdown
             "Melhorias", "Reduções", "Ajustes",
             "dano", "PV", "ataque", "cura", "duração do efeito", "duração da armadilha",
             "recarga", "Efeito ajustado:",
-            "efeito de status", "repulsão", "atração", "armadilha", "alcance", "velocidade"),
+            "efeito de status", "repulsão", "atração", "armadilha", "alcance", "velocidade", "área",
+            "Correções de valores de dano",
+            "Estes valores dos discos são diferentes dos nossos dados de referência. O valor depois da seta é o que está em uso. Os multiplicadores de dano são por acerto."),
     };
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "es", "ja", "zh", "pt"];
@@ -78,11 +89,7 @@ public static class BalanceMarkdown
         IReadOnlyList<BalanceChange> changes, DiscCatalog catalog, string language,
         BalancePostKind kind = BalancePostKind.Update)
     {
-        if (!Languages.TryGetValue(language, out var texts))
-        {
-            throw new ArgumentException($"Unsupported language: {language}", nameof(language));
-        }
-
+        var texts = TextsFor(language);
         var initial = kind == BalancePostKind.Initial;
         var title = initial ? texts.InitialTitle : texts.Title;
         var markdown = new StringBuilder()
@@ -118,6 +125,30 @@ public static class BalanceMarkdown
 
         return new BalancePost(language, title, markdown.ToString());
     }
+
+    /// <summary>One neutral list of before → after values, without buff or nerf sections.</summary>
+    public static BalancePost RenderCorrections(
+        IReadOnlyList<BalanceChange> changes, DiscCatalog catalog, string language)
+    {
+        var texts = TextsFor(language);
+        var markdown = new StringBuilder()
+            .Append("# ").Append(texts.CorrectionsTitle).Append("\n\n")
+            .Append(texts.CorrectionsIntro).Append("\n\n");
+        foreach (var disc in changes.GroupBy(change => change.DiscId)
+                     .Select(group => (Name: catalog.NameOf(group.Key), Parts: Parts(group.ToList(), texts)))
+                     .Where(disc => disc.Parts.Count > 0)
+                     .OrderBy(disc => disc.Name, StringComparer.OrdinalIgnoreCase))
+        {
+            markdown.Append("- {{ ").Append(disc.Name).Append(" }}: ")
+                .Append(string.Join("; ", disc.Parts)).Append('\n');
+        }
+
+        return new BalancePost(language, texts.CorrectionsTitle, markdown.ToString());
+    }
+
+    private static Texts TextsFor(string language) => Languages.TryGetValue(language, out var texts)
+        ? texts
+        : throw new ArgumentException($"Unsupported language: {language}", nameof(language));
 
     private static List<string> Parts(List<BalanceChange> changes, Texts texts)
     {
@@ -170,6 +201,7 @@ public static class BalanceMarkdown
     {
         if (field == BalanceFields.Range) return texts.Range;
         if (field == BalanceFields.Speed) return texts.Speed;
+        if (field.EndsWith(".radius", StringComparison.Ordinal)) return texts.Area;
 
         var key = field[BalanceFields.EffectPrefix.Length..];
         return key.Split(':', '.', '#')[0] switch

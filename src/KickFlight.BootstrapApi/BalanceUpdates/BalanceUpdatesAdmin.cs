@@ -31,7 +31,9 @@ public static class BalanceUpdatesAdmin
                 DiscCatalog.FromReference(DiscReference.Load()),
                 provider.GetRequiredService<IBalanceTranslationQueue>(),
                 provider.GetRequiredService<TimeProvider>(),
-                provider.GetRequiredService<ILogger<BalanceUpdatesService>>());
+                provider.GetRequiredService<ILogger<BalanceUpdatesService>>(),
+                () => SnapshotExtractor.Extract(
+                    BalanceMasters.LoadShipped(root), provider.GetRequiredService<TimeProvider>().GetUtcNow()));
         });
         return services;
     }

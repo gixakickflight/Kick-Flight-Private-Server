@@ -33,7 +33,8 @@ public sealed class BalanceRequestException(int statusCode, object body) : Excep
 }
 
 public sealed record BalanceUpdatesStatus(
-    string BootId, string DiffState, string? StoreError, string? AutoDraftId, bool HasNewChanges);
+    string BootId, string DiffState, string? StoreError, string? AutoDraftId, bool HasNewChanges,
+    IReadOnlyList<BalanceNote> Notes);
 
 /// <summary>
 /// Posts and the auto-draft. The auto-draft is always "baseline vs live"; the baseline moves only when that draft is
@@ -44,7 +45,11 @@ public sealed partial class BalanceUpdatesService
     public const int MaxTitleLength = 120;
     public const int MaxBodyLength = 30_000;
     public const int MaxActorLength = 64;
+    public const int MaxRemovedDiscs = 5;
     private const string SystemActor = "system";
+
+    /// <summary>Fixed, so that the one-off corrections draft can never be created twice.</summary>
+    public const string CorrectionsPostId = "c0eec71045000000000000000000c0de";
 
     private readonly object _lock = new();
     private readonly BalancePostStore _store;
@@ -53,6 +58,8 @@ public sealed partial class BalanceUpdatesService
     private readonly IBalanceTranslationQueue _translations;
     private readonly TimeProvider _time;
     private readonly ILogger _logger;
+    private readonly Func<BalanceSnapshot>? _extractShipped;
+    private volatile IReadOnlyList<BalanceNote> _notes = [];
     private BalanceSnapshot? _live;
     private volatile string _diffState = "pending";
     private volatile string? _storeError;
@@ -61,8 +68,10 @@ public sealed partial class BalanceUpdatesService
 
     public BalanceUpdatesService(
         BalancePostStore store, Func<BalanceSnapshot> extractLive, Func<BalanceSnapshot, BalanceSnapshot> composeBaseline,
-        DiscCatalog catalog, IBalanceTranslationQueue translations, TimeProvider time, ILogger logger)
+        DiscCatalog catalog, IBalanceTranslationQueue translations, TimeProvider time, ILogger logger,
+        Func<BalanceSnapshot>? extractShipped = null)
     {
+        _extractShipped = extractShipped;
         _store = store;
         _extractLive = extractLive;
         _composeBaseline = composeBaseline;
@@ -77,7 +86,7 @@ public sealed partial class BalanceUpdatesService
     /// <summary>The background startup diff; completed when <see cref="Start"/> was never called.</summary>
     public Task Startup { get; private set; } = Task.CompletedTask;
 
-    public BalanceUpdatesStatus Status => new(BootId, _diffState, _storeError, _autoDraftId, _hasNewChanges);
+    public BalanceUpdatesStatus Status => new(BootId, _diffState, _storeError, _autoDraftId, _hasNewChanges, _notes);
 
     public string BootId { get; } = Guid.NewGuid().ToString("N");
 
@@ -93,8 +102,7 @@ public sealed partial class BalanceUpdatesService
                 var live = _extractLive();
                 if (live.Discs.Count == 0) throw new InvalidDataException("The live masters hold no discs");
                 _live = live;
-                Reconcile();
-                _diffState = "ready";
+                if (Reconcile()) _diffState = "ready";
             }
             catch (Exception ex)
             {
@@ -240,6 +248,7 @@ public sealed partial class BalanceUpdatesService
             post.CoversSnapshot = pending.Snapshot;
             post.Changes = BalanceDiff.Compare(
                 _store.LoadSnapshot(post.BaseSnapshot!), _store.LoadSnapshot(pending.Snapshot)).ToList();
+            post.Notes = pending.Notes;
             post.PendingAuto = null;
         });
 
@@ -263,18 +272,29 @@ public sealed partial class BalanceUpdatesService
     private static bool IsAutoDraft(BalanceUpdatePost post) =>
         IsAutoKind(post) && post.Status == BalancePostStatuses.Draft;
 
-    private void Reconcile()
+    /// <summary>False, with nothing written, when the live masters look broken.</summary>
+    private bool Reconcile()
     {
         var live = _live!;
         var posts = _store.LoadPosts().ToList();
         var state = _store.LoadState();
+        if (state is not null &&
+            _store.LoadSnapshot(state.Live).Discs.Keys.Count(id => !live.Discs.ContainsKey(id)) > MaxRemovedDiscs)
+        {
+            _diffState = "failed";
+            _storeError = "discs_missing";
+            _logger.LogError("More than {Max} discs disappeared from the live masters", MaxRemovedDiscs);
+            RefreshDraft(posts.FirstOrDefault(IsAutoDraft));
+            return false;
+        }
+
         _store.SaveSnapshot(live);
         if (state is null)
         {
-            var composed = _composeBaseline(live);
-            _store.SaveSnapshot(composed);
-            state = new BalanceStoreState { Baseline = composed.Hash };
-            state.InitialDone = !HasLines(BalanceDiff.Compare(composed, live));
+            var first = FirstBaseline(live);
+            _store.SaveSnapshot(first);
+            state = new BalanceStoreState { Baseline = first.Hash };
+            state.InitialDone = !HasLines(BalanceDiff.Compare(first, live));
         }
 
         // A publish or dismiss that saved the post but not the state: finish it.
@@ -289,7 +309,7 @@ public sealed partial class BalanceUpdatesService
         var draft = posts.FirstOrDefault(IsAutoDraft);
         if (draft is { HumanEdited: true })
         {
-            UpdatePending(draft, live);
+            UpdatePending(draft, baseline, live);
         }
         else
         {
@@ -297,7 +317,58 @@ public sealed partial class BalanceUpdatesService
         }
 
         _store.SaveState(state);
+        _notes = BalanceDiff.DiscNotes(baseline, live);
         RefreshDraft(draft);
+        return true;
+    }
+
+    /// <summary>
+    /// The reference data, except where it differs from a live value that is the shipped one: nobody changed
+    /// those, so they go to the manual corrections draft and into the baseline, and are never a buff or a nerf.
+    /// </summary>
+    private BalanceSnapshot FirstBaseline(BalanceSnapshot live)
+    {
+        var composed = _composeBaseline(live);
+        if (_extractShipped is null) return composed;
+
+        var shipped = _extractShipped();
+        var corrections = BalanceDiff.Compare(composed, live)
+            .Where(change => shipped.Discs.TryGetValue(change.DiscId, out var disc) &&
+                             disc.Fields.TryGetValue(change.Field, out var value) &&
+                             BalanceDiff.Format(change.Field, value) ==
+                             BalanceDiff.Format(change.Field, change.After!.Value))
+            .ToList();
+        if (corrections.Count == 0) return composed;
+
+        var discs = new SortedDictionary<int, DiscStats>(composed.Discs);
+        foreach (var group in corrections.GroupBy(change => change.DiscId))
+        {
+            var fields = new SortedDictionary<string, double>(discs[group.Key].Fields, StringComparer.Ordinal);
+            foreach (var change in group) fields[change.Field] = live.Discs[group.Key].Fields[change.Field];
+            discs[group.Key] = discs[group.Key] with { Fields = fields };
+        }
+
+        CreateCorrectionsDraft(corrections);
+        return BalanceSnapshot.Create(discs, composed.TakenAt, composed.SchemaVersion);
+    }
+
+    // Saved before the state: after a crash in between, the fixed id stops a second one.
+    private void CreateCorrectionsDraft(IReadOnlyList<BalanceChange> corrections)
+    {
+        if (_store.LoadPost(CorrectionsPostId) is not null) return;
+        var english = BalanceMarkdown.RenderCorrections(corrections, Catalog, "en");
+        if (!english.Markdown.Contains("\n- ", StringComparison.Ordinal)) return;
+
+        var post = new BalanceUpdatePost
+        {
+            Id = CorrectionsPostId,
+            Kind = BalancePostKinds.Manual,
+            HumanEdited = true,
+            CreatedBy = SystemActor,
+            Working = Localized(language => BalanceMarkdown.RenderCorrections(corrections, Catalog, language)),
+            Changes = corrections.Select(change => change with { Direction = ChangeDirection.Neutral }).ToList(),
+        };
+        Save(post, SystemActor, "generate-corrections");
     }
 
     private void RefreshDraft(BalanceUpdatePost? draft)
@@ -306,8 +377,9 @@ public sealed partial class BalanceUpdatesService
         _hasNewChanges = draft?.PendingAuto is not null;
     }
 
-    private void UpdatePending(BalanceUpdatePost draft, BalanceSnapshot live)
+    private void UpdatePending(BalanceUpdatePost draft, BalanceSnapshot baseline, BalanceSnapshot live)
     {
+        var notes = BalanceDiff.DiscNotes(baseline, live);
         PendingAutoChanges? pending = null;
         if (draft.CoversSnapshot != live.Hash)
         {
@@ -319,12 +391,19 @@ public sealed partial class BalanceUpdatesService
                 {
                     Snapshot = live.Hash,
                     Changes = changes.ToList(),
+                    Notes = notes.ToList(),
                     Markdown = markdown[(markdown.IndexOf("\n## ", StringComparison.Ordinal) + 1)..],
                 };
             }
         }
 
-        if (pending?.Snapshot == draft.PendingAuto?.Snapshot && pending?.Markdown == draft.PendingAuto?.Markdown) return;
+        if (pending?.Snapshot == draft.PendingAuto?.Snapshot && pending?.Markdown == draft.PendingAuto?.Markdown &&
+            notes.SequenceEqual(draft.Notes))
+        {
+            return;
+        }
+
+        draft.Notes = notes.ToList();
         draft.PendingAuto = pending;
         Save(draft, SystemActor, "pending-auto");
     }
@@ -353,37 +432,46 @@ public sealed partial class BalanceUpdatesService
             CreatedBy = SystemActor,
         };
         var kind = draft.Kind == BalancePostKinds.Initial ? BalancePostKind.Initial : BalancePostKind.Update;
-        draft.Working = Template(changes, "en", kind);
-        draft.Working.SourceHash = HashOf(draft.Working);
-        foreach (var language in BalanceMarkdown.SupportedLanguages.Where(language => language != "en"))
-        {
-            var translated = Template(changes, language, kind);
-            draft.Working.Translations[language] = new BalanceTranslation
-            {
-                Title = translated.Title,
-                Body = translated.Body,
-                SourceHash = draft.Working.SourceHash,
-            };
-        }
+        draft.Working = Localized(language => BalanceMarkdown.Render(changes, Catalog, language, kind));
 
         draft.BaseSnapshot = baseline.Hash;
         draft.CoversSnapshot = live.Hash;
         draft.Changes = changes.ToList();
+        draft.Notes = BalanceDiff.DiscNotes(baseline, live).ToList();
         draft.PendingAuto = null;
         Save(draft, SystemActor, "generate-auto");
         return draft;
     }
 
-    private BalanceContent Template(IReadOnlyList<BalanceChange> changes, string language, BalancePostKind kind)
+    /// <summary>English content with the other languages as template translations.</summary>
+    private static BalanceContent Localized(Func<string, BalancePost> render)
     {
-        var rendered = BalanceMarkdown.Render(changes, Catalog, language, kind);
-        // The title is its own field, so the body drops the rendered "# title" line.
-        return new BalanceContent
+        BalanceContent Content(string language)
         {
-            SourceLang = language,
-            Title = rendered.Title,
-            Body = rendered.Markdown[rendered.Markdown.IndexOf('\n')..].TrimStart('\n'),
-        };
+            var rendered = render(language);
+            // The title is its own field, so the body drops the rendered "# title" line.
+            return new BalanceContent
+            {
+                SourceLang = language,
+                Title = rendered.Title,
+                Body = rendered.Markdown[rendered.Markdown.IndexOf('\n')..].TrimStart('\n'),
+            };
+        }
+
+        var content = Content("en");
+        content.SourceHash = HashOf(content);
+        foreach (var language in BalanceMarkdown.SupportedLanguages.Where(language => language != "en"))
+        {
+            var translated = Content(language);
+            content.Translations[language] = new BalanceTranslation
+            {
+                Title = translated.Title,
+                Body = translated.Body,
+                SourceHash = content.SourceHash,
+            };
+        }
+
+        return content;
     }
 
     private bool HasLines(IReadOnlyList<BalanceChange> changes) =>
