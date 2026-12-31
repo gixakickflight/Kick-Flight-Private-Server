@@ -28,7 +28,7 @@ public sealed record DiscReference(DateTimeOffset TakenAt, IReadOnlyList<Referen
     public BalanceSnapshot ComposeBaseline(BalanceSnapshot live)
     {
         var byId = Discs.ToDictionary(disc => disc.Id);
-        var discs = new SortedDictionary<int, DiscStats>();
+        var discs = new SortedDictionary<int, EntityStats>();
         foreach (var (id, stats) in live.Discs)
         {
             var fields = new SortedDictionary<string, double>(stats.Fields, StringComparer.Ordinal);
@@ -51,7 +51,7 @@ public sealed record DiscReference(DateTimeOffset TakenAt, IReadOnlyList<Referen
             discs[id] = stats with { Fields = fields };
         }
 
-        return BalanceSnapshot.Create(discs, TakenAt, live.SchemaVersion);
+        return BalanceSnapshot.Create(discs, TakenAt, live.SchemaVersion, live.Kickers);
     }
 
     // A field the live snapshot does not have cannot be compared, so it is not invented here.

@@ -88,7 +88,8 @@ public sealed partial class BalancePostStore(string directory)
     private static void Write<T>(string path, T value)
     {
         System.IO.Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temporary = path + ".tmp";
+        // Unique, so that two processes sharing a store cannot interleave their bytes.
+        var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(value, Json));
         File.Move(temporary, path, overwrite: true);
     }

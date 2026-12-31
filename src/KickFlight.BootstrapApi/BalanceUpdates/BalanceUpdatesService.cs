@@ -25,7 +25,7 @@ public sealed class BalanceRequestException(int statusCode, object body) : Excep
     public static BalanceRequestException Invalid(params string[] codes) => new(422, new
     {
         errors = codes.Select(code => new { code }),
-        unknownDiscs = Array.Empty<object>(),
+        unknownNames = Array.Empty<object>(),
     });
 
     public static BalanceRequestException Error(int status, string code) =>
@@ -68,7 +68,7 @@ public sealed partial class BalanceUpdatesService
 
     public BalanceUpdatesService(
         BalancePostStore store, Func<BalanceSnapshot> extractLive, Func<BalanceSnapshot, BalanceSnapshot> composeBaseline,
-        DiscCatalog catalog, IBalanceTranslationQueue translations, TimeProvider time, ILogger logger,
+        NameCatalog catalog, IBalanceTranslationQueue translations, TimeProvider time, ILogger logger,
         Func<BalanceSnapshot>? extractShipped = null)
     {
         _extractShipped = extractShipped;
@@ -81,7 +81,7 @@ public sealed partial class BalanceUpdatesService
         _logger = logger;
     }
 
-    public DiscCatalog Catalog { get; }
+    public NameCatalog Catalog { get; }
 
     /// <summary>The background startup diff; completed when <see cref="Start"/> was never called.</summary>
     public Task Startup { get; private set; } = Task.CompletedTask;
@@ -278,12 +278,11 @@ public sealed partial class BalanceUpdatesService
         var live = _live!;
         var posts = _store.LoadPosts().ToList();
         var state = _store.LoadState();
-        if (state is not null &&
-            _store.LoadSnapshot(state.Live).Discs.Keys.Count(id => !live.Discs.ContainsKey(id)) > MaxRemovedDiscs)
+        if (state is not null && Missing(_store.LoadSnapshot(state.Live), live) is { } error)
         {
             _diffState = "failed";
-            _storeError = "discs_missing";
-            _logger.LogError("More than {Max} discs disappeared from the live masters", MaxRemovedDiscs);
+            _storeError = error;
+            _logger.LogError("The live masters look broken: {Error}", error);
             RefreshDraft(posts.FirstOrDefault(IsAutoDraft));
             return false;
         }
@@ -317,14 +316,21 @@ public sealed partial class BalanceUpdatesService
         }
 
         _store.SaveState(state);
-        _notes = BalanceDiff.DiscNotes(baseline, live);
+        _notes = BalanceDiff.Notes(baseline, live);
         RefreshDraft(draft);
         return true;
     }
 
+    // Discs may be retired a few at a time; a kicker never is.
+    private static string? Missing(BalanceSnapshot previous, BalanceSnapshot live) =>
+        previous.Kickers.Keys.Any(id => !live.Kickers.ContainsKey(id)) ? "kickers_missing"
+        : previous.Discs.Keys.Count(id => !live.Discs.ContainsKey(id)) > MaxRemovedDiscs ? "discs_missing"
+        : null;
+
     /// <summary>
-    /// The reference data, except where it differs from a live value that is the shipped one: nobody changed
+    /// For discs, the reference data, except where it differs from a live value that is the shipped one: nobody changed
     /// those, so they go to the manual corrections draft and into the baseline, and are never a buff or a nerf.
+    /// Kickers have no reference data: their baseline is the shipped config, so panel edits show in the first post.
     /// </summary>
     private BalanceSnapshot FirstBaseline(BalanceSnapshot live)
     {
@@ -332,16 +338,20 @@ public sealed partial class BalanceUpdatesService
         if (_extractShipped is null) return composed;
 
         var shipped = _extractShipped();
-        var corrections = BalanceDiff.Compare(composed, live)
-            .Where(change => shipped.Discs.TryGetValue(change.DiscId, out var disc) &&
-                             disc.Fields.TryGetValue(change.Field, out var value) &&
-                             BalanceDiff.Format(change.Field, value) ==
-                             BalanceDiff.Format(change.Field, change.After!.Value))
-            .ToList();
-        if (corrections.Count == 0) return composed;
+        BalanceSnapshot Baseline(SortedDictionary<int, EntityStats> discs) =>
+            BalanceSnapshot.Create(discs, composed.TakenAt, composed.SchemaVersion, shipped.Kickers);
 
-        var discs = new SortedDictionary<int, DiscStats>(composed.Discs);
-        foreach (var group in corrections.GroupBy(change => change.DiscId))
+        var corrections = BalanceDiff.Compare(composed, live)
+            .Where(change => change.Kind == EntityKind.Disc &&
+                             shipped.Discs.TryGetValue(change.EntityId, out var disc) &&
+                             disc.Fields.TryGetValue(change.Field, out var value) &&
+                             BalanceDiff.Format(change.Kind, change.Field, value) ==
+                             BalanceDiff.Format(change.Kind, change.Field, change.After!.Value))
+            .ToList();
+        if (corrections.Count == 0) return Baseline(composed.Discs);
+
+        var discs = new SortedDictionary<int, EntityStats>(composed.Discs);
+        foreach (var group in corrections.GroupBy(change => change.EntityId))
         {
             var fields = new SortedDictionary<string, double>(discs[group.Key].Fields, StringComparer.Ordinal);
             foreach (var change in group) fields[change.Field] = live.Discs[group.Key].Fields[change.Field];
@@ -349,7 +359,7 @@ public sealed partial class BalanceUpdatesService
         }
 
         CreateCorrectionsDraft(corrections);
-        return BalanceSnapshot.Create(discs, composed.TakenAt, composed.SchemaVersion);
+        return Baseline(discs);
     }
 
     // Saved before the state: after a crash in between, the fixed id stops a second one.
@@ -379,7 +389,7 @@ public sealed partial class BalanceUpdatesService
 
     private void UpdatePending(BalanceUpdatePost draft, BalanceSnapshot baseline, BalanceSnapshot live)
     {
-        var notes = BalanceDiff.DiscNotes(baseline, live);
+        var notes = BalanceDiff.Notes(baseline, live);
         PendingAutoChanges? pending = null;
         if (draft.CoversSnapshot != live.Hash)
         {
@@ -437,7 +447,7 @@ public sealed partial class BalanceUpdatesService
         draft.BaseSnapshot = baseline.Hash;
         draft.CoversSnapshot = live.Hash;
         draft.Changes = changes.ToList();
-        draft.Notes = BalanceDiff.DiscNotes(baseline, live).ToList();
+        draft.Notes = BalanceDiff.Notes(baseline, live).ToList();
         draft.PendingAuto = null;
         Save(draft, SystemActor, "generate-auto");
         return draft;
@@ -614,7 +624,7 @@ public sealed partial class BalanceUpdatesService
     }
 
     [GeneratedRegex(@"\{\{([^{}]*)\}\}")]
-    private static partial Regex DiscPlaceholder();
+    private static partial Regex NamePlaceholder();
 
     private void CheckPublishable(BalanceContent content)
     {
@@ -632,7 +642,7 @@ public sealed partial class BalanceUpdatesService
             }
         }
 
-        var unknown = texts.SelectMany(text => DiscPlaceholder().Matches(text))
+        var unknown = texts.SelectMany(text => NamePlaceholder().Matches(text))
             .Select(match => match.Groups[1].Value.Trim())
             .Distinct(StringComparer.Ordinal)
             .Select(name => (Name: name, Resolution: Catalog.Resolve(name)))
@@ -641,17 +651,17 @@ public sealed partial class BalanceUpdatesService
             {
                 name = entry.Name,
                 suggestions = entry.Resolution.Suggestions
-                    .Select(disc => new { id = disc.Id, en = disc.NameEn, ja = disc.NameJa }),
+                    .Select(entity => new { kind = entity.Kind, id = entity.Id, names = entity.Names }),
             })
             .ToList();
-        if (unknown.Count > 0) codes.Add("unknown_disc");
+        if (unknown.Count > 0) codes.Add("unknown_name");
 
         if (codes.Count > 0)
         {
             throw new BalanceRequestException(422, new
             {
                 errors = codes.Select(code => new { code }),
-                unknownDiscs = unknown,
+                unknownNames = unknown,
             });
         }
     }

@@ -8,17 +8,20 @@ namespace KickFlight.BootstrapApi.Tests;
 public sealed class BalanceUpdatesStoreTests : IDisposable
 {
     private readonly string _directory = Directory.CreateTempSubdirectory("balance-updates-").FullName;
-    private static readonly DiscCatalog Catalog = new([new CatalogDisc(1, "Alpha", "アルファ"), new CatalogDisc(2, "Beta", "ベータ")]);
+    private static readonly NameCatalog Catalog = new([Disc(1, "Alpha", "アルファ"), Disc(2, "Beta", "ベータ")]);
+
+    private static CatalogEntity Disc(int id, string en, string ja) =>
+        new(EntityKind.Disc, id, new Dictionary<string, string> { ["en"] = en, ["ja"] = ja });
     private static readonly BalanceSnapshot Reference = Snapshot(1, 1);
 
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     private static BalanceSnapshot Snapshot(double alpha, double beta)
     {
-        var discs = new SortedDictionary<int, DiscStats>();
+        var discs = new SortedDictionary<int, EntityStats>();
         foreach (var (id, damage) in new[] { (1, alpha), (2, beta) })
         {
-            discs[id] = new DiscStats(
+            discs[id] = new EntityStats(
                 new SortedDictionary<string, double> { [BalanceFields.DamageMin] = damage, [BalanceFields.DamageMax] = damage },
                 new SortedDictionary<string, SortedDictionary<string, double>>());
         }
@@ -178,7 +181,7 @@ public sealed class BalanceUpdatesStoreTests : IDisposable
         var error = Assert.Throws<BalanceRequestException>(() => service.Publish(post.Id, post.Revision, "ana"));
         Assert.Equal(422, error.StatusCode);
         var json = JsonSerializer.Serialize(error.Body);
-        Assert.Contains("unknown_disc", json);
+        Assert.Contains("unknown_name", json);
         Assert.Contains("\"name\":\"Alpa\"", json);
         Assert.Contains("\"en\":\"Alpha\"", json);
 
@@ -306,10 +309,10 @@ public sealed class BalanceUpdatesStoreTests : IDisposable
 
     private static BalanceSnapshot Discs(int count, double damage = 1)
     {
-        var discs = new SortedDictionary<int, DiscStats>();
+        var discs = new SortedDictionary<int, EntityStats>();
         for (var id = 1; id <= count; id++)
         {
-            discs[id] = new DiscStats(
+            discs[id] = new EntityStats(
                 new SortedDictionary<string, double> { [BalanceFields.DamageMax] = id == 1 ? damage : 1 },
                 new SortedDictionary<string, SortedDictionary<string, double>>());
         }
@@ -324,15 +327,15 @@ public sealed class BalanceUpdatesStoreTests : IDisposable
 
         var service = BootShipped(Discs(9, damage: 2), Discs(8), Discs(8));
         var draft = Draft(service);
-        Assert.Equal([new BalanceNote("disc_added", 9)], draft.Notes);
-        Assert.Equal([new BalanceNote("disc_added", 9)], service.Status.Notes);
-        Assert.All(draft.Changes, c => Assert.Equal(1, c.DiscId));
+        Assert.Equal([new BalanceNote("entity_added", EntityKind.Disc, 9)], draft.Notes);
+        Assert.Equal([new BalanceNote("entity_added", EntityKind.Disc, 9)], service.Status.Notes);
+        Assert.All(draft.Changes, c => Assert.Equal(1, c.EntityId));
         Assert.Equal(1, Count(draft.Working.Body, "{{"));
 
         // Five discs gone at once is still accepted; six is not.
         service = BootShipped(Discs(4), Discs(8), Discs(8));
         Assert.Equal("ready", service.Status.DiffState);
-        Assert.Contains(new BalanceNote("disc_removed", 8), service.Status.Notes);
+        Assert.Contains(new BalanceNote("entity_removed", EntityKind.Disc, 8), service.Status.Notes);
     }
 
     [Theory]

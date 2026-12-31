@@ -9,27 +9,44 @@ public enum ChangeDirection { Buff, Nerf, Neutral }
 [JsonConverter(typeof(JsonStringEnumConverter<ChangeGroup>))]
 public enum ChangeGroup { Buff, Nerf, Adjustment }
 
+[JsonConverter(typeof(JsonStringEnumConverter<ChangeVisibility>))]
+public enum ChangeVisibility
+{
+    /// <summary>Published with its before and after values.</summary>
+    Numbers,
+
+    /// <summary>Published as an "effect adjusted" line without numbers.</summary>
+    Line,
+
+    /// <summary>Never published.</summary>
+    Operator,
+}
+
 /// <summary>
-/// One changed value. <see cref="Field"/> is a <see cref="BalanceFields"/> name, <c>effect.{key}.{value}</c>, or
-/// <c>effect.{key}</c> (no before/after) when a whole effect was added or removed. When
-/// <see cref="PublicSafe"/> is false the numbers must not be published; <see cref="Note"/> holds them for staff.
+/// One changed value. <see cref="Field"/> is a <see cref="BalanceFields"/> name or column name,
+/// <c>effect.{key}.{value}</c>, or <c>effect.{key}</c> (no before/after) when a whole effect was added or removed.
+/// <see cref="Note"/> holds the exact values for staff, whatever <see cref="Visibility"/> says about publishing them.
 /// </summary>
 public sealed record BalanceChange(
-    int DiscId,
+    EntityKind Kind,
+    int EntityId,
     string Field,
     double? Before,
     double? After,
     ChangeDirection Direction,
-    bool PublicSafe,
+    ChangeVisibility Visibility,
     string Note);
 
 /// <summary>A staff-only remark that is not a value change; the panel translates <see cref="Code"/>.</summary>
-public sealed record BalanceNote(string Code, int DiscId);
+public sealed record BalanceNote(string Code, EntityKind Kind, int EntityId);
 
 public static class BalanceNoteCodes
 {
-    public const string DiscAdded = "disc_added";
-    public const string DiscRemoved = "disc_removed";
+    public const string EntityAdded = "entity_added";
+    public const string EntityRemoved = "entity_removed";
+
+    /// <summary>A value changed that the client may ignore.</summary>
+    public const string MayNotAffectGame = "may_not_affect_game";
 }
 
 public static class BalanceDiff
@@ -38,66 +55,97 @@ public static class BalanceDiff
     /// The disc card and battle cooldown of a player disc is <c>Disc.minCoolTime/maxCoolTime</c>, floored
     /// (<c>DiscParameterUtil.CalcCoolTime</c>, 2.11.0), so those numbers may be published.
     /// <c>Skill.coolTime</c> does not affect player discs: it is never published and does not decide a group.
+    /// For a kicker skill, <c>Skill.coolTime</c> is the real cooldown.
     /// </summary>
     public const bool DiscCooldownIsPublicSafe = true;
 
     public static IReadOnlyList<BalanceChange> Compare(BalanceSnapshot before, BalanceSnapshot after)
     {
         var changes = new List<BalanceChange>();
-        foreach (var (id, newDisc) in after.Discs)
-        {
-            if (!before.Discs.TryGetValue(id, out var oldDisc)) continue;
+        // An older schema may simply not have recorded an effect, so only same-schema snapshots can tell
+        // that one was added or removed.
+        var comparableSets = before.SchemaVersion == after.SchemaVersion;
+        Compare(changes, EntityKind.Disc, before.Discs, after.Discs, comparableSets);
+        Compare(changes, EntityKind.Kicker, before.Kickers, after.Kickers, comparableSets);
+        return changes;
+    }
 
-            foreach (var (field, newValue) in newDisc.Fields)
+    private static void Compare(
+        List<BalanceChange> changes, EntityKind kind,
+        SortedDictionary<int, EntityStats> before, SortedDictionary<int, EntityStats> after, bool comparableSets)
+    {
+        foreach (var (id, newStats) in after)
+        {
+            if (!before.TryGetValue(id, out var oldStats)) continue;
+
+            foreach (var (field, newValue) in newStats.Fields)
             {
-                if (oldDisc.Fields.TryGetValue(field, out var oldValue)) Add(changes, id, field, oldValue, newValue);
+                if (oldStats.Fields.TryGetValue(field, out var oldValue))
+                {
+                    Add(changes, kind, id, field, oldValue, newValue, oldStats, newStats);
+                }
             }
 
-            // An older schema may simply not have recorded an effect, so only same-schema snapshots can tell
-            // that one was added or removed.
-            var comparableSets = before.SchemaVersion == after.SchemaVersion;
-            foreach (var key in oldDisc.Effects.Keys.Union(newDisc.Effects.Keys)
+            foreach (var key in oldStats.Effects.Keys.Union(newStats.Effects.Keys)
                          .OrderBy(k => k, StringComparer.Ordinal))
             {
-                var hadIt = oldDisc.Effects.TryGetValue(key, out var oldValues);
-                var hasIt = newDisc.Effects.TryGetValue(key, out var newValues);
+                var hadIt = oldStats.Effects.TryGetValue(key, out var oldValues);
+                var hasIt = newStats.Effects.TryGetValue(key, out var newValues);
                 if (hadIt && hasIt)
                 {
                     foreach (var (name, newValue) in newValues!)
                     {
-                        if (oldValues!.TryGetValue(name, out var oldValue))
-                        {
-                            var direction = name == "duration" ? DurationDirection(key, oldValues, newValues) : null;
-                            Add(changes, id, $"{BalanceFields.EffectPrefix}{key}.{name}", oldValue, newValue, direction);
-                        }
+                        if (!oldValues!.TryGetValue(name, out var oldValue)) continue;
+                        var direction = kind == EntityKind.Disc && name == "duration"
+                            ? DurationDirection(key, oldValues, newValues)
+                            : null;
+                        Add(changes, kind, id, $"{BalanceFields.EffectPrefix}{key}.{name}", oldValue, newValue,
+                            oldStats, newStats, direction);
                     }
                 }
                 else if (comparableSets)
                 {
                     var values = string.Join(", ", (hasIt ? newValues! : oldValues!)
                         .Select(pair => string.Create(CultureInfo.InvariantCulture, $"{pair.Key}={pair.Value}")));
-                    changes.Add(new BalanceChange(id, BalanceFields.EffectPrefix + key, null, null,
-                        ChangeDirection.Neutral, false, $"effect {(hasIt ? "added" : "removed")}: {values}"));
+                    changes.Add(new BalanceChange(kind, id, BalanceFields.EffectPrefix + key, null, null,
+                        ChangeDirection.Neutral, ChangeVisibility.Line,
+                        $"effect {(hasIt ? "added" : "removed")} ({key}): {values}"));
                 }
             }
         }
-
-        return changes;
     }
 
-    /// <summary>Discs present in only one of the two snapshots.</summary>
-    public static IReadOnlyList<BalanceNote> DiscNotes(BalanceSnapshot before, BalanceSnapshot after) =>
-    [
-        .. after.Discs.Keys.Where(id => !before.Discs.ContainsKey(id))
-            .Select(id => new BalanceNote(BalanceNoteCodes.DiscAdded, id)),
-        .. before.Discs.Keys.Where(id => !after.Discs.ContainsKey(id))
-            .Select(id => new BalanceNote(BalanceNoteCodes.DiscRemoved, id)),
-    ];
-
-    /// <summary>The section a disc belongs to: all better is a buff, all worse a nerf, anything else an adjustment.</summary>
-    public static ChangeGroup GroupOf(IEnumerable<BalanceChange> discChanges)
+    /// <summary>Entities present in only one of the two snapshots, and changes the client may ignore.</summary>
+    public static IReadOnlyList<BalanceNote> Notes(BalanceSnapshot before, BalanceSnapshot after)
     {
-        var directions = discChanges.Where(c => c.Field != BalanceFields.SkillCooldown)
+        var notes = new List<BalanceNote>();
+
+        void Membership(EntityKind kind, SortedDictionary<int, EntityStats> from, SortedDictionary<int, EntityStats> to)
+        {
+            // A snapshot that recorded no entity of a kind says nothing about which ones are new.
+            if (from.Count == 0) return;
+            notes.AddRange(to.Keys.Where(id => !from.ContainsKey(id))
+                .Select(id => new BalanceNote(BalanceNoteCodes.EntityAdded, kind, id)));
+            notes.AddRange(from.Keys.Where(id => !to.ContainsKey(id))
+                .Select(id => new BalanceNote(BalanceNoteCodes.EntityRemoved, kind, id)));
+        }
+
+        Membership(EntityKind.Disc, before.Discs, after.Discs);
+        Membership(EntityKind.Kicker, before.Kickers, after.Kickers);
+        notes.AddRange(Compare(before, after)
+            .Where(change => MayNotAffectGame(change, after))
+            .Select(change => new BalanceNote(BalanceNoteCodes.MayNotAffectGame, change.Kind, change.EntityId))
+            .Distinct());
+        return notes;
+    }
+
+    /// <summary>
+    /// The section an entity belongs to, from its published changes: all better is a buff, all worse a nerf,
+    /// anything else an adjustment.
+    /// </summary>
+    public static ChangeGroup GroupOf(IEnumerable<BalanceChange> entityChanges)
+    {
+        var directions = entityChanges.Where(c => c.Visibility != ChangeVisibility.Operator)
             .Select(c => c.Direction).Distinct().ToList();
         return directions switch
         {
@@ -108,7 +156,10 @@ public static class BalanceDiff
     }
 
     /// <summary>A value as players see it; values that format the same are not a change.</summary>
-    public static string Format(string field, double value)
+    public static string Format(EntityKind kind, string field, double value) =>
+        kind == EntityKind.Disc ? FormatDisc(field, value) : FormatKicker(field, value);
+
+    private static string FormatDisc(string field, double value)
     {
         var number = value.ToString("0.##", CultureInfo.InvariantCulture);
         return field switch
@@ -124,11 +175,20 @@ public static class BalanceDiff
         };
     }
 
+    private static string FormatKicker(string field, double value)
+    {
+        // Special charge per unit moved is small (0.1351), so two decimals would hide real edits.
+        var number = value.ToString("0.####", CultureInfo.InvariantCulture);
+        if (field == BalanceFields.KickerSkillPower || IsAttackCoefficient(field))
+        {
+            return "x" + value.ToString("0.0###", CultureInfo.InvariantCulture);
+        }
+
+        return field is BalanceFields.KickerSkillCooldown or BalanceFields.SpecialDuration ? number + "s" : number;
+    }
+
     // A duration only has a direction when who gets the effect and whether it helps them are both known
     // (docs/COMBAT_MASTERS_FILL_IN.md, ConditionTriggerType, ConditionType and TrapType). Anything else is neutral.
-
-    /// <summary>Slow, silent, turret, decoy, inhale, smog, condition. For a bomb the duration is a fuse.</summary>
-    private static readonly HashSet<int> LastingTraps = [1, 2, 3, 4, 5, 6, 8];
 
     /// <summary>Poison, paralysis, stun, silent, restrained, prison, damage over time.</summary>
     private static readonly HashSet<int> HarmfulConditions = [5, 6, 8, 9, 14, 16, 17];
@@ -145,14 +205,11 @@ public static class BalanceDiff
         string key, IReadOnlyDictionary<string, double> oldValues, IReadOnlyDictionary<string, double> newValues)
     {
         var parts = key.Split('#')[0].Split(':');
-        var longerIsBuff = parts switch
-        {
-            ["trap", var trap] when LastingTraps.Contains(int.Parse(trap, CultureInfo.InvariantCulture)) => true,
-            ["condition", var type, var trigger] => LongerConditionIsBuff(
+        var longerIsBuff = parts is ["condition", var type, var trigger]
+            ? LongerConditionIsBuff(
                 int.Parse(type, CultureInfo.InvariantCulture), int.Parse(trigger, CultureInfo.InvariantCulture),
-                oldValues, newValues),
-            _ => (bool?)null,
-        };
+                oldValues, newValues)
+            : null;
         if (longerIsBuff is null) return null;
         return newValues["duration"] > oldValues["duration"] == longerIsBuff
             ? ChangeDirection.Buff
@@ -185,26 +242,111 @@ public static class BalanceDiff
     }
 
     private static void Add(
-        List<BalanceChange> changes, int discId, string field, double before, double after,
-        ChangeDirection? durationDirection = null)
+        List<BalanceChange> changes, EntityKind kind, int id, string field, double before, double after,
+        EntityStats oldStats, EntityStats newStats, ChangeDirection? durationDirection = null)
     {
-        var oldText = Format(field, before);
-        var newText = Format(field, after);
+        var oldText = Format(kind, field, before);
+        var newText = Format(kind, field, after);
         if (oldText == newText) return;
+
+        var (direction, visibility) = kind == EntityKind.Disc
+            ? ClassifyDisc(field, before, after, durationDirection)
+            : ClassifyKicker(field, before, after);
+        // A fixed damage replaces "attack x coefficient", so the coefficient does nothing while one is set.
+        if (kind == EntityKind.Kicker && IsOverridden(field, oldStats, newStats))
+        {
+            (direction, visibility) = (ChangeDirection.Neutral, ChangeVisibility.Operator);
+        }
+
+        changes.Add(new BalanceChange(
+            kind, id, field, before, after, direction, visibility, $"{field}: {oldText} -> {newText}"));
+    }
+
+    private static (ChangeDirection, ChangeVisibility) ClassifyDisc(
+        string field, double before, double after, ChangeDirection? durationDirection)
+    {
+        if (field == BalanceFields.SkillCooldown || IsDiscTrapShape(field))
+        {
+            return (ChangeDirection.Neutral, ChangeVisibility.Operator);
+        }
+
+        if (IsDiscCooldown(field))
+        {
+            return (Better(after < before),
+                DiscCooldownIsPublicSafe ? ChangeVisibility.Numbers : ChangeVisibility.Line);
+        }
 
         var higherIsBetter = field is BalanceFields.DamageMin or BalanceFields.DamageMax
             or BalanceFields.HpMin or BalanceFields.HpMax
             or BalanceFields.AttackMin or BalanceFields.AttackMax
             || IsHeal(field);
-        var direction = IsDiscCooldown(field) ? (after < before ? ChangeDirection.Buff : ChangeDirection.Nerf)
-            : higherIsBetter ? (after > before ? ChangeDirection.Buff : ChangeDirection.Nerf)
-            : durationDirection ?? ChangeDirection.Neutral;
-        // Durations are seconds even when their direction is unknown. Units of radius, distance, rigor time and effect values are not confirmed.
-        var publicSafe = IsDiscCooldown(field) ? DiscCooldownIsPublicSafe : higherIsBetter || IsDuration(field);
+        if (higherIsBetter) return (Better(after > before), ChangeVisibility.Numbers);
 
-        changes.Add(new BalanceChange(
-            discId, field, before, after, direction, publicSafe, $"{field}: {oldText} -> {newText}"));
+        // Durations are seconds even when their direction is unknown. Units of radius, distance, rigor time and
+        // effect values are not confirmed.
+        return (durationDirection ?? ChangeDirection.Neutral,
+            IsDuration(field) ? ChangeVisibility.Numbers : ChangeVisibility.Line);
     }
+
+    /// <summary>Columns that select what a kicker or its skill is, not how strong it is.</summary>
+    private static readonly HashSet<string> Structural = new(StringComparer.Ordinal)
+    {
+        "roleType", "weaponType", "skillId", "skill.skillType", "skill.skillActionType", "skill.skillCategoryType",
+        "skill.targetAreaType", "skill.summonId", "skill.attributeType",
+    };
+
+    // Only confirmed meanings get a direction and numbers; everything else is a line without them.
+    private static (ChangeDirection, ChangeVisibility) ClassifyKicker(string field, double before, double after)
+    {
+        if (Structural.Contains(field)) return (ChangeDirection.Neutral, ChangeVisibility.Operator);
+        if (field == BalanceFields.KickerSkillCooldown) return (Better(after < before), ChangeVisibility.Numbers);
+        // 0 means "attack x coefficient", so switching to or from a fixed damage cannot be compared.
+        if (IsFixedDamage(field))
+        {
+            return before >= 1 && after >= 1
+                ? (Better(after > before), ChangeVisibility.Numbers)
+                : (ChangeDirection.Neutral, ChangeVisibility.Line);
+        }
+
+        var higherIsBetter = field is BalanceFields.MoveSpeed or BalanceFields.MoveCharge or BalanceFields.HitCharge
+            or BalanceFields.KickerSkillPower or BalanceFields.SpecialDuration
+            || IsAttackCoefficient(field);
+        return higherIsBetter
+            ? (Better(after > before), ChangeVisibility.Numbers)
+            : (ChangeDirection.Neutral, ChangeVisibility.Line);
+    }
+
+    private static bool IsOverridden(string field, EntityStats oldStats, EntityStats newStats)
+    {
+        var hit = field == BalanceFields.KickerSkillPower ? "skillHit"
+            : IsAttackCoefficient(field)
+                ? "attackHit:" + field[(BalanceFields.EffectPrefix + "attack:").Length..^".coefficient".Length]
+                : null;
+        return hit is not null && Fixed(oldStats) && Fixed(newStats);
+
+        bool Fixed(EntityStats stats) =>
+            stats.Effects.TryGetValue(hit, out var values) && values.GetValueOrDefault("fixedDamage") >= 1;
+    }
+
+    private static bool MayNotAffectGame(BalanceChange change, BalanceSnapshot after) => change.Kind switch
+    {
+        EntityKind.Disc => IsDiscTrapShape(change.Field),
+        _ => change.Visibility == ChangeVisibility.Operator &&
+             (change.Field == BalanceFields.KickerSkillPower || IsAttackCoefficient(change.Field)),
+    };
+
+    private static ChangeDirection Better(bool better) => better ? ChangeDirection.Buff : ChangeDirection.Nerf;
+
+    // The client may rebuild a trap's duration and radius from the clips in the APK.
+    private static bool IsDiscTrapShape(string field) =>
+        field.StartsWith(BalanceFields.EffectPrefix + "trap:", StringComparison.Ordinal) &&
+        (field.EndsWith(".duration", StringComparison.Ordinal) || field.EndsWith(".radius", StringComparison.Ordinal));
+
+    private static bool IsAttackCoefficient(string field) =>
+        field.StartsWith(BalanceFields.EffectPrefix + "attack:", StringComparison.Ordinal) &&
+        field.EndsWith(".coefficient", StringComparison.Ordinal);
+
+    private static bool IsFixedDamage(string field) => field.EndsWith(".fixedDamage", StringComparison.Ordinal);
 
     private static bool IsDiscCooldown(string field) =>
         field is BalanceFields.DiscCooldownMin or BalanceFields.DiscCooldownMax;

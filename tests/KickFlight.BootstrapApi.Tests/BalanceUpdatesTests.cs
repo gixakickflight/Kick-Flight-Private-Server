@@ -10,7 +10,7 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 30, 0, 0, 0, TimeSpan.Zero);
     private static readonly DiscReference Reference = DiscReference.Load();
-    private static readonly DiscCatalog Catalog = DiscCatalog.FromReference(Reference);
+    private static readonly NameCatalog Catalog = NameCatalog.FromReference(Reference);
 
     private static BalanceMasters Masters(
         double discCoefficient = 1, double skillCoefficient = 4, int hp = 8000, int cooldown = 35,
@@ -67,7 +67,7 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
     {
         var changes = BalanceDiff.Compare(Snapshot(Masters()), Snapshot(Masters(cooldown: 30, cooldownMin: 36)));
 
-        Assert.All(changes, c => Assert.True(c.PublicSafe && c.Direction == ChangeDirection.Buff));
+        Assert.All(changes, c => Assert.True(c.Visibility == ChangeVisibility.Numbers && c.Direction == ChangeDirection.Buff));
         var markdown = BalanceMarkdown.Render(changes, Catalog, "en").Markdown;
         Assert.Contains("## Buffs", markdown);
         Assert.Contains("- {{ Leorex }}: cooldown 35s → 30s\n", markdown);
@@ -90,7 +90,7 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
     {
         var alone = BalanceDiff.Compare(Snapshot(Masters()), Snapshot(Masters(skillCooldown: 20)));
         var change = Assert.Single(alone);
-        Assert.False(change.PublicSafe);
+        Assert.Equal(ChangeVisibility.Operator, change.Visibility);
         Assert.Equal(ChangeDirection.Neutral, change.Direction);
         Assert.All(BalanceMarkdown.SupportedLanguages,
             language => Assert.DoesNotContain("{{", BalanceMarkdown.Render(alone, Catalog, language).Markdown));
@@ -105,12 +105,12 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
     public void AFieldUnknownToAnOlderSchemaIsNoChange()
     {
         var after = Snapshot(Masters());
-        var discs = new SortedDictionary<int, DiscStats>();
+        var discs = new SortedDictionary<int, EntityStats>();
         foreach (var (id, disc) in after.Discs)
         {
             var fields = new SortedDictionary<string, double>(disc.Fields, StringComparer.Ordinal);
             fields.Remove(BalanceFields.Range);
-            discs[id] = new DiscStats(fields, new(StringComparer.Ordinal));
+            discs[id] = new EntityStats(fields, new(StringComparer.Ordinal));
         }
 
         var older = BalanceSnapshot.Create(discs, Now, schemaVersion: after.SchemaVersion - 1);
@@ -123,7 +123,7 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
     {
         var changes = BalanceDiff.Compare(Snapshot(Masters()), Snapshot(Masters(condition: "[]")));
 
-        Assert.False(Assert.Single(changes).PublicSafe);
+        Assert.Equal(ChangeVisibility.Line, Assert.Single(changes).Visibility);
         Assert.Contains("Effect adjusted: status effect", BalanceMarkdown.Render(changes, Catalog, "en").Markdown);
     }
 
@@ -151,7 +151,7 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
 
         var change = Assert.Single(BalanceDiff.Compare(With(5), With(8)));
 
-        Assert.Equal((longer, true), (change.Direction, change.PublicSafe));
+        Assert.Equal((longer, ChangeVisibility.Numbers), (change.Direction, change.Visibility));
         Assert.Contains("effect duration 5s → 8s",
             BalanceMarkdown.Render([change], Catalog, "en").Markdown);
     }
@@ -162,30 +162,21 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
             $$"""[{"id":1,"skillId":1,"trapType":{{type}},"duration":{{duration}},"radius":{{radius}}}]"""),
     });
 
-    [Theory]
-    [InlineData(3, ChangeDirection.Buff)]
-    [InlineData(7, ChangeDirection.Neutral)]
-    [InlineData(10, ChangeDirection.Neutral)]
-    public void TrapDurationIsABuffOnlyForLastingTraps(int type, ChangeDirection longer)
+    [Fact]
+    public void DiscTrapDurationAndRadiusAreStaffOnlyAndNoted()
     {
-        var change = Assert.Single(BalanceDiff.Compare(Trap(type, 5), Trap(type, 8)));
+        var before = Trap(3, 5);
+        var after = Trap(3, 8, radius: 4.5);
+        var changes = BalanceDiff.Compare(before, after);
 
-        Assert.Equal((longer, true), (change.Direction, change.PublicSafe));
-    }
-
-    [Theory]
-    [InlineData("en", "Effect adjusted: area")]
-    [InlineData("es", "Efecto ajustado: área")]
-    [InlineData("ja", "効果を調整： 範囲")]
-    [InlineData("zh", "效果调整： 范围")]
-    [InlineData("pt", "Efeito ajustado: área")]
-    public void RadiusIsAPublicAreaLineWithoutNumbers(string language, string line)
-    {
-        var change = Assert.Single(BalanceDiff.Compare(Trap(1, 5), Trap(1, 5, radius: 4.5)));
-
-        Assert.Equal((ChangeDirection.Neutral, false), (change.Direction, change.PublicSafe));
-        Assert.Equal("effect.trap:1.radius: 3 -> 4.5", change.Note);
-        Assert.Contains($"- {{{{ Leorex }}}}: {line}\n", BalanceMarkdown.Render([change], Catalog, language).Markdown);
+        Assert.Equal(["effect.trap:3.duration: 5s -> 8s", "effect.trap:3.radius: 3 -> 4.5"],
+            changes.Select(c => c.Note).Order(StringComparer.Ordinal));
+        Assert.All(changes, c => Assert.Equal(
+            (ChangeDirection.Neutral, ChangeVisibility.Operator), (c.Direction, c.Visibility)));
+        Assert.Equal([new BalanceNote("may_not_affect_game", EntityKind.Disc, 3010001)],
+            BalanceDiff.Notes(before, after));
+        Assert.All(BalanceMarkdown.SupportedLanguages,
+            language => Assert.DoesNotContain("{{", BalanceMarkdown.Render(changes, Catalog, language).Markdown));
     }
 
     [Fact]
@@ -197,7 +188,7 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
             Skill = after.Skill.Replace("\"range\":8,\"speed\":20", "\"range\":9,\"speed\":25"),
         }));
 
-        Assert.All(changes, c => Assert.Equal((ChangeDirection.Neutral, false), (c.Direction, c.PublicSafe)));
+        Assert.All(changes, c => Assert.Equal((ChangeDirection.Neutral, ChangeVisibility.Line), (c.Direction, c.Visibility)));
         Assert.Equal(["range: 8 -> 9", "speed: 20 -> 25"], changes.Select(c => c.Note).Order(StringComparer.Ordinal));
         var markdown = BalanceMarkdown.Render(changes, Catalog, "en").Markdown;
         Assert.Contains("Effect adjusted: range", markdown);
@@ -223,7 +214,7 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
         var restored = JsonSerializer.Deserialize<BalanceSnapshot>(JsonSerializer.Serialize(first))!;
 
         Assert.Equal(first.Hash, second.Hash);
-        Assert.Equal(first.Hash, BalanceSnapshot.ComputeHash(restored.SchemaVersion, restored.Discs));
+        Assert.Equal(first.Hash, BalanceSnapshot.ComputeHash(restored.SchemaVersion, restored.Discs, restored.Kickers));
     }
 
     [Fact]
@@ -255,12 +246,12 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
 
         // Summary of the first post against the repository config, shown with a verbose test logger.
         output.WriteLine(BalanceMarkdown.Render(changes, Catalog, "en", BalancePostKind.Initial).Markdown);
-        foreach (var group in changes.GroupBy(c => c.DiscId).GroupBy(g => BalanceDiff.GroupOf(g)))
+        foreach (var group in changes.GroupBy(c => c.EntityId).GroupBy(g => BalanceDiff.GroupOf(g)))
         {
             output.WriteLine($"{group.Key}: {group.Count()}");
         }
 
-        foreach (var change in changes) output.WriteLine($"{change.DiscId} {change.Note}");
+        foreach (var change in changes) output.WriteLine($"{change.EntityId} {change.Note}");
     }
 
     [Fact]
@@ -307,6 +298,6 @@ public sealed class BalanceUpdatesTests(ITestOutputHelper output)
         var resolution = Catalog.Resolve(name);
 
         Assert.Null(resolution.Match);
-        Assert.Equal("Fairy Lizard", resolution.Suggestions[0].NameEn);
+        Assert.Equal("Fairy Lizard", resolution.Suggestions[0].Names["en"]);
     }
 }

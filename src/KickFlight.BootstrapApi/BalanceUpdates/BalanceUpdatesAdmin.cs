@@ -28,7 +28,7 @@ public static class BalanceUpdatesAdmin
                     BalanceMasters.Load(new MasterOverrides(configuration[MasterOverrides.ConfigurationKey], root), root),
                     provider.GetRequiredService<TimeProvider>().GetUtcNow()),
                 live => DiscReference.Load().ComposeBaseline(live),
-                DiscCatalog.FromReference(DiscReference.Load()),
+                NameCatalog.Load(),
                 provider.GetRequiredService<IBalanceTranslationQueue>(),
                 provider.GetRequiredService<TimeProvider>(),
                 provider.GetRequiredService<ILogger<BalanceUpdatesService>>(),
@@ -44,8 +44,7 @@ public static class BalanceUpdatesAdmin
         const string post = root + "/posts/{id}";
 
         Get(root + "/status", (service, _) => service.Status);
-        Get(root + "/discs", (service, _) =>
-            service.Catalog.Discs.Select(disc => new { id = disc.Id, en = disc.NameEn, ja = disc.NameJa }));
+        Get(root + "/entities", (service, _) => service.Catalog.Entities);
         Get(root + "/posts", (service, _) => service.List());
         Get(post, (service, context) => service.Get(Route(context, "id")));
 

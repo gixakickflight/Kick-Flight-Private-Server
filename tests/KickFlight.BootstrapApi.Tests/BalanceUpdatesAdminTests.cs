@@ -55,7 +55,7 @@ public sealed class BalanceUpdatesAdminTests : IDisposable
         var post = $"{Root}/posts/{new string('a', 32)}";
         var routes = new List<(string, string)>
         {
-            ("GET", Root + "/status"), ("GET", Root + "/discs"), ("GET", Root + "/posts"), ("GET", post),
+            ("GET", Root + "/status"), ("GET", Root + "/entities"), ("GET", Root + "/posts"), ("GET", post),
             ("POST", Root + "/posts"), ("PUT", post), ("PUT", post + "/translations/es"),
             ("POST", post + "/translations/es/accept"),
         };
@@ -96,7 +96,7 @@ public sealed class BalanceUpdatesAdminTests : IDisposable
             new { actor = "ana", revision = draft.GetProperty("revision").GetInt32() });
         Assert.Equal(200, published.Status);
         Assert.Equal("published", published.Body.GetProperty("status").GetString());
-        Assert.NotEmpty((await Send(factory, "GET", Root + "/discs")).Body.EnumerateArray());
+        Assert.NotEmpty((await Send(factory, "GET", Root + "/entities")).Body.EnumerateArray());
     }
 
     [Fact]

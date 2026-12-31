@@ -74,7 +74,7 @@ public sealed class BalanceUpdatePost
     public string? CoversSnapshot { get; set; }
     public PendingAutoChanges? PendingAuto { get; set; }
     public List<BalanceChange> Changes { get; set; } = [];
-    /// <summary>Staff only, never part of the text: discs added or removed since the baseline.</summary>
+    /// <summary>Staff only, never part of the text: entities added or removed since the baseline, and edits the client may ignore.</summary>
     public List<BalanceNote> Notes { get; set; } = [];
     public string CreatedBy { get; set; } = "";
     public string UpdatedBy { get; set; } = "";

@@ -1,6 +1,6 @@
 namespace KickFlight.BootstrapApi.BalanceUpdates;
 
-/// <summary>Names of the scalar fields in <see cref="DiscStats.Fields"/>.</summary>
+/// <summary>Names of the scalar fields in <see cref="EntityStats.Fields"/>.</summary>
 public static class BalanceFields
 {
     public const string DamageMin = "damageMin";
@@ -17,4 +17,14 @@ public static class BalanceFields
 
     /// <summary>Prefix of the change field of a sub-table value: <c>effect.{key}.{value}</c>.</summary>
     public const string EffectPrefix = "effect.";
+
+    // Kickers. Columns of kicker_parameter keep their name; kicker skill and special skill columns are prefixed.
+    public const string MoveSpeed = "speed";
+    public const string MoveCharge = "addMoveSpecialSkillPoint";
+    public const string HitCharge = "addWeaponAttackSpecialSkillPoint";
+    public const string KickerSkillPrefix = "skill.";
+    public const string KickerSkillCooldown = "skill.coolTime";
+    public const string KickerSkillPower = "skill.coefficient";
+    public const string SpecialPrefix = "special.";
+    public const string SpecialDuration = "special.duration";
 }
