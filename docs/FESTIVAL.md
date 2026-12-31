@@ -52,7 +52,8 @@ font, from `font/localize/zh`), and the game's own `ui_goods_thumbnail_5010006.p
 
 ## The prize
 
-Everyone who finished at least one match gets one Festival Capsule when the results open. It holds the event's featured
+Everyone who finished at least one match gets one Festival Capsule, on their first visit to Home once the results are
+open. It holds the event's featured
 discs. A player with three capsules gets it on the first visit to Home with a free slot, also after the event.
 
 The discs are the pool `capsule.festival` in kf-otomo's `economy.gacha`, and the capsule sizes are the classes
