@@ -269,6 +269,10 @@ public sealed class EconomyPayloads
     // - which is what lights the receive button - and anything else is InProgress (1). Which reached step a claim
     // actually pays is still economy's decision (the next one), so a client tapping a later rung cannot skip ahead.
     //
+    // The client holds one in-progress step per mission (UserMissionProgressInfo.UpdateData: the last status 1
+    // wins) and shows the step below it as received without being told, so only the first such step is sent. With
+    // every step sent, the second one won and the first looked already claimed.
+    //
     // Only for a client that has the mission masters loaded: the caller decides that (DemoSessionApi.MissionRows).
     public object[] BuildMissionProgressList(IReadOnlyList<EconomyTrack>? tracks,
         IReadOnlyList<EconomyMissions.Mission>? festival = null)
@@ -294,7 +298,8 @@ public sealed class EconomyPayloads
 
             var expires = EconomyMissions.PeriodEnd(track.Period);
             var statuses = new List<object>();
-            foreach (var step in track.Steps ?? [])
+            var inProgressSent = false;
+            foreach (var step in (track.Steps ?? []).OrderBy(step => step.Step))
             {
                 var known = mission.Steps.FirstOrDefault(row => row.Index == step.Step);
                 if (known is null)
@@ -308,11 +313,17 @@ public sealed class EconomyPayloads
                     _logger.LogWarning("Track {Track} step {Step}: economy's target is {Live}, the mission master says {Served}",
                         track.TrackId, step.Step, step.Target, known.Target);
                 }
+                var status = step.Claimed ? 3 : step.Reached || step.Claimable ? 2 : 1;
+                if (status == 1)
+                {
+                    if (inProgressSent) continue;
+                    inProgressSent = true;
+                }
                 statuses.Add(new
                 {
                     missionTaskId = mission.TaskId(step.Step),
                     loopCount = track.Repetition,
-                    missionTaskStatus = step.Claimed ? 3 : step.Reached || step.Claimable ? 2 : 1,
+                    missionTaskStatus = status,
                     receiptExpirationDatetime = expires,
                     expirationDatetime = expires,
                     newFlag = false
