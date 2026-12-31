@@ -42,6 +42,18 @@ The discs are the pool `capsule.festival` in kf-otomo's `economy.gacha`, and the
 `match.capsule.festival.1` to `.5` in `economy.rules`. **Publish both before turning a festival on**: without them the prize
 stays owed and the log says so. The results window has no place for prizes, so its text mentions the capsule.
 
+Both files are part of kf-otomo (since `6df166f`), so every publish carries them, including the one each deploy runs.
+Before turning a festival on, or after changing `featured_discs`, check the installed fork against these settings:
+
+```sh
+python3 scripts/otomo/check_festival_capsules.py /opt/kf-otomo
+```
+
+`featured_discs` is not read by the server: the pool has its own list, so change both. An owed capsule is granted on the
+player's next visit to Home once the class is published. A missing pool is worse: the capsule is granted, opening it
+takes the discs' tokens and fails. The API keeps that capsule pending in the player's save and offers it on Home until
+the pool exists and the open succeeds.
+
 ## How it works
 
 - Battle rule 6 (`matchType` 4) is the festival rule. `FestivalEvent.ApplyTo` writes the event over the served tables.

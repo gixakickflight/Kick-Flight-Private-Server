@@ -33,9 +33,10 @@ namespace KickFlight.BootstrapApi;
 // Payment, exactly once: nothing is paid when the battle hands the capsule out - an entitlement is a promise, not a
 // payout. The claim pays match.capsule.<type> once, keyed by the entitlement id on economy's side (so a retried or
 // concurrent claim pays once; the second is 409 entitlement_claimed), and the roll spends the tokens it paid. A claim
-// that succeeds and a roll that then fails leaves the row claimed: the open is retried within ClaimedRecoveryWindow,
-// finds the claimed row in its slot, and rolls whatever tokens the claim paid (the roll's own key replays when the roll
-// had in fact happened).
+// that succeeds and a roll that then fails leaves the row claimed: the player's save names it as pending from before the
+// claim until the roll answers, so the home still offers it and an open finds it, after any time or restart. A new capsule
+// in the same slot is offered and opened first, the pending one after it. The roll draws the tokens the row's own class
+// pays, never the wallet's balance, and its key replays when the roll had in fact happened.
 public sealed partial class DemoSessionApi
 {
     // The tutorial's capsule: TutorialUtil.CAPSULE_ID, opened after OPEN_CAPSULE_DURATION (8) seconds.
@@ -81,8 +82,8 @@ public sealed partial class DemoSessionApi
         _ => "00:00:00"
     };
 
-    // The entitlement kind the KF tenant declares for capsules, and how long after a claim an open may still find the row
-    // (a claim that paid and a roll that failed leave a claimed row nobody lists any more).
+    // The entitlement kind the KF tenant declares for capsules, and how long after a claim a repeated open still replays
+    // its answer (a client that lost the response of a roll that did happen).
     private const string CapsuleKind = "capsule";
     private const string CapsuleRulePrefix = "match.capsule.";
     private static readonly TimeSpan ClaimedRecoveryWindow = TimeSpan.FromMinutes(10);
@@ -94,6 +95,28 @@ public sealed partial class DemoSessionApi
         public DateTimeOffset UnlockAt => Row.AvailableAt;
         public bool Claimed => Row.ClaimedAt is not null;
     }
+
+    // The tokens a capsule class pays, one per disc: match.capsule.<type>.<discs>, and one without the suffix
+    // (kf-otomo economy.rules). The claim answers only the wallet's total, which can hold another capsule's tokens.
+    private static int PaidTokens(string rule) =>
+        rule[CapsuleRulePrefix.Length..].Split('.') is [_, var suffix] &&
+        int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out var discs) && discs > 0 ? discs : 1;
+
+    private void SetCapsuleOpenPending(SessionState state, string entitlementId, bool pending)
+    {
+        lock (state)
+        {
+            if (state.PendingCapsuleOpens.Contains(entitlementId) == pending) return;
+            state.PendingCapsuleOpens = pending
+                ? [.. state.PendingCapsuleOpens, entitlementId]
+                : state.PendingCapsuleOpens.Where(id => id != entitlementId).ToList();
+            SaveUserState(state);
+        }
+    }
+
+    // A claimed capsule still waiting for its roll, oldest first.
+    private static IEnumerable<CapsuleSlot> PendingOpens(IEnumerable<CapsuleSlot> slots, SessionState state) =>
+        slots.Where(slot => slot.Claimed && state.PendingCapsuleOpens.Contains(slot.EntitlementId));
 
     // The capsule rows among a player's entitlements, oldest first. Other kinds are not ours to show. Claimed rows are
     // read too: a slot's number depends on what was open when the row was made.
@@ -145,17 +168,25 @@ public sealed partial class DemoSessionApi
         return new CapsuleSlot(slotNumber, row, type, tuned.CapsuleId, openTime);
     }
 
-    // ResponseUserCapsule[]: the home's capsule slots, from the open entitlements. With the internal plane off no
+    // ResponseUserCapsule[]: the home's capsule slots, from the open entitlements and the paid ones awaiting their roll. With the internal plane off no
     // capsule can have been handed out, so the list is empty; with it on, economy not answering is a 503 and never an
     // empty list the client would render as "no capsules".
     private async Task<(object[]? List, Exception? Error)> TryBuildUserCapsuleListAsync(KfIdentityTicket ticket,
-        CancellationToken cancellationToken)
+        SessionState state, CancellationToken cancellationToken)
     {
         if (!_economy.ProgressEnabled) return ([], null);
         try
         {
             var rows = await ListCapsuleRowsAsync(ticket, cancellationToken);
-            return (SlotsOf(rows).Where(slot => !slot.Claimed).Select(UserCapsuleRow).ToArray(), null);
+            var slots = SlotsOf(rows);
+            // One row per slot: the unclaimed capsule, else the oldest pending one, shown as ready.
+            var shown = slots.Where(slot => !slot.Claimed)
+                .Concat(PendingOpens(slots, state).Select(slot => slot with
+                {
+                    Row = slot.Row with { AvailableAt = slot.Row.ClaimedAt!.Value }
+                }))
+                .DistinctBy(slot => slot.SlotNumber).OrderBy(slot => slot.SlotNumber);
+            return (shown.Select(UserCapsuleRow).ToArray(), null);
         }
         catch (Exception exception) when (exception is OtomoEconomyException or OtomoIdentityException)
         {
@@ -213,10 +244,10 @@ public sealed partial class DemoSessionApi
         }
     }
 
-    // A capsule the player claimed moments ago and whose roll did not complete: the row is claimed, so no list shows it, but
-    // the open that failed is retried by the client and must find it. Only the claimed row that held that slot, newest
-    // first, and only inside ClaimedRecoveryWindow; the roll's own key replays when the roll had in fact happened.
-    private CapsuleSlot? ClaimedAwaitingRoll(IEnumerable<CapsuleSlot> slots, int slotNumber)
+    // A capsule the player claimed moments ago and whose answer may have been lost: the client retries the open and must get
+    // it again. Only the claimed row that held that slot, newest first, and only inside ClaimedRecoveryWindow; the roll's
+    // own key replays when the roll had in fact happened.
+    private CapsuleSlot? RecentlyClaimed(IEnumerable<CapsuleSlot> slots, int slotNumber)
     {
         var cutoff = _timeProvider.GetUtcNow() - ClaimedRecoveryWindow;
         return slots.Where(candidate => candidate.SlotNumber == slotNumber && candidate.Row.ClaimedAt is { } claimedAt &&
@@ -256,7 +287,8 @@ public sealed partial class DemoSessionApi
         {
             var slots = SlotsOf(await ListCapsuleRowsAsync(ticket, context.RequestAborted));
             capsule = slots.FirstOrDefault(slot => slot.SlotNumber == slotNumber && !slot.Claimed)
-                      ?? ClaimedAwaitingRoll(slots, slotNumber);
+                      ?? PendingOpens(slots, state).FirstOrDefault(slot => slot.SlotNumber == slotNumber)
+                      ?? RecentlyClaimed(slots, slotNumber);
         }
         catch (Exception ex) when (ex is OtomoEconomyException or OtomoIdentityException)
         {
@@ -293,10 +325,11 @@ public sealed partial class DemoSessionApi
                 }
             }
 
-            EconomyEntitlementClaim? claim = null;
+            // Saved before the claim pays, so no crash or failure after the payment can lose the capsule.
+            SetCapsuleOpenPending(state, capsule.EntitlementId, true);
             try
             {
-                claim = await _economy.ClaimEntitlementAsync(capsule.EntitlementId, ticket.OtomoPlayerId,
+                var claim = await _economy.ClaimEntitlementAsync(capsule.EntitlementId, ticket.OtomoPlayerId,
                     ProgressKeyPart($"capsule-claim:{capsule.EntitlementId}"), context.RequestAborted, early);
                 _logger.LogInformation("{Path}: user {UserId} claimed capsule {Id} ({Type}){Early}{Replayed}", path, state.UserId,
                     capsule.EntitlementId, capsule.Type,
@@ -313,18 +346,10 @@ public sealed partial class DemoSessionApi
                     capsule.EntitlementId);
             }
 
-            // One draw per token the claim paid: the class carries the capsule's disc count. A claim that says what the
-            // wallet holds is read as it is, otherwise the wallet is read; a roll that had already happened is a replay of
-            // its key, whatever count is sent.
-            var tokens = claim?.Balances?.FirstOrDefault(balance => balance.Currency == type.TokenCurrency)?.Balance;
-            if (tokens is null)
-            {
-                var wallet = await ReadPlayerEconomyAsync(ticket, EconomyRead.Balances, path, context.RequestAborted);
-                if (wallet.Snapshot is null) return EconomyUnavailable(context, path, wallet.Error);
-                tokens = wallet.Snapshot.Balances.FirstOrDefault(balance => balance.Currency == type.TokenCurrency)?.Balance;
-            }
-            roll = await _economy.RollAsync(playerToken, type.PoolId, (int)Math.Max(1, tokens ?? 1),
+            // One draw per token this capsule's class paid. A roll that had already happened is a replay of its key.
+            roll = await _economy.RollAsync(playerToken, type.PoolId, PaidTokens(capsule.Row.Rule),
                 ProgressKeyPart($"capsule-open:{capsule.EntitlementId}"), context.RequestAborted);
+            SetCapsuleOpenPending(state, capsule.EntitlementId, false);
         }
         catch (OtomoIdentityException ex)
         {

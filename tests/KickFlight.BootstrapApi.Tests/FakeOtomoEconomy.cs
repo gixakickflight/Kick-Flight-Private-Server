@@ -104,6 +104,9 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
         }
     }
 
+    // Capsule pools economy does not have, as (account, pool): their rolls are refused until removed.
+    public ConcurrentDictionary<(string PlayerId, string Pool), bool> MissingPools { get; } = new();
+
     public IReadOnlyList<RecordedRequest> Requests => _requests.ToArray();
 
     // When true, POST /internal/economy/items/advance answers 503 and moves nothing. It is how a test proves the
@@ -911,6 +914,8 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
             var replayKey = $"roll:{account}:{idempotencyKey}";
             if (idempotencyKey.Length > 0 && _internalReplies.TryGetValue(replayKey, out var first)) return Replay(first);
             var player = _players.GetOrAdd(account, _ => new PlayerEconomy());
+            if (MissingPools.ContainsKey((account, poolId)))
+                return Error(context, StatusCodes.Status404NotFound, "unknown_pool", "unknown pool");
             if (player.Balances.GetValueOrDefault(token) < count)
                 return Error(context, StatusCodes.Status409Conflict, "insufficient_funds", "insufficient funds");
             player.Balances[token] = player.Balances.GetValueOrDefault(token) - count;
