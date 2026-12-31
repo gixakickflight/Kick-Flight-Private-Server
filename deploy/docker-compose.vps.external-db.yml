@@ -52,8 +52,12 @@ services:
 networks:
   backend:
     driver: bridge
+  # Same external network as docker-compose.vps.yml: the extended api service joins it.
+  kf-otomo:
+    external: true
 
 volumes:
+  otomo-state:
   geoip-data:
   caddy-data:
   caddy-config:

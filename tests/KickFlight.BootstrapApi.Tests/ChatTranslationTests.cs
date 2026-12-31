@@ -532,7 +532,7 @@ public sealed class ChatTranslationRegistrationTests
     [Fact]
     public void Reader_language_resolution_is_registered_and_honours_the_dev_override()
     {
-        using var factory = new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        using var factory = TestHosts.New().WithWebHostBuilder(b =>
             b.UseContentRoot(AppContext.BaseDirectory).ConfigureAppConfiguration((_, c) =>
                 c.AddInMemoryCollection(new Dictionary<string, string?> { ["Chat:GeoIp:ForceLanguage"] = "es" })));
         var resolver = factory.Services.GetRequiredService<ChatLanguageResolver>();

@@ -47,6 +47,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
+import balance_updates
 from auth import (ACCOUNT_LOGIN_MAX_FAILURES, AuthStore, LoginRateLimiter, load_jwt_secret,
                   normalize_username)
 
@@ -218,6 +219,9 @@ OPS_BATTLE_URL_RE = re.compile(r"^/api/ops/battle/([^/]*)$")
 MAX_BODY_BYTES = 32 * 1024 * 1024
 MAX_REPORTED_ERRORS = 12
 WRITE_LOCK = threading.Lock()
+# One restart at a time; APPLY_BY names the user whose apply is running.
+APPLY_GUARD = threading.Lock()
+APPLY_BY = None
 
 # Effect tables that may gain/lose rows.  The game server reads a skill's rows by `skillId`
 # (DemoSessionApi loads SkillCondition/SkillHeal/SkillBlowOff/SkillPullIn/SkillTrap into the skill's
@@ -1586,6 +1590,9 @@ class BalanceHandler(BaseHTTPRequestHandler):
         if path == "/api/apply":
             self.send_json(200, apply_status())
             return
+        if path.startswith(balance_updates.PREFIX + "/"):
+            self.handle_balance_updates(path)
+            return
         if path == "/api/maintenance":
             self.handle_get_maintenance()
             return
@@ -1665,6 +1672,9 @@ class BalanceHandler(BaseHTTPRequestHandler):
         if path == "/api/apply":
             self.handle_apply()
             return
+        if path.startswith(balance_updates.PREFIX + "/"):
+            self.handle_balance_updates(path)
+            return
         match = REVERT_URL_RE.match(path)
         if match:
             self.handle_revert_table(match.group(1))
@@ -1676,7 +1686,13 @@ class BalanceHandler(BaseHTTPRequestHandler):
         self.handle_post_table(match.group(1))
 
     def do_PUT(self):  # noqa: N802
-        self.handle_unsupported_state_change()
+        path = self.request_path()
+        if path is None or not path.startswith(balance_updates.PREFIX + "/"):
+            self.handle_unsupported_state_change()
+            return
+        self.close_connection = True
+        if self.state_change_ok() and self.require_auth():
+            self.handle_balance_updates(path)
 
     def do_DELETE(self):  # noqa: N802
         self.handle_unsupported_state_change()
@@ -2143,8 +2159,48 @@ class BalanceHandler(BaseHTTPRequestHandler):
         )
 
     def handle_apply(self):
-        status, payload = apply_changes()
+        global APPLY_BY
+        with APPLY_GUARD:
+            holder = APPLY_BY
+            if holder is None:
+                APPLY_BY = self.auth_username
+        if holder is not None:
+            self.send_json(409, {"ok": False, "code": "apply_in_progress", "by": holder})
+            return
+        try:
+            before = balance_updates.snapshot()
+            status, payload = apply_changes()
+            if status == 200:
+                payload["announcement"] = balance_updates.announcement(before)
+        finally:
+            with APPLY_GUARD:
+                APPLY_BY = None
         self.send_json(status, payload)
+
+    def handle_balance_updates(self, path):
+        method = "GET" if self.command == "HEAD" else self.command
+        body = None
+        if method != "GET":
+            body, failure = self.read_body(balance_updates.MAX_BODY_BYTES)
+            if failure:
+                too_large = failure[0] == 413
+                if too_large:
+                    self.discard_body()
+                self.send_json(failure[0], balance_updates.error(
+                    "request_too_large" if too_large else "invalid_json"))
+                return
+        status, payload = balance_updates.forward(
+            method, path[len(balance_updates.PREFIX):], body, self.auth_username)
+        self.send_json(status, payload)
+
+    def discard_body(self, limit=1024 * 1024):
+        """Drain a rejected body (bounded) so the client can read the answer instead of a reset."""
+        remaining = min(int(self.headers.get("Content-Length")), limit)
+        while remaining > 0:
+            chunk = self.rfile.read(min(remaining, 65536))
+            if not chunk:
+                return
+            remaining -= len(chunk)
 
     def handle_get_koth_settings(self):
         with WRITE_LOCK:

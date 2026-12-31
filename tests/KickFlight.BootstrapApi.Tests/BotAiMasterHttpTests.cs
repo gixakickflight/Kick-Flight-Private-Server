@@ -37,7 +37,7 @@ public class BotAiMasterHttpTests : IDisposable
         _tempDir = Path.Combine(Path.GetTempPath(), "bot-ai-http-tests-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(_tempDir, "config"));
 
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        _factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(_tempDir);
         });

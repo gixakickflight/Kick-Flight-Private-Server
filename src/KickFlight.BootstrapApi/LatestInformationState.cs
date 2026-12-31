@@ -3,6 +3,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using KickFlight.BootstrapApi.BalanceUpdates;
 
 namespace KickFlight.BootstrapApi;
 
@@ -12,6 +13,9 @@ public sealed record LatestInformationSnapshot(
     string Mode = "text",
     string HtmlContent = "",
     string ExternalUrl = "");
+
+/// <summary>The tabs to the balance pages: their language, and whether anything is published there.</summary>
+public sealed record AnnouncementTabs(string Language, Func<bool> HasBalancePosts);
 
 /// <summary>
 /// Editable announcements shown by the client's Latest Information WebView. Text is rendered as escaped HTML;
@@ -149,23 +153,38 @@ The shop and gacha are open: get discs with Jet Coins and Kicker skins with tick
         return normalized.Length <= MaximumExternalUrlLength;
     }
 
-    public IResult Serve(HttpContext context, Func<string, string?>? text = null)
+    /// <remarks>
+    /// The text page always has the tabs, and so does HTML with a header (<see cref="BalancePages.WithTabs"/>).
+    /// Other HTML, and the redirect to an external page, are as before until a balance post is published.
+    /// </remarks>
+    public IResult Serve(HttpContext context, Func<string, string?>? text = null, AnnouncementTabs? tabs = null)
     {
         var snapshot = Current;
         context.Response.Headers.CacheControl = "no-store";
         context.Response.Headers["X-Content-Type-Options"] = "nosniff";
-        if (snapshot.Mode == "url") return Results.Redirect(snapshot.ExternalUrl, permanent: false);
+        if (snapshot.Mode == "url")
+        {
+            if (tabs is null || !tabs.HasBalancePosts()) return Results.Redirect(snapshot.ExternalUrl, permanent: false);
+            context.Response.Headers["Content-Security-Policy"] = BalancePages.ContentSecurityPolicy;
+            return Results.Content(
+                BalancePages.ExternalAnnouncementsPage(tabs.Language, snapshot.ExternalUrl), "text/html; charset=utf-8");
+        }
+
         if (snapshot.Mode == "html")
         {
             context.Response.Headers["Content-Security-Policy"] = HtmlContentSecurityPolicy;
-            return Results.Content(snapshot.HtmlContent, "text/html; charset=utf-8");
+            var html = tabs is null
+                ? snapshot.HtmlContent
+                : BalancePages.WithTabs(snapshot.HtmlContent, tabs.Language, tabs.HasBalancePosts);
+            return Results.Content(html, "text/html; charset=utf-8");
         }
 
         // Set and Load always create a new instance, so only the untouched built-in notice is this one.
         var content = ReferenceEquals(snapshot, _default)
             ? text?.Invoke(snapshot.Content) ?? snapshot.Content
             : snapshot.Content;
-        return Results.Content(BuildTextHtml(content, text), "text/html; charset=utf-8");
+        var nav = tabs is null ? "" : BalancePages.Tabs(tabs.Language, balance: false) + "\n";
+        return Results.Content(BuildTextHtml(content, text, nav), "text/html; charset=utf-8");
     }
 
     public string BuildHtml()
@@ -174,7 +193,7 @@ The shop and gacha are open: get discs with Jet Coins and Kicker skins with tick
         return BuildTextHtml(content);
     }
 
-    private static string BuildTextHtml(string content, Func<string, string?>? text = null)
+    private static string BuildTextHtml(string content, Func<string, string?>? text = null, string nav = "")
     {
         var body = RenderContent(content);
         var title = WebUtility.HtmlEncode(text?.Invoke("Latest Information") ?? "Latest Information");
@@ -183,7 +202,7 @@ The shop and gacha are open: get discs with Jet Coins and Kicker skins with tick
         return $$"""
 <!doctype html><html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{{title}}</title><body style="font-family:sans-serif;padding:24px;max-width:640px;margin:auto;line-height:1.5;color:#222;background:#fff">
-<h2>{{title}}</h2>
+{{nav}}<h2>{{title}}</h2>
 {{body}}</body></html>
 """;
     }

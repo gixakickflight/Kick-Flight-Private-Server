@@ -1,0 +1,16 @@
+[
+  {"id": 1, "names": {"en": "Tsubame", "ja": "ツバメ", "es": "Tsubame", "pt": "Tsubame", "zh": "Tsubame"}, "aliases": []},
+  {"id": 2, "names": {"en": "Ruriha", "ja": "ルリハ", "es": "Ruriha", "pt": "Ruriha", "zh": "Ruriha"}, "aliases": []},
+  {"id": 3, "names": {"en": "Coco", "ja": "ココ", "es": "Coco", "pt": "Coco", "zh": "Coco"}, "aliases": ["Coco Guamrail", "ココ・グアムレール"]},
+  {"id": 4, "names": {"en": "Kite", "ja": "Kite", "es": "Kite", "pt": "Kite", "zh": "Kite"}, "aliases": []},
+  {"id": 5, "names": {"en": "Owlbert", "ja": "Owlbert", "es": "Owlbert", "pt": "Owlbert", "zh": "Owlbert"}, "aliases": []},
+  {"id": 6, "names": {"en": "Pitophy", "ja": "Pitophy", "es": "Pitophy", "pt": "Pitophy", "zh": "Pitophy"}, "aliases": []},
+  {"id": 7, "names": {"en": "Grenhawk", "ja": "Grenhawk", "es": "Grenhawk", "pt": "Grenhawk", "zh": "Grenhawk"}, "aliases": []},
+  {"id": 8, "names": {"en": "Anna", "ja": "アンナ", "es": "Anna", "pt": "Anna", "zh": "Anna"}, "aliases": ["Anna Starling", "アンナ・スターリン"]},
+  {"id": 9, "names": {"en": "Jay", "ja": "Jay", "es": "Jay", "pt": "Jay", "zh": "Jay"}, "aliases": []},
+  {"id": 10, "names": {"en": "Yuyan", "ja": "Yuyan", "es": "Yuyan", "pt": "Yuyan", "zh": "Yuyan"}, "aliases": []},
+  {"id": 11, "names": {"en": "Diatrius", "ja": "Diatrius", "es": "Diatrius", "pt": "Diatrius", "zh": "Diatrius"}, "aliases": []},
+  {"id": 12, "names": {"en": "Buzzy Big", "ja": "Buzzy Big", "es": "Buzzy Big", "pt": "Buzzy Big", "zh": "Buzzy Big"}, "aliases": []},
+  {"id": 13, "names": {"en": "Hitagi", "ja": "Hitagi", "es": "Hitagi", "pt": "Hitagi", "zh": "Hitagi"}, "aliases": []},
+  {"id": 14, "names": {"en": "Sid", "ja": "Sid", "es": "Sid", "pt": "Sid", "zh": "Sid"}, "aliases": []}
+]

@@ -486,7 +486,9 @@ public sealed class HarnessTests : IClassFixture<ServerTestHostFixture>
             // The update gate reads otomo ops' internal snapshot (versions and maintenance).
             Path.Combine("src", "KickFlight.BootstrapApi", "Otomo", "OtomoUpdateGate.cs"),
             // The FCM push sender calls Google's FCM/OAuth endpoints, never an upstream Kick-Flight/Grenge API.
-            Path.Combine("src", "KickFlight.BootstrapApi", "Push", "FcmSender.cs")
+            Path.Combine("src", "KickFlight.BootstrapApi", "Push", "FcmSender.cs"),
+            // Balance-post translation calls Google's Gemini API, never an upstream Kick-Flight/Grenge API.
+            Path.Combine("src", "KickFlight.BootstrapApi", "BalanceUpdates", "TextGeneration.cs")
         };
         foreach (var file in sourceFiles)
         {

@@ -19,6 +19,12 @@
   <ItemGroup>
     <!-- The suite derives otomo device ids the same way the adapter does, so it can count logins per device. -->
     <InternalsVisibleTo Include="KickFlight.BootstrapApi.Tests" />
+    <!-- Reference disc data for the balance-change posts. A copy of docs/disc_cards.json, because the container
+         build only sees src/. -->
+    <EmbeddedResource Include="BalanceUpdates\reference-discs.json" LogicalName="BalanceUpdates.reference-discs.json" />
+    <EmbeddedResource Include="BalanceUpdates\reference-kickers.json" LogicalName="BalanceUpdates.reference-kickers.json" />
+    <!-- Small copies of tools/balance/icons (scripts/generate_balance_web_icons.py). -->
+    <EmbeddedResource Include="BalanceUpdates\icons\*.png" LogicalName="balance-icons/%(Filename).png" />
   </ItemGroup>
   <ItemGroup>
     <None Update="catalog-ios-12346.json;boot-index-ios-platform-2.json"

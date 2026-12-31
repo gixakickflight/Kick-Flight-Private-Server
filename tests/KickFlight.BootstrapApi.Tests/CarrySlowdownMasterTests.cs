@@ -70,7 +70,7 @@ public sealed class CarrySlowdownOverrideTests : IDisposable
             """[{"id":1,"battleRuleId":1,"roleType":3,"crystalCountSpeedCorrection":12.5}]""");
         File.WriteAllText(Path.Combine(_root, "masters_battle_rule_parameter.json"),
             """[{"id":1,"battleRuleId":1,"description":"d","subRuleName":"s","itemDecelerationMaxCount":2}]""");
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        _factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting(MasterOverrides.ConfigurationKey, _root)
             // Both tables are bound to the otomo release (Otomo:Masters:Tables), which wins over an override file

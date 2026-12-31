@@ -70,7 +70,7 @@ public sealed class OtomoMasterBindingTests
     [Fact]
     public async Task Every_binding_names_a_master_the_adapter_serves()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
             builder.UseContentRoot(AppContext.BaseDirectory));
         var served = await ServedMastersAsync(factory);
 
@@ -93,7 +93,7 @@ public sealed class OtomoMasterBindingTests
             new KeyValuePair<string, object?>(pair.Key, pair.Key == "name" && ReferenceEquals(row, rows[0]) ? "PUBLISHED-IN-OTOMO" : pair.Value)))).ToList();
         release.ReplaceMasterRows("kf.masters.stamp", JsonSerializer.Serialize(asPublished));
 
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
@@ -122,7 +122,7 @@ public sealed class OtomoMasterBindingTests
             $",{{\"id\":999999,\"key\":\"test.releasedInOtomo\",\"text\":\"{marker}\"}}]";
         release.ReplaceMasterRows("kf.masters.translation", Released("first release"));
 
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
@@ -169,7 +169,7 @@ public sealed class OtomoMasterBindingTests
                 $"\"baseHp\":{crystalHp},\"hpPercentPerRank\":0.0,\"baseAttack\":6000");
         release.ReplaceMasterRows("kf.masters.guardian_balance", Balance(12345));
 
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
@@ -193,7 +193,7 @@ public sealed class OtomoMasterBindingTests
     [Fact]
     public async Task With_otomo_masters_off_the_bound_names_change_nothing_and_the_files_are_served()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>

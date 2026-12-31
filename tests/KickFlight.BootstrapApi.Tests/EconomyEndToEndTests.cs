@@ -308,7 +308,7 @@ public sealed class EconomyEndToEndTests : IClassFixture<ServerTestHostFixture>
     [Fact]
     public async Task With_economy_unreachable_a_startup_fails_closed_in_the_game_contract()
     {
-        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        await using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(

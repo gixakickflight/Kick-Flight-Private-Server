@@ -223,7 +223,7 @@ public sealed class OtomoRankTests
     [Fact]
     public async Task The_host_refuses_to_start_when_the_release_does_not_carry_the_ladder()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.UseSetting("Otomo:Masters:Documents:0", "session.not-published");

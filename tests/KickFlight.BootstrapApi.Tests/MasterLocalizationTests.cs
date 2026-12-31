@@ -170,7 +170,7 @@ public class MasterLocalizationTests : IClassFixture<ServerTestHostFixture>
             """[{"id":1,"key":"setting.title","text":"Options"},{"id":2,"key":"brand.new","text":"New"},{"id":3,"key":"battleRuleDescription.scramble1","text":""}]""");
         try
         {
-            using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+            using var factory = TestHosts.New().WithWebHostBuilder(builder => builder
                 .UseContentRoot(AppContext.BaseDirectory)
                 .UseSetting(MasterOverrides.ConfigurationKey, root)
                 // The test assembly turns otomo on for every host (OtomoTestEnvironment), and an otomo-owned table never

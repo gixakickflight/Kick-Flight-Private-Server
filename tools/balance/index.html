@@ -311,6 +311,88 @@
     table.guardian-edit input { width: 110px; }
     .mpanel.carry-panel { max-width: 1100px; }
     table.carry-edit input { width: 84px; }
+
+  /* Balance announcements */
+  #tabs button .badge { display: inline-block; min-width: 17px; margin-left: 5px; padding: 0 5px; border-radius: 9px;
+    background: var(--dirty); color: #1b1200; font-size: 11px; font-weight: 700; }
+  #tabs button .badge[hidden] { display: none; }
+  @media (min-width: 769px) { body.tab-news #sidebar { width: 260px; min-width: 260px; }
+    body.tab-news #layout { height: calc(100vh - 51px); } }
+  body.tab-news #tabs button { overflow-wrap: anywhere; }
+  body.tab-news #topHint { visibility: hidden; }
+  @media (max-width: 768px) { body.tab-news #sidebar { border-bottom: 1px solid var(--line); max-height: none; }
+    body.tab-news #sidebar #list { display: none; } }
+  .news { container-type: inline-size; max-width: 1500px; }
+  .news h1 { font-size: 19px; margin: 0 0 4px; }
+  .news h2 { font-size: 14px; margin: 18px 0 8px; }
+  .news button, .news-dialog button, .news-toast button { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line);
+    background: var(--bg3); color: var(--fg); font: inherit; cursor: pointer; }
+  .news button.primary, .news-dialog button.primary, .news-toast button.primary { background: var(--accent); border-color: var(--accent); color: #06131f; font-weight: 600; }
+  .news button.danger { border-color: var(--err); color: var(--err); }
+  .news button:disabled, .news-dialog button:disabled { opacity: .45; cursor: default; }
+  .news :focus-visible, .news-dialog :focus-visible, .news-toast :focus-visible, #tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .news .bar, .news-dialog .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .news-card { background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .news-card .info { min-width: 180px; flex: 1; }
+  .news-card .title { font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
+  .news-tag { display: inline-block; border: 1px solid var(--line); border-radius: 10px; padding: 1px 8px; font-size: 11px; white-space: nowrap; }
+  .news-tag.ok { color: var(--ok); border-color: var(--ok); }
+  .news-tag.wait { color: var(--dirty); border-color: var(--dirty); }
+  .news-tag.buff { color: var(--ok); border-color: var(--ok); }
+  .news-tag.nerf { color: var(--err); border-color: var(--err); }
+  .news-tag.adjust { color: var(--dirty); border-color: var(--dirty); }
+  .news-banner { border: 1px solid var(--dirty); border-radius: 8px; padding: 10px 12px; margin: 10px 0; background: #2b2415; }
+  .news-banner.err { border-color: var(--err); background: #2d1a1d; }
+  .news-banner.ok { border-color: var(--ok); background: #16281e; }
+  .news-banner p { margin: 0 0 8px; }
+  .news-banner p:last-child { margin-bottom: 0; }
+  .news textarea, .news input[type=text] { width: 100%; padding: 8px 10px; background: var(--bg); color: var(--fg);
+    border: 1px solid var(--line); border-radius: 6px; font: 13px/1.5 ui-monospace, Consolas, monospace; }
+  .news select { width: auto; }
+  .news label.lbl { display: block; font-size: 12px; color: var(--fg2); margin: 10px 0 4px; }
+  .news-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-top: 8px; }
+  @container (min-width: 640px) { .news-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .news-grid > .news-changes { grid-column: 1 / -1; } }
+  @container (min-width: 1000px) { .news-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 270px; }
+    .news-grid > .news-changes { grid-column: auto; } }
+  .news-bodywrap { position: relative; background: var(--bg); border-radius: 6px; }
+  .news .news-bodywrap textarea { position: relative; z-index: 1; display: block; background: transparent; min-height: 260px; resize: vertical;
+    overflow-y: scroll; white-space: pre-wrap; overflow-wrap: break-word; }
+  .news-marks { position: absolute; inset: 0; overflow-y: scroll; visibility: visible; padding: 8px 10px; border: 1px solid transparent;
+    font: 13px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; overflow-wrap: break-word; color: transparent; pointer-events: none; }
+  .news-marks mark { background: rgba(255, 107, 107, .45); color: transparent; border-radius: 3px; }
+  .news-picker { border: 1px solid var(--accent); border-radius: 8px; background: var(--bg2); max-height: 260px; overflow-y: auto; margin-top: 4px; }
+  .news-picker .group { padding: 6px 10px 2px; font-size: 11px; color: var(--fg2); text-transform: uppercase; }
+  .news-picker .opt { display: flex; gap: 8px; align-items: center; padding: 5px 10px; cursor: pointer; }
+  .news-picker .opt.on { background: #1f3550; }
+  .news-picker img, .news-picker .icon.ph, .news-changes img, .news-changes .icon.ph { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 5px; background: var(--bg3); object-fit: cover; }
+  .news-frame { width: 100%; height: 440px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  .news-change { border-top: 1px solid var(--line); padding: 8px 0; display: flex; gap: 8px; align-items: flex-start; }
+  .news-change .what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .news-help code { background: var(--bg); padding: 1px 4px; border-radius: 4px; white-space: pre-wrap; }
+  .news-help li { margin-bottom: 4px; }
+  .news-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .news-dialog { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; width: min(900px, 100%); height: min(860px, 100%);
+    display: flex; flex-direction: column; overflow: hidden; }
+  .news-dialog a { color: var(--accent); }
+  .news-dialog header { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px 8px; }
+  .news-dialog header h2 { margin: 0; font-size: 17px; }
+  .news-dialog header p { margin: 4px 0 0; color: var(--fg2); }
+  .news-dialog header button.close { margin-left: auto; }
+  .news-dialog .langs { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 16px 8px; }
+  .news-dialog .langs button[aria-selected=true] { border-color: var(--accent); background: #1f3550; }
+  .news-dialog .langs small { display: block; color: var(--fg2); font-size: 10px; }
+  .news-dialog .content { flex: 1; min-height: 160px; padding: 0 16px; display: flex; flex-direction: column; overflow: auto; }
+  .news-dialog .content .news-frame { flex: 1; height: auto; min-height: 200px; }
+  .news-dialog .content .news-banner { margin: 0 0 8px; }
+  .news-dialog footer { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; padding: 12px 16px; }
+  .news-dialog footer button { min-width: 140px; padding: 10px 18px; font-size: 14px; }
+  .news-toast { position: fixed; right: 16px; bottom: 90px; z-index: 40; width: min(380px, calc(100% - 32px)); background: var(--bg3);
+    border: 1px solid var(--accent); border-radius: 10px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.45); }
+  .news-toast p { margin: 0 0 10px; }
+  @media (max-width: 600px) { .news-backdrop { padding: 0; } .news-dialog { height: 100%; border-radius: 0; border: 0; }
+    .news-dialog footer button { flex: 1; min-width: 0; } }
   </style>
 </head>
 <body>
@@ -344,6 +426,7 @@
       <button type="button" data-tab="health" data-i18n="tabs.health">Salud</button>
       <button type="button" data-tab="maintenance" data-i18n="tabs.maintenance">Mantenimiento</button>
       <button type="button" data-tab="client-update" data-i18n="tabs.clientUpdate">Actualización de cliente</button>
+      <button type="button" data-tab="news"><span data-i18n="tabs.news">Anuncios de balance</span><span class="badge" id="newsBadge" hidden></span></button>
     </div>
     <div id="filters">
       <input type="text" id="filterText" placeholder="Filtrar por nombre o id" autocomplete="off" data-i18n-placeholder="filters.searchPlaceholder" data-i18n-aria-label="filters.searchAria" aria-label="Filtrar lista por nombre o identificador">
@@ -609,6 +692,7 @@ async function fetchJSON(url, options) {
     const message = (body && body.error) || ("HTTP " + response.status);
     const failure = new Error(message);
     failure.status = response.status;
+    failure.body = body;
     throw failure;
   }
   return body;
@@ -684,10 +768,8 @@ function renderApplyStatus() {
 
   const applyButton = document.getElementById("apply");
   if (applyButton) {
-    const applyLabel = BalanceI18n.t("footer.apply");
-    const applyingLabel = BalanceI18n.t("common.applying");
     applyButton.textContent = state.applying
-      ? BalanceI18n.t("footer.applying")
+      ? BalanceI18n.t("common.applying")
       : (pending.length ? BalanceI18n.t("footer.apply") + " (" + pending.length + ")" : BalanceI18n.t("footer.apply"));
     applyButton.disabled = state.applying;
   }
@@ -791,6 +873,7 @@ function iconFor(kind, id, size) {
 function renderList() {
   const list = document.getElementById("list");
   clear(list);
+  if (state.tab === "news") return;
   const isEs = BalanceI18n.getLang() === "es";
   if (state.tab === "latest-information") {
     list.appendChild(el("li", { class: "count" }, isEs
@@ -1194,6 +1277,10 @@ function renderPanel() {
   }
   if (state.tab === "koth") {
     renderKothPanel(panel);
+    return;
+  }
+  if (state.tab === "news") {
+    News.render(panel);
     return;
   }
   if (state.tab === "guardians") {
@@ -2408,15 +2495,14 @@ async function revert() {
 /* Restart the API so it re-reads the override files, then wait for the health probe. */
 async function applyNow() {
   if (state.applying) return;
-  const command = (state.apply && state.apply.applyCmd) || "docker restart deploy-api-1";
   const pending = (state.apply && state.apply.pending) || [];
   const pendingText = pending.length ? BalanceI18n.t("footer.pendingOverrides", { list: pending.join(", ") }) : "";
-  if (!window.confirm(BalanceI18n.t("footer.confirmRestart", { pending: pendingText, cmd: command }))) {
+  if (!window.confirm(BalanceI18n.t("footer.confirmRestart", { pending: pendingText }))) {
     return;
   }
   state.applying = true;
   renderApplyStatus();
-  setStatus([["info", BalanceI18n.t("footer.restartingApi", { cmd: command })]]);
+  setStatus([["info", BalanceI18n.t("footer.restartingApi")]]);
   try {
     const body = await fetchJSON("/api/apply", {
       method: "POST",
@@ -2429,9 +2515,20 @@ async function applyNow() {
         ? BalanceI18n.t("footer.stillPendingOverrides", { list: body.pending.join(", ") })
         : BalanceI18n.t("footer.noPendingOverrides")],
     ]);
+    News.onApplied(body.announcement);
     state.apply = await fetchJSON("/api/apply", { cache: "no-store" });
   } catch (error) {
-    setStatus([["err", BalanceI18n.t("footer.applyFailed", { err: error.message })]]);
+    if (error.body && error.body.code === "apply_in_progress") {
+      const who = error.body.by || BalanceI18n.t("news.someone");
+      setStatus([["info", BalanceI18n.t("news.applyBusy", { who: who })]]);
+      News.notice(function () { return BalanceI18n.t("news.applyBusy", { who: who }); });
+    } else {
+      const why = /^HTTP /.test(error.message) ? BalanceI18n.t("news.serverNoAnswer") : error.message;
+      setStatus([
+        ["err", BalanceI18n.t("footer.applyFailed")],
+        ["info", BalanceI18n.t("footer.applyFailedDetail", { err: why })],
+      ]);
+    }
     try { state.apply = await fetchJSON("/api/apply", { cache: "no-store" }); } catch (ignored) { /* keep the old status */ }
   }
   state.applying = false;
@@ -2736,7 +2833,1450 @@ function renderHealthPanel(panel) {
 
   wrap.appendChild(el("div", { id: "healthStatus" }));
   panel.appendChild(wrap);
-}/* -------------------------------------------------------------------- boot */
+}
+
+/* NEWS-UI-BEGIN: "Balance announcements" section. Every visible word comes from a "news.*" key in i18n.js. */
+const News = (function () {
+  const LANGS = ["en", "es", "ja", "zh", "pt"];
+  const LANG_NAMES = { en: "English", es: "Español", ja: "日本語", zh: "中文", pt: "Português" };
+  const API = "/api/balance-updates";
+  const POLL_MS = 3000;
+
+  const ERROR_KEYS = {
+    api_timeout: "news.errSlow", api_unreachable: "news.errOffline", api_bad_response: "news.errOffline",
+    api_error: "news.errGeneric", not_found: "news.errNotFound", request_too_large: "news.errTooLong",
+    title_too_long: "news.errTitleLong", body_too_long: "news.errTooLong", title_required: "news.errTitleRequired",
+    body_required: "news.errBodyRequired", unknown_name: "news.errUnknownName", unsupported_language: "news.errLanguage",
+    source_language: "news.errLanguage", translation_empty: "news.errTranslationEmpty",
+    translation_missing: "news.errTranslationMissing", invalid_status: "news.errStatus",
+    nothing_to_merge: "news.errNothingToMerge", apply_in_progress: "news.errBusy",
+    store_unwritable: "news.errStore", store_unreadable: "news.errStore"
+  };
+
+  /* Why an automatic translation failed, grouped into what a person can do about it. */
+  const TR_ERROR_KEYS = {
+    missing_key: "news.trErrUnavailable", provider_unavailable: "news.trErrUnavailable", provider_rejected: "news.trErrUnavailable",
+    timeout: "news.trErrUnavailable", queue_full: "news.trErrUnavailable", translation_error: "news.trErrUnavailable",
+    output_incomplete: "news.trErrBadResult", invalid_response: "news.trErrBadResult",
+    placeholder_mismatch: "news.trErrBadResult", structure_mismatch: "news.trErrBadResult",
+    too_long: "news.trErrTooLong", daily_cap_reached: "news.trErrLimit", post_cap_reached: "news.trErrLimit"
+  };
+
+  /* Names of the values that can change, as sent by the server. */
+  const FIELD_KEYS = {
+    damageMin: "news.fDamageMin", damageMax: "news.fDamageMax", hpMin: "news.fHpMin", hpMax: "news.fHpMax",
+    attackMin: "news.fAttackMin", attackMax: "news.fAttackMax", discCooldownMin: "news.fCooldownMin",
+    discCooldownMax: "news.fCooldownMax", skillCooldown: "news.fSkillCooldown", range: "news.fRange", speed: "news.fSpeed",
+    targetAreaType: "news.fTargetArea", "skill.targetAreaType": "news.fTargetArea",
+    attributeType: "news.fAttribute", "skill.attributeType": "news.fAttribute",
+    maxHp: "news.fHp", attack: "news.fAttack", defense: "news.fDefense", hpCorrection: "news.fHpScaling",
+    attackCorrection: "news.fAttackScaling", height: "news.fSize", footHeight: "news.fSize",
+    recoveryBoostPoint: "news.fBoost", recoveryBoostPointGround: "news.fBoost",
+    addMoveSpecialSkillPoint: "news.fChargeMove", addWeaponAttackSpecialSkillPoint: "news.fChargeHit",
+    "skill.coolTime": "news.fKickerCooldown", "skill.coefficient": "news.fKickerPower", "skill.range": "news.fKickerRange",
+    "skill.speed": "news.fKickerSpeed", "special.duration": "news.fSpecialDuration", "special.coefficient": "news.fSpecialDamage",
+    "special.range": "news.fSpecialRange", "special.finishTime": "news.fSpecialDuration",
+    "effect.heal": "news.fHealing", "effect.blowOff": "news.fKnockback", "effect.pullIn": "news.fPull",
+    "effect.trap": "news.fTrap", "effect.condition": "news.fStatus"
+  };
+
+  /* Ready-made texts are written in the writing language of the post, not in the panel language. */
+  const TEMPLATES = {
+    changes: {
+      en: { title: "Balance changes", body: "We have made the following balance changes.\n\n## Discs\n\n- {{ Disc name }}: \n\n## Kickers\n\n- {{ Kicker name }}: \n" },
+      es: { title: "Cambios de equilibrio", body: "Hemos hecho los siguientes cambios de equilibrio.\n\n## Discos\n\n- {{ Nombre del disco }}: \n\n## Kickers\n\n- {{ Nombre del kicker }}: \n" }
+    },
+    one: {
+      en: { title: "One adjustment", body: "We have adjusted one thing.\n\n## What changed\n\n- \n\n## Why\n\n" },
+      es: { title: "Un ajuste", body: "Hemos ajustado una cosa.\n\n## Qué cambia\n\n- \n\n## Por qué\n\n" }
+    },
+    fix: {
+      en: { title: "Fix", body: "We have fixed a problem.\n\n## What happened\n\n\n## What is fixed now\n\n- \n" },
+      es: { title: "Corrección", body: "Hemos corregido un problema.\n\n## Qué pasaba\n\n\n## Qué está corregido\n\n- \n" }
+    }
+  };
+
+  const s = {
+    view: "list", posts: null, status: null, entities: null, listError: null, message: null,
+    ed: null,                 /* editor / translation state for one post */
+    modal: null, toast: null, root: null
+  };
+
+  const T = function (key, params) { return BalanceI18n.t(key, params); };
+
+  /* ------------------------------------------------------------ helpers */
+
+  function h(tag, attrs) {
+    const node = document.createElement(tag);
+    for (const name in (attrs || {})) {
+      const value = attrs[name];
+      if (value === null || value === undefined || value === false) continue;
+      if (name === "text") node.textContent = value;
+      else if (name.indexOf("on") === 0) node.addEventListener(name.slice(2), value);
+      else node.setAttribute(name, value === true ? "" : value);
+    }
+    for (let i = 2; i < arguments.length; i++) {
+      const child = arguments[i];
+      if (child === null || child === undefined || child === false) continue;
+      if (Array.isArray(child)) for (const c of child) { if (c) node.append(c); }
+      else node.append(child);
+    }
+    return node;
+  }
+
+  async function api(method, path, body) {
+    try {
+      const data = await fetchJSON(API + path, {
+        method: method, cache: "no-store",
+        headers: method === "GET" ? {} : { "Content-Type": "application/json" },
+        body: method === "GET" ? undefined : JSON.stringify(body || {})
+      });
+      return { ok: true, status: 200, data: data };
+    } catch (error) {
+      return { ok: false, status: error.status || 0, data: error.body || null };
+    }
+  }
+
+  function codes(result) {
+    const list = result && result.data && result.data.errors;
+    return Array.isArray(list) ? list.map(function (e) { return e.code; }) : [];
+  }
+
+  function errorText(result) {
+    if (!result.status) return T("news.errOffline");
+    if (result.status === 409 && result.data && result.data.code !== "apply_in_progress") return T("news.errChanged");
+    const found = codes(result);
+    if (result.data && result.data.code) found.push(result.data.code);
+    if (!found.length) return T("news.errGeneric");
+    return Array.from(new Set(found.map(function (c) { return T(ERROR_KEYS[c] || "news.errGeneric"); }))).join(" ");
+  }
+
+  function when(value) {
+    const date = value ? new Date(value) : null;
+    if (!date || isNaN(date.getTime())) return "";
+    return date.toLocaleString(BalanceI18n.getLang(), { dateStyle: "medium", timeStyle: "short" });
+  }
+
+  function working(post) { return (post && post.working) || { title: "", body: "", sourceLang: "en", translations: {} }; }
+
+  function sameText(a, b) {
+    return !!a && !!b && a.title === b.title && a.body === b.body && a.sourceLang === b.sourceLang;
+  }
+
+  function hasUnpublished(post) { return post.status === "published" && !sameText(post.working, post.published); }
+
+  async function getPost(id) { return api("GET", "/posts/" + id); }
+
+  async function loadEntities() {
+    if (s.entities) return;
+    const result = await api("GET", "/entities");
+    if (result.ok && Array.isArray(result.data)) s.entities = result.data;
+  }
+
+  function entity(kind, id) {
+    const k = String(kind).toLowerCase();
+    return (s.entities || []).find(function (e) { return String(e.kind).toLowerCase() === k && String(e.id) === String(id); });
+  }
+
+  function entityName(kind, id) {
+    const found = entity(kind, id);
+    const names = (found && found.names) || {};
+    return names.en || names.ja || T(String(kind).toLowerCase() === "kicker" ? "news.kickerNumber" : "news.discNumber", { id: id });
+  }
+
+  function icon(kind, id) { return iconFor(String(kind).toLowerCase(), id, 32); }
+
+  /* Translation state shown to people: ready, translating, or players see the original. */
+  function langState(post, lang) {
+    const content = working(post);
+    if (lang === content.sourceLang) return "original";
+    const tr = (content.translations || {})[lang];
+    if (tr && tr.state === "ready") return "ready";
+    if (tr && tr.state === "pending") return "pending";
+    return "fallback";
+  }
+
+  function langStateText(state) {
+    if (state === "original") return T("news.langOriginal");
+    if (state === "ready") return T("news.langReady");
+    if (state === "pending") return T("news.langPending");
+    return T("news.langFallback");
+  }
+
+  async function fetchPreview(postId, lang, title, body) {
+    return api("POST", postId ? "/posts/" + postId + "/preview" : "/preview", { lang: lang, title: title, body: body });
+  }
+
+  function frame() {
+    /* sandbox with no permissions: no scripts, no access to this panel. */
+    return h("iframe", { class: "news-frame", sandbox: "", title: T("news.previewTitle") });
+  }
+
+  function setFrame(node, html) { if (node.getAttribute("srcdoc") !== html) node.setAttribute("srcdoc", html); }
+
+  /* ------------------------------------------------------------ badge and data */
+
+  function renderBadge() {
+    const badge = document.getElementById("newsBadge");
+    if (!badge) return;
+    const count = (s.posts || []).filter(function (p) { return p.status === "draft"; }).length;
+    badge.textContent = count ? String(count) : "";
+    badge.hidden = !count;
+    badge.title = count ? T("news.badgeTitle", { count: count }) : "";
+  }
+
+  async function refresh() {
+    const results = await Promise.all([api("GET", "/posts"), api("GET", "/status")]);
+    const posts = results[0];
+    if (posts.ok && Array.isArray(posts.data)) { s.posts = posts.data; s.listError = null; }
+    else s.listError = posts;
+    s.status = results[1].ok ? results[1].data : null;
+    renderBadge();
+    if (state.tab === "news" && s.view === "list") draw();
+  }
+
+  /* ------------------------------------------------------------ dialog */
+
+  const FOCUSABLE = "button:not([disabled]), a[href], input, select, textarea, iframe, [tabindex]:not([tabindex='-1'])";
+
+  function closeModal() {
+    const modal = s.modal;
+    if (!modal) return;
+    s.modal = null;
+    clearTimeout(modal.timer);
+    document.removeEventListener("keydown", modal.keys, true);
+    modal.backdrop.remove();
+    document.body.style.overflow = "";
+    if (modal.returnFocus && modal.returnFocus.isConnected) modal.returnFocus.focus();
+    if (modal.onClose) modal.onClose();
+  }
+
+  function openModal(model) {
+    closeModal();
+    const dialog = h("div", { class: "news-dialog", role: "dialog", "aria-modal": "true", "aria-labelledby": "newsDialogTitle", tabindex: "-1" });
+    const backdrop = h("div", { class: "news-backdrop" }, dialog);
+    const modal = Object.assign(model, { backdrop: backdrop, dialog: dialog, returnFocus: document.activeElement });
+    modal.keys = function (event) {
+      if (event.key === "Escape") { event.preventDefault(); closeModal(); return; }
+      if (event.key !== "Tab") return;
+      const items = Array.from(dialog.querySelectorAll(FOCUSABLE));
+      if (!items.length) return;
+      const first = items[0], last = items[items.length - 1];
+      const inside = dialog.contains(document.activeElement);
+      if (event.shiftKey && (!inside || document.activeElement === first || document.activeElement === dialog)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (!inside || document.activeElement === last)) { event.preventDefault(); first.focus(); }
+    };
+    document.addEventListener("keydown", modal.keys, true);
+    document.body.appendChild(backdrop);
+    document.body.style.overflow = "hidden";
+    s.modal = modal;
+    drawModal();
+    dialog.focus();
+  }
+
+  function closeButton() {
+    return h("button", { type: "button", class: "close", "data-act": "close", onclick: closeModal, "aria-label": T("news.close"), title: T("news.close"), text: "✕" });
+  }
+
+  function drawModal() {
+    const modal = s.modal;
+    if (!modal) return;
+    const focused = modal.dialog.contains(document.activeElement) ? document.activeElement.getAttribute("data-act") : null;
+    modal.draw(modal);
+    if (focused) {
+      const again = modal.dialog.querySelector("[data-act='" + focused + "']");
+      if (again && !again.disabled) again.focus(); else modal.dialog.focus();
+    }
+  }
+
+  /* The page exactly as players will see it, with Confirm and Edit. */
+  async function showPopup(id, options) {
+    await loadEntities();
+    const result = await getPost(id);
+    if (!result.ok) { notice(function () { return errorText(result); }); return false; }
+    openModal({
+      kind: "preview", post: result.data, lang: working(result.data).sourceLang, html: {}, unknown: [],
+      error: null, done: null, busy: false, fromApply: !!(options && options.fromApply),
+      draw: drawPopup, onClose: options && options.fromApply ? function () {
+        if (!s.modalDone) notice(function () { return T("news.keptAsDraft"); }, [["news.openSection", function () { openTab(); }]]);
+      } : null
+    });
+    s.modalDone = false;
+    loadPopupPreview();
+    pollPopup();
+    return true;
+  }
+
+  async function loadPopupPreview() {
+    const modal = s.modal;
+    if (!modal || modal.kind !== "preview") return;
+    const lang = modal.lang, revision = modal.post.revision;
+    /* The post is saved, so send no text: text sent here replaces the original, and the API would then
+       report every translation of it as missing. */
+    const result = await fetchPreview(modal.post.id, lang);
+    if (s.modal !== modal || modal.post.revision !== revision) return;
+    if (modal.lang !== lang && modal.html[modal.lang] === undefined) loadPopupPreview();
+    if (result.ok) {
+      modal.html[lang] = result.data.html;
+      if (lang === working(modal.post).sourceLang) modal.unknown = result.data.unknownNames || [];
+    } else modal.error = errorText(result);
+    drawModal();
+  }
+
+  function translationsOf(post) { return JSON.stringify(working(post).translations || {}); }
+
+  function anyPending(post) { return LANGS.some(function (lang) { return langState(post, lang) === "pending"; }); }
+
+  /* Translations arrive without a new revision, so compare what is actually there. */
+  function pollPopup() {
+    const modal = s.modal;
+    if (!modal || modal.kind !== "preview") return;
+    clearTimeout(modal.timer);
+    if (modal.done || !anyPending(modal.post)) return;
+    modal.timer = setTimeout(async function () {
+      const result = await getPost(modal.post.id);
+      if (s.modal !== modal) return;
+      if (result.ok && !modal.busy && (result.data.revision !== modal.post.revision || translationsOf(result.data) !== translationsOf(modal.post))) {
+        const source = sameText(working(result.data), working(modal.post)) ? working(modal.post).sourceLang : null;
+        const kept = source ? modal.html[source] : undefined;
+        modal.post = result.data;
+        modal.html = {};
+        if (kept !== undefined) modal.html[source] = kept;
+        drawModal();
+        if (modal.html[modal.lang] === undefined) loadPopupPreview();
+      }
+      pollPopup();
+    }, POLL_MS);
+  }
+
+  function drawPopup(modal) {
+    const post = modal.post, box = modal.dialog;
+    box.replaceChildren();
+    if (modal.done) {
+      const url = modal.done.url;
+      box.append(
+        h("header", null, h("div", null, h("h2", { id: "newsDialogTitle", text: T("news.publishedTitle") }),
+          h("p", { text: T("news.publishedText") })), closeButton()),
+        h("div", { class: "content" },
+          h("p", null, h("a", { href: url, target: "_blank", rel: "noopener", text: T("news.publicLink") }))),
+        h("footer", null, h("button", { type: "button", class: "primary", "data-act": "done", onclick: closeModal, text: T("news.close") })));
+      return;
+    }
+    const content = working(post);
+    const published = post.status === "published" && !hasUnpublished(post);
+    const tabs = h("div", { class: "langs", role: "tablist", "aria-label": T("news.languages") }, LANGS.map(function (lang) {
+      const st = langState(post, lang);
+      return h("button", {
+        type: "button", role: "tab", "data-act": "lang-" + lang, "data-state": st, "aria-selected": String(lang === modal.lang),
+        onclick: function () { modal.lang = lang; drawModal(); if (modal.html[lang] === undefined) loadPopupPreview(); }
+      }, LANG_NAMES[lang], h("small", { text: langStateText(st) }));
+    }));
+    const view = frame();
+    if (modal.html[modal.lang] !== undefined) setFrame(view, modal.html[modal.lang]);
+    const blocked = modal.unknown.length > 0;
+    box.append(
+      h("header", null, h("div", null,
+        h("h2", { id: "newsDialogTitle", text: modal.fromApply ? T("news.popupTitle") : T("news.previewTitle") }),
+        h("p", { text: T("news.popupText") })), closeButton()),
+      tabs,
+      h("div", { class: "content" },
+        modal.error ? h("div", { class: "news-banner err", role: "alert" }, h("p", { text: modal.error })) : null,
+        blocked ? h("div", { class: "news-banner err", role: "alert" }, h("p", {
+          text: T("news.blockedNames", { names: modal.unknown.map(function (u) { return u.name; }).join(", ") }) })) : null,
+        post.pendingAuto ? h("div", { class: "news-banner" }, h("p", { text: T("news.popupMoreChanges") })) : null,
+        modal.html[modal.lang] === undefined && !modal.error ? h("p", { class: "note", text: T("news.loading") }) : null,
+        view),
+      h("footer", null,
+        h("button", { type: "button", "data-act": "edit", onclick: function () { s.modalDone = true; closeModal(); openTab(); openEditor(post.id); }, text: T("news.edit") }),
+        published ? null : h("button", {
+          type: "button", class: "primary", "data-act": "confirm", disabled: blocked || modal.busy || modal.html[content.sourceLang] === undefined,
+          onclick: confirmPopup, text: modal.busy ? T("news.publishing") : T("news.confirm") })));
+  }
+
+  async function confirmPopup() {
+    const modal = s.modal;
+    if (!modal || modal.busy) return;
+    modal.busy = true; modal.error = null; drawModal();
+    const result = await publishPost(modal.post);
+    if (s.modal !== modal) return;
+    modal.busy = false;
+    if (result.ok) {
+      s.modalDone = true;
+      modal.done = { url: result.data.publicUrl };
+      refresh();
+    } else {
+      if (result.data && result.data.unknownNames) modal.unknown = result.data.unknownNames;
+      if (result.status === 409) {
+        const latest = await getPost(modal.post.id);
+        if (latest.ok) { modal.post = latest.data; modal.html = {}; }
+        modal.error = T("news.changedBeforePublish", { who: (result.data && result.data.savedBy) || T("news.someone") });
+        loadPopupPreview();
+      } else modal.error = errorText(result);
+    }
+    drawModal();
+  }
+
+  /* Publishing retries once when only background work (translations) moved the post on. */
+  async function publishPost(post) {
+    let result = await api("POST", "/posts/" + post.id + "/publish", { revision: post.revision });
+    if (result.status === 409) {
+      const latest = await getPost(post.id);
+      if (latest.ok && sameText(working(latest.data), working(post))) {
+        result = await api("POST", "/posts/" + post.id + "/publish", { revision: latest.data.revision });
+      }
+    }
+    return result;
+  }
+
+  /* ------------------------------------------------------------ notices */
+
+  function closeToast() { if (s.toast) { s.toast.node.remove(); s.toast = null; } }
+
+  function drawToast() {
+    if (!s.toast) return;
+    s.toast.node.replaceChildren(
+      h("p", { text: s.toast.text() }),
+      h("div", { class: "bar" }, s.toast.actions.map(function (a, i) {
+        return h("button", { type: "button", class: i ? "" : "primary", "data-act": a[0], text: T(a[0]), onclick: function () { closeToast(); a[1](); } });
+      }), h("button", { type: "button", "data-act": "news.close", text: T("news.close"), onclick: closeToast })));
+  }
+
+  function notice(text, actions) {
+    closeToast();
+    const node = h("div", { class: "news-toast", role: "status" });
+    s.toast = { node: node, text: text, actions: actions || [] };
+    document.body.appendChild(node);
+    drawToast();
+  }
+
+  async function onApplied(announcement) {
+    refresh();
+    if (!announcement) return;
+    closeToast();
+    const id = announcement.postId;
+    if (announcement.state === "draft_ready" && id) {
+      if (await showPopup(id, { fromApply: true })) return;
+      notice(function () { return T("news.unavailable"); }, [["news.openSection", function () { openTab(); }]]);
+    } else if (announcement.state === "draft_unchanged" && id) {
+      notice(function () { return T("news.draftUnchanged"); },
+        [["news.seeDraft", function () { showPopup(id); }]]);
+    } else if (announcement.state === "no_changes") {
+      notice(function () { return T("news.noChanges"); },
+        [["news.writeAnnouncement", function () { openTab(); openEditor(null); }]]);
+    } else {
+      notice(function () { return T("news.unavailable"); }, [["news.openSection", function () { openTab(); }]]);
+    }
+  }
+
+  /* ------------------------------------------------------------ section */
+
+  function openTab() {
+    const button = document.querySelector("#tabs button[data-tab='news']");
+    if (button && state.tab !== "news") button.click();
+  }
+
+  function open() { loadEntities().then(function () { if (state.tab === "news") draw(); }); refresh(); }
+
+  function leave() { saveNow(); }
+
+  function render(panel) {
+    const lang = BalanceI18n.getLang();
+    /* Do not rebuild an editor that is already on screen: that would move the cursor. */
+    if (s.root && panel.contains(s.root) && s.root.dataset.lang === lang && s.view !== "list") return;
+    draw(panel);
+  }
+
+  function draw(panel) {
+    panel = panel || document.getElementById("panel");
+    if (!panel || state.tab !== "news") return;
+    const keep = panel.scrollTop;
+    s.root = h("div", { class: "news", "data-lang": BalanceI18n.getLang(), "data-view": s.view });
+    panel.replaceChildren(s.root);
+    if (s.view === "editor") drawEditor();
+    else if (s.view === "translation") drawTranslation();
+    else drawList();
+    panel.scrollTop = keep;
+  }
+
+  function onLanguage() {
+    renderBadge();
+    drawModal();
+    drawToast();
+    if (state.tab === "news") draw();
+  }
+
+  function showList() {
+    saveNow();
+    s.view = "list";
+    draw();
+    refresh();
+  }
+
+  /* ------------------------------------------------------------ list */
+
+  function drawList() {
+    const root = s.root;
+    root.append(
+      h("h1", { text: T("news.title") }),
+      h("p", { class: "note", text: T("news.intro") }),
+      h("div", { class: "bar" },
+        h("button", { type: "button", class: "primary", "data-act": "new", text: T("news.writeAnnouncement"), onclick: function () { openEditor(null); } })));
+    if (s.message) root.append(h("div", { class: "news-banner " + s.message.kind, role: "alert" }, h("p", { text: s.message.text() })));
+    if (s.ed && !s.ed.id && editorDirty()) {
+      root.append(h("div", { class: "news-banner" }, h("p", { text: T("news.unsavedNew") }),
+        h("button", { type: "button", text: T("news.continueWriting"), onclick: function () { s.view = "editor"; draw(); } })));
+    }
+    if (s.status && (s.status.storeError || s.status.diffState === "failed")) {
+      root.append(h("div", { class: "news-banner err" }, h("p", { text: T(s.status.storeError ? "news.errStore" : "news.compareFailed") })));
+    }
+    if (s.listError) {
+      root.append(h("div", { class: "news-banner err", role: "alert" }, h("p", { text: errorText(s.listError) }),
+        h("button", { type: "button", text: T("news.tryAgain"), onclick: refresh })));
+    }
+    if (!s.posts) { if (!s.listError) root.append(h("p", { class: "note", text: T("news.loading") })); return; }
+    [["draft", "news.drafts", "news.noDrafts"], ["published", "news.publishedList", "news.noPublished"],
+     ["unpublished", "news.unpublishedList", null]].forEach(function (group) {
+      const posts = s.posts.filter(function (p) { return p.status === group[0]; })
+        .sort(function (a, b) { return String(b.updatedAt).localeCompare(String(a.updatedAt)); });
+      if (!posts.length && !group[2]) return;
+      root.append(h("h2", { text: T(group[1]) }));
+      if (!posts.length) root.append(h("p", { class: "note", text: T(group[2]) }));
+      for (const post of posts) root.append(card(post));
+    });
+  }
+
+  function card(post) {
+    const content = working(post);
+    const auto = post.kind !== "manual";
+    function button(act, key, run, cls) {
+      return h("button", { type: "button", class: cls, "data-act": act, text: T(key), onclick: run });
+    }
+    const tags = [];
+    if (post.status === "draft") tags.push(h("span", { class: "news-tag wait", text: T(post.humanEdited || !auto ? "news.tagDraft" : "news.tagAutoDraft") }));
+    if (post.status === "published") tags.push(h("span", { class: "news-tag ok", text: T("news.tagPublished") }));
+    if (post.status === "unpublished") tags.push(h("span", { class: "news-tag", text: T("news.tagUnpublished") }));
+    if (hasUnpublished(post)) tags.push(h("span", { class: "news-tag wait", text: T("news.tagUnpublishedEdits") }));
+    if (post.pendingAuto) tags.push(h("span", { class: "news-tag wait", text: T("news.tagMoreChanges") }));
+    const meta = [];
+    if (post.updatedBy) meta.push(T("news.updatedBy", { who: post.updatedBy, when: when(post.updatedAt) }));
+    else if (post.updatedAt) meta.push(when(post.updatedAt));
+    return h("article", { class: "news-card", "data-post": post.id },
+      h("div", { class: "info" },
+        h("div", { class: "title", text: content.title || T("news.noTitle") }),
+        h("div", { class: "bar" }, tags, h("span", { class: "note", text: meta.join(" ") }))),
+      h("div", { class: "bar" },
+        button("preview", "news.preview", function () { showPopup(post.id); }),
+        button("edit", "news.edit", function () { openEditor(post.id); }),
+        button("translations", "news.translations", function () { openTranslation(post.id); }),
+        post.status !== "published" ? button("publish", "news.publish", function () { showPopup(post.id); }, "primary") : null,
+        hasUnpublished(post) ? button("publish", "news.publishChanges", function () { showPopup(post.id); }, "primary") : null,
+        post.status === "published" ? button("unpublish", "news.unpublish", function () { act(post, "unpublish", "news.confirmUnpublish"); }) : null,
+        post.status === "draft" && auto ? button("dismiss", "news.dismiss", function () { act(post, "dismiss", "news.confirmDismiss"); }, "danger") : null,
+        post.status !== "published" && !(post.status === "draft" && auto) ? button("delete", "news.delete", function () { act(post, "delete", "news.confirmDelete"); }, "danger") : null));
+  }
+
+  async function act(post, action, confirmKey) {
+    if (!window.confirm(T(confirmKey, { title: working(post).title }))) return;
+    const result = await api("POST", "/posts/" + post.id + "/" + action, { revision: post.revision });
+    if (result.ok) {
+      s.message = null;
+      if (s.ed && s.ed.id === post.id) s.ed = null;
+    } else {
+      s.message = { kind: "err", text: function () {
+        return result.status === 409
+          ? T("news.changedByTryAgain", { who: (result.data && result.data.savedBy) || T("news.someone") })
+          : errorText(result);
+      } };
+    }
+    await refresh();
+  }
+
+  /* ------------------------------------------------------------ editor */
+
+  function textOf(form) { return { title: form.title, body: form.body, sourceLang: form.sourceLang }; }
+
+  function newEditor(post) {
+    const content = post ? working(post) : { title: "", body: "", sourceLang: "en" };
+    return {
+      id: post ? post.id : null, post: post, form: textOf(content), saved: textOf(content),
+      saving: null, timer: null, previewTimer: null, problem: null, conflict: null, kept: null,
+      unknown: [], html: null, previewError: null, hidePending: false, picker: null, message: null,
+      tr: {}, trLang: null
+    };
+  }
+
+  function editorDirty() {
+    const ed = s.ed;
+    if (!ed) return false;
+    if (!ed.id && !ed.form.title && !ed.form.body) return false;
+    return !sameText(ed.form, ed.saved);
+  }
+
+  function isDirty() {
+    if (editorDirty()) return true;
+    return !!s.ed && Object.keys(s.ed.tr).some(function (lang) { return s.ed.tr[lang].dirty; });
+  }
+
+  async function openEditor(id) {
+    openTab();
+    await saveNow();
+    await loadEntities();
+    if (s.ed && s.ed.id === id && (id || editorDirty())) {
+      if (id && !editorDirty()) { const fresh = await getPost(id); if (fresh.ok) s.ed = newEditor(fresh.data); }
+    } else if (id) {
+      const result = await getPost(id);
+      if (!result.ok) { s.message = { kind: "err", text: function () { return errorText(result); } }; s.view = "list"; draw(); return; }
+      if (editorDirty() && !window.confirm(T("news.leaveUnsaved"))) return;
+      s.ed = newEditor(result.data);
+    } else s.ed = newEditor(null);
+    s.message = null;
+    s.view = "editor";
+    draw();
+    schedulePreview(0);
+  }
+
+  function scheduleSave(delay) {
+    const ed = s.ed;
+    clearTimeout(ed.timer);
+    ed.timer = setTimeout(saveNow, delay === undefined ? 1200 : delay);
+  }
+
+  async function saveNow() {
+    const ed = s.ed;
+    if (!ed) return true;
+    clearTimeout(ed.timer);
+    while (ed.saving) await ed.saving;
+    if (s.ed !== ed || ed.conflict) return !ed.conflict;
+    if (sameText(ed.form, ed.saved)) return true;
+    if (!ed.form.title.trim() || !ed.form.body.trim()) { saveState(); return false; }
+    ed.saving = doSave(ed);
+    saveState();
+    const ok = await ed.saving;
+    ed.saving = null;
+    saveState();
+    if (ok && !sameText(ed.form, ed.saved)) scheduleSave();
+    return ok;
+  }
+
+  async function doSave(ed) {
+    const sent = textOf(ed.form);
+    let result = ed.id
+      ? await api("PUT", "/posts/" + ed.id, Object.assign({ revision: ed.post.revision }, sent))
+      : await api("POST", "/posts", sent);
+    if (result.status === 409) {
+      const latest = await getPost(ed.id);
+      if (latest.ok && sameText(working(latest.data), ed.saved)) {
+        result = await api("PUT", "/posts/" + ed.id, Object.assign({ revision: latest.data.revision }, sent));
+      }
+      if (result.status === 409) {
+        ed.conflict = { who: (result.data && result.data.savedBy) || null, latest: latest.ok ? latest.data : null };
+        drawNotes();
+        return false;
+      }
+    }
+    if (!result.ok) { ed.problem = result; drawNotes(); return false; }
+    let post = result.data;
+    if (!post || post.revision === undefined) {
+      const again = await getPost(ed.id || (post && post.id));
+      if (again.ok) post = again.data;
+    }
+    const created = !ed.id;
+    ed.post = post; ed.id = post.id; ed.saved = sent; ed.problem = null;
+    if (created) refresh();
+    drawNotes();
+    drawChanges();
+    return true;
+  }
+
+  function saveState() {
+    const ed = s.ed, node = s.root && s.root.querySelector("#newsSaveState");
+    if (!ed || !node) return;
+    let key = "news.saved", cls = "ok";
+    if (ed.conflict) { key = "news.notSavedConflict"; cls = "wait"; }
+    else if (ed.saving) { key = "news.saving"; cls = ""; }
+    else if (sameText(ed.form, ed.saved)) { if (!ed.id) { key = "news.notStarted"; cls = ""; } }
+    else if (!ed.form.title.trim() || !ed.form.body.trim()) { key = "news.needTitleAndText"; cls = "wait"; }
+    else if (ed.problem) { key = "news.notSaved"; cls = "wait"; }
+    else { key = "news.unsaved"; cls = "wait"; }
+    node.className = "news-tag " + cls;
+    node.textContent = T(key);
+  }
+
+  function schedulePreview(delay) {
+    const ed = s.ed;
+    clearTimeout(ed.previewTimer);
+    ed.previewTimer = setTimeout(async function () {
+      const sent = textOf(ed.form);
+      const result = await fetchPreview(ed.id, sent.sourceLang, sent.title, sent.body);
+      if (s.ed !== ed || !sameText(sent, textOf(ed.form))) return;
+      if (result.ok) { ed.html = result.data.html; ed.unknown = result.data.unknownNames || []; ed.previewError = null; }
+      else ed.previewError = result;
+      drawPreview();
+      drawHints();
+    }, delay === undefined ? 600 : delay);
+  }
+
+  function changed() {
+    const ed = s.ed;
+    ed.problem = null;
+    saveState();
+    drawHints();
+    scheduleSave();
+    schedulePreview();
+  }
+
+  function $(selector) { return s.root && s.root.querySelector(selector); }
+
+  function setBody(text) {
+    const area = $("#newsBody");
+    s.ed.form.body = text;
+    if (area) area.value = text;
+    changed();
+  }
+
+  /* Insert at the cursor in a way the browser can undo. */
+  function insert(text, selectFrom, selectTo) {
+    const area = $("#newsBody");
+    if (!area) return;
+    area.focus();
+    const start = area.selectionStart, end = area.selectionEnd;
+    let done = false;
+    try { done = document.execCommand("insertText", false, text); } catch (ignored) { done = false; }
+    if (!done || area.value.slice(start, start + text.length) !== text) {
+      area.setRangeText(text, start, end, "end");
+      area.dispatchEvent(new Event("input"));
+    }
+    if (selectFrom !== undefined) area.setSelectionRange(start + selectFrom, start + selectTo);
+  }
+
+  function wrap(before, after, placeholderKey) {
+    const area = $("#newsBody");
+    if (!area) return;
+    const selected = area.value.slice(area.selectionStart, area.selectionEnd) || T(placeholderKey);
+    area.focus();
+    insert(before + selected + after, before.length, before.length + selected.length);
+  }
+
+  function linePrefix(prefix) {
+    const area = $("#newsBody");
+    if (!area) return;
+    const start = area.value.lastIndexOf("\n", area.selectionStart - 1) + 1;
+    let end = area.value.indexOf("\n", area.selectionEnd);
+    if (end < 0) end = area.value.length;
+    area.focus();
+    area.setSelectionRange(start, end);
+    const lines = area.value.slice(start, end).split("\n").map(function (l) { return prefix + l; }).join("\n");
+    insert(lines);
+  }
+
+  const TOOLS = [
+    ["heading", "news.toolHeading", function () { linePrefix("## "); }],
+    ["bold", "news.toolBold", function () { wrap("**", "**", "news.sampleText"); }],
+    ["italic", "news.toolItalic", function () { wrap("*", "*", "news.sampleText"); }],
+    ["list", "news.toolList", function () { linePrefix("- "); }],
+    ["quote", "news.toolQuote", function () { linePrefix("> "); }],
+    ["link", "news.toolLink", function () { wrap("[", "](https://)", "news.sampleLink"); }],
+    ["insert", "news.toolInsert", function () {
+      const area = $("#newsBody");
+      area.focus();
+      insert("{{ ");
+      updatePicker();
+    }]
+  ];
+
+  function drawEditor() {
+    const ed = s.ed;
+    if (!ed) { s.view = "list"; drawList(); return; }
+    const title = h("input", { type: "text", id: "newsTitle", maxlength: "120", autocomplete: "off" });
+    title.value = ed.form.title;
+    title.addEventListener("input", function () { ed.form.title = title.value; changed(); });
+    const lang = h("select", { id: "newsLang" }, LANGS.map(function (l) { return h("option", { value: l, text: LANG_NAMES[l] }); }));
+    lang.value = ed.form.sourceLang;
+    lang.addEventListener("change", function () { ed.form.sourceLang = lang.value; changed(); });
+    const area = h("textarea", { id: "newsBody", maxlength: "30000", spellcheck: "true", "aria-describedby": "newsHints",
+      "aria-controls": "newsPicker", "aria-autocomplete": "list" });
+    area.value = ed.form.body;
+    const marks = h("div", { class: "news-marks", "aria-hidden": "true" });
+    area.addEventListener("input", function () { ed.form.body = area.value; ed.picker = ed.picker || {}; changed(); updatePicker(); });
+    area.addEventListener("scroll", function () { marks.scrollTop = area.scrollTop; });
+    area.addEventListener("click", updatePicker);
+    area.addEventListener("keydown", editorKeys);
+    area.addEventListener("blur", function () { closePicker(); });
+
+    const templates = h("select", { id: "newsTemplate" },
+      h("option", { value: "", text: T("news.templateChoose") }),
+      h("option", { value: "changes", text: T("news.templateChanges") }),
+      h("option", { value: "one", text: T("news.templateOne") }),
+      h("option", { value: "fix", text: T("news.templateFix") }));
+    templates.addEventListener("change", function () {
+      const key = templates.value;
+      templates.value = "";
+      if (!key) return;
+      if ((ed.form.body.trim() || ed.form.title.trim()) && !window.confirm(T("news.templateReplace"))) return;
+      const text = TEMPLATES[key][ed.form.sourceLang] || TEMPLATES[key].en;
+      ed.form.title = title.value = text.title;
+      setBody(text.body);
+    });
+
+    const help = h("details", { class: "news-help" }, h("summary", { text: T("news.helpTitle") }),
+      h("ul", null, [["## ", "news.helpHeading"], ["**", "news.helpBold"], ["*", "news.helpItalic"], ["- ", "news.helpList"],
+        ["> ", "news.helpQuote"], ["[](https://)", "news.helpLink"], ["{{ }}", "news.helpName"]].map(function (row) {
+          return h("li", null, h("code", { text: T(row[1] + "Example") }), " — " + T(row[1]));
+        })));
+
+    s.root.append(
+      h("div", { class: "bar" },
+        h("button", { type: "button", "data-act": "back", text: T("news.back"), onclick: showList }),
+        h("span", { id: "newsSaveState", class: "news-tag", role: "status", "aria-live": "polite" }),
+        h("button", { type: "button", "data-act": "translations", text: T("news.translations"), onclick: async function () {
+          if (await saveNow() && ed.id) openTranslation(ed.id);
+          else { ed.message = "news.saveFirst"; drawNotes(); }
+        } }),
+        h("button", { type: "button", class: "primary", "data-act": "publish", text: T("news.publishEllipsis"), onclick: publishFromEditor })),
+      h("div", { id: "newsNotes" }),
+      h("div", { class: "news-grid" },
+        h("section", { class: "news-write" },
+          h("label", { class: "lbl", for: "newsTitle", text: T("news.fieldTitle") }), title,
+          h("label", { class: "lbl", for: "newsLang", text: T("news.writingLanguage") }), lang,
+          h("label", { class: "lbl", for: "newsTemplate", text: T("news.template") }), templates,
+          h("label", { class: "lbl", for: "newsBody", text: T("news.fieldBody") }),
+          h("div", { class: "bar", role: "toolbar", "aria-label": T("news.toolbar") }, TOOLS.map(function (tool) {
+            return h("button", { type: "button", "data-act": "tool-" + tool[0], text: T(tool[1]),
+              onmousedown: function (e) { e.preventDefault(); }, onclick: tool[2] });
+          })),
+          h("div", { class: "news-bodywrap", style: "margin-top:6px" }, marks, area),
+          h("div", { id: "newsPicker", class: "news-picker", role: "listbox", "aria-label": T("news.pickerLabel"), hidden: true }),
+          h("div", { id: "newsHints", "aria-live": "polite" }),
+          help),
+        h("section", { class: "news-previewcol" },
+          h("h2", { style: "margin-top:10px", text: T("news.previewLive") }),
+          h("div", { id: "newsPreviewError" }),
+          frame()),
+        h("aside", { class: "news-changes", id: "newsChanges", "aria-label": T("news.changesTitle") })));
+    saveState();
+    drawNotes();
+    drawHints();
+    drawPreview();
+    drawChanges();
+    ed.picker = null;
+  }
+
+  function drawPreview() {
+    const ed = s.ed, view = $(".news-previewcol .news-frame"), box = $("#newsPreviewError");
+    if (!ed || !view || s.view !== "editor") return;
+    if (ed.html !== null) setFrame(view, ed.html);
+    box.replaceChildren(ed.previewError ? h("p", { class: "note", text: T("news.previewFailed") + " " + errorText(ed.previewError) }) : "");
+  }
+
+  function drawNotes() {
+    const ed = s.ed, box = $("#newsNotes");
+    if (!ed || !box || s.view !== "editor") return;
+    box.replaceChildren();
+    if (ed.conflict) {
+      const who = ed.conflict.who || T("news.someone");
+      box.append(h("div", { class: "news-banner err", role: "alert" },
+        h("p", { text: T("news.conflict", { who: who }) }),
+        h("div", { class: "bar" },
+          h("button", { type: "button", "data-act": "copy", text: T("news.copyMine"), onclick: function () { copyMine(); } }),
+          h("button", { type: "button", "data-act": "take-theirs", text: T("news.takeTheirs", { who: who }), onclick: takeTheirs }),
+          h("button", { type: "button", "data-act": "keep-mine", text: T("news.keepMine", { who: who }), onclick: keepMine }))));
+    }
+    if (ed.kept !== null) {
+      const copy = h("textarea", { id: "newsKept", rows: "5", readonly: true, "aria-label": T("news.yourPrevious") });
+      copy.value = ed.kept;
+      box.append(h("div", { class: "news-banner" }, h("p", { text: T("news.yourPrevious") }), copy));
+    }
+    if (ed.problem) box.append(h("div", { class: "news-banner err", role: "alert" }, h("p", { text: T("news.saveFailed") + " " + errorText(ed.problem) })));
+    if (ed.message) box.append(h("div", { class: "news-banner" + (ed.message === "news.publishedDone" ? " ok" : " err"), role: "alert" },
+      h("p", { text: typeof ed.message === "function" ? ed.message() : T(ed.message) })));
+    if (ed.post && ed.post.status === "published") box.append(h("p", { class: "note", text: T("news.editingPublished") }));
+    if (ed.post && ed.post.pendingAuto && !ed.hidePending) {
+      box.append(h("div", { class: "news-banner", id: "newsPending" },
+        h("p", { text: T("news.moreChanges") }),
+        h("div", { class: "bar" },
+          h("button", { type: "button", class: "primary", "data-act": "merge", text: T("news.addNew"), onclick: mergeAuto }),
+          h("button", { type: "button", "data-act": "keep-text", text: T("news.keepText"), onclick: function () { ed.hidePending = true; drawNotes(); } }))));
+    }
+  }
+
+  async function copyMine() {
+    const text = s.ed.form.title + "\n\n" + s.ed.form.body;
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (ignored) { ok = false; }
+    if (!ok) {
+      s.ed.kept = text; drawNotes();
+      const box = $("#newsKept"); box.focus(); box.select();
+    }
+    notice(function () { return T(ok ? "news.copied" : "news.copyByHand"); });
+  }
+
+  async function takeTheirs() {
+    const ed = s.ed;
+    if (!window.confirm(T("news.confirmTakeTheirs"))) return;
+    const latest = await getPost(ed.id);
+    if (!latest.ok) { ed.problem = latest; drawNotes(); return; }
+    const fresh = newEditor(latest.data);
+    fresh.kept = ed.form.title + "\n\n" + ed.form.body;
+    s.ed = fresh;
+    draw();
+    schedulePreview(0);
+  }
+
+  async function keepMine() {
+    const ed = s.ed;
+    const latest = await getPost(ed.id);
+    if (!latest.ok) { ed.problem = latest; drawNotes(); return; }
+    ed.post = latest.data; ed.saved = textOf(working(latest.data)); ed.conflict = null;
+    drawNotes();
+    await saveNow();
+  }
+
+  async function mergeAuto() {
+    const ed = s.ed;
+    ed.message = null;
+    if (!(await saveNow())) return;
+    let result = await api("POST", "/posts/" + ed.id + "/merge-auto", { revision: ed.post.revision });
+    if (result.status === 409) {
+      const latest = await getPost(ed.id);
+      if (latest.ok && sameText(working(latest.data), ed.saved)) {
+        result = await api("POST", "/posts/" + ed.id + "/merge-auto", { revision: latest.data.revision });
+      }
+    }
+    const fresh = await getPost(ed.id);
+    if (!result.ok || !fresh.ok) { const bad = result.ok ? fresh : result; ed.message = function () { return errorText(bad); }; drawNotes(); return; }
+    s.ed = newEditor(fresh.data);
+    draw();
+    schedulePreview(0);
+    refresh();
+  }
+
+  async function publishFromEditor() {
+    const ed = s.ed;
+    ed.message = null;
+    if (!ed.form.title.trim() || !ed.form.body.trim()) { ed.message = "news.needTitleAndText"; drawNotes(); return; }
+    if (!(await saveNow())) { drawNotes(); return; }
+    const check = await fetchPreview(ed.id, ed.form.sourceLang, ed.form.title, ed.form.body);
+    if (!check.ok) { ed.message = function () { return errorText(check); }; drawNotes(); return; }
+    ed.unknown = check.data.unknownNames || [];
+    drawHints();
+    if (ed.unknown.length) {
+      ed.message = function () { return T("news.blockedNames", { names: ed.unknown.map(function (u) { return u.name; }).join(", ") }); };
+      drawNotes();
+      return;
+    }
+    if (!window.confirm(T("news.confirmPublish", { title: ed.form.title }))) return;
+    const result = await publishPost(ed.post);
+    if (!result.ok) {
+      if (result.data && result.data.unknownNames) { ed.unknown = result.data.unknownNames; drawHints(); }
+      if (result.status === 409) ed.conflict = { who: result.data && result.data.savedBy };
+      else ed.message = function () { return errorText(result); };
+      drawNotes();
+      return;
+    }
+    const fresh = await getPost(ed.id);
+    if (fresh.ok) { ed.post = fresh.data; ed.saved = textOf(working(fresh.data)); }
+    ed.message = "news.publishedDone";
+    drawNotes();
+    saveState();
+    refresh();
+  }
+
+  /* ------------------------------------------------------------ names: highlight, fixes, suggestions */
+
+  function escapeRe(text) { return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }
+
+  function token(name) { return new RegExp("\\{\\{\\s*" + escapeRe(name) + "\\s*\\}\\}", "g"); }
+
+  /* Known names typed without braces: whole words, longest name first, nothing inside {{ }}. */
+  function bareNames(body) {
+    const names = [];
+    for (const item of (s.entities || [])) {
+      for (const lang of ["en", "ja"]) {
+        const name = item.names && item.names[lang];
+        if (name && name.length > 1) names.push({ name: name, item: item });
+      }
+    }
+    names.sort(function (a, b) { return b.name.length - a.name.length; });
+    let rest = body.replace(/\{\{[^{}]*\}\}/g, function (m) { return "\u0000".repeat(m.length); });
+    const found = [];
+    for (const entry of names) {
+      const first = /[A-Za-zÀ-ÿ0-9]/.test(entry.name[0]) ? "(?<![\\p{L}\\p{N}])" : "";
+      const last = /[A-Za-zÀ-ÿ0-9]/.test(entry.name[entry.name.length - 1]) ? "(?![\\p{L}\\p{N}])" : "";
+      const pattern = new RegExp(first + escapeRe(entry.name) + last, "giu");
+      let hit = false;
+      rest = rest.replace(pattern, function (m) { hit = true; return "\u0000".repeat(m.length); });
+      if (hit) found.push(entry);
+    }
+    return found;
+  }
+
+  function convert(entry) {
+    const wanted = entry.item.names.en || entry.name;
+    const first = /[A-Za-zÀ-ÿ0-9]/.test(entry.name[0]) ? "(?<![\\p{L}\\p{N}])" : "";
+    const last = /[A-Za-zÀ-ÿ0-9]/.test(entry.name[entry.name.length - 1]) ? "(?![\\p{L}\\p{N}])" : "";
+    const pattern = new RegExp("(\\{\\{[^{}]*\\}\\})|" + first + escapeRe(entry.name) + last, "giu");
+    const longer = (s.entities || []).flatMap(function (e) { return [e.names.en, e.names.ja]; })
+      .filter(function (n) { return n && n.length > entry.name.length && n.toLowerCase().indexOf(entry.name.toLowerCase()) !== -1; });
+    let body = s.ed.form.body;
+    const hidden = [];
+    for (const name of longer) body = body.replace(new RegExp(escapeRe(name), "giu"), function (m) { hidden.push(m); return "\u0001" + (hidden.length - 1) + "\u0001"; });
+    body = body.replace(pattern, function (m, braced) { return braced ? m : "{{ " + wanted + " }}"; });
+    setBody(body.replace(/\u0001(\d+)\u0001/g, function (m, i) { return hidden[Number(i)]; }));
+  }
+
+  function suggestionName(suggestion) { return (suggestion.names && (suggestion.names.en || suggestion.names.ja)) || ""; }
+
+  function drawMarks() {
+    const ed = s.ed, marks = $(".news-marks"), area = $("#newsBody");
+    if (!ed || !marks || !area) return;
+    let parts = [ed.form.body];
+    for (const unknown of ed.unknown) {
+      const pattern = token(unknown.name);
+      parts = parts.flatMap(function (part) {
+        if (typeof part !== "string") return [part];
+        const out = [];
+        let at = 0, m;
+        pattern.lastIndex = 0;
+        while ((m = pattern.exec(part))) { out.push(part.slice(at, m.index), h("mark", { text: m[0] })); at = pattern.lastIndex; }
+        out.push(part.slice(at));
+        return out;
+      });
+    }
+    marks.replaceChildren.apply(marks, parts.concat("\n "));
+    marks.scrollTop = area.scrollTop;
+  }
+
+  function drawHints() {
+    const ed = s.ed, box = $("#newsHints");
+    if (!ed || !box || s.view !== "editor") return;
+    drawMarks();
+    box.replaceChildren();
+    const unknown = ed.unknown.filter(function (u) { return token(u.name).test(ed.form.body) || token(u.name).test(ed.form.title); });
+    if (unknown.length) {
+      box.append(h("div", { class: "news-banner err", id: "newsUnknown" },
+        h("p", { text: T("news.unknownIntro") }),
+        unknown.map(function (u) {
+          return h("p", { class: "bar" }, h("strong", { text: u.name }),
+            (u.suggestions || []).length ? h("span", { text: T("news.didYouMean") }) : h("span", { text: T("news.noSuggestion") }),
+            (u.suggestions || []).map(function (suggestion) {
+              const name = suggestionName(suggestion);
+              return h("button", { type: "button", "data-act": "fix", text: name, onclick: function () {
+                const next = "{{ " + name + " }}";
+                ed.form.title = ed.form.title.replace(token(u.name), function () { return next; });
+                const title = $("#newsTitle"); if (title) title.value = ed.form.title;
+                ed.unknown = ed.unknown.filter(function (x) { return x !== u; });
+                setBody(ed.form.body.replace(token(u.name), function () { return next; }));
+              } });
+            }));
+        })));
+    }
+    const bare = bareNames(ed.form.body).slice(0, 5);
+    for (const entry of bare) {
+      const kicker = String(entry.item.kind).toLowerCase() === "kicker";
+      box.append(h("p", { class: "bar news-suggest" },
+        h("span", { text: T(kicker ? "news.asKicker" : "news.asDisc", { name: entry.name }) }),
+        h("button", { type: "button", "data-act": "convert", text: T("news.convert"), onclick: function () { convert(entry); } })));
+    }
+  }
+
+  /* ------------------------------------------------------------ picker after "{{" */
+
+  function fold(text) { return String(text || "").normalize("NFKC").toLowerCase(); }
+
+  function pickerQuery() {
+    const area = $("#newsBody");
+    if (!area || area.selectionStart !== area.selectionEnd) return null;
+    const before = area.value.slice(0, area.selectionStart);
+    const m = /\{\{[ \t]*([^{}\n]{0,40})$/.exec(before);
+    return m ? { from: m.index, to: area.selectionStart, text: fold(m[1].trim()) } : null;
+  }
+
+  function closePicker() {
+    const box = $("#newsPicker"), area = $("#newsBody");
+    if (s.ed) s.ed.picker = null;
+    if (box) box.hidden = true;
+    if (area) area.removeAttribute("aria-activedescendant");
+  }
+
+  function updatePicker() {
+    const ed = s.ed, box = $("#newsPicker");
+    if (!ed || !box) return;
+    const query = pickerQuery();
+    if (!query) { closePicker(); return; }
+    const match = function (e) { return fold(e.names.en).indexOf(query.text) !== -1 || fold(e.names.ja).indexOf(query.text) !== -1; };
+    const groups = ["disc", "kicker"].map(function (kind) {
+      return { kind: kind, items: (s.entities || []).filter(function (e) { return String(e.kind).toLowerCase() === kind && match(e); })
+        .sort(function (a, b) { return String(a.names.en).localeCompare(String(b.names.en)); }) };
+    });
+    const flat = groups[0].items.concat(groups[1].items);
+    const previous = ed.picker && ed.picker.query === query.text ? ed.picker.index : 0;
+    ed.picker = { items: flat, index: Math.min(previous || 0, Math.max(0, flat.length - 1)), query: query.text };
+    box.replaceChildren();
+    let n = 0;
+    for (const group of groups) {
+      if (!group.items.length) continue;
+      box.append(h("div", { class: "group", role: "presentation", text: T(group.kind === "disc" ? "news.groupDiscs" : "news.groupKickers") }));
+      for (const item of group.items) {
+        const index = n++;
+        box.append(h("div", { class: "opt", role: "option", id: "newsOpt" + index, "data-index": String(index),
+          onmousedown: function (e) { e.preventDefault(); choose(index); } },
+          icon(group.kind, item.id), h("span", { text: item.names.en || item.names.ja }),
+          item.names.ja && item.names.en ? h("span", { class: "note", text: item.names.ja }) : null));
+      }
+    }
+    if (!flat.length) box.append(h("div", { class: "opt", text: T("news.pickerEmpty") }));
+    box.hidden = false;
+    highlightOption();
+    box.scrollIntoView({ block: "nearest" });
+  }
+
+  function highlightOption() {
+    const ed = s.ed, box = $("#newsPicker"), area = $("#newsBody");
+    for (const option of box.querySelectorAll(".opt[data-index]")) {
+      const on = Number(option.dataset.index) === ed.picker.index;
+      option.classList.toggle("on", on);
+      option.setAttribute("aria-selected", String(on));
+      if (on) { area.setAttribute("aria-activedescendant", option.id); option.scrollIntoView({ block: "nearest" }); }
+    }
+  }
+
+  function choose(index) {
+    const item = s.ed.picker && s.ed.picker.items[index];
+    const query = pickerQuery(), area = $("#newsBody");
+    if (!item || !query) return;
+    const closing = /^[ \t]*\}\}/.exec(area.value.slice(query.to));
+    area.setSelectionRange(query.from, query.to + (closing ? closing[0].length : 0));
+    closePicker();
+    insert("{{ " + (item.names.en || item.names.ja) + " }}");
+    closePicker();
+  }
+
+  function editorKeys(event) {
+    const ed = s.ed;
+    if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+      const key = event.key.toLowerCase();
+      if (key === "b" || key === "i") { event.preventDefault(); TOOLS[key === "b" ? 1 : 2][2](); }
+      return;
+    }
+    const box = $("#newsPicker");
+    if (!box || box.hidden || !ed.picker) return;
+    const count = ed.picker.items.length;
+    if (event.key === "Escape") { event.preventDefault(); closePicker(); }
+    else if (count && (event.key === "ArrowDown" || event.key === "ArrowUp")) {
+      event.preventDefault();
+      ed.picker.index = (ed.picker.index + (event.key === "ArrowDown" ? 1 : count - 1)) % count;
+      highlightOption();
+    } else if (count && (event.key === "Enter" || event.key === "Tab")) { event.preventDefault(); choose(ed.picker.index); }
+  }
+
+  /* ------------------------------------------------------------ changes found */
+
+  function directionTag(change) {
+    const d = String(change.direction).toLowerCase();
+    if (d === "buff") return h("span", { class: "news-tag buff", text: "▲ " + T("news.buff") });
+    if (d === "nerf") return h("span", { class: "news-tag nerf", text: "▼ " + T("news.nerf") });
+    return h("span", { class: "news-tag adjust", text: "◆ " + T("news.adjust") });
+  }
+
+  /* Plain name of the value that changed, built from the server's internal name. */
+  function fieldLabel(field) {
+    const name = String(field || "");
+    if (FIELD_KEYS[name]) return T(FIELD_KEYS[name]);
+    const hit = /attack(?:Hit|Collision|Bullet|Condition)?:(\d+)/.exec(name);
+    if (hit) return T("news.fBasicAttack", { n: Number(hit[1]) + 1 });
+    if (/^effect\.heal/.test(name)) return T("news.fHealing");
+    if (/duration$/.test(name) && /^effect\./.test(name)) return T("news.fEffectDuration");
+    if (/^effect\.condition/.test(name)) return T("news.fStatus");
+    if (/^effect\.blowOff/.test(name)) return T("news.fKnockback");
+    if (/^effect\.pullIn/.test(name)) return T("news.fPull");
+    if (/^effect\.trap/.test(name)) return T("news.fTrap");
+    if (/^(effect\.)?special/.test(name)) return T("news.fSpecial");
+    if (/^(effect\.)?skill/.test(name)) return T("news.fKickerSkill");
+    if (/^(effect\.)?passive/.test(name)) return T("news.fPassive");
+    if (/dash|move|accel|speed/i.test(name)) return T("news.fMovement");
+    if (/target/i.test(name)) return T("news.fTargeting");
+    return T("news.fOther");
+  }
+
+  function format(change, value) {
+    if (value === null || value === undefined || value === "") return "—";
+    if (typeof value !== "number") return String(value);
+    const field = String(change.field);
+    const text = String(Math.round(value * 10000) / 10000);
+    if (/cool|duration/i.test(field)) return text + " s";
+    if (/^damage|coefficient$/.test(field)) return "×" + text;
+    return text;
+  }
+
+  function noteText(code) {
+    if (code === "entity_added") return T("news.noteAdded");
+    if (code === "entity_removed") return T("news.noteRemoved");
+    if (code === "may_not_affect_game") return T("news.noteNoEffect");
+    if (code === "check_value") return T("news.noteCheckValue");
+    return T("news.noteOther");
+  }
+
+  /* A line for the post, in the writing language. */
+  function changeLine(change) {
+    const es = s.ed.form.sourceLang === "es";
+    const current = BalanceI18n.getLang(), wanted = es ? "es" : "en";
+    BalanceI18n.setLang(wanted);
+    const d = String(change.direction).toLowerCase();
+    const label = fieldLabel(change.field);
+    const way = T(d === "buff" ? "news.buff" : d === "nerf" ? "news.nerf" : "news.adjust");
+    BalanceI18n.setLang(current);
+    const name = "{{ " + entityName(change.kind, change.entityId) + " }}";
+    const numbers = String(change.visibility).toLowerCase() === "line" || change.before === null ? "" : " " + format(change, change.before) + " → " + format(change, change.after);
+    return "- " + name + ": " + label + numbers + " (" + way.toLowerCase() + ")";
+  }
+
+  function addLine(line) {
+    const body = s.ed.form.body.replace(/\s+$/, "");
+    setBody((body ? body + "\n" : "") + line + "\n");
+  }
+
+  function drawChanges() {
+    const ed = s.ed, box = $("#newsChanges");
+    if (!ed || !box || s.view !== "editor") return;
+    const post = ed.post || {};
+    const changes = post.changes || [], notes = post.notes || [];
+    box.replaceChildren(h("h2", { style: "margin-top:10px", text: T("news.changesTitle") }));
+    if (!changes.length && !notes.length) { box.append(h("p", { class: "note", text: T("news.noDetected") })); return; }
+    const team = function () { return h("span", { class: "news-tag", text: T("news.teamOnly") }); };
+    for (const change of changes) {
+      const operator = String(change.visibility).toLowerCase() === "operator";
+      box.append(h("div", { class: "news-change" },
+        icon(change.kind, change.entityId),
+        h("div", { class: "what" },
+          h("strong", { text: entityName(change.kind, change.entityId) }),
+          h("div", { text: fieldLabel(change.field) + (change.before === null && change.after === null ? "" : ": " + format(change, change.before) + " → " + format(change, change.after)) }),
+          h("div", { class: "bar" }, directionTag(change), operator ? team() : null)),
+        operator ? null : h("button", { type: "button", "data-act": "insert-change", text: T("news.insert"),
+          onclick: function () { addLine(changeLine(change)); } })));
+    }
+    for (const note of notes) {
+      // A value to check is advice for the team, not a line for the post.
+      const check = note.code === "check_value";
+      box.append(h("div", { class: "news-change" },
+        icon(note.kind, note.entityId),
+        h("div", { class: "what" },
+          h("strong", { text: entityName(note.kind, note.entityId) }),
+          h("div", { text: check ? "⚠️ " + noteText(note.code) + ": " + fieldLabel(note.field) : noteText(note.code) }),
+          team()),
+        check ? null : h("button", { type: "button", "data-act": "insert-note", text: T("news.insert"),
+          onclick: function () { addLine("- {{ " + entityName(note.kind, note.entityId) + " }}: "); } })));
+    }
+  }
+
+  /* ------------------------------------------------------------ translations */
+
+  async function openTranslation(id) {
+    openTab();
+    if (!(await saveNow())) return;
+    await loadEntities();
+    const result = await getPost(id);
+    if (!result.ok) { s.message = { kind: "err", text: function () { return errorText(result); } }; s.view = "list"; draw(); return; }
+    if (!s.ed || s.ed.id !== id) s.ed = newEditor(result.data);
+    else { s.ed.post = result.data; s.ed.form = textOf(working(result.data)); s.ed.saved = textOf(working(result.data)); }
+    const source = working(result.data).sourceLang;
+    s.ed.trLang = LANGS.find(function (l) { return l !== source; });
+    s.view = "translation";
+    draw();
+    pollTranslation();
+  }
+
+  function trOf(lang) {
+    const ed = s.ed;
+    const server = (working(ed.post).translations || {})[lang] || {};
+    let local = ed.tr[lang];
+    if (!local || (!local.dirty && (local.base.title !== (server.title || "") || local.base.body !== (server.body || "")))) {
+      local = ed.tr[lang] = { title: server.title || "", body: server.body || "", base: { title: server.title || "", body: server.body || "" },
+        dirty: false, message: local ? local.message : null, html: null };
+    }
+    return local;
+  }
+
+  function translationStatus(lang) {
+    const tr = (working(s.ed.post).translations || {})[lang];
+    if (tr && tr.state === "ready") return "news.trReady";
+    if (tr && tr.state === "pending") return "news.trPending";
+    if (tr && tr.state === "outdated") return "news.trOutdated";
+    if (tr && tr.state === "failed") return "news.trFailed";
+    return "news.trNone";
+  }
+
+  /* Refresh what changed on the server without rebuilding the fields a person may be typing in. */
+  function pollTranslation() {
+    const ed = s.ed;
+    clearTimeout(ed.pollTimer);
+    if (!anyPending(ed.post)) return;
+    ed.pollTimer = setTimeout(async function () {
+      const result = await getPost(ed.id);
+      if (s.ed !== ed || s.view !== "translation" || state.tab !== "news") return;
+      if (result.ok && (result.data.revision !== ed.post.revision || translationsOf(result.data) !== translationsOf(ed.post))) {
+        ed.post = result.data;
+        updateTranslation();
+      }
+      pollTranslation();
+    }, POLL_MS);
+  }
+
+  function translationProblem(lang) {
+    const tr = (working(s.ed.post).translations || {})[lang];
+    if (!tr || !tr.error) return "";
+    return T(TR_ERROR_KEYS[tr.error] || "news.trErrUnavailable") + " " + T("news.trOriginalMeanwhile");
+  }
+
+  function updateTranslation() {
+    const ed = s.ed, lang = ed.trLang, title = $("#newsTrTitle"), area = $("#newsTrBody");
+    if (!title || !area) return;
+    for (const button of s.root.querySelectorAll("[data-lang-tab]")) {
+      const l = button.getAttribute("data-lang-tab");
+      button.textContent = LANG_NAMES[l] + " · " + T(translationStatus(l));
+    }
+    const status = translationStatus(lang), tag = $("#newsTrStatus");
+    tag.className = "news-tag " + (status === "news.trReady" ? "ok" : "wait");
+    tag.textContent = T(status);
+    const problem = $("#newsTrProblem");
+    problem.textContent = translationProblem(lang);
+    problem.hidden = !problem.textContent;
+    $("#newsTrAccept").hidden = status !== "news.trOutdated";
+    const before = title.value + "\u0000" + area.value;
+    const local = trOf(lang);
+    if (!local.dirty && document.activeElement !== title && document.activeElement !== area) {
+      title.value = local.title;
+      area.value = local.body;
+      if (before !== title.value + "\u0000" + area.value) translationPreview(lang, local);
+    }
+  }
+
+  async function translationPreview(lang, local) {
+    const ed = s.ed, source = working(ed.post);
+    /* A translation being typed is previewed as a page written in that language: sent as a change to this
+       post, it would replace the original and be shown as "not translated yet". */
+    const result = local.title || local.body
+      ? await api("POST", "/preview", { lang: lang, sourceLang: lang,
+        title: local.title || source.title, body: local.body || source.body })
+      : await fetchPreview(ed.id, lang);
+    const view = s.ed === ed && s.view === "translation" && ed.trLang === lang && $(".news-frame");
+    if (view && result.ok) setFrame(view, result.data.html);
+  }
+
+  async function translationAction(lang, action) {
+    const ed = s.ed, local = trOf(lang);
+    const path = "/posts/" + ed.id + "/translations/" + lang;
+    const send = function (revision) {
+      if (action === "save") return api("PUT", path, { revision: revision, title: local.title, body: local.body });
+      if (action === "accept") return api("POST", path + "/accept", { revision: revision });
+      return api("POST", path + "/retry", {});
+    };
+    local.message = null;
+    let result = await send(ed.post.revision);
+    if (result.status === 409) {
+      const latest = await getPost(ed.id);
+      const theirs = latest.ok ? (working(latest.data).translations || {})[lang] || {} : null;
+      if (theirs && (theirs.title || "") === local.base.title && (theirs.body || "") === local.base.body) result = await send(latest.data.revision);
+      if (result.status === 409) {
+        const who = (result.data && result.data.savedBy) || null;
+        local.message = { kind: "err", conflict: true, text: function () { return T("news.conflict", { who: who || T("news.someone") }); } };
+        draw();
+        return;
+      }
+    }
+    if (!result.ok) { local.message = { kind: "err", text: function () { return errorText(result); } }; draw(); return; }
+    const fresh = await getPost(ed.id);
+    if (fresh.ok) ed.post = fresh.data;
+    delete ed.tr[lang];
+    trOf(lang).message = { kind: "ok", text: function () { return T(action === "retry" ? "news.trRequested" : "news.trSaved"); } };
+    draw();
+    pollTranslation();
+  }
+
+  function drawTranslation() {
+    const ed = s.ed;
+    if (!ed || !ed.post) { s.view = "list"; drawList(); return; }
+    const source = working(ed.post).sourceLang;
+    const lang = ed.trLang;
+    const local = trOf(lang);
+    const status = translationStatus(lang);
+    const title = h("input", { type: "text", id: "newsTrTitle", maxlength: "120", lang: lang });
+    title.value = local.title;
+    const area = h("textarea", { id: "newsTrBody", rows: "16", maxlength: "30000", lang: lang });
+    area.value = local.body;
+    const view = frame();
+    const edited = function () {
+      local.title = title.value; local.body = area.value;
+      local.dirty = local.title !== local.base.title || local.body !== local.base.body;
+      clearTimeout(local.previewTimer);
+      local.previewTimer = setTimeout(function () { translationPreview(lang, local); }, 600);
+    };
+    title.addEventListener("input", edited);
+    area.addEventListener("input", edited);
+    const conflict = local.message && local.message.conflict;
+    s.root.append(
+      h("div", { class: "bar" },
+        h("button", { type: "button", "data-act": "back-editor", text: T("news.backToEditor"), onclick: function () { openEditorFromTranslation(); } }),
+        h("button", { type: "button", "data-act": "back", text: T("news.back"), onclick: showList })),
+      h("h1", { text: T("news.translationsTitle") }),
+      h("p", { class: "note", text: T("news.translationsIntro", { lang: LANG_NAMES[source] }) }),
+      h("div", { class: "bar", role: "tablist", "aria-label": T("news.languages") }, LANGS.filter(function (l) { return l !== source; }).map(function (l) {
+        return h("button", { type: "button", role: "tab", "aria-selected": String(l === lang), class: l === lang ? "primary" : "",
+          "data-act": "trlang-" + l, "data-lang-tab": l, onclick: function () { ed.trLang = l; draw(); }, text: LANG_NAMES[l] + " · " + T(translationStatus(l)) });
+      })),
+      local.message ? h("div", { class: "news-banner " + local.message.kind, role: "alert" }, h("p", { text: local.message.text() }),
+        conflict ? h("div", { class: "bar" },
+          h("button", { type: "button", "data-act": "copy-tr", text: T("news.copyMine"), onclick: async function () {
+            try { await navigator.clipboard.writeText(local.title + "\n\n" + local.body); notice(function () { return T("news.copied"); }); }
+            catch (ignored) { $("#newsTrBody").select(); notice(function () { return T("news.copyByHand"); }); }
+          } }),
+          h("button", { type: "button", "data-act": "take-tr", text: T("news.loadTheirs"), onclick: async function () {
+            if (!window.confirm(T("news.confirmTakeTheirs"))) return;
+            const fresh = await getPost(ed.id);
+            if (fresh.ok) { ed.post = fresh.data; delete ed.tr[lang]; draw(); }
+          } })) : null) : "",
+      h("p", { class: "bar" }, h("span", { id: "newsTrStatus", class: "news-tag " + (status === "news.trReady" ? "ok" : "wait"), role: "status", text: T(status) })),
+      h("div", { id: "newsTrProblem", class: "news-banner", hidden: !translationProblem(lang), text: translationProblem(lang) }),
+      h("div", { class: "news-grid" },
+        h("section", null,
+          h("label", { class: "lbl", for: "newsTrTitle", text: T("news.fieldTitle") }), title,
+          h("label", { class: "lbl", for: "newsTrBody", text: T("news.fieldBody") }), area,
+          h("div", { class: "bar", style: "margin-top:8px" },
+            h("button", { type: "button", class: "primary", "data-act": "tr-save", text: T("news.saveCorrection"), onclick: function () {
+              if (!local.title.trim() || !local.body.trim()) { local.message = { kind: "err", text: function () { return T("news.errTranslationEmpty"); } }; draw(); return; }
+              translationAction(lang, "save");
+            } }),
+            h("button", { type: "button", id: "newsTrAccept", "data-act": "tr-accept", hidden: status !== "news.trOutdated", text: T("news.stillCorrect"), onclick: function () { translationAction(lang, "accept"); } }),
+            h("button", { type: "button", "data-act": "tr-retry", text: T("news.translateAgain"), onclick: function () {
+              const current = (working(ed.post).translations || {})[lang] || {};
+              if ((local.dirty || current.origin === "manual") && !window.confirm(T("news.confirmRetranslate"))) return;
+              local.dirty = false;
+              translationAction(lang, "retry");
+            } }))),
+        h("section", null, h("h2", { style: "margin-top:10px", text: T("news.previewLive") }), view)));
+    translationPreview(lang, local);
+  }
+
+  function openEditorFromTranslation() {
+    const ed = s.ed;
+    if (isDirty() && !window.confirm(T("news.leaveUnsaved"))) return;
+    s.ed = newEditor(ed.post);
+    s.view = "editor";
+    draw();
+    schedulePreview(0);
+  }
+
+  window.addEventListener("beforeunload", function (event) {
+    if (!isDirty()) return;
+    event.preventDefault();
+    event.returnValue = "";
+  });
+
+  return { open: open, leave: leave, render: render, refresh: refresh, onApplied: onApplied, onLanguage: onLanguage,
+    notice: notice, saveNow: saveNow };
+})();
+/* NEWS-UI-END */
+
+/* -------------------------------------------------------------------- boot */
 
 function syncLanguage() {
   const activeEl = document.activeElement;
@@ -2774,6 +4314,7 @@ function syncLanguage() {
   refreshDirty();
   buildDiscFilters();
   renderList();
+  News.onLanguage();
 
   if (state.tab === "maintenance") {
     const startsAt = document.getElementById("maintStartsAt");
@@ -2869,8 +4410,10 @@ function wireEvents() {
       state.tab = button.dataset.tab;
       for (const other of tabs) other.classList.toggle("on", other === button);
       if (state.tab === "client-update") loadClientUpdate().then(renderPanel);
+      document.body.classList.toggle("tab-news", state.tab === "news");
+      if (state.tab === "news") News.open(); else News.leave();
       document.getElementById("filters").style.display =
-        state.tab === "maintenance" || state.tab === "client-update" || state.tab === "latest-information" || state.tab === "health" || state.tab === "guardians" || state.tab === "carry-slowdown" || state.tab === "koth" ? "none" : "flex";
+        state.tab === "news" || state.tab === "maintenance" || state.tab === "client-update" || state.tab === "latest-information" || state.tab === "health" || state.tab === "guardians" || state.tab === "carry-slowdown" || state.tab === "koth" ? "none" : "flex";
       document.getElementById("discFilters").style.display =
         state.tab === "discs" ? "block" : "none";
       const foot = document.getElementById("foot");
@@ -2908,7 +4451,7 @@ function wireEvents() {
   window.addEventListener("keydown", function (event) {
     if ((event.ctrlKey || event.metaKey) && String(event.key).toLowerCase() === "s") {
       event.preventDefault();
-      save();
+      if (state.tab === "news") News.saveNow(); else save();
     }
   });
 }
@@ -2949,6 +4492,7 @@ async function boot() {
     renderList();
     renderPanel();
     refreshDirty();
+    News.refresh();
   } catch (error) {
     clear(document.getElementById("panel"));
     document.getElementById("panel").appendChild(el("p", { class: "empty" },

@@ -18,7 +18,7 @@ public sealed class LatestInformationTests : IDisposable
 
     public LatestInformationTests()
     {
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        _factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting("LatestInformation:FilePath", _stateFile));
     }

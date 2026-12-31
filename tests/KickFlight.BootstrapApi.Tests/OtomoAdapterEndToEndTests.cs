@@ -72,7 +72,7 @@ public sealed class OtomoAdapterEndToEndTests : IClassFixture<ServerTestHostFixt
     {
         // A host configured with otomo switched on but pointing at a port nothing listens on: what a deployment sees
         // when the auth service is down or misaddressed.
-        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        await using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
@@ -101,7 +101,7 @@ public sealed class OtomoAdapterEndToEndTests : IClassFixture<ServerTestHostFixt
     [Fact]
     public async Task With_the_switch_off_a_player_request_is_refused_instead_of_guessed()
     {
-        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        await using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(

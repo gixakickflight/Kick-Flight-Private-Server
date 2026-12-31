@@ -633,7 +633,7 @@ public sealed class CapsuleEntitlementTests : IDisposable
         {
             Clock = clock;
             // Entry and room use the real clock; the API clock is 5 minutes ahead so the room is old enough.
-            _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            _factory = TestHosts.New().WithWebHostBuilder(builder =>
             {
                 builder.UseContentRoot(AppContext.BaseDirectory);
                 builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));

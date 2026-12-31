@@ -479,7 +479,7 @@ public sealed class OnboardingEndToEndTests : IDisposable
             ["Otomo:Economy:ServiceKeyFile"] = _keyFile
         };
         if (ladder is not null) settings["Tutorial:Ladder"] = ladder.Value ? "true" : "false";
-        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(settings));

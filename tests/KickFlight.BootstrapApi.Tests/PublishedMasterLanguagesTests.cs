@@ -163,7 +163,7 @@ public class PublishedMasterLanguagesTests
     }
 
     private static WebApplicationFactory<Program> Host(FakeOtomoSocial otomo, string cacheDirectory) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting("Otomo:Masters:BaseUrl", otomo.BaseUrl)
             .UseSetting("Otomo:Masters:CacheDir", cacheDirectory));

@@ -34,7 +34,7 @@ public sealed class BadgeOtomoTests : IDisposable
 
     private WebApplicationFactory<Program> NewHost()
     {
-        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>
@@ -255,7 +255,7 @@ public sealed class BadgeOtomoTests : IDisposable
     [Fact]
     public async Task Facts_are_not_reported_when_the_internal_plane_is_off_but_the_badges_already_earned_still_show()
     {
-        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseContentRoot(AppContext.BaseDirectory));
+        var factory = TestHosts.New().WithWebHostBuilder(builder => builder.UseContentRoot(AppContext.BaseDirectory));
         _factories.Add(factory);
         var player = await NewPlayerAsync(factory);
         _economy.Seed(player.Account, items: [("honor:6010101", 1)]);

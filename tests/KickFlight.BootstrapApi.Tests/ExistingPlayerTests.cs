@@ -142,7 +142,7 @@ public sealed class ExistingPlayerTests : IDisposable
     [Fact]
     public void Identity_without_a_token_secret_does_not_start_outside_development()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.UseEnvironment(Environments.Production);
@@ -159,7 +159,7 @@ public sealed class ExistingPlayerTests : IDisposable
 
     private WebApplicationFactory<Program> Host_(params (string Key, string Value)[] extra)
     {
-        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.UseSetting("Otomo:Economy:BaseUrl", _economy.BaseUrl);

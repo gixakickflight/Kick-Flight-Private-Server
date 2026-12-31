@@ -19,7 +19,7 @@ public sealed class PolishEndpointsFixture : IDisposable
 {
     public PolishEndpointsFixture()
     {
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseContentRoot(AppContext.BaseDirectory));
+        Factory = TestHosts.New().WithWebHostBuilder(builder => builder.UseContentRoot(AppContext.BaseDirectory));
         UsersDirectory = Path.Combine(Factory.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath, "data", "users");
     }
 

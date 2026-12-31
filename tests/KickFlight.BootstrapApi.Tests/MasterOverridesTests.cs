@@ -144,11 +144,11 @@ public sealed class MasterOverrideHostTests : IDisposable
     {
         Directory.CreateDirectory(_root);
         File.WriteAllText(Path.Combine(_root, "masters_kicker.json"), OverriddenKickerJson);
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        Factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting("Otomo:Masters:Enabled", "false")
             .UseSetting(MasterOverrides.ConfigurationKey, _root));
-        BoundFactory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        BoundFactory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting(MasterOverrides.ConfigurationKey, _root));
     }

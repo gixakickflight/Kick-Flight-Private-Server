@@ -103,6 +103,11 @@ services:
       HttpPort: "8080"
       GrpcPort: "18081"
       KF_REPO_ROOT: /srv/repo
+      # Balance-change posts (drafts, snapshots, audit log): kept with the other writable state.
+      BalanceUpdates__StoreDir: /srv/repo/data/balance-updates
+      # Balance-post translation (tools/balance). Empty GEMINI_API_KEY (the default) disables it.
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      KF_CHAT_TRANSLATE_MODEL: ${KF_CHAT_TRANSLATE_MODEL:-gemini-3.5-flash-lite}
       KF_EXPERIMENTAL_AI_ROLES: ${KF_EXPERIMENTAL_AI_ROLES:-1}
       # The deploy script latches this to true after the iOS test profile is first served; it cannot be switched off
       # later. Identity (asset version, revision) comes from the latch/pin via scripts/deploy-vps-ci.sh.

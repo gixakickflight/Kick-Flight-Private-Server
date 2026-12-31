@@ -39,7 +39,7 @@ public sealed class ChatTests : IAsyncLifetime
 
     public async Task DisposeAsync() => await _chat.DisposeAsync();
 
-    private WebApplicationFactory<Program> Factory() => new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+    private WebApplicationFactory<Program> Factory() => TestHosts.New().WithWebHostBuilder(b =>
         b.UseContentRoot(AppContext.BaseDirectory).ConfigureAppConfiguration((_, c) =>
             c.AddInMemoryCollection(new Dictionary<string, string?>
             {
