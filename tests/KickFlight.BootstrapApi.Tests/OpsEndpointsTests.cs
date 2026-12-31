@@ -18,7 +18,7 @@ public sealed class OpsEndpointsFixture : IDisposable
     public OpsEndpointsFixture()
     {
         Directory = Path.Combine(Path.GetTempPath(), "kf-ops-endpoints-" + Guid.NewGuid().ToString("N"));
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        Factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>

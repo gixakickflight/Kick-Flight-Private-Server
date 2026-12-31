@@ -18,7 +18,7 @@ public sealed class ClientUpdateFixture : IDisposable
     public ClientUpdateFixture()
     {
         StateFile = Path.Combine(Path.GetTempPath(), $"kf-client-update-{Guid.NewGuid():N}.json");
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        Factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting("ClientUpdate:FilePath", StateFile));
     }

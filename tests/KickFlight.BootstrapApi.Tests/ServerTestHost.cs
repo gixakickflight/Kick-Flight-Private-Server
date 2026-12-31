@@ -12,7 +12,7 @@ public sealed class ServerTestHostFixture : IDisposable
 {
     public ServerTestHostFixture()
     {
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder.UseContentRoot(AppContext.BaseDirectory));
+        Factory = TestHosts.New().WithWebHostBuilder(builder => builder.UseContentRoot(AppContext.BaseDirectory));
     }
 
     public WebApplicationFactory<Program> Factory { get; }

@@ -12,7 +12,7 @@ public sealed class HelpBannersTests : IDisposable
 {
     private const string CommonCode = "1a837b9ee2ae11a07a0f529a4cd4b61c";
 
-    private readonly WebApplicationFactory<Program> _factory = new WebApplicationFactory<Program>()
+    private readonly WebApplicationFactory<Program> _factory = TestHosts.New()
         .WithWebHostBuilder(builder => builder.UseContentRoot(AppContext.BaseDirectory));
 
     public void Dispose() => _factory.Dispose();

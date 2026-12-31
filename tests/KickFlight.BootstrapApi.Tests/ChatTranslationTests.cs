@@ -705,7 +705,7 @@ public sealed class ChatTranslationWebsocketTests : IDisposable
     [InlineData("", "en:hello")] // no override, loopback test client -> unknown country -> English
     public async Task Websocket_reader_gets_message_in_resolved_language(string forceLanguage, string expected)
     {
-        await using var factory = new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program>().WithWebHostBuilder(b =>
+        await using var factory = TestHosts.New().WithWebHostBuilder(b =>
         {
             b.UseContentRoot(AppContext.BaseDirectory).ConfigureAppConfiguration((_, c) =>
                 c.AddInMemoryCollection(new Dictionary<string, string?>

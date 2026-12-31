@@ -66,7 +66,7 @@ public sealed partial class KothTests : IDisposable
     {
         var contentRoot = Path.Combine(_root, contentName ?? Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(contentRoot);
-        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(contentRoot);
             builder.UseSetting(MasterOverrides.ConfigurationKey, _overrides);

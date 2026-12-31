@@ -2,7 +2,7 @@
 """Comprehensive Playwright Browser QA for bilingual /balance UI (Spanish & English).
 
 Verifies:
-- Default Spanish on all UI surfaces (login, dashboard, 9 tabs, header, footer, dialogs, toasts)
+- Default Spanish on all UI surfaces (login, dashboard, 12 tabs, header, footer, dialogs, toasts)
 - Header language selector (Español / English) present and responsive on both desktop and mobile
 - Preference persistence across login, navigation, and page reloads via localStorage and cookies
 - Graceful storage failure fallback (when localStorage throws or is restricted)
@@ -22,7 +22,7 @@ Verifies:
   * Edit K1 then K8: proves K8 values remain untouched before, during, and after save + reload
   * Live EN/ES switch with open review modal and unsaved drafts
   * Concurrency conflict (409): ETag mismatch opens conflict modal with draft preservation & reload
-- Captures downscaled screenshots (<=720px width) in .local/artifacts/balance-i18n/
+- Captures downscaled screenshots (<=720px width) in KF_I18N_ARTIFACTS_DIR (default: a temporary directory)
   * Desktop EN/ES: 14 kicker list, selected kicker, review modal
   * Mobile 390 EN/ES: 14 kicker picker, selected kicker, review modal
 """
@@ -97,25 +97,17 @@ class MockOpsHandler(http.server.BaseHTTPRequestHandler):
     def log_message(self, format, *args):
         pass
 
-def discover_artifacts_dir() -> Path:
-    try:
-        common_git = subprocess.check_output(
-            ["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
-            cwd=str(REPO),
-            text=True,
-            stderr=subprocess.DEVNULL
-        ).strip()
-        common_root = Path(common_git).parent
-        target_dir = common_root / ".local" / "artifacts" / "balance-final"
-        target_dir.mkdir(parents=True, exist_ok=True)
-        return target_dir
-    except Exception:
-        fallback = REPO / ".local" / "artifacts" / "balance-i18n"
-        fallback.mkdir(parents=True, exist_ok=True)
-        return fallback
+def artifacts_dir() -> Path:
+    """Screenshot folder: KF_I18N_ARTIFACTS_DIR if set, else a fresh temporary directory."""
+    configured = os.environ.get("KF_I18N_ARTIFACTS_DIR")
+    if not configured:
+        return Path(tempfile.mkdtemp(prefix="kf-balance-i18n-"))
+    target = Path(configured)
+    target.mkdir(parents=True, exist_ok=True)
+    return target
 
 
-ARTIFACTS_DIR = discover_artifacts_dir()
+ARTIFACTS_DIR = artifacts_dir()
 PORT = 18911
 ADMIN_PORT = 18912
 BASE_URL = f"http://127.0.0.1:{PORT}/balance"
@@ -747,9 +739,9 @@ def main():
             m_page.wait_for_selector(".bot-ai-container")
             m_page.wait_for_selector("#botAiProfileSelect")
 
-            # All eight navigation buttons stay inside their own boxes at 390px.
+            # All twelve navigation buttons stay inside their own boxes at 390px.
             nav_boxes = m_page.locator("#tabs button").evaluate_all("els => els.map(e => { const r=e.getBoundingClientRect(); return {text:e.textContent.trim(), left:r.left, right:r.right, top:r.top, bottom:r.bottom}; })")
-            assert len(nav_boxes) == 9
+            assert len(nav_boxes) == 12
             for box in nav_boxes:
                 assert box["left"] >= 0 and box["right"] <= 390, f"Mobile nav overflow: {box}"
             for i, left in enumerate(nav_boxes):
