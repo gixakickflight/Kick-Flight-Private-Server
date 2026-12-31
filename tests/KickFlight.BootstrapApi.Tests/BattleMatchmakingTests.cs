@@ -1059,6 +1059,63 @@ public sealed class BattleMatchmakingTests
         Assert.Equal(3, seen);
     }
 
+    // Each player is (festival team, party); the answer is the battle side (teamType) of each, in the same order.
+    private static async Task<int[]> FestivalSidesAsync(params (int Team, string? Party)[] players)
+    {
+        var service = CreateService(withCatalog: true);
+        var streams = new List<Task>();
+        var writers = new List<CollectingWriter>();
+        using var cancellation = new CancellationTokenSource();
+        for (var i = 0; i < players.Length; i++)
+        {
+            var (entry, ticket) = service.RegisterEntry($"{1000001 + i}", $"Player {i}", i + 1, 1, FestivalEvent.RuleId,
+                [3010001, 3010002, 3010003, 3010004], partyId: players[i].Party);
+            service.SetEntryFestivalTeam(entry, players[i].Team);
+            var writer = new CollectingWriter(expectedCount: int.MaxValue, new CancellationTokenSource());
+            writers.Add(writer);
+            streams.Add(service.StreamAssignmentsAsync(ticket, writer, cancellation.Token));
+        }
+
+        var final = await writers[0].FinalAssignment.WaitAsync(TimeSpan.FromSeconds(10));
+        cancellation.Cancel();
+        var sides = Roster(final.Assignment).ToDictionary(entry => entry.GetProperty("userId").GetString()!,
+            entry => entry.GetProperty("teamType").GetInt32());
+        return Enumerable.Range(0, players.Length).Select(i => sides[$"{1000001 + i}"]).ToArray();
+    }
+
+    [Fact]
+    public async Task Festival_teams_take_one_side_each()
+    {
+        var sides = await FestivalSidesAsync((1, null), (2, null), (1, null), (2, null), (1, null));
+        Assert.Equal(sides[0], sides[2]);
+        Assert.Equal(sides[0], sides[4]);
+        Assert.Equal(sides[1], sides[3]);
+        Assert.NotEqual(sides[0], sides[1]);
+    }
+
+    [Fact]
+    public async Task A_festival_team_alone_shares_a_side_and_does_not_wait_for_opponents()
+    {
+        var sides = await FestivalSidesAsync((1, null), (1, null));
+        Assert.Equal(sides[0], sides[1]);
+    }
+
+    [Fact]
+    public async Task A_festival_team_too_big_for_one_side_still_seats_everyone()
+    {
+        var sides = await FestivalSidesAsync((1, null), (1, null), (1, null), (1, null), (1, null), (1, null));
+        Assert.Equal(2, sides.GroupBy(side => side).Count());
+        Assert.Equal(4, sides.GroupBy(side => side).Max(group => group.Count()));
+    }
+
+    [Fact]
+    public async Task A_party_of_mixed_festival_teams_is_not_split()
+    {
+        var sides = await FestivalSidesAsync((1, "p"), (2, "p"), (2, null));
+        Assert.Equal(sides[0], sides[1]);
+        Assert.NotEqual(sides[0], sides[2]);
+    }
+
     private static BattleMatchmakingService CreateService(bool fastWindow = true, bool withCatalog = false)
     {
         var photon = new PhotonServerManager(

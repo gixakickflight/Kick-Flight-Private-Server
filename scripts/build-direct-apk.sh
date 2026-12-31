@@ -76,9 +76,10 @@ safe_host="${server_base_url#http://}"
 safe_host="${safe_host//:/-}"
 artifact_dir="$repo/.local/artifacts"
 work_root="$repo/.local/apk-direct-work"
-output_apk="${OUTPUT_APK:-$artifact_dir/Fenix-${KF_VERSION_NAME:-2.11.807}.apk}"
+output_apk="${OUTPUT_APK:-$artifact_dir/Fenix-${KF_VERSION_NAME:-2.11.1000}.apk}"
 
-# Keystore resolution: explicit path, then worktree-local production key
+# Keystore resolution: explicit path, then worktree-local production key. KEYSTORE_ALIAS/KEYSTORE_PASS select another
+# key in it (an APK only installs over one signed with the same key).
 if [[ -n "${KEYSTORE:-}" ]]; then
   keystore="$KEYSTORE"
 elif [[ -f "$repo/.local/signing/kickflight-test-signing.jks" ]]; then
@@ -186,6 +187,9 @@ unitypy_python="${UNITYPY_PYTHON:-$repo/.local/assets-venv/bin/python}"
 [[ -x "$unitypy_python" ]] || unitypy_python="$python"
 "$unitypy_python" "$repo/scripts/patch-fenix-unity-text.py" "$work/decoded"
 
+echo "==> Shop exchange price icon: Jet Coin (needs UnityPy)"
+"$unitypy_python" "$repo/scripts/patch-shop-exchange-icon.py" "$work/decoded"
+
 echo "==> Building APK"
 apktool b "$work/decoded" -o "$work/unsigned.apk"
 
@@ -194,8 +198,8 @@ zipalign -p -f 4 "$work/unsigned.apk" "$work/aligned.apk"
 
 echo "==> Signing APK"
 apksigner sign \
-  --ks "$keystore" --ks-key-alias kickflight-test \
-  --ks-pass pass:android --key-pass pass:android \
+  --ks "$keystore" --ks-key-alias "${KEYSTORE_ALIAS:-kickflight-test}" \
+  --ks-pass "pass:${KEYSTORE_PASS:-android}" --key-pass "pass:${KEYSTORE_PASS:-android}" \
   --v1-signing-enabled true \
   --v2-signing-enabled true \
   --v3-signing-enabled true \

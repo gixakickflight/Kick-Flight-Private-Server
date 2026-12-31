@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using Grpc.Core;
 using KickFlight.BootstrapApi;
 using KickFlight.BootstrapApi.Ops;
+using KickFlight.BootstrapApi.Otomo;
 using KickFlight.BootstrapApi.PlayerStore;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -34,6 +35,8 @@ public sealed partial class KothTests : IDisposable
     private readonly string _root = Path.Combine(AppContext.BaseDirectory, "koth-tests", Guid.NewGuid().ToString("N"));
     private readonly string _overrides;
     private readonly List<IDisposable> _disposables = [];
+    // Its own release and ladders, so a test can publish without changing what the rest of the suite follows.
+    private readonly FakeOtomoSocial _otomo = FakeOtomoSocial.Start();
 
     public KothTests()
     {
@@ -44,6 +47,7 @@ public sealed partial class KothTests : IDisposable
     public void Dispose()
     {
         foreach (var disposable in Enumerable.Reverse(_disposables)) disposable.Dispose();
+        _otomo.DisposeAsync().AsTask().GetAwaiter().GetResult();
         try { Directory.Delete(_root, recursive: true); } catch (IOException) { }
     }
 
@@ -53,7 +57,7 @@ public sealed partial class KothTests : IDisposable
         public override DateTimeOffset GetUtcNow() => Now;
     }
 
-    private sealed record Session(string Token, byte[] Key, long PlayerId);
+    private sealed record Session(string Token, byte[] Key, long PlayerId, string Account);
 
     private sealed record Served(string Version, SortedDictionary<string, byte[]> Bodies)
     {
@@ -62,7 +66,8 @@ public sealed partial class KothTests : IDisposable
             Encoding.UTF8.GetString(D2CCodec.Decode(Bodies[name], Encoding.ASCII.GetBytes(CommonCode)));
     }
 
-    private WebApplicationFactory<Program> Server(bool? koth, Clock? clock = null, string? contentName = null)
+    private WebApplicationFactory<Program> Server(bool? koth, Clock? clock = null, string? contentName = null,
+        string? playerStore = null)
     {
         var contentRoot = Path.Combine(_root, contentName ?? Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(contentRoot);
@@ -70,7 +75,24 @@ public sealed partial class KothTests : IDisposable
         {
             builder.UseContentRoot(contentRoot);
             builder.UseSetting(MasterOverrides.ConfigurationKey, _overrides);
+            foreach (var setting in new[] { "Masters:BaseUrl", "Social:BaseUrl", "Rank:BaseUrl", "Rank:InternalBaseUrl" })
+                builder.UseSetting("Otomo:" + setting, _otomo.BaseUrl);
+            builder.UseSetting("Otomo:Masters:CacheDir", Path.Combine(contentRoot, "masters-cache"));
+            // The content root is empty, so appsettings.json is not read: bind the tables the overlay copies from here.
+            var tables = new[]
+            {
+                "BattleRule=kf.masters.battle_rule", "BattleRuleParameter=kf.masters.battle_rule_parameter",
+                "BattleRuleRoleParameter=kf.masters.battle_rule_role_parameter",
+                "BattleRuleFlagFlightScore=kf.masters.battle_rule_flag_flight_score",
+                "RegularMatchBattleSchedule=kf.masters.regular_match_battle_schedule",
+                "KickerAiParameter=kf.masters.kicker_ai_parameter", "Translation=kf.masters.translation"
+            };
+            for (var i = 0; i < tables.Length; i++) builder.UseSetting($"Otomo:Masters:Tables:{i}", tables[i]);
+            builder.UseSetting("Otomo:Economy:ProgressEnabled", "true");
+            builder.UseSetting("Otomo:Economy:InternalBaseUrl", OtomoTestEnvironment.Economy.BaseUrl);
+            builder.UseSetting("Otomo:Economy:ServiceKey", "kf-test-gameserver-key");
             if (koth is not null) builder.UseSetting("Harness:EnableKoth", koth.Value ? "true" : "false");
+            if (playerStore is not null) builder.UseSetting(PlayerStoreFactory.ConnectionStringKey, playerStore);
             if (clock is not null)
                 builder.ConfigureTestServices(services =>
                 {
@@ -82,10 +104,14 @@ public sealed partial class KothTests : IDisposable
         return factory;
     }
 
-    private async Task<Served> ServedAsync(bool? koth)
+    private Task<Served> ServedAsync(bool? koth)
     {
         var factory = Server(koth);
-        var client = factory.CreateClient();
+        return ServedAsync(factory, factory.CreateClient());
+    }
+
+    private static async Task<Served> ServedAsync(WebApplicationFactory<Program> factory, HttpClient client)
+    {
         var api = factory.Services.GetRequiredService<DemoSessionApi>();
         var state = typeof(DemoSessionApi).GetField("_masterState", BindingFlags.NonPublic | BindingFlags.Instance)!
             .GetValue(api)!;
@@ -271,7 +297,7 @@ public sealed partial class KothTests : IDisposable
         var taken = rules.First(r => Int(r, "id") == 2)!.DeepClone();
         taken["id"] = 9;
         rules.Add(taken);
-        File.WriteAllText(Path.Combine(_overrides, "masters_battle_rule.json"), rules.ToJsonString());
+        _otomo.ReplaceMasterRows("kf.masters.battle_rule", rules.ToJsonString());
 
         var off = await ServedAsync(false);
         var on = await ServedAsync(true);
@@ -287,9 +313,9 @@ public sealed partial class KothTests : IDisposable
     }
 
     [Fact]
-    public async Task Translation_override_without_koth_rows_is_extended_and_existing_koth_keys_are_replaced()
+    public async Task Published_translation_without_koth_rows_is_extended_and_existing_koth_keys_are_replaced()
     {
-        File.WriteAllText(Path.Combine(_overrides, "masters_translation.json"),
+        _otomo.ReplaceMasterRows("kf.masters.translation",
             """[{"id":41,"key":"common.ok","text":"OK"},{"id":7,"key":"koth.radius_cm","text":"1"}]""");
         File.WriteAllText(Path.Combine(_overrides, "koth_settings.json"), """{"capture_ms":20000,"radius_cm":800}""");
 
@@ -348,7 +374,7 @@ public sealed partial class KothTests : IDisposable
     }
 
     [Fact]
-    public async Task Ranked_koth_results_move_rank_and_streaks_for_both_teams_and_survive_240_seconds()
+    public async Task Ranked_koth_results_move_the_koth_ladder_for_both_teams_and_survive_240_seconds()
     {
         // Rooms use the real clock. Entries are made in the next KotH hour, results 5 minutes past real time so the
         // room is old enough to be counted.
@@ -360,12 +386,9 @@ public sealed partial class KothTests : IDisposable
         var matchmaking = factory.Services.GetRequiredService<BattleMatchmakingService>();
         matchmaking.MatchWindow = TimeSpan.FromSeconds(2);
         matchmaking.JoinIncrementBaseSeconds = 0;
-        var store = factory.Services.GetRequiredService<IPlayerStore>();
         var ops = factory.Services.GetRequiredService<OpsTelemetryService>();
         var first = await AuthAsync(client);
         var second = await AuthAsync(client);
-
-        int Streak(Session player) => store.TryLoad(player.PlayerId)!.BadgeStats.WinStreaks[(int)ProgressionKey.KingOfTheHill].Current;
 
         // scores are (first player's team, second player's team)
         async Task Battle(int firstScore, int secondScore)
@@ -406,7 +429,7 @@ public sealed partial class KothTests : IDisposable
                 var (player, entryId) = (entries[i].Player, entries[i].EntryId);
                 var team = contexts[i].OwnTeamType!.Value;
                 var (own, other) = i == 0 ? (firstScore, secondScore) : (secondScore, firstScore);
-                var before = store.LoadRank(player.PlayerId, ProgressionKey.KingOfTheHill);
+                var before = Points(player, Hill);
                 using var result = await PostAsync(client, player, "/battle/result", new
                 {
                     battleEntryId = entryId,
@@ -420,18 +443,13 @@ public sealed partial class KothTests : IDisposable
                         new { userId = player.PlayerId, score = 1, mvpFlag = false, aiFlag = false, breakawayFlag = false, badConnectionFlag = false }
                     }
                 });
-                var after = store.LoadRank(player.PlayerId, ProgressionKey.KingOfTheHill);
                 Assert.Equal(KothRules.BattleRuleType,
                     result.RootElement.GetProperty("userBattleRank").GetProperty("battleRuleType").GetInt32());
-                if (own > other) Assert.Equal(before.BattlePoint + 50, after.BattlePoint);
-                else if (own == other) Assert.Equal(before.BattlePoint, after.BattlePoint);
-                else
-                {
-                    // Losing 20 is clamped at the current rank's floor, as in the other ranked modes.
-                    Assert.InRange(after.BattlePoint, before.BattlePoint - 20, before.BattlePoint);
-                    if (before.BattlePoint > RankProgression.StartBattlePoint)
-                        Assert.Equal(before.BattlePoint - 20, after.BattlePoint);
-                }
+                // Losing 20 is held at session's floor, as in the other ranked modes.
+                Assert.Equal(own > other ? before + 50 : own < other ? Math.Max(FakeOtomoSocial.Floor, before - 20) : before,
+                    Points(player, Hill));
+                Assert.Equal(own > other ? "win" : own < other ? "loss" : "tie",
+                    BattleFact(player, entryId).GetProperty("outcome").GetString());
             }
 
             cancel.Cancel();
@@ -440,19 +458,13 @@ public sealed partial class KothTests : IDisposable
         }
 
         await Battle(1, 0);
-        Assert.Equal((1, 0), (Streak(first), Streak(second)));
+        Assert.Equal((250, 200), (Points(first, Hill), Points(second, Hill)));
         await Battle(0, 1);
-        Assert.Equal((0, 1), (Streak(first), Streak(second)));
-        await Battle(1, 0);
-        Assert.Equal((1, 0), (Streak(first), Streak(second)));
+        Assert.Equal((230, 250), (Points(first, Hill), Points(second, Hill)));
         await Battle(0, 0);
-        Assert.Equal((0, 0), (Streak(first), Streak(second)));
+        Assert.Equal((230, 250), (Points(first, Hill), Points(second, Hill)));
         // Nothing of this reached Flag Flight.
-        foreach (var player in new[] { first, second })
-        {
-            Assert.Equal(RankProgression.Starting, store.LoadRank(player.PlayerId, ProgressionKey.Flag));
-            Assert.False(store.TryLoad(player.PlayerId)!.BadgeStats.WinStreaks.ContainsKey((int)ProgressionKey.Flag));
-        }
+        Assert.DoesNotContain(_otomo.Awards, award => award.RuleType != Hill);
     }
 
     private sealed class Writer : IServerStreamWriter<GetAssignmentsResponse>
@@ -470,7 +482,8 @@ public sealed partial class KothTests : IDisposable
 
     private static async Task<Session> AuthAsync(HttpClient client)
     {
-        var payload = JsonSerializer.Serialize(new { hash = SessionKey, uuid = Guid.NewGuid().ToString("N") });
+        var uuid = Guid.NewGuid().ToString("N");
+        var payload = JsonSerializer.Serialize(new { hash = SessionKey, uuid });
         using var request = new HttpRequestMessage(HttpMethod.Post, "/auth/index")
         {
             Content = new ByteArrayContent(D2CCodec.Encode(Encoding.UTF8.GetBytes(payload), Encoding.ASCII.GetBytes(CommonCode), new byte[16]))
@@ -479,7 +492,8 @@ public sealed partial class KothTests : IDisposable
         using var response = await client.SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return new Session(response.Headers.GetValues("x-app-access-token").Single(), Encoding.ASCII.GetBytes(SessionKey),
-            long.Parse(response.Headers.GetValues("x-app-user-id").Single(), CultureInfo.InvariantCulture));
+            long.Parse(response.Headers.GetValues("x-app-user-id").Single(), CultureInfo.InvariantCulture),
+            OtomoTestEnvironment.Server.AccountFor(OtomoDeviceId.FromDeviceUuid(uuid))!);
     }
 
     private static async Task<HttpResponseMessage> SendAsync(HttpClient client, Session session, string path, object payload)
@@ -491,7 +505,9 @@ public sealed partial class KothTests : IDisposable
         request.Headers.Host = Host;
         request.Headers.Add("x-app-access-token", session.Token);
         var response = await client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        // A refused festival entry is the one answer sent with an HTTP error, so the client reads its text.
+        if (path != "/battle/entry" || response.StatusCode != HttpStatusCode.BadRequest)
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return response;
     }
 

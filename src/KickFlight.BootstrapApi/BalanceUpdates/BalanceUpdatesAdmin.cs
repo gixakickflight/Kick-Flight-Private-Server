@@ -18,10 +18,10 @@ public static class BalanceUpdatesAdmin
     {
         services.AddSingleton(provider =>
         {
-            var chat = provider.GetService<ChatTranslationOptions>() ?? ChatTranslationOptions.FromConfiguration(configuration);
-            // A registered client is only for tests; the chat builds its own and is not affected.
-            var client = provider.GetService<ITextGenerationClient>() ?? (chat.Enabled
-                ? GeminiInteractionsClient.Create(chat, provider.GetRequiredService<ILogger<GeminiInteractionsClient>>())
+            var generation = TextGenerationOptions.FromConfiguration(configuration);
+            // A registered client is only for tests.
+            var client = provider.GetService<ITextGenerationClient>() ?? (generation.Enabled
+                ? GeminiInteractionsClient.Create(generation, provider.GetRequiredService<ILogger<GeminiInteractionsClient>>())
                 : null);
             return new BalanceTranslationQueue(
                 () => provider.GetRequiredService<BalanceUpdatesService>(), client,

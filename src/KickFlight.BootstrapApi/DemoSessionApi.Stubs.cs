@@ -1,4 +1,5 @@
 using System.Text.Json;
+using KickFlight.BootstrapApi.Otomo;
 using KickFlight.BootstrapApi.PlayerStore;
 
 namespace KickFlight.BootstrapApi;
@@ -25,7 +26,8 @@ public sealed partial class DemoSessionApi
     // unconditionally and NullReferenceExceptions on an array that is missing, not merely empty. So the payloads
     // below are the DTO's full field list (../Kick-Flight-Assets/server_revival_analysis/il2cpp/dump.cs) filled with
     // neutral values - nothing here is real data.
-    private async Task<IResult?> TryHandleStubAsync(string path, HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> TryHandleStubAsync(string path, HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
         switch (path)
         {
@@ -35,30 +37,32 @@ public sealed partial class DemoSessionApi
                 return await HandleAnalysisIndexAsync(context, state, key);
 
             case "/follow/index":
-                return await HandleFollowIndexAsync(context, state, key);
+                return await HandleFollowIndexAsync(context, ticket, state, key);
             case "/follow/online":
-                return await HandleFollowOnlineAsync(context, state, key);
+                return await HandleFollowOnlineAsync(context, ticket, state, key);
             case "/follow/search":
-                return await HandleFollowSearchAsync(context, state, key);
+                return await HandleFollowSearchAsync(context, ticket, state, key);
             case "/follow/add":
-                return await HandleFollowMutationAsync(context, state, key, add: true);
+                return await HandleFollowMutationAsync(context, ticket, state, key, add: true);
             case "/follow/remove":
-                return await HandleFollowMutationAsync(context, state, key, add: false);
+                return await HandleFollowMutationAsync(context, ticket, state, key, add: false);
             case "/follower/index":
-                return await HandleFollowerIndexAsync(context, state, key);
+                return await HandleFollowerIndexAsync(context, ticket, state, key);
             case "/follower/read":
                 return await HandleFollowerReadAsync(context, state, key);
+            // A real friend is a session friendship, made by a friend invitation: the token is the player's own invite code
+            // and applying someone's token redeems it (DemoSessionApi.SocialRanking.cs).
             case "/realFriend/token":
-                return OkJson(context, key, JsonSerializer.Serialize(new { token = _playerStore.GetOrCreateRealFriendToken(state.PlayerId) }));
+                return await HandleRealFriendTokenAsync(context, ticket, state, key);
             case "/realFriend/apply":
-                return await HandleRealFriendApplyAsync(context, state, key);
+                return await HandleRealFriendApplyAsync(context, ticket, state, key);
 
             case "/user/search":
-                return await HandleUserSearchStubAsync(context, state, key);
+                return await HandleUserSearchStubAsync(context, ticket, state, key);
             case "/user/detail":
-                return await HandleUserDetailStubAsync(context, state, key);
+                return await HandleUserDetailStubAsync(context, ticket, state, key);
             case "/user/change":
-                return await HandleUserChangeStubAsync(context, state, key);
+                return await HandleUserChangeStubAsync(context, ticket, state, key);
             case "/user/birthday":
                 return OkJson(context, key, """{"dataUsageAgreementConfirmFlag":false}""");
             case "/user/displayUserId":
@@ -68,7 +72,7 @@ public sealed partial class DemoSessionApi
             case "/ranking/user":
             case "/ranking/follow":
             case "/ranking/region":
-                return await HandleRankingAsync(context, state, key, path);
+                return await HandleRankingAsync(context, ticket, state, key, path);
 
             case "/sns/index":
                 return OkJson(context, key, """{"userProfileList":[]}""");
@@ -81,13 +85,8 @@ public sealed partial class DemoSessionApi
                 return OkJson(context, key,
                     """{"receivedUserCapsuleList":[],"receivedUserDiscList":[],"receivedUserHonorList":[],"receivedUserItemList":[],"unreceivedUserPresentList":[],"userPresentHistoryList":[],"userMissionProgressList":[]}""");
 
-            case "/mission/index":
-            case "/mission/read":
-            case "/mission/tweet":
-                return OkJson(context, key, """{"userMissionProgressList":[],"userDailyRandomMissionTaskList":[]}""");
-            case "/mission/receipt":
-                return OkJson(context, key,
-                    """{"receivedUserCapsuleList":[],"receivedUserDiscList":[],"receivedUserHonorList":[],"receivedUserItemList":[],"receivedUserStampList":[],"userPresentList":[],"userMissionProgressList":[],"receivedRewardList":[]}""");
+            // /mission/index, read, tweet and receipt are economy's tracks (DemoSessionApi.Missions.cs). The daily
+            // random missions are not ported, so change hands back the neutral task the DTO requires.
             case "/mission/change":
                 return OkJson(context, key, $$"""{"userDailyRandomMissionTask":{{NeutralDailyRandomMissionTask}}}""");
 
@@ -108,16 +107,7 @@ public sealed partial class DemoSessionApi
                 return OkJson(context, key, """{"festivalMatchResultList":[]}""");
 
             case "/chatRoomComment/write":
-                return await HandleChatWriteAsync(context, state, key);
-
-            case "/capsule/immediateOpen":
-                // Only this one repeats userItemList: the client refreshes the item counters from it without
-                // re-fetching the startup payload.
-                return OkJson(context, key,
-                    $$"""{"dropDiscList":[],"receivedUserDiscList":[],"receivedUserItemList":[],"userItemList":{{BuildUserItemListJson(state)}},"capsuleEffectType":0,"userPresentList":[],"userMissionProgressList":[],"userDailyRandomMissionTaskList":[],"receivedRewardList":[],"premiumFlag":false}""");
-            case "/capsule/open":
-                return OkJson(context, key,
-                    """{"dropDiscList":[],"receivedUserDiscList":[],"receivedUserItemList":[],"capsuleEffectType":0,"userPresentList":[],"userMissionProgressList":[],"userDailyRandomMissionTaskList":[],"receivedRewardList":[],"premiumFlag":false}""");
+                return await HandleChatWriteAsync(context, ticket, state, key);
 
             default:
                 return null;
@@ -126,7 +116,8 @@ public sealed partial class DemoSessionApi
 
     // user/search is a display-id lookup. Only return accounts with persisted profiles; unknown ids are a normal
     // lookup miss instead of fabricated Player NNNN identities.
-    private async Task<IResult?> HandleUserSearchStubAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleUserSearchStubAsync(HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
         var displayUserId = CurrentDisplayUserId(state);
         var body = await ReadBodyAsync(context.Request);
@@ -148,14 +139,21 @@ public sealed partial class DemoSessionApi
             return StatusError(context, key);
         }
 
-        var record = FindProfileByDisplayOrStoredId(displayUserId);
-        if (record is null) return StatusError(context, key);
-        var profile = SocialProfileJson(state, record, FollowStatusFor(state.PlayerId, record.PlayerId), false);
+        var local = FindProfileByDisplayOrStoredId(displayUserId);
+        if (local is null) return StatusError(context, key);
+        var (record, _, cardFailure) = await ReadTargetCardAsync(context, key, "/user/search", local);
+        if (record is null) return cardFailure;
+        var marks = await ReadFollowMarksAsync(ticket, "/user/search", context.RequestAborted);
+        var (cardRanks, cardError) = await TryReadCardRanksAsync(ticket, state, [record.PlayerId], context.RequestAborted);
+        if (cardRanks is null) return SocialUnavailable(context, "/user/search", cardError);
+        var profile = SocialProfileJson(state, record, marks.StatusOf(state.PlayerId, record.PlayerId), false,
+            cardRanks[record.PlayerId], await HonorsOfAsync(ticket, state, [record.PlayerId], context.RequestAborted));
 
         return OkJson(context, key, $$"""{"userProfile":{{profile}}}""");
     }
 
-    private async Task<IResult?> HandleUserDetailStubAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleUserDetailStubAsync(HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
         var searchUserId = state.PlayerId;
         var body = await ReadBodyAsync(context.Request);
@@ -175,13 +173,24 @@ public sealed partial class DemoSessionApi
             return StatusError(context, key);
         }
 
-        var record = FindProfileByDisplayOrStoredId(searchUserId);
-        if (record is null) return StatusError(context, key);
-        var targetState = _playerStore.TryLoad(record.PlayerId);
+        var local = FindProfileByDisplayOrStoredId(searchUserId);
+        if (local is null) return StatusError(context, key);
+        var targetState = _playerStore.TryLoad(local.PlayerId);
         if (targetState is null) return StatusError(context, key);
+        // The name and the decks are session's answer for that player (its card and its loadout); the kicker, costume and honor are the game rows'.
+        var (record, _, cardFailure) = await ReadTargetCardAsync(context, key, "/user/detail", local);
+        if (record is null) return cardFailure;
+        var (targetLoadout, loadoutError) = await TryReadPlayerLoadoutAsync(
+            _playerStore.FindOtomoPlayer(local.PlayerId)!.OtomoPlayerId, context.RequestAborted);
+        if (targetLoadout is null)
+        {
+            if (loadoutError is OtomoRankException { Failure: OtomoRankFailure.Refused, Code: "player_not_found" })
+                return StatusError(context, key);
+            return LoadoutUnavailable(context, "/user/detail", loadoutError);
+        }
 
         NormalizeCostume(targetState);
-        if (!TryBuildUserBattleParameterJson(targetState, out var battleParameter))
+        if (!TryBuildUserBattleParameterJson(targetState, targetLoadout, out var battleParameter))
             return StatusError(context, key);
 
         var targetProfile = record with
@@ -189,12 +198,17 @@ public sealed partial class DemoSessionApi
             KickerId = targetState.KickerId,
             KickerCostumeId = targetState.KickerCostumeId
         };
-        var profile = SocialProfileJson(state, targetProfile, FollowStatusFor(state.PlayerId, record.PlayerId), false);
+        var marks = await ReadFollowMarksAsync(ticket, "/user/detail", context.RequestAborted);
+        var (cardRanks, cardError) = await TryReadCardRanksAsync(ticket, state, [record.PlayerId], context.RequestAborted);
+        if (cardRanks is null) return SocialUnavailable(context, "/user/detail", cardError);
+        var profile = SocialProfileJson(state, targetProfile, marks.StatusOf(state.PlayerId, record.PlayerId), false,
+            cardRanks[record.PlayerId], await HonorsOfAsync(ticket, state, [record.PlayerId], context.RequestAborted));
         return OkJson(context, key,
             $$"""{"userProfile":{{profile}},"userBattleParameter":{{battleParameter}},"snsScreenName":""}""");
     }
 
-    private async Task<IResult?> HandleUserChangeStubAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleUserChangeStubAsync(HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
         var body = await ReadBodyAsync(context.Request);
         try
@@ -204,13 +218,15 @@ public sealed partial class DemoSessionApi
             var root = document.RootElement;
             if (root.TryGetProperty("honorId", out var honorProp))
             {
-                if (!honorProp.TryGetInt32(out var honorId) || !BadgeAwardRules.EquipHonor(state, honorId))
+                if (!honorProp.TryGetInt32(out var honorId)
+                    || !await EquipHonorAsync(ticket, honorId, context.RequestAborted))
                     return StatusError(context, key);
-                SaveUserState(state, allowEquippedHonorChange: true);
             }
             // The DTO names the field "name"; older captures renamed it, so both spellings are accepted.
             if (TryGetString(root, "userName", out var newName) || TryGetString(root, "name", out newName))
             {
+                if (await RenameAtSessionAsync(context, key, ticket, state, newName, "/user/change") is { } refused)
+                    return refused;
                 state.UserName = newName;
                 SaveUserState(state);
                 _logger.LogInformation("Renamed user {UserId} to {UserName}", state.UserId, newName);
@@ -236,7 +252,7 @@ public sealed partial class DemoSessionApi
 
     // A name is only ever set by the player, through /tutorial/end. Until then the profile screens still have to
     // render something, so they get "Player" plus the low four digits of the id. It is display only: the stored
-    // name stays empty, which is what keeps tutorialProgressStatus at 206 and the player on the name window.
+    // name stays empty, which is what keeps tutorialProgressStatus below 207 and the player in the tutorial.
     private static string CurrentUserName(SessionState state) =>
         state.HasName ? state.UserName : $"Player {DefaultNameSuffix(state.UserId)}";
 
@@ -246,50 +262,47 @@ public sealed partial class DemoSessionApi
     private static long CurrentDisplayUserId(SessionState state) =>
         PlayerDisplayIdCodec.ToPublic(long.TryParse(state.UserId, out var parsed) ? parsed : 1000001);
 
+    // The game row a numeric id (a search box, a profile tap) names. It supplies the id mapping and the kicker and costume
+    // the adapter keeps; the name on the card is session's (ReadTargetCardAsync), never this row's DisplayName.
     private PlayerProfile? FindProfileByDisplayOrStoredId(long id) =>
         PlayerDisplayIdCodec.Find(id, _playerStore.FindProfile);
 
-    // ResponseUserProfile, field for field. Frames and battle ranks mirror what BuildHomeJson already serves for the
-    // same user (an empty userFrameList leaves the profile card without a frame to draw).
-    private string BuildUserProfileJson(SessionState state, string userId, long displayUserId, string name) =>
-        JsonSerializer.Serialize(new
+    // Another player's card from session: the game row with the name session shows for that player, and the card itself. A row with no otomo account was never signed in through otomo and has no card, so it is
+    // a lookup miss; a player session does not know is one too; session not answering is the 503 contract.
+    private async Task<(PlayerProfile? Profile, SessionPlayerProfile? Card, IResult? Failure)> ReadTargetCardAsync(
+        HttpContext context, byte[] key, string path, PlayerProfile local)
+    {
+        var link = _playerStore.FindOtomoPlayer(local.PlayerId);
+        if (link is null)
         {
-            userId,
-            displayUserId = PlayerDisplayIdCodec.ToPublic(displayUserId),
-            name,
-            honorId = BadgeAwardRules.GetOwnedHonorIds(state).Contains(state.HonorId)
-                ? state.HonorId
-                : BadgeAwardRules.DefaultHonorId,
-            userFrameList = new[]
+            _logger.LogInformation("{Path}: game row {PlayerId} has no otomo account, so there is no card to show", path,
+                local.PlayerId);
+            return (null, null, StatusError(context, key));
+        }
+
+        var (card, error) = await TryReadCardAsync(link.OtomoPlayerId, context.RequestAborted);
+        if (card is null)
+        {
+            if (error is OtomoRankException { Failure: OtomoRankFailure.Refused, Code: "player_not_found" })
             {
-                new { battleRuleType = 1, frameId = 1 },
-                new { battleRuleType = 2, frameId = 1 },
-                new { battleRuleType = 3, frameId = 1 }
-            },
-            kickerId = state.KickerId,
-            kickerCostumeId = state.KickerCostumeId,
-            onlineFlag = true,
-            battleFlag = false,
-            officialFlag = false,
-            languageCode = "es",
-            followStatus = 0,
-            newFlag = false,
-            userBattleRankList = BuildBattleRankList(state),
-            snsUserName = "",
-            snsScreenName = "",
-            snsUserImageUrl = ""
-        });
+                _logger.LogInformation("{Path}: session has no card for otomo player {OtomoPlayerId}", path, link.OtomoPlayerId);
+                return (null, null, StatusError(context, key));
+            }
+            return (null, null, LoadoutUnavailable(context, path, error));
+        }
+        return (local with { DisplayName = card.DisplayName ?? "" }, card, null);
+    }
 
     // The client resolves every disc id through DiscMasterData while building a friend card. Keep the detail
-    // payload tied to the target's persisted active deck, with the same initial deck as SessionState when a slot
-    // is absent or invalid. Rule 1 is the valid regular rule; SessionState does not persist a selected rule.
-    private bool TryBuildUserBattleParameterJson(SessionState state, out string json)
+    // payload tied to the target's active deck as session holds it, with the initial deck where a slot is absent or
+    // invalid. Rule 1 is the valid regular rule; no selected rule is stored.
+    private bool TryBuildUserBattleParameterJson(SessionState state, Loadout loadout, out string json)
     {
         json = "";
         if (_discIdList.Count < 4) return false;
 
         int[] initialDeck = [3010001, 3010002, 3010003, 3010004];
-        var activeDeck = state.Decks.GetValueOrDefault(state.ActiveDeckNumber) ?? [];
+        var activeDeck = loadout.DeckSets.GetValueOrDefault(loadout.ActiveDeck) ?? [];
         int DiscAt(int slot)
         {
             var current = slot < activeDeck.Count ? activeDeck[slot] : 0;
@@ -301,9 +314,12 @@ public sealed partial class DemoSessionApi
         }
 
         var discIds = Enumerable.Range(0, 4).Select(DiscAt).ToArray();
-        int LevelOf(int discId) => state.Discs.TryGetValue(discId, out var disc) && disc.Level > 0
-            ? disc.Level
-            : 10;
+        // A disc's level is attrs.level on that player's own possession, and economy's player plane is read on the
+        // caller's token: there is no cross-player inventory read, and the staff route needs a credential this adapter
+        // does not hold. So a friend card shows every disc at the level its rarity starts at, which is what a disc
+        // nobody has raised fights at. It is a deliberate loss, recorded in docs/OTOMO_SOCIAL_DISCS.md; the card's
+        // kicker, costume and deck are still that player's own.
+        int LevelOf(int discId) => _tuning.StartLevel(_discRarity.GetValueOrDefault(discId));
 
         json = JsonSerializer.Serialize(new
         {
@@ -317,16 +333,6 @@ public sealed partial class DemoSessionApi
         });
         return true;
     }
-
-    // Same four rows BuildStartupJson emits, built from the live counters.
-    private static string BuildUserItemListJson(SessionState state) =>
-        JsonSerializer.Serialize(new[]
-        {
-            new { itemId = 1, amount = state.ItemJetCoins },
-            new { itemId = 2, amount = state.ItemPaidJetCoins },
-            new { itemId = 3, amount = state.ItemDiscForce },
-            new { itemId = 4, amount = state.ItemKickPoints }
-        });
 
     private static IResult OkJson(HttpContext context, byte[] key, string json)
     {

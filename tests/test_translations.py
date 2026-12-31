@@ -252,6 +252,31 @@ class RenamedModeTest(unittest.TestCase):
                 self.assertNotIn("Barullo", row[width - 2], row[0])
 
 
+class ExchangeShopTextTest(unittest.TestCase):
+    """The client's Kick Point exchange keys describe the only goods-shop product, which costs Jet Coin."""
+
+    def rows(self):
+        return {r[0]: r[1:] for r in psv("ui*.psv", 6)}
+
+    def test_exchange_popups_name_jet_coin(self):
+        rows = self.rows()
+        for key in ("exchangeConfirm.message", "common.lackKickPoint"):
+            english, japanese, spanish, portuguese, chinese = rows[key]
+            self.assertIn("ジェットコイン", japanese, key)
+            for text in (english, spanish, portuguese, chinese):
+                self.assertIn("Jet Coin", text, key)
+                self.assertNotIn("Kick P", text, key)
+
+    def test_limit_label_reads_as_unlimited(self):
+        # The client draws this label without a number; no listed product has a purchase limit.
+        self.assertEqual(self.rows()["exchange.limit"], ["No limit", "無制限", "Sin límite", "Sem limite", "無上限"])
+
+    def test_gear_equip_confirmation_fits_one_line(self):
+        # GearSetConfirmWindow shows one line only; "¿Equipar este engranaje?" was cut after "este".
+        for text in self.rows()["gear.setConfirm"][1:]:
+            self.assertLessEqual(len(text), 13, text)
+
+
 class IntentionalBlankTest(unittest.TestCase):
     def test_generator_keeps_listed_blank_rows_blank(self):
         module = generator()
@@ -272,6 +297,36 @@ class IntentionalBlankTest(unittest.TestCase):
             texts = {r["key"]: r["text"] for r in json.loads(master.read_text(encoding="utf-8"))}
         self.assertEqual(texts[listed], "")
         self.assertNotEqual(texts[unlisted], "")
+
+
+class CodeTextTest(unittest.TestCase):
+    """Player-facing sentences the server writes itself: mission titles, the festival and refused spends."""
+
+    def test_every_server_written_text_is_translated(self):
+        rows = {r[0] for r in psv("masters.psv", 5)}
+        source = ROOT / "src/KickFlight.BootstrapApi"
+        read = lambda name: (source / name).read_text(encoding="utf-8")
+        texts = set(re.findall(r'new\("mission\.[^"]+", \d+, \w+, \w+, "([^"]+)"', read("Otomo/EconomyMissions.cs")))
+        texts.update(re.findall(r'BuildupRefused\(context, "([^"]+)"\)', read("DemoSessionApi.cs")))
+
+        event = json.loads((ROOT / "config/festival_settings.json").read_text(encoding="utf-8"))
+        texts.update([event["name"], event["theme"]])
+        texts.update(team["name"] for team in event["teams"])
+        texts.update(text for page in event["rules"] for text in page.values())
+        code = read("FestivalEvent.cs")
+        texts.update(re.findall(r'yield return \("[\w.]+", "([^"]+)"\)', code))
+
+        catalog = load("badge_rule_catalog")["entries"]
+        kinds = {"battle_count", "registration_complete", "login_days", "wins_total", "kicker_wins", "mode_wins",
+                 "queue_wins", "mvp_count", "rank", "win_streak", "disc_upgrades", "stat_total"}
+        for entry in catalog:
+            rule = entry.get("requirements") or {}
+            if rule.get("kind") in kinds and (rule.get("target") or 0) > 0:
+                title = (entry.get("description") or "").removeprefix("Recognizes the listed achievement: ").strip()
+                texts.add(title or entry["name"])
+
+        self.assertGreater(len(texts), 150)
+        self.assertEqual(sorted(texts - rows), [])
 
 
 if __name__ == "__main__":

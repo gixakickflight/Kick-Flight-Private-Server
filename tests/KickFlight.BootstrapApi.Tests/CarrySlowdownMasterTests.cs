@@ -72,7 +72,10 @@ public sealed class CarrySlowdownOverrideTests : IDisposable
             """[{"id":1,"battleRuleId":1,"description":"d","subRuleName":"s","itemDecelerationMaxCount":2}]""");
         _factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
-            .UseSetting(MasterOverrides.ConfigurationKey, _root));
+            .UseSetting(MasterOverrides.ConfigurationKey, _root)
+            // Both tables are bound to the otomo release (Otomo:Masters:Tables), which wins over an override file
+            // whenever it is on; the override path is the no-otomo one (see MasterOverridesTests).
+            .UseSetting("Otomo:Masters:Enabled", "false"));
     }
 
     public void Dispose()

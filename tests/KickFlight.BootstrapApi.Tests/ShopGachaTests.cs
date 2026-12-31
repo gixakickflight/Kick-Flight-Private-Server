@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using KickFlight.BootstrapApi;
+using KickFlight.BootstrapApi.Otomo;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
@@ -9,8 +10,9 @@ using Xunit;
 
 namespace KickFlight.BootstrapApi.Tests;
 
-// Round C: the item stocks (gear stamps, gacha tickets), the disc/kicker gacha, the goods shop and the gacha masters.
-// Same auth -> access token -> encrypted POST flow as HarnessTests/PolishEndpointsTests.
+// The shop screen's DTO shapes and the gacha masters - the parts of the storefront that are the client's contract
+// rather than a value. What a purchase or a draw *does* is economy's, and EconomyEndToEndTests covers that; these
+// tests are here so a field the client deserializes cannot go missing while the value side is rewritten.
 public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
 {
     private const string Host = "kickflight-api.grenge.jp";
@@ -18,11 +20,9 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
 
     // The Item master rows the round adds on top of the four legacy counters.
     private const int GearMaterialItemId = 5;      // GoodsType 202, the gear stamps the gear screen counts
-    private const int KickerTicketItemId = 7;      // GoodsType 401
-    private const int DiscTicketItemId = 8;        // GoodsType 402
-    private const int DefaultStockAmount = 9999;
 
     private readonly WebApplicationFactory<Program> _factory;
+    private readonly FakeOtomoEconomy _economy = OtomoTestEnvironment.Economy;
 
     public ShopGachaTests(ServerTestHostFixture fixture)
     {
@@ -64,107 +64,17 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     }
 
     [Fact]
-    public async Task Startup_lists_the_eight_items_with_the_round_c_stocks_at_9999()
+    public async Task Startup_carries_the_item_rows_with_no_stock_of_its_own()
     {
+        // A player who owns nothing: the adapter has no demo stock to fall back on, so every counter is economy's
+        // answer, and economy says zero. Row 6, the Disc Fragment counter, is left out while it is zero: the Discs
+        // tab draws its fragment-exchange cell from it and nothing here converts fragments.
         var session = await CreateSessionAsync();
         var items = (await PostAsync(session, "/startup/index", null)).GetProperty("userItemList").EnumerateArray().ToList();
 
-        Assert.Equal(8, items.Count);
-        for (var i = 0; i < items.Count; i++)
-        {
-            Assert.Equal(i + 1, items[i].GetProperty("itemId").GetInt32());
-        }
-        // A fresh user owns the full stock: the four legacy counters keep their own defaults, 5-8 are the stocks.
-        Assert.Equal(208754, items[0].GetProperty("amount").GetInt32());
-        Assert.Equal(999999, items[2].GetProperty("amount").GetInt32());
-        foreach (var itemId in new[] { 5, 6, 7, 8 })
-        {
-            Assert.Equal(DefaultStockAmount, items[itemId - 1].GetProperty("amount").GetInt32());
-        }
-    }
-
-    [Fact]
-    public async Task Disc_draw_grants_a_disc_and_spends_one_ticket()
-    {
-        var session = await CreateSessionAsync();
-        var discIds = LoadMasterIds("masters_disc.json");
-
-        var draw = await PostAsync(session, "/gacha/discDraw", new { gachaId = 1, count = 1 });
-        var drops = draw.GetProperty("dropDiscList").EnumerateArray().ToList();
-        Assert.Single(drops);
-        Assert.Equal(1, drops[0].GetProperty("amount").GetInt32());
-        Assert.Contains(drops[0].GetProperty("discId").GetInt32(), discIds);
-
-        var received = draw.GetProperty("receivedUserDiscList").EnumerateArray().ToList();
-        Assert.Single(received);
-        Assert.Equal(drops[0].GetProperty("discId").GetInt32(), received[0].GetProperty("discId").GetInt32());
-        Assert.True(received[0].GetProperty("amount").GetInt32() >= 1);
-
-        // The draw repeats the whole item list, and the ticket really came down in the persisted save too.
-        Assert.Equal(8, draw.GetProperty("userItemList").GetArrayLength());
-        Assert.Equal(DefaultStockAmount, draw.GetProperty("drawableCount").GetInt32());
-
-        var startup = await PostAsync(session, "/startup/index", null);
-        Assert.Equal(DefaultStockAmount - 1, ItemAmount(startup, DiscTicketItemId));
-        Assert.Equal(DefaultStockAmount, ItemAmount(startup, KickerTicketItemId));
-        Assert.Equal(DefaultStockAmount - 1, ReadStockAmount(session, DiscTicketItemId));
-    }
-
-    [Fact]
-    public async Task Kicker_draw_returns_a_costume_row_id_and_spends_one_ticket()
-    {
-        var session = await CreateSessionAsync();
-        var costumeRowIds = LoadMasterIds("masters_kicker_costume.json");
-
-        var draw = await PostAsync(session, "/gacha/kickerDraw", new { gachaId = 1, count = 1 });
-        var drops = draw.GetProperty("dropKickerCostumeList").EnumerateArray().ToList();
-        Assert.Single(drops);
-        var costumeId = drops[0].GetProperty("kickerCostumeId").GetInt32();
-        Assert.Contains(costumeId, costumeRowIds);
-        Assert.True(drops[0].GetProperty("kickerId").GetInt32() > 0);
-        Assert.NotEmpty(draw.GetProperty("receivedUserKickerList").EnumerateArray().ToList());
-
-        var startup = await PostAsync(session, "/startup/index", null);
-        Assert.Equal(DefaultStockAmount - 1, ItemAmount(startup, KickerTicketItemId));
-        Assert.Equal(DefaultStockAmount, ItemAmount(startup, DiscTicketItemId));
-    }
-
-    [Fact]
-    public async Task Goods_shop_buy_adds_ten_stamps_and_subtracts_a_hundred_coins()
-    {
-        var session = await CreateSessionAsync();
-        var before = (await PostAsync(session, "/startup/index", null));
-        var coinsBefore = ItemAmount(before, 1);
-        var stampsBefore = ItemAmount(before, GearMaterialItemId);
-
-        // product 3 = "Gear Stamps x10": 100 JetCoin -> 10x item 5
-        var buy = await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 3 });
-
-        Assert.Equal(coinsBefore - 100, ItemAmount(buy, 1));
-        Assert.Equal(stampsBefore + 10, ItemAmount(buy, GearMaterialItemId));
-        var received = buy.GetProperty("receivedUserItemList").EnumerateArray().ToList();
-        Assert.Single(received);
-        Assert.Equal(GearMaterialItemId, received[0].GetProperty("itemId").GetInt32());
-        Assert.Equal(stampsBefore + 10, received[0].GetProperty("amount").GetInt32());
-        Assert.Equal(8, buy.GetProperty("userItemList").GetArrayLength()); // 4 legacy counters + 4 stocks
-
-        // ... and it is persisted, not just echoed back
-        var startup = await PostAsync(session, "/startup/index", null);
-        Assert.Equal(coinsBefore - 100, ItemAmount(startup, 1));
-        Assert.Equal(stampsBefore + 10, ItemAmount(startup, GearMaterialItemId));
-        Assert.Equal(stampsBefore + 10, ReadStockAmount(session, GearMaterialItemId));
-    }
-
-    [Fact]
-    public async Task Goods_shop_buy_refuses_a_product_it_cannot_afford()
-    {
-        var session = await CreateSessionAsync();
-        var buy = await PostAsync(session, "/goodsShop/buy", new { goodsShopProductId = 999 }, expectStatusZero: false);
-        Assert.Equal(JsonValueKind.Object, buy.ValueKind);
-
-        // The unknown product left the wallet alone.
-        var startup = await PostAsync(session, "/startup/index", null);
-        Assert.Equal(208754, ItemAmount(startup, 1));
+        Assert.Equal(7, items.Count);
+        Assert.Equal(EconomyCatalog.ItemMasterIds.Where(id => id != EconomyCatalog.DiscFragmentItemId).ToArray(), items.Select(item => item.GetProperty("itemId").GetInt32()).ToArray());
+        Assert.All(items, item => Assert.Equal(0, item.GetProperty("amount").GetInt32()));
     }
 
     [Theory]
@@ -185,13 +95,14 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     }
 
     [Fact]
-    public async Task Goods_shop_reset_repeats_the_item_list_and_the_products()
+    public async Task Goods_shop_reset_repeats_the_item_list_and_lists_only_gear_chips()
     {
         var session = await CreateSessionAsync();
         var reset = await PostAsync(session, "/goodsShop/reset", null);
 
-        Assert.Equal(8, reset.GetProperty("userItemList").GetArrayLength());
-        Assert.Equal(4, reset.GetProperty("goodsShopProductList").GetArrayLength());
+        Assert.Equal(7, reset.GetProperty("userItemList").GetArrayLength());
+        var product = Assert.Single(reset.GetProperty("goodsShopProductList").EnumerateArray().ToList());
+        Assert.Equal(3, product.GetProperty("id").GetInt32());
     }
 
     // The gacha DTOs, field for field: a missing field is a NullReferenceException while the client deserializes.
@@ -199,15 +110,19 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     public async Task Draw_and_information_responses_carry_every_field_of_their_dto()
     {
         var session = await CreateSessionAsync();
+        // Both draws are real rolls on economy, so this player needs both pools' price to draw once each.
+        _economy.Seed(session.Account, balances: [("jetcoin", 700)]);
 
-        var discDraw = await PostAsync(session, "/gacha/discDraw", new { gachaId = 1, count = 1 });
+        var discDraw = await PostAsync(session, "/gacha/discDraw", new { gachaId = 1 });
         AssertFields(discDraw,
             "dropDiscList", "receivedUserDiscList", "receivedUserItemList", "userItemList", "gachaDropCountRewardList",
             "modelId", "effectTopImageFilename", "effectBottomImageFilename", "capsuleEffectType", "drawableCount",
             "drawableDatetime", "completedDisplayFlag", "userPresentList", "userMissionProgressList",
             "userDailyRandomMissionTaskList", "receivedRewardList", "premiumFlag");
         AssertFields(discDraw.GetProperty("dropDiscList")[0], "discId", "amount", "discForceAmount");
-        AssertFields(discDraw.GetProperty("receivedUserDiscList")[0], "discId", "amount", "level", "registerDatetime");
+        // The client loads capsule/cp_<modelId> to open the draw; there is no cp_0, and it freezes without one.
+        Assert.True(discDraw.GetProperty("modelId").GetInt32() > 0);
+        Assert.False(discDraw.GetProperty("completedDisplayFlag").GetBoolean());
 
         var kickerDraw = await PostAsync(session, "/gacha/kickerDraw", new { gachaId = 1, count = 1 });
         AssertFields(kickerDraw,
@@ -234,9 +149,10 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     }
 
     // The home payload the shop screen is built from: HomeResponseData.discGachaGroupList / kickerGachaGroupList feed
-    // ShopDiscScroller._data, so both must carry a group (an empty list is what made GetCellHeight throw).
+    // ShopDiscScroller._data, so both must carry a group and a gacha row (an empty list is what made GetCellHeight
+    // throw).
     [Fact]
-    public async Task Home_lists_both_gacha_groups_and_the_four_goods_shop_products()
+    public async Task Home_lists_both_gacha_groups_and_the_gear_chip_product()
     {
         var session = await CreateSessionAsync();
         var home = await PostAsync(session, "/home/index", null);
@@ -251,24 +167,31 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
             "gachaGroupId", "name", "gachaType", "bannerImageFilename", "startDatetime", "endDatetime",
             "boxFlag", "stepFlag", "newFlag", "completedDisplayFlag", "remainingTimeDisplayFlag", "gachaList",
             "gachaDropCountRewardList");
-        Assert.Single(discGroups[0].GetProperty("gachaList").EnumerateArray().ToList());
-        AssertFields(discGroups[0].GetProperty("gachaList")[0],
+        var discRows = discGroups[0].GetProperty("gachaList").EnumerateArray().ToList();
+        Assert.Equal(2, discRows.Count);
+        AssertFields(discRows[0],
             "id", "dropAmount", "drawableCount", "drawableDatetime", "costGoodsType", "costGoodsId", "costAmount",
             "gachaBoxStatus", "stepNumber", "effectTopImageFilename", "effectBottomImageFilename");
-        // The disc gacha costs the disc ticket (item 8 / GoodsType 402), the kicker one the kicker ticket.
-        Assert.Equal(402, discGroups[0].GetProperty("gachaList")[0].GetProperty("costGoodsType").GetInt32());
-        Assert.Equal(8, discGroups[0].GetProperty("gachaList")[0].GetProperty("costGoodsId").GetInt32());
-        Assert.Equal(401, kickerGroups[0].GetProperty("gachaList")[0].GetProperty("costGoodsType").GetInt32());
+        // The disc tab's two buttons are economy's two disc pools, priced in Jet Coin (its client item id, GoodsType 101):
+        // one draw, and the eleven-draw bundle at its single price.
+        Assert.Equal(new[] { 1, 2 }, discRows.Select(row => row.GetProperty("id").GetInt32()).ToArray());
+        Assert.Equal(new[] { 1, 11 }, discRows.Select(row => row.GetProperty("dropAmount").GetInt32()).ToArray());
+        Assert.Equal(new[] { 300, 3000 }, discRows.Select(row => row.GetProperty("costAmount").GetInt32()).ToArray());
+        Assert.All(discRows, row =>
+        {
+            Assert.Equal(101, row.GetProperty("costGoodsType").GetInt32());
+            Assert.Equal(EconomyCatalog.JetCoinItemId, row.GetProperty("costGoodsId").GetInt32());
+            Assert.True(row.GetProperty("drawableCount").GetInt32() > 0);
+        });
+        // The kicker gacha is economy's pool, and its banner carries the pool's own price.
+        Assert.Equal(101, kickerGroups[0].GetProperty("gachaList")[0].GetProperty("costGoodsType").GetInt32());
+        Assert.Equal(300, kickerGroups[0].GetProperty("gachaList")[0].GetProperty("costAmount").GetInt32());
 
-        var products = home.GetProperty("goodsShopProductList").EnumerateArray().ToList();
-        Assert.Equal(4, products.Count);
-        Assert.Equal(new[] { 1, 2, 3, 4 }, products.Select(p => p.GetProperty("id").GetInt32()).ToArray());
-        AssertFields(products[0],
-            "id", "goodsShopType", "name", "costGoodsType", "costGoodsId", "costAmount", "resetType",
-            "startDatetime", "endDatetime", "resetDatetime", "limitedCount", "purchasableCount", "newFlag",
-            "goodsShopProductGoodsList");
-        AssertFields(products[0].GetProperty("goodsShopProductGoodsList")[0], "goodsType", "goodsId", "amount");
-        Assert.Equal(JetCoinGoodsType, products[0].GetProperty("costGoodsType").GetInt32());
+        // The Exchange tab lists the allow-listed product only (DemoSessionApi.Shop.cs, ListedGoodsShopProductIds).
+        var product = Assert.Single(home.GetProperty("goodsShopProductList").EnumerateArray().ToList());
+        Assert.Equal(3, product.GetProperty("id").GetInt32());
+        // The exchange popups are worded for a Jet Coin price (config/i18n).
+        Assert.Equal(101, product.GetProperty("costGoodsType").GetInt32());
         Assert.Empty(home.GetProperty("shopProductList").EnumerateArray().ToList());
     }
 
@@ -298,7 +221,7 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
         Assert.All(rows, row => Assert.True(row.TryGetProperty("id", out _), $"{masterName} row without id"));
     }
 
-    // LotteryDropDisc has to cover the whole disc master: the draw picks from these rows.
+    // LotteryDropDisc has to cover the whole disc master: the disc tab's information page lists it.
     [Fact]
     public async Task Lottery_drop_disc_covers_every_disc_and_lottery_drop_kicker_every_costume()
     {
@@ -316,13 +239,15 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
             dropKicker.Select(r => r.GetProperty("kickerCostumeId").GetInt32()).OrderBy(id => id).ToArray());
     }
 
+    // The Item master is served. The client resolves which userItemList row is Disc Force or Jet Coin by finding the
+    // goods type in this master (GoodsUtil.get_DiscForceItemId: ItemMaster.Find(goodsType == 302).Id); a fresh install
+    // with no Item master shows 0 for every counter and cannot pass the tutorial's build-up lesson.
     [Fact]
-    public async Task Served_item_master_has_the_eight_rows_of_the_round()
+    public async Task Item_master_is_served_so_the_counters_resolve()
     {
-        var items = await ReadMasterAsync("Item");
-        Assert.Equal(8, items.Count);
-        Assert.Equal([101, 102, 302, 701, 202, 303, 401, 402], items.Select(r => r.GetProperty("goodsType").GetInt32()).ToArray());
-        Assert.All(items, row => Assert.True(row.GetProperty("maxAmount").GetInt32() > 0));
+        var rows = await ReadMasterAsync("Item");
+        Assert.Contains(rows, r => r.GetProperty("goodsType").GetInt32() == JetCoinGoodsType && r.GetProperty("id").GetInt32() == 1010001);
+        Assert.Contains(rows, r => r.GetProperty("goodsType").GetInt32() == 302 && r.GetProperty("id").GetInt32() == 3020001);
     }
 
     // GoodsType.JetCoinFree: the currency every goods shop product is priced in.
@@ -336,19 +261,6 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
         {
             Assert.Contains(name, actual);
         }
-    }
-
-    private static int ItemAmount(JsonElement startup, int itemId) =>
-        startup.GetProperty("userItemList").EnumerateArray()
-            .First(item => item.GetProperty("itemId").GetInt32() == itemId)
-            .GetProperty("amount").GetInt32();
-
-    private int ReadStockAmount(DemoSession session, int itemId)
-    {
-        var file = Path.Combine(_factory.Services.GetRequiredService<IWebHostEnvironment>().ContentRootPath,
-            "data", "users", $"{session.UserId}.json");
-        using var document = JsonDocument.Parse(File.ReadAllText(file));
-        return document.RootElement.GetProperty("ItemAmounts").GetProperty(itemId.ToString()).GetInt32();
     }
 
     private async Task<List<JsonElement>> ReadMasterAsync(string masterName)
@@ -374,8 +286,9 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
     private async Task<DemoSession> CreateSessionAsync()
     {
         var client = _factory.CreateClient();
+        var uuid = Guid.NewGuid().ToString("N");
         var key = Encoding.ASCII.GetBytes("0123456789abcdef0123456789abcdef");
-        var payload = JsonSerializer.Serialize(new { hash = Encoding.ASCII.GetString(key), uuid = Guid.NewGuid().ToString("N") });
+        var payload = JsonSerializer.Serialize(new { hash = Encoding.ASCII.GetString(key), uuid });
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/auth/index")
         {
@@ -386,7 +299,8 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
         client.DefaultRequestHeaders.Add("x-app-access-token", response.Headers.GetValues("x-app-access-token").Single());
-        return new DemoSession(client, key, response.Headers.GetValues("x-app-user-id").Single());
+        var account = OtomoTestEnvironment.Server.AccountFor(OtomoDeviceId.FromDeviceUuid(uuid)) ?? "";
+        return new DemoSession(client, key, response.Headers.GetValues("x-app-user-id").Single(), account);
     }
 
     private static async Task<JsonElement> PostAsync(DemoSession session, string path, object? body, bool expectStatusZero = true)
@@ -407,5 +321,5 @@ public sealed class ShopGachaTests : IClassFixture<ServerTestHostFixture>
         return document.RootElement.Clone();
     }
 
-    private sealed record DemoSession(HttpClient Client, byte[] Key, string UserId);
+    private sealed record DemoSession(HttpClient Client, byte[] Key, string UserId, string Account);
 }

@@ -302,23 +302,23 @@
   .inst 0x910c03ff
   .inst 0xb9007e60
   b .Lv14
-  .inst 0xa9bd7bfd
-  .inst 0x910003fd
-  .inst 0xa90107e0
-  .inst 0xa9020fe2
-  .inst 0x2a0003e3
-  .inst 0x52800060
-  .inst 0x100000e1
-  .inst 0x10000102
-  bl .Lv15
-  .inst 0xa9420fe2
-  .inst 0xa94107e0
-  .inst 0xa8c37bfd
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
+  .inst 0xd503201f
   .inst 0xd65f03c0
-  .inst 0x4944464b  // data
-  .inst 0x00004741  // data
-  .inst 0x64253d76  // data
-  .inst 0x00000000  // data
+  .inst 0x4944464b
+  .inst 0x00004741
+  .inst 0x64253d76
+  .inst 0x00000000
 // blob 3: 0x159d6e0 len 372  cave: AI role Scramble candidate scoring weighting cave (KF_AI_ROLE_TARGETING=1)
 .Lb3:
   .inst 0xd10483ff
@@ -413,8 +413,8 @@
   .inst 0xa94007e0
   .inst 0x910483ff
   .inst 0xf9400341
-  b .Lv16
-// blob 4: 0x159d854 len 412  cave: experimental Scramble carrier low-HP deposit
+  b .Lv15
+// blob 4: 0x159d854 len 392  cave: experimental Scramble carrier low-HP deposit
 .Lb4:
   .inst 0xbd402261
   .inst 0xd10c03ff
@@ -453,33 +453,28 @@
   .inst 0xad1677fc
   .inst 0xad177ffe
   .inst 0xf9400e60
-  .inst 0xb4000360
+  .inst 0xb40002c0
   .inst 0x39438009
-  .inst 0x34000329
+  .inst 0x34000289
   .inst 0xb940c409
   .inst 0x71003d3f
-  .inst 0x540002c1
+  .inst 0x54000221
   .inst 0xf940c009
-  .inst 0xb4000289
+  .inst 0xb40001e9
   .inst 0x1e2e1001
   .inst 0x1e212000
-  .inst 0x54000226
-  .inst 0x5400020b
+  .inst 0x54000186
+  .inst 0x5400016b
   .inst 0xaa1f03e1
-  bl .Lv17
+  bl .Lv16
   .inst 0x528cccc9
   .inst 0x72a7e4c9
   .inst 0x1e270121
   .inst 0x1e212000
-  .inst 0x54000126
-  .inst 0x5400010b
+  .inst 0x54000086
+  .inst 0x5400006b
   .inst 0x52800029
   .inst 0xb90113e9
-  .inst 0x52800060
-  .inst 0x10000501
-  .inst 0x70000502
-  .inst 0x5283bc43
-  bl .Lv15
   .inst 0xad4807e0
   .inst 0xad490fe2
   .inst 0xad4a17e4
@@ -515,10 +510,10 @@
   .inst 0xa94d6ffa
   .inst 0xa94e77fc
   .inst 0x910c03ff
-  b .Lv18
-  .inst 0x4944464b  // data
-  .inst 0x76004741  // data
-  .inst 0x0064253d  // data
+  b .Lv17
+  .inst 0x4944464b
+  .inst 0x76004741
+  .inst 0x0064253d
 // blob 5: 0x159da48 len 48  cave: BatAbilityParameter..ctor HitInfo fallback -> _hitInfos[207] of skill_40001 when the timeline gave none
 .Lb5:
   .inst 0xb5000140
@@ -529,7 +524,7 @@
   ldr x8, kf_pool+0  // adrp 0x43bc000
   .inst 0xf9474508
   .inst 0xf9400102
-  bl .Lv19
+  bl .Lv18
   .inst 0xf84107fe
   .inst 0xaa0003e1
   .inst 0xd65f03c0
@@ -539,13 +534,13 @@
   .inst 0xf9000bf3
   .inst 0xaa0003f3
   .inst 0xaa1f03e1
-  bl .Lv20
+  bl .Lv19
   .inst 0xaa1303e0
   .inst 0xaa1f03e1
-  bl .Lv21
+  bl .Lv20
   .inst 0xb4000160
   .inst 0xaa1f03e1
-  bl .Lv22
+  bl .Lv21
   .inst 0xb4000100
   .inst 0x2a1f03e1
   .inst 0x529999a8
@@ -553,7 +548,7 @@
   .inst 0x1e270100
   .inst 0x1e2703e1
   .inst 0xaa1f03e2
-  bl .Lv23
+  bl .Lv22
   .inst 0xf9400bf3
   .inst 0xa8c27bfd
   .inst 0xd65f03c0
@@ -572,7 +567,7 @@
   .inst 0x5400006c
   .inst 0xbd405260
   .inst 0x1e202800
-  b .Lv24
+  b .Lv23
 // blob 8: 0x159e294 len 56  cave: SmogConditionAction.Initialize first-patch _intervalDistance = S>0 ? S : Radius+1 (dead body of HomeSumm
 .Lb8:
   .inst 0xf9402270
@@ -588,10 +583,10 @@
   .inst 0x5400004d
   .inst 0x1e204041
   .inst 0x2d098261
-  b .Lv25
+  b .Lv24
 // blob 9: 0x159e32c len 20  cave: rush push part 2 (get_eulerAngles) (dead tail of HomeSummonModelController.<LoadModelAsync>d__25.MoveNex
 .Lb9:
-  bl .Lv26
+  bl .Lv25
   .inst 0xbd4013e0
   .inst 0xa8c27bfd
   .inst 0xaa1f03e0
@@ -642,41 +637,38 @@
 .Lv14:  // -> il2cpp 0x1807478
   ldr x16, kf_pool+120
   br x16
-.Lv15:  // -> il2cpp 0x10d6270
+.Lv15:  // -> il2cpp 0x18072d4
   ldr x16, kf_pool+128
   br x16
-.Lv16:  // -> il2cpp 0x18072d4
+.Lv16:  // -> il2cpp 0x13be18c
   ldr x16, kf_pool+136
   br x16
-.Lv17:  // -> il2cpp 0x13be18c
+.Lv17:  // -> il2cpp 0x1808d44
   ldr x16, kf_pool+144
   br x16
-.Lv18:  // -> il2cpp 0x1808d44
+.Lv18:  // -> il2cpp 0x2c38144
   ldr x16, kf_pool+152
   br x16
-.Lv19:  // -> il2cpp 0x2c38144
+.Lv19:  // -> il2cpp 0x17f1b08
   ldr x16, kf_pool+160
   br x16
-.Lv20:  // -> il2cpp 0x17f1b08
+.Lv20:  // -> il2cpp 0x18c0d18
   ldr x16, kf_pool+168
   br x16
-.Lv21:  // -> il2cpp 0x18c0d18
+.Lv21:  // -> il2cpp 0x13c60f8
   ldr x16, kf_pool+176
   br x16
-.Lv22:  // -> il2cpp 0x13c60f8
+.Lv22:  // -> il2cpp 0x13ae9ac
   ldr x16, kf_pool+184
   br x16
-.Lv23:  // -> il2cpp 0x13ae9ac
+.Lv23:  // -> il2cpp 0x1849620
   ldr x16, kf_pool+192
   br x16
-.Lv24:  // -> il2cpp 0x1849620
+.Lv24:  // -> il2cpp 0x1849840
   ldr x16, kf_pool+200
   br x16
-.Lv25:  // -> il2cpp 0x1849840
+.Lv25:  // -> il2cpp 0x2789804
   ldr x16, kf_pool+208
-  br x16
-.Lv26:  // -> il2cpp 0x2789804
-  ldr x16, kf_pool+216
   br x16
 .data
 .p2align 3
@@ -698,7 +690,6 @@ kf_pool:
   .quad 0  // 0x13beaf0
   .quad 0  // 0x13bc3b8
   .quad 0  // 0x1807478
-  .quad 0  // 0x10d6270
   .quad 0  // 0x18072d4
   .quad 0  // 0x13be18c
   .quad 0  // 0x1808d44
@@ -730,7 +721,6 @@ kf_pool_rva:
   .quad 0x13beaf0
   .quad 0x13bc3b8
   .quad 0x1807478
-  .quad 0x10d6270
   .quad 0x18072d4
   .quad 0x13be18c
   .quad 0x1808d44
@@ -744,7 +734,7 @@ kf_pool_rva:
   .quad 0x2789804
 .global kf_pool_count
 kf_pool_count:
-  .word 28
+  .word 27
 .p2align 3
 .global kf_cave_slot_table
 kf_cave_slot_table:

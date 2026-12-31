@@ -55,9 +55,9 @@ costume_names = {
     5: "Formal Outfit",
     6: "Urban Outfit",
     7: "Special Edition",
-    21: "Festival Outfit",
-    22: "Summer Outfit",
-    23: "Winter Outfit",
+    21: "Halloween Outfit",
+    22: "Christmas Outfit",
+    23: "Summer Outfit",
     51: "Legendary Outfit",
     52: "Championship Outfit"
 }

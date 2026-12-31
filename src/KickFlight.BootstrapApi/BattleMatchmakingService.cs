@@ -4,6 +4,7 @@ using System.Text.Json;
 using Google.Protobuf.WellKnownTypes;
 using Grpc.Core;
 using OpenMatch;
+using KickFlight.BootstrapApi.Otomo;
 using KickFlight.BootstrapApi.PlayerStore;
 
 namespace KickFlight.BootstrapApi;
@@ -23,6 +24,12 @@ public sealed class BattleMatchmakingService
     // the current UTC second so an API restart cannot accidentally reuse a
     // still-cached Photon room from the previous process.
     private int _battleCounter = (int)(DateTimeOffset.UtcNow.ToUnixTimeSeconds() % 1_000_000_000);
+
+    // What a human's disc fights at when the entry carried no levels for the deck it ends up playing (the fallback
+    // deck below). The adapter sets it to the tuning's casual level (EconomyTuning.CasualDiscLevel) at boot; the
+    // initial value is that level's published default, for a matchmaker built without the adapter. Static like the
+    // gym switches, because the roster builders that read it are.
+    public static int UnchosenDeckDiscLevel { get; set; } = EconomyTuning.Defaults.CasualDiscLevel;
 
     private readonly IBotAiProfileProvider? _botAiProfiles;
 
@@ -83,6 +90,12 @@ public sealed class BattleMatchmakingService
         public int? BattleMatchType { get; set; }
         public int? BattleRuleType { get; set; }
         public List<int> DeckDiscs { get; set; } = [];
+        // The level each DeckDiscs slot fights at, chosen by the adapter when it issued the entry (casual flat,
+        // ranked stored: DemoSessionApi.DeckLevelsFor). Empty means "not chosen", which fights at
+        // UnchosenDeckDiscLevel.
+        public List<int> DeckDiscLevels { get; set; } = [];
+        // The Gear master row ids in the three slots of KickerCostumeId when the entry was issued; 0 = empty slot.
+        public int[] GearIds { get; set; } = new int[3];
         /// <summary>Stable matchmaking party identity. Null means the player queues alone.</summary>
         public string? PartyId { get; set; }
         /// <summary>
@@ -90,13 +103,15 @@ public sealed class BattleMatchmakingService
         /// matches these tickets instead of refusing them (see StreamAssignmentsCoreAsync).
         /// </summary>
         public bool IsDiag { get; set; }
+        /// <summary>The player's festival team, 0 without one. Only the festival rule's side allocation reads it.</summary>
+        public int FestivalTeamId { get; set; }
         /// <summary>Display-only profile shown in the matchmaking roster. Null = not provided (legacy 13 / default badge).</summary>
         public int? DisplayRank { get; set; }
         public int? DisplayHonorId { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         /// <summary>Set when the entry's room closed its window with this entry in the final roster (badge stat context).</summary>
         public string? AssignedBattleId { get; set; }
-        internal object BattleResultLock { get; } = new();
+        internal SemaphoreSlim BattleResultGate { get; } = new(1, 1);
         internal RankedResultSnapshot? AppliedRankedResult { get; set; }
     }
 
@@ -120,18 +135,19 @@ public sealed class BattleMatchmakingService
     public sealed record TeamLobbySnapshot(
         string MatchmakingTeamId, string Code, int BattleRuleId, IReadOnlyList<int> KickerCostumeIdList);
     public sealed record BattleResultEntry(string UserId, int BattleRuleId, int? MatchType, int? BattleRuleType);
-    public sealed record RankedResultSnapshot(ProgressionKey Key, RankState Before, RankState After);
+    public sealed record RankedResultSnapshot(ProgressionKey Key, BattleRankStanding Before, BattleRankStanding After);
     public sealed record BattleResultProcessing(BattleResultEntry Entry, RankedResultSnapshot? RankedResult, bool IsReplay);
 
     public TeamMemberEntry CreateTeam(
         string userId, string userName, int kickerId, int costumeId, int battleRuleId, List<int> deck, string code,
-        bool isDiag = false, int? matchType = null, int? battleRuleType = null)
+        bool isDiag = false, int? matchType = null, int? battleRuleType = null, List<int>? deckLevels = null,
+        IReadOnlyList<int>? gearIds = null)
     {
         lock (_teamLock)
         {
             var teamId = $"team-{Guid.NewGuid():N}"[..21];
             var member = RegisterTeamMember(userId, userName, kickerId, costumeId, battleRuleId, deck, teamId,
-                isDiag, matchType, battleRuleType);
+                isDiag, matchType, battleRuleType, deckLevels, gearIds);
             var team = new TeamLobby
             {
                 MatchmakingTeamId = teamId,
@@ -147,8 +163,10 @@ public sealed class BattleMatchmakingService
         }
     }
 
+    // deckLevels is asked with the team's match type, because the joiner's levels depend on what the team plays.
     public TeamMemberEntry? JoinTeam(
-        string teamId, string userId, string userName, int kickerId, int costumeId, List<int> deck, bool isDiag = false)
+        string teamId, string userId, string userName, int kickerId, int costumeId, List<int> deck, bool isDiag = false,
+        Func<int?, List<int>>? deckLevels = null, IReadOnlyList<int>? gearIds = null)
     {
         lock (_teamLock)
         {
@@ -158,7 +176,7 @@ public sealed class BattleMatchmakingService
             if (team.MembersByUserId.Count >= MaxPerTeam) return null;
 
             var member = RegisterTeamMember(userId, userName, kickerId, costumeId, team.BattleRuleId, deck, teamId,
-                isDiag, team.BattleMatchType, team.BattleRuleType);
+                isDiag, team.BattleMatchType, team.BattleRuleType, deckLevels?.Invoke(team.BattleMatchType), gearIds);
             AddMember(team, member);
             return new TeamMemberEntry(member.BattleEntryId, member.TicketId, team.MatchmakingTeamId);
         }
@@ -173,7 +191,7 @@ public sealed class BattleMatchmakingService
     /// </summary>
     public TeamMemberEntry? RejoinTeam(
         string battleEntryId, string userId, int? kickerId = null, int? costumeId = null, List<int>? deck = null,
-        bool isDiag = false)
+        bool isDiag = false, Func<int?, List<int>>? deckLevels = null, IReadOnlyList<int>? gearIds = null)
     {
         lock (_teamLock)
         {
@@ -195,7 +213,10 @@ public sealed class BattleMatchmakingService
             if (!played || team.IsStarted || team.MembersByUserId.Count >= MaxPerTeam) return null;
             member = RegisterTeamMember(userId, entry.UserName, kickerId ?? entry.KickerId,
                 costumeId ?? entry.KickerCostumeId, team.BattleRuleId, deck ?? entry.DeckDiscs, teamId,
-                isDiag, team.BattleMatchType, team.BattleRuleType);
+                isDiag, team.BattleMatchType, team.BattleRuleType,
+                deckLevels?.Invoke(team.BattleMatchType),
+                // Gears belong to one costume: the old entry's are carried over only with the same costume.
+                gearIds ?? ((costumeId ?? entry.KickerCostumeId) == entry.KickerCostumeId ? entry.GearIds : null));
             AddMember(team, member);
             return new TeamMemberEntry(member.BattleEntryId, member.TicketId, team.MatchmakingTeamId);
         }
@@ -400,10 +421,11 @@ public sealed class BattleMatchmakingService
 
     public (string battleEntryId, string ticketId) RegisterEntry(
         string userId, string userName, int kickerId, int costumeId, int battleRuleId, List<int> deck,
-        string? partyId = null, bool isDiag = false, int? matchType = null, int? battleRuleType = null)
+        string? partyId = null, bool isDiag = false, int? matchType = null, int? battleRuleType = null,
+        List<int>? deckLevels = null, IReadOnlyList<int>? gearIds = null)
     {
         var session = RegisterTeamMember(userId, userName, kickerId, costumeId, battleRuleId, deck, partyId,
-            isDiag, matchType, battleRuleType);
+            isDiag, matchType, battleRuleType, deckLevels, gearIds);
         return (session.BattleEntryId, session.TicketId);
     }
 
@@ -419,9 +441,15 @@ public sealed class BattleMatchmakingService
         session.DisplayHonorId = honorId;
     }
 
+    public void SetEntryFestivalTeam(string battleEntryId, int festivalTeamId)
+    {
+        if (_entriesByBattleEntryId.TryGetValue(battleEntryId, out var session)) session.FestivalTeamId = festivalTeamId;
+    }
+
     private BattleEntrySession RegisterTeamMember(
         string userId, string userName, int kickerId, int costumeId, int battleRuleId, List<int> deck, string? partyId,
-        bool isDiag = false, int? matchType = null, int? battleRuleType = null)
+        bool isDiag = false, int? matchType = null, int? battleRuleType = null, List<int>? deckLevels = null,
+        IReadOnlyList<int>? gearIds = null)
     {
         var entryId = $"be-{Guid.NewGuid():N}"[..12];
         var ticketId = $"ticket-{Guid.NewGuid():N}"[..16];
@@ -438,6 +466,8 @@ public sealed class BattleMatchmakingService
             BattleMatchType = matchType,
             BattleRuleType = battleRuleType,
             DeckDiscs = deck,
+            DeckDiscLevels = deckLevels ?? [],
+            GearIds = [gearIds?.ElementAtOrDefault(0) ?? 0, gearIds?.ElementAtOrDefault(1) ?? 0, gearIds?.ElementAtOrDefault(2) ?? 0],
             PartyId = string.IsNullOrWhiteSpace(partyId) ? null : partyId.Trim(),
             IsDiag = isDiag
         };
@@ -452,8 +482,8 @@ public sealed class BattleMatchmakingService
 
     // Arenas that ship complete in the capture: field/fld{id:05}, fielddata/fld{id:05}_{1,2,3} (crystal / flag / ball
     // variants), itemdata/ite{id:05}_{1,2,3} and minimap/mim{id:05}_0. 102/302/402/602/702/902 have a model but no
-    // fielddata, 11/0 are tutorial, 801 is the Trial arena, 9000x are the home stages. Every room draws one at random;
-    // /battle/start answers it (the client only reads the field from that response). Set KF_FIELDS=101 to pin one.
+    // fielddata, 11/0 are tutorial, 801 is the Trial arena, 9000x are the home stages. A room of a rule without arenas of
+    // its own (below) draws one at random; /battle/start answers it (the client only reads the field from that response). Set KF_FIELDS=101 to pin one.
     public static readonly int[] FieldPool = ParseFieldPool(Environment.GetEnvironmentVariable("KF_FIELDS"));
     private static readonly Random _fieldRandom = new();
 
@@ -467,6 +497,17 @@ public sealed class BattleMatchmakingService
     public static int PickRandomField()
     {
         lock (_fieldRandom) return FieldPool[_fieldRandom.Next(FieldPool.Length)];
+    }
+
+    // Rules with arenas of their own (the festival); every other rule draws from FieldPool.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<int, int[]> _fieldsByRule = new();
+
+    public void SetRuleFields(int battleRuleId, IEnumerable<int> fields) => _fieldsByRule[battleRuleId] = fields.ToArray();
+
+    public int PickField(int battleRuleId)
+    {
+        if (!_fieldsByRule.TryGetValue(battleRuleId, out var fields)) return PickRandomField();
+        lock (_fieldRandom) return fields[_fieldRandom.Next(fields.Length)];
     }
 
     /// <summary>Field of an existing room (both humans of a room must load the same arena), else null.</summary>
@@ -549,20 +590,28 @@ public sealed class BattleMatchmakingService
 
     /// <summary>
     /// Applies and caches one ranked result for an owned, server-issued entry. The per-entry gate keeps concurrent
-    /// retries from incrementing twice; the cache is assigned only after the caller's persistence callback succeeds
-    /// (a callback returning null applies nothing and caches nothing).
+    /// retries from awarding twice; the cache is assigned only after the caller's callback succeeds (a callback
+    /// returning null applies nothing and caches nothing, and one that throws releases the gate and caches nothing).
     /// </summary>
-    public BattleResultProcessing? ProcessRankedResultOnce(
-        string battleEntryId, string userId, Func<BattleResultEntry, RankedResultSnapshot?> persistRankedResult)
+    /// <remarks>
+    /// Session applies an award once per key, so the gate and cache are no longer what makes a retry safe. They are
+    /// what makes a retry's answer the same: session's reply to a repeated key is the standing as it is now, which no
+    /// longer says what the battle changed. The cache lives in memory and is only ever a replay of an answer.
+    /// </remarks>
+    public async Task<BattleResultProcessing?> ProcessRankedResultOnceAsync(
+        string battleEntryId, string userId, Func<BattleResultEntry, Task<RankedResultSnapshot?>> persistRankedResult)
     {
         if (!_entriesByBattleEntryId.TryGetValue(battleEntryId, out var entry) || entry.UserId != userId)
             return null;
 
-        lock (entry.BattleResultLock)
+        await entry.BattleResultGate.WaitAsync().ConfigureAwait(false);
+        try
         {
             var resultEntry = new BattleResultEntry(entry.UserId, entry.BattleRuleId,
                 entry.BattleMatchType, entry.BattleRuleType);
-            if (entry.BattleMatchType != 2 || entry.BattleRuleType is not (>= 1 and <= 3))
+            // Ranked (2) and regular (1) matches both move the ladder; the caller picks the outcomes, and the
+            // tenant's outcome_limits keep regular play below S.
+            if (entry.BattleMatchType is not (1 or 2) || entry.BattleRuleType is not (>= 1 and <= 3))
                 return new BattleResultProcessing(resultEntry, null, false);
 
             if (entry.AppliedRankedResult is { } cached)
@@ -570,10 +619,14 @@ public sealed class BattleMatchmakingService
 
             // A null snapshot means "no rank change for this attempt" (undetermined/tied result): nothing is cached,
             // so a later retry carrying a decidable result can still be applied once.
-            var applied = persistRankedResult(resultEntry);
+            var applied = await persistRankedResult(resultEntry).ConfigureAwait(false);
             if (applied is null) return new BattleResultProcessing(resultEntry, null, false);
             entry.AppliedRankedResult = applied;
             return new BattleResultProcessing(resultEntry, applied, false);
+        }
+        finally
+        {
+            entry.BattleResultGate.Release();
         }
     }
 
@@ -955,7 +1008,7 @@ public sealed class BattleMatchmakingService
                 {
                     BattleId = $"battle-{Interlocked.Increment(ref _battleCounter)}",
                     BattleRuleId = playerSession.BattleRuleId,
-                    FieldId = PickRandomField(),
+                    FieldId = PickField(playerSession.BattleRuleId),
                     HumanPlayers = [playerSession],
                     WindowDeadline = DateTime.UtcNow + MatchWindow
                 };
@@ -1261,6 +1314,10 @@ public sealed class BattleMatchmakingService
             }
 
             var discs = p.DeckDiscs.Count >= 4 ? p.DeckDiscs : [3010001, 3010002, 3010003, 3010004];
+            // The levels belong to the deck they were chosen for; a fallback deck has none and fights at the flat
+            // level, because nobody's save stands behind it.
+            var levels = p.DeckDiscs.Count >= 4 && p.DeckDiscLevels.Count >= 4 ? p.DeckDiscLevels : null;
+            int LevelAt(int slot) => levels is null ? UnchosenDeckDiscLevel : levels[slot];
             entries.Add(new MatchingPlayerBattleInfo
             {
                 userId = p.UserId,
@@ -1276,10 +1333,13 @@ public sealed class BattleMatchmakingService
                 kickerAiDiscDeckId = 0,  // Human
                 languageCode = "es",
                 frameId = 1,
-                discId1 = discs[0], discLevel1 = 10,
-                discId2 = discs[1], discLevel2 = 10,
-                discId3 = discs[2], discLevel3 = 10,
-                discId4 = discs[3], discLevel4 = 10
+                discId1 = discs[0], discLevel1 = LevelAt(0),
+                discId2 = discs[1], discLevel2 = LevelAt(1),
+                discId3 = discs[2], discLevel3 = LevelAt(2),
+                discId4 = discs[3], discLevel4 = LevelAt(3),
+                gearId1 = p.GearIds[0],
+                gearId2 = p.GearIds[1],
+                gearId3 = p.GearIds[2]
             });
         }
 
@@ -1297,6 +1357,10 @@ public sealed class BattleMatchmakingService
             .Select(group => group.ToList())
             .ToList();
 
+        // A festival room already shows the sides its teams will get.
+        var festival = IsFestivalRoom(players) ? AllocateSides(GroupParties(players), festival: true).Assignments : null;
+        if (festival is not null && festival.Count == players.Count) return festival;
+
         // Recruiting may temporarily contain a party combination that cannot fit. Keep groups intact in the
         // waiting display; final allocation below selects the largest compatible set for the battle.
         var interimTeams = new Dictionary<BattleEntrySession, int>();
@@ -1312,10 +1376,12 @@ public sealed class BattleMatchmakingService
 
     private sealed record PartyAllocation(Dictionary<BattleEntrySession, int> Assignments);
 
-    /// <summary>Select the largest whole-party subset that fits two four-player sides.</summary>
-    private PartyAllocation SelectBattleParties(IReadOnlyList<BattleEntrySession> players, string battleId)
-    {
-        var parties = players
+    private static bool IsFestivalRoom(IReadOnlyList<BattleEntrySession> players) =>
+        players.Count > 0 && players[0].BattleRuleId == FestivalEvent.RuleId && players.Any(player => player.FestivalTeamId > 0);
+
+    // Whole parties, oldest first.
+    private static List<List<BattleEntrySession>> GroupParties(IReadOnlyList<BattleEntrySession> players) =>
+        players
             .GroupBy(player => player.PartyId is { Length: > 0 } partyId
                 ? $"party:{partyId}"
                 : $"solo:{player.TicketId}", StringComparer.Ordinal)
@@ -1325,18 +1391,36 @@ public sealed class BattleMatchmakingService
             .ThenBy(group => group[0].UserId, StringComparer.Ordinal)
             .ToList();
 
-        var useModeAwareHumanComposition = players.Count > 0
+    /// <summary>Select the largest whole-party subset that fits two four-player sides.</summary>
+    private PartyAllocation SelectBattleParties(IReadOnlyList<BattleEntrySession> players, string battleId)
+    {
+        var parties = GroupParties(players);
+        // Festival sides follow the players' teams, so composition only picks the bots there.
+        var festival = IsFestivalRoom(players);
+
+        var useModeAwareHumanComposition = players.Count > 0 && !festival
             && !GymEnabled && !TestBotDiscDeckEnabled && _scrambleBotDecks.Count > 0
             && ScrambleBotCompositionSelector.ModeForBattleRuleId(players[0].BattleRuleId) is not null;
         if (useModeAwareHumanComposition)
             return SelectModeAwareBattleParties(parties, battleId, players[0].BattleRuleId);
 
+        return AllocateSides(parties, festival);
+    }
+
+    // Seats as many humans as fit, then the oldest parties; a festival then keeps each team on one side and the two
+    // apart, as far as that allows. It never leaves a player waiting for the right opponent: bots fill the rest.
+    private static PartyAllocation AllocateSides(IReadOnlyList<List<BattleEntrySession>> parties, bool festival)
+    {
+        var festivalTeam = festival
+            ? parties.SelectMany(party => party).Where(player => player.FestivalTeamId > 0).Min(player => player.FestivalTeamId)
+            : 0;
         // Each party has three states: queued for this match's Blue side, queued for Red, or left for the
         // next match. A room has at most eight entries, so this checks at most 3^8 combinations.
         var optionCount = (int)Math.Pow(3, parties.Count);
         var bestOption = -1;
         var bestPlayers = 0;
         var bestPriority = -1L;
+        var bestConflicts = int.MaxValue;
         var bestDifference = int.MaxValue;
         var bestBlueCount = -1;
         for (var option = 0; option < optionCount; option++)
@@ -1360,14 +1444,18 @@ public sealed class BattleMatchmakingService
 
             if (blueCount > MaxPerTeam || redCount > MaxPerTeam) continue;
             var difference = Math.Abs(blueCount - redCount);
+            var conflicts = festival ? FestivalConflicts(parties, option, festivalTeam) : 0;
+            var sameSeats = selectedPlayers == bestPlayers && priority == bestPriority;
             if (selectedPlayers > bestPlayers
                 || selectedPlayers == bestPlayers && priority > bestPriority
-                || selectedPlayers == bestPlayers && priority == bestPriority && difference < bestDifference
-                || selectedPlayers == bestPlayers && priority == bestPriority && difference == bestDifference && blueCount > bestBlueCount)
+                || sameSeats && conflicts < bestConflicts
+                || sameSeats && conflicts == bestConflicts && difference < bestDifference
+                || sameSeats && conflicts == bestConflicts && difference == bestDifference && blueCount > bestBlueCount)
             {
                 bestOption = option;
                 bestPlayers = selectedPlayers;
                 bestPriority = priority;
+                bestConflicts = conflicts;
                 bestDifference = difference;
                 bestBlueCount = blueCount;
             }
@@ -1385,6 +1473,25 @@ public sealed class BattleMatchmakingService
             foreach (var player in parties[i]) assignments[player] = team;
         }
         return new PartyAllocation(assignments);
+    }
+
+    // How many seated players sit away from their team's side, under the better of the two ways to colour the teams.
+    private static int FestivalConflicts(IReadOnlyList<List<BattleEntrySession>> parties, int option, int blueTeam)
+    {
+        var seated = 0;
+        var misplaced = 0;
+        foreach (var party in parties)
+        {
+            var side = option % 3;
+            option /= 3;
+            if (side == 0) continue;
+            foreach (var player in party.Where(player => player.FestivalTeamId > 0))
+            {
+                seated++;
+                if ((player.FestivalTeamId == blueTeam) != (side == 1)) misplaced++;
+            }
+        }
+        return Math.Min(misplaced, seated - misplaced);
     }
 
     private PartyAllocation SelectModeAwareBattleParties(

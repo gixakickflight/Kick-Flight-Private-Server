@@ -1,0 +1,39 @@
+{
+  "event_id": "christmas-2026",
+  "name": "Scramble",
+  "theme": "Which side are you on: Cake or Presents?",
+  "start": "2026-12-30T09:00:00+09:00",
+  "end": "2027-01-07T00:00:00+09:00",
+  "result_at": "2027-01-07T12:00:00+09:00",
+  "result_until": "2027-01-21T00:00:00+09:00",
+  "crystals": 100,
+  "win_points": 100,
+  "loss_points": 40,
+  "point_lottery": [
+    { "id": 1, "name": "x1", "coefficient": 1, "weight": 70 },
+    { "id": 2, "name": "x2", "coefficient": 2, "weight": 25 },
+    { "id": 3, "name": "x3", "coefficient": 3, "weight": 5 }
+  ],
+  "missions_enabled": true,
+  "missions": [
+    { "id": 401, "track": "mission.festival.xmas2026.play", "condition": "play", "title": "Play festival battles",
+      "steps": [ { "target": 3, "coins": 300 }, { "target": 10, "coins": 1000 } ] },
+    { "id": 402, "track": "mission.festival.xmas2026.win", "condition": "win", "title": "Win festival battles",
+      "steps": [ { "target": 1, "coins": 200, "tickets": 1 }, { "target": 5, "coins": 1000 } ] }
+  ],
+  "winner_discs": 3,
+  "other_discs": 1,
+  "featured_discs": [3010102, 3010112, 3010120, 3010116, 3010094],
+  "fields": [102, 302, 402],
+  "teams": [
+    { "id": 1, "name": "Team Cake", "color": "#E8486A" },
+    { "id": 2, "name": "Team Presents", "color": "#2FA36B" }
+  ],
+  "rules": [
+    { "title": "Pick a side", "text": "Choose a team. You can't change it later." },
+    { "title": "Festival match", "text": "Play {0} matches in the snowy night arenas." },
+    { "title": "100 crystals", "text": "Twice the crystals of a normal Scramble." },
+    { "title": "Earn points", "text": "Every match scores. Wins score more." },
+    { "title": "Results", "text": "Winners get 3 featured discs. Others get 1." }
+  ]
+}

@@ -2027,7 +2027,7 @@
  {
   "id": 406,
   "key": "exchange.limit",
-  "text": "Limit"
+  "text": "No limit"
  },
  {
   "id": 407,
@@ -2052,7 +2052,7 @@
  {
   "id": 411,
   "key": "exchangeConfirm.message",
-  "text": "Exchange using Kick Points?"
+  "text": "Exchange using Jet Coins?"
  },
  {
   "id": 412,
@@ -2102,7 +2102,7 @@
  {
   "id": 421,
   "key": "common.lackKickPoint",
-  "text": "Not enough Kick Points"
+  "text": "Not enough Jet Coins"
  },
  {
   "id": 422,
@@ -5293,5 +5293,10 @@
   "id": 1059,
   "key": "tutorial.graphicSettingTitle",
   "text": "Graphics Quality"
+ },
+ {
+  "id": 1060,
+  "key": "common.newTitle",
+  "text": "NEW"
  }
 ]

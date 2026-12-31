@@ -6,6 +6,14 @@ red privada de Compose y guarda sus datos en el volumen persistente `postgres-da
 la operación manual usan `deploy/docker-compose.vps.yml`. Las imágenes se construyen en la arquitectura de
 la VM.
 
+## otomo (obligatorio desde esta versión)
+
+Las cuentas, la economía, los rangos, los amigos, el chat, las repeticiones y las tablas del juego los sirve otomo, otra pila de
+Compose en este mismo host. **Instálala antes de desplegar esta versión**, siguiendo paso a paso
+[kf/RUNBOOK.md](https://github.com/tanukifurhire/kf-otomo/blob/main/kf/RUNBOOK.md) del repositorio `kf-otomo`. Si falta, el
+despliegue se detiene sin cambiar nada. La WebUI de balance se sigue usando igual, pero sus cambios se aplican con
+`publish.sh` de ese repositorio y no con el botón de reinicio. El mismo runbook explica cómo volver atrás.
+
 ## Requisitos
 
 - Una VM Linux con Docker Engine y Docker Compose v2.24.4 o posterior (el override de base externa usa `!override`).
@@ -26,7 +34,7 @@ obtiene y renueva automáticamente el certificado de Let's Encrypt para `kick-fl
 certificados y estado en los volúmenes Docker `caddy-data` y `caddy-config`. El DNS A del dominio debe
 apuntar a la IP pública del VPS y el firewall de OCI y el del host deben permitir TCP 80/443.
 La portada pública se sirve desde `deploy/site/index.html` en `/` mediante el contenedor `cdn`; usa la ruta
-actual `/apk/Fenix-2.11.900.apk` para descargar la APK. En una instalación limpia, la
+actual `/apk/Fenix-2.11.1000.apk` para descargar la APK. En una instalación limpia, la
 APK es el único archivo que se instala manualmente; el primer arranque descarga los recursos del juego desde
 el CDN del VPS, por lo que se requiere conexión a internet.
 

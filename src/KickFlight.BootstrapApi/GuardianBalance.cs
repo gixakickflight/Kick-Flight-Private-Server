@@ -24,7 +24,7 @@ namespace KickFlight.BootstrapApi;
 public static class GuardianBalance
 {
     public const int MinRank = 0;
-    public const int MaxRank = RankProgression.MaxRank;
+    public const int MaxRank = 16; // S+9, the last BattleRank row the client has a badge for (DemoSessionApi.Rank.cs)
     public const int RankC = 1;
     public const int CrystalProfile = 1;
     public const int BallProfile = 2;
@@ -65,6 +65,17 @@ public static class GuardianBalance
             ranks.Add(loadRank(playerId));
         }
         return Math.Clamp(ranks.Count == 0 ? fallback : ranks.Min(), MinRank, MaxRank);
+    }
+
+    /// <summary>(battle rule id, battleRuleType) of every BattleRule row that names both.</summary>
+    public static IReadOnlyList<(int RuleId, int RuleType)> RuleTypes(string battleRuleJson)
+    {
+        var rules = new List<(int, int)>();
+        using var document = JsonDocument.Parse(battleRuleJson);
+        foreach (var row in document.RootElement.EnumerateArray())
+            if (row.TryGetProperty("id", out var id) && row.TryGetProperty("battleRuleType", out var type))
+                rules.Add((id.GetInt32(), type.GetInt32()));
+        return rules;
     }
 
     /// <summary>

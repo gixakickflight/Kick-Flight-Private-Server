@@ -4,8 +4,10 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using KickFlight.BootstrapApi.Ops;
+using KickFlight.BootstrapApi.Otomo;
 using KickFlight.BootstrapApi.PlayerStore;
 using KickFlight.BootstrapApi.Push;
 using Microsoft.Extensions.Configuration;
@@ -31,8 +33,12 @@ public sealed partial class DemoSessionApi : IDisposable
 
     private const string CommonCode = "1a837b9ee2ae11a07a0f529a4cd4b61c";
     // The client keeps its downloaded masters until this header changes, so it must follow the content:
-    // a SHA-256 over every served table (see the end of the constructor). Editing any config/masters_*.json
-    // and restarting the server therefore makes the client re-download on its next launch.
+    // a SHA-256 over every served table (see PublishMasterState). Editing any config/masters_*.json and
+    // restarting the server therefore makes the client re-download on its next launch - and so does a published
+    // otomo release or a bot AI profile reload, without a restart, because both republish the catalogue in place.
+    //
+    // The catalogue is one immutable snapshot swapped under the lock: a publish can replace a table at any
+    // moment, so a reader must see one release's version, never half of two.
     public string MasterVersion => Volatile.Read(ref _masterState).MasterVersion;
     private MasterCatalogState _masterState = new(FrozenDictionary<string, byte[]>.Empty, "demo-master-initial", [], "demo-master-initial");
     private readonly object _masterLock = new();
@@ -41,22 +47,61 @@ public sealed partial class DemoSessionApi : IDisposable
     private readonly IBotAiProfileProvider _botAiProfiles;
     private const string AccessToken = "demo-access-token-0000000000000000000000000000";
 
-    // Rank is per player and persisted now (player_ranks, via IPlayerStore); the table it indexes into, the
-    // range that renders, and the per-battle delta live in RankProgression.
+    // Rank is session's (DemoSessionApi.Rank.cs): points, tiers, outcomes and the ladder are read from otomo, and the adapter only
+    // parses the tier key (Otomo/RankTranslation.cs).
 
-    // Onboarding status, which is how the player is made to choose a name.
+    // Onboarding status: TutorialUtil.IsTutorial is literally "tutorialProgressStatus != 207".
     //
-    // TutorialUtil.IsTutorial is literally "tutorialProgressStatus != 207", and GetTutorialInitialSubStep maps
-    // 206 to sub-step 16 (InputName), which HomeCharacterSelectView.RefreshTutorial opens as the name-entry
-    // window. So: 206 while the player has no name, 207 once they do. Never 0 - that starts the long tutorial
-    // at TapSlot, whose capsuleOpen / discBuildup / gachaDraw steps would each need a real inventory.
+    // With the ladder on (below), a fresh account (no name, no progress) is sent Start (1), which runs the client's
+    // own tutorial from the beginning: /tutorial/start, the scripted battle (battleProgress 101-112, battleEnd 113), then capsuleOpen
+    // (202), discBuildup (203), gachaDiscDraw (204), gachaKickerDraw (205), kickerChange (206) and the name (end,
+    // 207). Each step the client reports advances SessionState.TutorialProgress, so a player who quits half way
+    // resumes where they stopped (GetTutorialInitialSubStep maps the status to the step). The disc and kicker steps
+    // pay their rewards through economy (DemoSessionApi.Tutorial.cs).
+    //
+    // A name always ends it at 207, and an account that has reached 206 without one is on the name window
+    // (GetTutorialInitialSubStep maps 206 to sub-step 16, InputName), which is the guarantee the short onboarding
+    // gave and still holds. 206 is TutorialProgressStatus.KickerChange: the name step preselects the first owned
+    // kicker other than kicker 1 and throws if there is none, which is why EconomyPayloads always serves kicker 2.
+    //
+    // The ladder is off unless Tutorial:Ladder = true. Off, a nameless account goes straight to 206, the short
+    // onboarding that is known to work on devices; the long tutorial has not been walked to the end on one.
+    //
+    // On, it is still only offered to an account that can finish it. The build-up lesson (203) greys its button out
+    // unless the player's Disc Force (Item row 3, from the startup) covers the lesson disc's EnhanceCost
+    // (DiscDisplayPresenter.<Initialize>b__5_0 0x162C268: force >= cost), and the tutorial's pointer has nothing
+    // else to press, so a player short of it is stuck after the capsule with no way forward. The lesson disc is the
+    // client's own (TutorialUtil.DISC_ID_LIST[0], 3010003) at its default level, priced by the served DiscBuildup
+    // master (_tutorialLessonCost). An account below that, which has not passed the lesson yet, is put on the name
+    // window instead.
     //
     // Verified by decompiling the client; no client modification is involved.
+    public const int TutorialStatusStart = 1;
+    public const int TutorialStatusDiscBuildup = 203;
     public const int TutorialStatusInputName = 206;
     public const int TutorialStatusComplete = 207;
 
-    private static int TutorialStatus(SessionState state) =>
-        state.HasName ? TutorialStatusComplete : TutorialStatusInputName;
+    // TutorialUtil.DISC_ID_LIST (global-metadata 0x8323D5): the four placeholder discs the client builds the
+    // tutorial's deck and disc list from. The first is the one the build-up lesson raises.
+    public static readonly int[] TutorialDeckDiscIds = [3010003, 3010024, 3010070, 3010013];
+
+    private int TutorialStatus(SessionState state, EconomySnapshot economy)
+    {
+        if (state.HasName) return TutorialStatusComplete;
+        if (!_tutorialLadder) return TutorialStatusInputName;
+        if (state.TutorialProgress < TutorialStatusDiscBuildup && DiscForceOf(economy) < _tutorialLessonCost)
+        {
+            _logger.LogInformation("Tutorial: user {UserId} holds {Force} disc_force, below the build-up lesson's " +
+                "{Cost}; serving the name window instead of the ladder", state.UserId, DiscForceOf(economy),
+                _tutorialLessonCost);
+            return TutorialStatusInputName;
+        }
+        // Without a name the furthest the ladder goes is the name window itself.
+        return Math.Clamp(state.TutorialProgress, TutorialStatusStart, TutorialStatusInputName);
+    }
+
+    private static long DiscForceOf(EconomySnapshot economy) =>
+        economy.Balances.FirstOrDefault(balance => balance.Currency == EconomyCatalog.DiscForceCurrency)?.Balance ?? 0;
 
     // The three rule types have separate ranked standings. Casual results continue using the existing regular ladder.
     public const int RegularBattleRuleType = 1;
@@ -64,42 +109,29 @@ public sealed partial class DemoSessionApi : IDisposable
     // that keep it out of that maximum (see IncludesKothRank).
     private static readonly int[] RankedBattleRuleTypes = [1, 2, 3];
 
-    private ProgressionKey KeyFor(int battleRuleId, int battleRuleType) =>
-        ProgressionKeys.Resolve(battleRuleId, battleRuleType, _kothEnabled);
-
-    private object[] BuildBattleRankList(SessionState state, bool includeKothRank = false) =>
-        (includeKothRank
-            ? RankedBattleRuleTypes.Append((int)ProgressionKey.KingOfTheHill)
-            : RankedBattleRuleTypes.AsEnumerable()).Select(ruleType =>
-        {
-            var rank = _playerStore.LoadRank(state.PlayerId, (ProgressionKey)ruleType);
-            return (object)new { battleRuleType = ruleType, battlePoint = rank.BattlePoint, rank = rank.Rank };
-        }).ToArray();
-
-    /// <summary>
-    /// King of the Hill's own standing travels as a fourth entry (battleRuleType 10). Only an Android build carrying the
-    /// libkfpatch rank hooks may receive it: off unless KotH is on AND Harness:KothRankMinClientVersion is set.
-    /// </summary>
-    private bool IncludesKothRank(HttpRequest request) =>
-        _kothEnabled && !IsIosClient(request) &&
-        ClientUpdateState.TryParseVersion(_harnessOptions.KothRankMinClientVersion, out var minimum) &&
-        ClientUpdateState.TryParseVersion(request.Headers["x-app-application-version"].ToString(), out var version) &&
-        version >= minimum;
-
     private readonly string _contentRoot;
     private readonly int _grpcPort;
     private readonly MasterOverrides _mastersOverrides;
-    // A live session, key and state together. One dictionary rather than two parallel ones so the two can
-    // never disagree about which tokens are known.
-    //
-    // This is a cache, not the record: the record is the store's sessions table. A token that is not here may
-    // still be valid - it was issued before a restart - so a miss is resolved against the store, and only a
-    // miss in both is a rejection.
-    private sealed record CachedSession(byte[] Key, SessionState State);
-
-    private readonly ConcurrentDictionary<string, CachedSession> _sessions = new(StringComparer.Ordinal);
+    // The state of a player this process has already loaded, keyed by the game row id. It is only a cache: the row
+    // itself is the store's, and an evicted entry is reloaded from there on the next request.
+    private readonly ConcurrentDictionary<long, SessionState> _statesByPlayer = new();
+    private readonly IOtomoIdentity _identity;
+    // The only source of value: this process holds no balance, no ticket and no disc (see DemoSessionApi.Economy.cs).
+    private readonly IOtomoEconomy _economy;
+    private readonly EconomyRedelivery _economyRedelivery;
+    // The only source of the social relation and the ranking board (see DemoSessionApi.SocialRanking.cs).
+    private readonly IOtomoSocial _social;
+    private readonly OtomoSocialOptions _socialOptions;
+    // The only source of battle points (see DemoSessionApi.Rank.cs).
+    private readonly IOtomoRank _rank;
+    // The only source of a player's loadout - decks, gears, the active deck (session's Loadout) and the pending gear roll
+    // (ext) - and of another player's card and loadout (see DemoSessionApi.Loadout.cs).
+    private readonly IOtomoProfile _profile;
+    private readonly KfAccessTokenCodec _accessTokens;
     private readonly IPlayerStore _playerStore;
-    private readonly BadgeAwardRules _badgeAwardRules;
+    private readonly OtomoMasters _otomoMasters;
+    // The served tables as loaded, which is what PublishMasterState hashes and ApplyOtomoTables replaces entries
+    // in. Mutated only under _masterLock; readers take the immutable snapshot in _masterState instead.
     private readonly Dictionary<string, byte[]> _encryptedMasters = new(StringComparer.Ordinal);
     private readonly Dictionary<int, int> _battleRuleTypeById = [];
     private readonly Dictionary<int, int> _battleMatchTypeById = [];
@@ -112,7 +144,9 @@ public sealed partial class DemoSessionApi : IDisposable
     private readonly Dictionary<int, List<int>> _costumesByKicker = [];
     private readonly Dictionary<int, int> _costumeKicker = [];   // row id -> kickerId
     private readonly List<int> _discIdList = [];
-    private readonly List<int> _gearIdList = [];                 // Gear master row ids, the pool gear/create rolls from
+    private readonly List<int> _gearIdList = [];                 // Gear master row ids (boot-time; the roll reads _gearRolls)
+    private volatile GearRollTable _gearRolls = GearRollTable.Empty; // what gear/create rolls from, rebuilt per release
+    private volatile IReadOnlyList<(int KickerId, int ItemId)> _gearMaterials = []; // KickerGearMaterial rows
     private readonly List<int> _stampIdList = [];                // Stamp master row ids, all owned by every player
     private readonly ILogger<DemoSessionApi> _logger;
     private readonly BattleMatchmakingService _matchmaking;
@@ -122,25 +156,39 @@ public sealed partial class DemoSessionApi : IDisposable
     private readonly TimeProvider _timeProvider;
     private readonly OpsTelemetryService _ops;
     private readonly HarnessOptions _harnessOptions;
+    // Capsule odds and timers, disc start levels and the casual level (Otomo/EconomyTuning.cs). Read once at boot.
+    private readonly EconomyTuning _tuning;
+    private readonly bool _tutorialLadder;
+    // discId -> RarityType, from the served Disc master: what a disc's start level is read from.
+    private readonly Dictionary<int, int> _discRarity = [];
+    // The served DiscBuildup master, read the way the client prices its build-up button (Otomo/EconomyDiscLevels.cs).
+    private EconomyDiscLevels _discLevels = EconomyDiscLevels.Empty;
+    // The Disc Force the tutorial's build-up lesson asks for (TutorialStatus). int.MaxValue when the masters do
+    // not price it, which keeps every account off the ladder rather than guessing.
+    private long _tutorialLessonCost = int.MaxValue;
 
     private bool _kothEnabled;
     private readonly ChatService _chat;
 
     public DemoSessionApi(ILogger<DemoSessionApi> logger, IWebHostEnvironment environment,
         BattleMatchmakingService matchmaking, BattleReplayService replays, IPlayerStore playerStore,
+        IOtomoIdentity identity, IOtomoEconomy economy, IOtomoSocial social, IOtomoRank rank, IOtomoProfile profile, KfAccessTokenCodec accessTokens,
         IConfiguration configuration, MaintenanceState maintenance, ClientUpdateState clientUpdate,
         TimeProvider timeProvider, OpsTelemetryService ops, IOptions<HarnessOptions> harnessOptions,
-        IBotAiProfileProvider? botAiProfiles = null, ChatService? chat = null,
+        IOptions<OtomoSocialOptions> socialOptions, OtomoMasters otomoMasters,
+        ChatService chat, EconomyRedelivery economyRedelivery, IBotAiProfileProvider? botAiProfiles = null,
         PushTokenService? pushTokens = null, RankedSearchNotifier? rankedNotifier = null)
     {
+        _chat = chat;
         _pushTokens = pushTokens;
         _rankedNotifier = rankedNotifier;
         if (pushTokens is not null)
         {
             _pushThrottle = new PushRegisterThrottle(timeProvider);
-            pushTokens.LiveStates = id => _sessions.Values.Where(s => s.State.PlayerId == id).Select(s => s.State).Distinct();
+            // The in-memory state of a signed-in player, so a token write is not overwritten by that player's
+            // next whole-document save.
+            pushTokens.LiveStates = id => _statesByPlayer.TryGetValue(id, out var live) ? [live] : [];
         }
-        _chat = chat ?? new ChatService(environment, configuration, timeProvider, Microsoft.Extensions.Logging.Abstractions.NullLogger<ChatService>.Instance);
         _logger = logger;
         _ops = ops;
         _matchmaking = matchmaking;
@@ -149,14 +197,29 @@ public sealed partial class DemoSessionApi : IDisposable
         _clientUpdate = clientUpdate;
         _timeProvider = timeProvider;
         _playerStore = playerStore;
-        _badgeAwardRules = BadgeAwardRules.Load(environment.ContentRootPath, logger);
+        _identity = identity;
+        _economy = economy;
+        _economyRedelivery = economyRedelivery;
+        _social = social;
+        _rank = rank;
+        _profile = profile;
+        _socialOptions = socialOptions.Value;
+        _accessTokens = accessTokens;
+        _otomoMasters = otomoMasters;
         _harnessOptions = harnessOptions.Value;
         _botAiProfiles = botAiProfiles ?? ExperimentalAiRoleService.CurrentProvider;
         _contentRoot = environment.ContentRootPath;
         _grpcPort = configuration.GetValue("GrpcPort", 18081);
+        _tuning = EconomyTuning.Load(configuration[$"{OtomoEconomyOptions.SectionName}:TuningFile"],
+            environment.ContentRootPath, logger);
+        BattleMatchmakingService.UnchosenDeckDiscLevel = _tuning.CasualDiscLevel;
+        _tutorialLadder = configuration.GetValue("Tutorial:Ladder", false);
         _mastersOverrides = new MasterOverrides(configuration[MasterOverrides.ConfigurationKey], environment.ContentRootPath);
         _localization = MasterLocalization.Load(environment.ContentRootPath, logger);
         InitializeMasters(environment.ContentRootPath);
+        // A publish replaces a table under the running process: re-encrypt it and recompute the version the client
+        // compares, so the next /download/master advertises the new content and /demo-master serves it.
+        _otomoMasters.Updated += ApplyOtomoTables;
         _botAiProfiles.ProfilesReloaded += OnBotAiProfilesReloaded;
 
         var overridden = _mastersOverrides.Applied;
@@ -202,13 +265,13 @@ public sealed partial class DemoSessionApi : IDisposable
 
     private void InitializeMasters(string contentRoot)
     {
-        var kickerJson = LoadJson(contentRoot, "config/masters_kicker.json", """[{"id":1,"name":"Tsubame","shortName":"Tsubame","nameSpelling":"Tsubame","voiceActorName":"CV: Yuma Uchida"}]""");
-        var costumeJson = LoadJson(contentRoot, "config/masters_kicker_costume.json", """[{"id":1,"kickerId":1,"costumeId":1,"costumeName":"Tsubame - Standard Color","sortOrder":1,"battleResultPositionSortOrder":1,"battleResultModelScale":1.0,"exclusiveFlag":false,"releaseDatetime":"2019-01-01 00:00:00"}]""");
-        var detailJson = LoadJson(contentRoot, "config/masters_kicker_detail.json", """[{"id":1,"kickerId":1,"kickerIntroductionText":"Fast as the wind","kickerSkillName":"Sonic Rush","kickerSkillShortText":"Quick attack","kickerSkillLongText":"Dashes forward","specialSkillName":"Burst Glide","specialSkillShortText":"Massive tornado","specialSkillLongText":"Creates a powerful tornado","kickerAbilityName":"Accel Charge","kickerAbilityShortText":"Speed","kickerAbilityLongText":"Faster with crystals","kickerDiscDistinctionText":"Aerial combat","kickerGraphHpRate":0.8,"kickerGraphAttackRate":0.9,"kickerGraphSpeedRate":1.0,"age":18,"birthday":"1/1","height":"165cm","profileText":"Fast as the wind"}]""");
-        var parameterJson = LoadJson(contentRoot, "config/masters_kicker_parameter.json", "[]");
-        var abilityJson = LoadJson(contentRoot, "config/masters_kicker_ability.json", "[]");
-        var abilityConditionJson = LoadJson(contentRoot, "config/masters_kicker_ability_condition.json", "[]");
-        var translationJson = LoadJson(contentRoot, "config/masters_translation.json", "[]");
+        var kickerJson = MasterJson("Kicker", contentRoot, "config/masters_kicker.json", """[{"id":1,"name":"Tsubame","shortName":"Tsubame","nameSpelling":"Tsubame","voiceActorName":"CV: Yuma Uchida"}]""");
+        var costumeJson = MasterJson("KickerCostume", contentRoot, "config/masters_kicker_costume.json", """[{"id":1,"kickerId":1,"costumeId":1,"costumeName":"Tsubame - Standard Color","sortOrder":1,"battleResultPositionSortOrder":1,"battleResultModelScale":1.0,"exclusiveFlag":false,"releaseDatetime":"2019-01-01 00:00:00"}]""");
+        var detailJson = MasterJson("KickerDetail", contentRoot, "config/masters_kicker_detail.json", """[{"id":1,"kickerId":1,"kickerIntroductionText":"Fast as the wind","kickerSkillName":"Sonic Rush","kickerSkillShortText":"Quick attack","kickerSkillLongText":"Dashes forward","specialSkillName":"Burst Glide","specialSkillShortText":"Massive tornado","specialSkillLongText":"Creates a powerful tornado","kickerAbilityName":"Accel Charge","kickerAbilityShortText":"Speed","kickerAbilityLongText":"Faster with crystals","kickerDiscDistinctionText":"Aerial combat","kickerGraphHpRate":0.8,"kickerGraphAttackRate":0.9,"kickerGraphSpeedRate":1.0,"age":18,"birthday":"1/1","height":"165cm","profileText":"Fast as the wind"}]""");
+        var parameterJson = MasterJson("KickerParameter", contentRoot, "config/masters_kicker_parameter.json", "[]");
+        var abilityJson = MasterJson("KickerAbility", contentRoot, "config/masters_kicker_ability.json", "[]");
+        var abilityConditionJson = MasterJson("KickerAbilityCondition", contentRoot, "config/masters_kicker_ability_condition.json", "[]");
+        var translationJson = MasterJson("Translation", contentRoot, "config/masters_translation.json", "[]");
 
         try
         {
@@ -256,7 +319,11 @@ public sealed partial class DemoSessionApi : IDisposable
         _encryptedMasters["KickerAbility"] = EncryptMaster(ApplyObscuredOffsets("KickerAbility", abilityJson));
         _encryptedMasters["KickerAbilityCondition"] = EncryptMaster(abilityConditionJson);
         _encryptedMasters["Translation"] = EncryptMaster(translationJson);
-        _encryptedMasters["Honor"] = EncryptMaster(BadgeAwardRules.BuildHonorMasterJson(LoadJson(contentRoot, BadgeAwardRules.CatalogPath, "")));
+        var badgeCatalogJson = LoadJson(contentRoot, BadgeCatalog.CatalogPath, "");
+        _encryptedMasters["Honor"] = EncryptMaster(BadgeCatalog.BuildHonorMasterJson(badgeCatalogJson));
+        BadgeCatalog.LogCoverage(_logger, badgeCatalogJson);
+        // The mission screen's Badge tab lists the same catalog (EconomyMissions.UseBadgeCatalog).
+        EconomyMissions.UseBadgeCatalog(badgeCatalogJson);
 
         // FieldManager.InitializeAsync does FieldMaster[fieldId] and silently gives up (FieldInfo stays null, every
         // PlayerCharacter.Initialize then NREs and the loading screen never ends) when the row is missing. 801 is the
@@ -270,13 +337,13 @@ public sealed partial class DemoSessionApi : IDisposable
         // scaling (150 came out as ~50 on a ~40k HP kicker; 6000 = ~2000 per shot). Row 2 is the ball-rule goal
         // guardian: NPCRevivalableGuardian.SetMaxHP is MAX_HP_STEP_AMOUNT (6) x hp, so 6 x 3000 = 18000 = ~7 hits.
         // The file is the source; the literal is only the fallback for a checkout without config/.
-        // Since the rank-scaled guardian: the rows are generated from masters_guardian_balance.json (GuardianBalance),
-        // edited in /balance. Restart applies an edit; defaults reproduce the previous 8000/6000, 3000/6000, 8000/0.
+        // Since the rank-scaled guardian: the rows are generated from the GuardianBalance table (GuardianBalance.BuildMasterJson)
+        // and the battle rules, below; a publish of either regenerates them (ApplyOtomoTables).
         // guardianAmount is per team: GameManager.CreateGuardian spawns it for both teams and indexes
         // FieldManager.GetGuardianInitialPosition, and FLD00101_1 (the crystal-rule variant) has exactly two
         // guardian points; the ball variants (rules 3/4) also spawn one guard per goal, which must be destroyed
         // before the team can score. The file is the source; the literal is only the fallback.
-        var battleRuleJson = LoadJson(contentRoot, "config/masters_battle_rule.json", BattleRuleFallbackJson);
+        var battleRuleJson = MasterJson("BattleRule", contentRoot, "config/masters_battle_rule.json", BattleRuleFallbackJson);
         _encryptedMasters["BattleRule"] = EncryptMaster(battleRuleJson);
         // id -> mode and rule type. Entries snapshot both values at matchmaking time, so results never infer mode
         // from a result request or from a master that may have changed while the battle was running.
@@ -302,10 +369,10 @@ public sealed partial class DemoSessionApi : IDisposable
         }
         // One GuardianParameter row per (battle rule id, ladder rank): the client predicate matches the controller's
         // BattleRuleId and GuardianRank (see the guardian patch in patch-il2cpp-endpoints.py), so it needs the rules.
-        var guardianParameterJson = GuardianBalance.BuildMasterJson(
-            LoadJson(contentRoot, GuardianBalance.ConfigPath, GuardianBalance.DefaultJson),
-            _battleRuleTypeById.Select(r => (r.Key, r.Value)));
-        _encryptedMasters["GuardianParameter"] = EncryptMaster(guardianParameterJson);
+        // GuardianBalance is not a client master: it is read here (from the release when bound) and never served.
+        _encryptedMasters["GuardianParameter"] = EncryptMaster(GuardianBalance.BuildMasterJson(
+            MasterJson("GuardianBalance", contentRoot, GuardianBalance.ConfigPath, GuardianBalance.DefaultJson),
+            _battleRuleTypeById.Select(r => (r.Key, r.Value))));
 
         // every rule can be played on every arena of the pool (equal ratio); the server, not the client, draws the field
         var battleRuleFieldRows = new List<object>();
@@ -317,7 +384,7 @@ public sealed partial class DemoSessionApi : IDisposable
         _encryptedMasters["BattleRuleField"] = EncryptMaster(JsonSerializer.Serialize(battleRuleFieldRows));
         // Custom battle uses its own stage lookup. Only expose fields whose base scene and three rule variants
         // are present in the catalog; Trial field 801 has a single flat _100 variant and is not a custom stage.
-        var customBattleRuleFieldJson = LoadJson(contentRoot, "config/masters_custom_battle_rule_field.json", """
+        var customBattleRuleFieldJson = MasterJson("CustomBattleRuleField", contentRoot, "config/masters_custom_battle_rule_field.json", """
             [
               {"id":1,"battleRuleType":1,"fieldId":101,"sortOrder":1},
               {"id":2,"battleRuleType":1,"fieldId":301,"sortOrder":2},
@@ -343,7 +410,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
         // These are the retail-supported AI kicker/AI deck pairs. The client uses this custom-only master when an
         // owner chooses Add AI; humans do not depend on it.
-        var customBattleKickerAiJson = LoadJson(contentRoot, "config/masters_custom_battle_kicker_ai.json", """
+        var customBattleKickerAiJson = MasterJson("CustomBattleKickerAi", contentRoot, "config/masters_custom_battle_kicker_ai.json", """
             [
               {"id":1,"kickerAiParameterId":1,"kickerAiDiscDeckId":1},
               {"id":2,"kickerAiParameterId":2,"kickerAiDiscDeckId":1},
@@ -363,7 +430,7 @@ public sealed partial class DemoSessionApi : IDisposable
             """);
         _encryptedMasters["CustomBattleKickerAi"] = EncryptMaster(customBattleKickerAiJson);
         // The file is the source; the literal is only the fallback.
-        var regularMatchScheduleJson = LoadJson(contentRoot, "config/masters_regular_match_battle_schedule.json", """
+        var regularMatchScheduleJson = MasterJson("RegularMatchBattleSchedule", contentRoot, "config/masters_regular_match_battle_schedule.json", """
             [
               {"id":1,"seasonMatchBattleRuleType":3,"groupId":1,"startTime":"00:00:00","endTime":"23:59:59","battleRuleId":1,"sortOrder":1},
               {"id":2,"seasonMatchBattleRuleType":3,"groupId":1,"startTime":"00:00:00","endTime":"23:59:59","battleRuleId":2,"sortOrder":2},
@@ -385,27 +452,9 @@ public sealed partial class DemoSessionApi : IDisposable
         // With the old 12-row table RegularEndRank was rank 4 and an S-rank player asked for thumbnail_league_4_1 /
         // _11_1, neither of which exists — the Image kept a null sprite, which is the empty rectangle in the
         // mode-selection banner and the black rectangle beside the lobby portrait.
-        _encryptedMasters["BattleRank"] = EncryptMaster("""
-            [
-              {"id":1,"name":"D","rank":0,"regularMatchFlag":true,"totalBattlePoint":0,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":2,"name":"C","rank":1,"regularMatchFlag":true,"totalBattlePoint":200,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":3,"name":"C⁺","rank":2,"regularMatchFlag":true,"totalBattlePoint":500,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":4,"name":"B","rank":3,"regularMatchFlag":true,"totalBattlePoint":900,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":5,"name":"B⁺","rank":4,"regularMatchFlag":true,"totalBattlePoint":1400,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":6,"name":"A","rank":5,"regularMatchFlag":true,"totalBattlePoint":1900,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":7,"name":"A⁺","rank":6,"regularMatchFlag":true,"totalBattlePoint":2400,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":8,"name":"S","rank":7,"regularMatchFlag":false,"totalBattlePoint":2900,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":9,"name":"S⁺1","rank":8,"regularMatchFlag":false,"totalBattlePoint":3400,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":10,"name":"S⁺2","rank":9,"regularMatchFlag":false,"totalBattlePoint":3900,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":11,"name":"S⁺3","rank":10,"regularMatchFlag":false,"totalBattlePoint":4400,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":12,"name":"S⁺4","rank":11,"regularMatchFlag":false,"totalBattlePoint":4900,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":13,"name":"S⁺5","rank":12,"regularMatchFlag":false,"totalBattlePoint":5400,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":14,"name":"S⁺6","rank":13,"regularMatchFlag":false,"totalBattlePoint":5900,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":15,"name":"S⁺7","rank":14,"regularMatchFlag":false,"totalBattlePoint":6400,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":16,"name":"S⁺8","rank":15,"regularMatchFlag":false,"totalBattlePoint":6900,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false},
-              {"id":17,"name":"S⁺9","rank":16,"regularMatchFlag":false,"totalBattlePoint":7500,"winBattlePointCoefficient":1.0,"loseBattlePointCoefficient":1.0,"demontioableFlag":false}
-            ]
-            """);
+        // Its totalBattlePoint column is the published ladder's (min_points + 200); the letter names are presentation
+        // kept in DemoSessionApi.Rank.cs. With no ladder the master is not served, and nothing stands in for it.
+        ApplyBattleRankMaster();
         _encryptedMasters["CapsuleCampaign"] = EncryptMaster("""[{"id":1,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59","coefficient":0.5}]""");
         _encryptedMasters["CapsuleDropCampaign"] = EncryptMaster("""[{"id":1,"startDatetime":"2019-01-01 00:00:00","endDatetime":"2030-01-01 23:59:59"}]""");
         _encryptedMasters["BattleRankingClass"] = EncryptMaster("""[{"id":1,"battleRuleId":1,"name":"Class 1","minBattlePoint":0},{"id":2,"battleRuleId":2,"name":"Class 1","minBattlePoint":0},{"id":3,"battleRuleId":3,"name":"Class 1","minBattlePoint":0},{"id":4,"battleRuleId":4,"name":"Div.1","minBattlePoint":0},{"id":5,"battleRuleId":5,"name":"Div.1","minBattlePoint":0},{"id":6,"battleRuleId":6,"name":"Class 1","minBattlePoint":0},{"id":7,"battleRuleId":7,"name":"Div.1","minBattlePoint":0},{"id":8,"battleRuleId":8,"name":"Div.1","minBattlePoint":0}]""");
@@ -413,16 +462,15 @@ public sealed partial class DemoSessionApi : IDisposable
         _encryptedMasters["Festival"] = EncryptMaster("""[{"id":1,"battleRuleId":6,"theme":"Fenix Festival"}]""");
         _encryptedMasters["FestivalTeam"] = EncryptMaster("""[{"id":1,"battleRuleId":6,"name":"Red Team","color":"#FF0000"},{"id":2,"battleRuleId":6,"name":"Blue Team","color":"#0000FF"}]""");
         // Carry slowdown (client: GetItemCountForSpeedCorrection x BattleRuleRoleParameter.crystalCountSpeedCorrection %
-        // per carried object, clamped by itemDecelerationMaxCount unless -1). Both tables are config files so the
-        // /balance panel can override them; see docs/re-notes/carry-slowdown.md.
-        _encryptedMasters["BattleRuleParameter"] = EncryptMaster(LoadJson(contentRoot, "config/masters_battle_rule_parameter.json", "[]"));
-        _encryptedMasters["Capsule"] = EncryptMaster("""
-            [
-              {"id":5010001,"lotteryId":1,"name":"Standard Capsule","openTime":"01:00:00","lotteryDiscRarityGroupId":1,"lotteryDiscDropAmountGroupId":1},
-              {"id":5010002,"lotteryId":2,"name":"Golden Capsule","openTime":"12:00:00","lotteryDiscRarityGroupId":2,"lotteryDiscDropAmountGroupId":2},
-              {"id":5010003,"lotteryId":3,"name":"Wooden Capsule","openTime":"03:00:00","lotteryDiscRarityGroupId":1,"lotteryDiscDropAmountGroupId":1}
-            ]
-            """);
+        // per carried object, clamped by itemDecelerationMaxCount unless -1); see docs/re-notes/carry-slowdown.md.
+        _encryptedMasters["BattleRuleParameter"] = EncryptMaster(MasterJson("BattleRuleParameter", contentRoot, "config/masters_battle_rule_parameter.json", "[]"));
+        // One row per tuned capsule type, so the timer the client renders is the one /capsule/open enforces, plus
+        // 5010000: the capsule TutorialUtil.CAPSULE_ID hard-codes into slot 1 for the tutorial's capsule step
+        // (OPEN_CAPSULE_DURATION 8 seconds), which the client looks up in this master like any other.
+        _encryptedMasters["Capsule"] = EncryptMaster(BuildCapsuleMasterJson());
+        // The mission screen resolves every missionId and missionTaskId it is sent through these five tables, so
+        // they are served from the same table the progress rows are built from (Otomo/EconomyMissions.cs).
+        foreach (var (name, json) in EconomyMissions.BuildMasters()) _encryptedMasters[name] = EncryptMaster(json);
 
         var weaponList = new List<object>();
         int weaponId = 1;
@@ -588,40 +636,46 @@ public sealed partial class DemoSessionApi : IDisposable
 
 
 
-        var levelExpList = Enumerable.Range(1, 50).Select(lvl => new
-        {
-            id = lvl,
-            level = lvl,
-            totalExp = (lvl - 1) * 1000
-        });
-        _encryptedMasters["PlayerLevelExp"] = EncryptMaster(JsonSerializer.Serialize(levelExpList));
+        _encryptedMasters["PlayerLevelExp"] = EncryptMaster(PlayerLevelExpMasterJson());
+        _encryptedMasters["PlayerLevelUpReward"] = EncryptMaster(PlayerLevelUpRewardMasterJson());
 
         _encryptedMasters["Frame"] = EncryptMaster("""[{"id":1,"name":"Standard Frame","battleRuleId":0}]""");
         // ItemMasterData: MasterData(id) + goodsType, name, maxAmount. ids 1-4 are the legacy counters; 5-8 carry the
         // goodsTypes the gear screen (202 gear stamps), the gacha (401/402 tickets) and the goods shop trade in.
         var itemJson = """
             [
-              {"id":1,"goodsType":101,"name":"JetCoin","maxAmount":9999999},
-              {"id":2,"goodsType":102,"name":"PaidJetCoin","maxAmount":9999999},
-              {"id":3,"goodsType":302,"name":"DiscForce","maxAmount":9999999},
-              {"id":4,"goodsType":701,"name":"KickPoint","maxAmount":9999999},
-              {"id":5,"goodsType":202,"name":"GearMaterial","maxAmount":9999999},
-              {"id":6,"goodsType":303,"name":"DiscFragment","maxAmount":9999999},
-              {"id":7,"goodsType":401,"name":"KickerGachaTicket","maxAmount":9999999},
-              {"id":8,"goodsType":402,"name":"DiscGachaTicket","maxAmount":9999999}
+              {"id":1010001,"goodsType":101,"name":"JetCoin","maxAmount":9999999},
+              {"id":1020001,"goodsType":102,"name":"PaidJetCoin","maxAmount":9999999},
+              {"id":3020001,"goodsType":302,"name":"DiscForce","maxAmount":9999999},
+              {"id":7010001,"goodsType":701,"name":"KickPoint","maxAmount":9999999},
+              {"id":2020001,"goodsType":202,"name":"Gear Stamps","maxAmount":9999999},
+              {"id":3030001,"goodsType":303,"name":"DiscFragment","maxAmount":9999999},
+              {"id":4010001,"goodsType":401,"name":"Kicker Ticket","maxAmount":9999999},
+              {"id":4020001,"goodsType":402,"name":"Disc Ticket","maxAmount":9999999}
             ]
             """;
+        // The Item master is served, as on the live server. The client finds which item row holds each counter by
+        // looking the goods type up in this master (GoodsUtil.get_DiscForceItemId / get_FreeJetCoinItemId at
+        // 0x1686704..: MasterManager.ItemMaster.Find(goodsType == 302).Id, then GetItemAmount(id) from userItemList).
+        // A client with no Item master - any fresh install - therefore reads 0 Jet Coin and 0 Disc Force whatever
+        // userItemList says, and the tutorial's build-up lesson cannot be passed. Not serving it (58170c9, for
+        // white item icons) only worked on devices that still held an older copy. Icons are not resolved through
+        // this master (GoodsUtil.GetSpritePath, 0x1685EFC, reads none of its columns).
         _encryptedMasters["Item"] = EncryptMaster(itemJson);
-        ParseItemMaster(itemJson);
 
-        var discJson = LoadJson(contentRoot, "config/masters_disc.json", "[]");
-        var skillJson = LoadJson(contentRoot, "config/masters_skill.json", "[]");
-        var discGrowJson = LoadJson(contentRoot, "config/masters_disc_grow.json", "[]");
-        var discBuildupJson = LoadJson(contentRoot, "config/masters_disc_buildup.json", "[]");
-        var initialDiscDeckJson = LoadJson(contentRoot, "config/masters_initial_disc_deck.json", "[]");
-        var gearJson = LoadJson(contentRoot, "config/masters_gear.json", "[]");
-        var gearSkillJson = LoadJson(contentRoot, "config/masters_gear_skill.json", "[]");
-        var gearSameColorBonusJson = LoadJson(contentRoot, "config/masters_gear_same_color_bonus.json", "[]");
+        var discJson = MasterJson("Disc", contentRoot, "config/masters_disc.json", "[]");
+        var skillJson = MasterJson("Skill", contentRoot, "config/masters_skill.json", "[]");
+        var discGrowJson = MasterJson("DiscGrow", contentRoot, "config/masters_disc_grow.json", "[]");
+        var discBuildupJson = MasterJson("DiscBuildup", contentRoot, "config/masters_disc_buildup.json", "[]");
+        var initialDiscDeckJson = MasterJson("InitialDiscDeck", contentRoot, "config/masters_initial_disc_deck.json", "[]");
+        var gearJson = MasterJson("Gear", contentRoot, "config/masters_gear.json", "[]");
+        var gearSkillJson = MasterJson("GearSkill", contentRoot, "config/masters_gear_skill.json", "[]");
+        var gearSameColorBonusJson = MasterJson("GearSameColorBonus", contentRoot, "config/masters_gear_same_color_bonus.json", "[]");
+        // Which item is a kicker's gear chip. GoodsUtil.GetGearMaterialAmount (0x16871AC) finds the row for the kicker
+        // (or the shared kickerId -1 row) and reads that item's amount; with no row the client counts 0 chips and keeps
+        // the gear roll button off.
+        var kickerGearMaterialJson = MasterJson("KickerGearMaterial", contentRoot, "config/masters_kicker_gear_material.json",
+            $$"""[{"id":1,"kickerId":-1,"itemId":{{EconomyCatalog.GearMaterialItemId}}}]""");
 
         try
         {
@@ -630,6 +684,8 @@ public sealed partial class DemoSessionApi : IDisposable
             {
                 var id = el.GetProperty("id").GetInt32();
                 _discIdList.Add(id);
+                if (el.TryGetProperty("rarityType", out var rarity) && rarity.TryGetInt32(out var rarityType))
+                    _discRarity[id] = rarityType;
             }
         }
         catch (Exception ex)
@@ -641,6 +697,20 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             for (var i = 3010001; i <= 3010135; i++) _discIdList.Add(i);
         }
+
+        // Parsed from the same bytes the client is sent below, so the price /disc/buildup charges is the one the
+        // client's button shows.
+        _discLevels = EconomyDiscLevels.Parse(discBuildupJson, _logger);
+        _logger.LogInformation("DiscBuildup master: {Rows} level-up rows", _discLevels.Count);
+
+        // The lesson raises the tutorial's first disc from the level the client builds it at.
+        var lessonDisc = TutorialDeckDiscIds[0];
+        var lessonStep = _discRarity.TryGetValue(lessonDisc, out var lessonRarity)
+            ? _discLevels.Next(lessonRarity, EconomyDiscLevels.ClientDefaultLevel(lessonRarity))
+            : null;
+        _tutorialLessonCost = lessonStep?.DiscForce ?? int.MaxValue;
+        _logger.LogInformation("Tutorial build-up lesson: disc {DiscId} to level {Level} costs {Cost} disc_force",
+            lessonDisc, lessonStep?.TargetLevel, lessonStep is null ? "(unpriced)" : lessonStep.DiscForce);
 
         try
         {
@@ -678,20 +748,14 @@ public sealed partial class DemoSessionApi : IDisposable
         _encryptedMasters["Gear"] = EncryptMaster(gearJson);
         _encryptedMasters["GearSkill"] = EncryptMaster(gearSkillJson);
         _encryptedMasters["GearSameColorBonus"] = EncryptMaster(gearSameColorBonusJson);
+        _encryptedMasters["KickerGearMaterial"] = EncryptMaster(kickerGearMaterialJson);
 
-        var aiParamJson = LoadJson(contentRoot, "config/masters_kicker_ai_parameter.json", "[]");
-        var aiDiscJson = LoadJson(contentRoot, "config/masters_kicker_ai_disc.json", "[]");
-        var aiDeckJson = LoadJson(contentRoot, "config/masters_kicker_ai_disc_deck.json", "[]");
-        var pingThresholdJson = LoadJson(contentRoot, "config/masters_matchmaking_ping_threshold.json", "[]");
+        var aiParamJson = MasterJson("KickerAiParameter", contentRoot, "config/masters_kicker_ai_parameter.json", "[]");
+        var aiDiscJson = MasterJson("KickerAiDisc", contentRoot, "config/masters_kicker_ai_disc.json", "[]");
+        var aiDeckJson = MasterJson("KickerAiDiscDeck", contentRoot, "config/masters_kicker_ai_disc_deck.json", "[]");
+        var pingThresholdJson = MasterJson("MatchmakingPingThreshold", contentRoot, "config/masters_matchmaking_ping_threshold.json", "[]");
 
-        var aiParamRows = AppendGymAiRows(aiParamJson);
-        _baseAiParamRows = aiParamRows;
-        if (ExperimentalAiRoleService.IsEnabled)
-        {
-            var snapshot = _botAiProfiles.CurrentSnapshot;
-            aiParamRows = ExperimentalAiRoleService.AppendExperimentalRoleAiRows(aiParamRows, snapshot);
-        }
-        _encryptedMasters["KickerAiParameter"] = EncryptMaster(aiParamRows);
+        _encryptedMasters["KickerAiParameter"] = EncryptMaster(BuildKickerAiParameterRows(aiParamJson));
         _encryptedMasters["KickerAiDisc"] = EncryptMaster(aiDiscJson);
         _encryptedMasters["KickerAiDiscDeck"] = EncryptMaster(aiDeckJson);
         _encryptedMasters["MatchmakingPingThreshold"] = EncryptMaster(pingThresholdJson);
@@ -735,7 +799,7 @@ public sealed partial class DemoSessionApi : IDisposable
             ("ChatRoom", "masters_chat_room.json"),
         })
         {
-            var json = LoadJson(contentRoot, "config/" + fileName, "[]");
+            var json = MasterJson(masterName, contentRoot, "config/" + fileName, "[]");
             if (json.Trim() == "[]" && masterName is "WeaponAttack" or "WeaponAttackHit" or "WeaponAttackCollision" or "Summon" or "SpecialSkill" or "SpecialSkillHit" or "SpecialSkillCollision")
                 _logger.LogWarning("Combat master {Master} is empty ({File} missing?) - attacks/skills will throw in the client", masterName, fileName);
             _encryptedMasters[masterName] = EncryptMaster(ApplyObscuredOffsets(masterName, json));
@@ -755,7 +819,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
         // roleType follows the client RoleType enum 0..3 (Speed, Support, Attack, Tank); every rule has all four rows
         // so the client's built-in per-role defaults never apply.
-        _encryptedMasters["BattleRuleRoleParameter"] = EncryptMaster(LoadJson(contentRoot, "config/masters_battle_rule_role_parameter.json", "[]"));
+        _encryptedMasters["BattleRuleRoleParameter"] = EncryptMaster(MasterJson("BattleRuleRoleParameter", contentRoot, "config/masters_battle_rule_role_parameter.json", "[]"));
 
         _encryptedMasters["BattleRuleScrambleScore"] = EncryptMaster("""
             [
@@ -794,8 +858,8 @@ public sealed partial class DemoSessionApi : IDisposable
         // (RuleControllerBase.CalcScore); a missing row NREs and the client never leaves "Cargando". The lookup is
         // TMasterBase.get_Item(battleRuleId) - by row *id*, with a hard-coded fallback to id 3 - so each row's id must
         // equal its battleRuleId (verified 2026-09-19: ids 1/2 kept the NRE, ids 3/4 fixed it).
-        _encryptedMasters["BattleRuleRapidBallScore"] = EncryptMaster(LoadJson(contentRoot, "config/masters_battle_rule_rapid_ball_score.json", "[]"));
-        _encryptedMasters["BattleRuleFlagFlightScore"] = EncryptMaster(LoadJson(contentRoot, "config/masters_battle_rule_flag_flight_score.json", BattleRuleFlagFlightScoreFallbackJson));
+        _encryptedMasters["BattleRuleRapidBallScore"] = EncryptMaster(MasterJson("BattleRuleRapidBallScore", contentRoot, "config/masters_battle_rule_rapid_ball_score.json", "[]"));
+        _encryptedMasters["BattleRuleFlagFlightScore"] = EncryptMaster(MasterJson("BattleRuleFlagFlightScore", contentRoot, "config/masters_battle_rule_flag_flight_score.json", BattleRuleFlagFlightScoreFallbackJson));
 
         _encryptedMasters["Guardian"] = EncryptMaster("""
             [
@@ -849,45 +913,217 @@ public sealed partial class DemoSessionApi : IDisposable
         // MovieCategoryMaster (the Pickup tab's categories; empty keeps it empty). The served key is the client's
         // master class name without the "Master" suffix - the same convention as every other table here (see
         // docs/REPLAYS.md for the disassembly evidence: MasterBase.get_ClassName, RVA 0x1798DF4).
-        var battleReplayChannelJson = LoadJson(contentRoot, "config/masters_battle_replay_channel.json",
+        var battleReplayChannelJson = MasterJson("BattleReplayChannel", contentRoot, "config/masters_battle_replay_channel.json",
             BuildBattleReplayChannelFallbackJson());
-        var movieCategoryJson = LoadJson(contentRoot, "config/masters_movie_category.json", "[]");
+        var movieCategoryJson = MasterJson("MovieCategory", contentRoot, "config/masters_movie_category.json", "[]");
         _encryptedMasters["BattleReplayChannel"] = EncryptMaster(battleReplayChannelJson);
         _encryptedMasters["MovieCategory"] = EncryptMaster(movieCategoryJson);
 
-        if (_harnessOptions.EnableKoth) ApplyKoth(contentRoot);
-
-        _masterState = CreateMasterState(_encryptedMasters);
-        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", _masterState.MasterVersion, _masterState.Masters.Count);
+        if (_harnessOptions.EnableKoth) EnableKoth();
+        if (_harnessOptions.EnableFestival) EnableFestival();
+        PublishMasterState();
+        _logger.LogInformation("Master version {MasterVersion} ({Count} tables, {Otomo} from otomo)",
+            MasterVersion, _masterState.Masters.Count,
+            _otomoMasters.Enabled ? _otomoMasters.Source : "none");
     }
 
-    // Runs after every table is resolved, so overrides and fallbacks are what gets copied. Only a successful overlay
-    // turns on the rule metadata and the fourth ranked slot.
-    private void ApplyKoth(string contentRoot)
+    // The KickerAiParameter master as served: the table, the gym rows and, with the experimental roles on, the rows the
+    // current bot AI profiles define. Remembers the table with the gym rows so a profiles reload can redo the last step.
+    private string BuildKickerAiParameterRows(string tableJson)
     {
-        var key = Encoding.ASCII.GetBytes(CommonCode);
-        var tables = _encryptedMasters.ToDictionary(t => t.Key,
-            t => Encoding.UTF8.GetString(D2CCodec.Decode(t.Value, key)), StringComparer.Ordinal);
-        var changed = KothMasterOverlay.TryApply(tables, contentRoot, _mastersOverrides.Directory, _logger);
-        if (changed is null) return;
+        var rows = AppendGymAiRows(tableJson);
+        _baseAiParamRows = rows;
+        return ExperimentalAiRoleService.IsEnabled
+            ? ExperimentalAiRoleService.AppendExperimentalRoleAiRows(rows, _botAiProfiles.CurrentSnapshot)
+            : rows;
+    }
 
-        _kothEnabled = true;
-        var botProfiles = _botAiProfiles.CurrentSnapshot;
-        tables["Translation"] = KothMasterOverlay.ApplyBotRows(tables["Translation"], botProfiles);
-        foreach (var name in changed) _encryptedMasters[name] = EncryptMaster(tables[name]);
-        if (ExperimentalAiRoleService.IsEnabled)
+    // One master table's JSON, from wherever it now lives.
+    //
+    // A table named in Otomo:Masters:Tables comes from the release this server follows and from nowhere else: if
+    // the release did not carry it, Program.cs has already refused to start (OtomoMasters.LoadInitialAsync), so
+    // reaching here without it is a bug rather than a reason to quietly read the file the port replaced. Every
+    // other table is still the file, which is what makes moving one to otomo a single entry in that setting.
+    private string MasterJson(string masterName, string contentRoot, string relativePath, string fallback)
+    {
+        if (!_otomoMasters.Owns(masterName)) return LoadJson(contentRoot, relativePath, fallback);
+        if (_otomoMasters.TryGetTable(masterName, out var json)) return json;
+        throw new InvalidOperationException(
+            $"master {masterName} is configured to come from otomo ({_otomoMasters.Source}) but the release carried no table for it");
+    }
+
+    // A published release that changes a table this server serves. Runs on the refresher's thread, so it takes the
+    // master lock: the entries and the version the client compares are replaced together, and no request sees a
+    // catalogue half from the old release and half from the new one.
+    // The gear roll's inputs, from the tables this server serves now: Gear and LotteryGearRarity for the roll, and
+    // KickerGearMaterial for which chip a roll spends. Called at the first roll and again by every release that carries
+    // one of them; a table that does not parse leaves the previous one in place (logged).
+    private void RebuildGearTables()
+    {
+        try
         {
-            _encryptedMasters["KickerAiParameter"] = EncryptMaster(
-                ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, botProfiles, includeKoth: true));
+            var rolls = GearRollTable.Parse(
+                MasterJson("Gear", _contentRoot, "config/masters_gear.json", "[]"),
+                MasterJson("LotteryGearRarity", _contentRoot, "config/masters_lottery_gear_rarity.json", "[]"),
+                out var problem);
+            if (problem is not null) _logger.LogWarning("Gear roll: {Problem}", problem);
+
+            var materials = new List<(int, int)>();
+            using (var doc = JsonDocument.Parse(MasterJson("KickerGearMaterial", _contentRoot,
+                       "config/masters_kicker_gear_material.json", "[]")))
+            {
+                foreach (var row in doc.RootElement.EnumerateArray())
+                    materials.Add((row.GetProperty("kickerId").GetInt32(), row.GetProperty("itemId").GetInt32()));
+            }
+
+            _gearRolls = rolls;
+            _gearMaterials = materials;
+            _logger.LogInformation("Gear roll table: {Table}; chips: {Materials}", rolls.Describe(),
+                string.Join(", ", materials.Select(m => $"kicker {m.Item1} -> item {m.Item2}")));
         }
-        _encryptedMasters["RankerMatchBattleSchedule"] = EncryptMaster(RankedModeRotation.BuildScheduleJson(koth: true));
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
+        {
+            _logger.LogError("Gear tables not rebuilt, the previous ones stay: {Error}", exception.Message);
+        }
+    }
+
+    private GearRollTable GearRolls()
+    {
+        if (_gearRolls.IsEmpty) RebuildGearTables();
+        return _gearRolls;
+    }
+
+    private void ApplyOtomoTables()
+    {
+        lock (_masterLock)
+        {
+            var applied = new List<string>();
+            foreach (var masterName in _encryptedMasters.Keys.ToList())
+            {
+                if (!_otomoMasters.Owns(masterName) || !_otomoMasters.TryGetTable(masterName, out var json)) continue;
+                // KickerAiParameter is the table the bot AI profiles (kf.bot_ai_profiles, the same release) are added to.
+                _encryptedMasters[masterName] = EncryptMaster(masterName == "KickerAiParameter"
+                    ? BuildKickerAiParameterRows(json)
+                    : ApplyObscuredOffsets(masterName, json));
+                applied.Add(masterName);
+            }
+            // GuardianParameter is generated (GuardianBalance x BattleRule), never published itself: a release that
+            // carries either input regenerates it. GuardianBalance has no entry in _encryptedMasters, so it is not served.
+            if (RegenerateGuardianParameter()) applied.Add("GuardianParameter");
+            if (_otomoMasters.Owns("Gear") || _otomoMasters.Owns("LotteryGearRarity") || _otomoMasters.Owns("KickerGearMaterial"))
+                RebuildGearTables();
+            // The ladder is a document of the same release, not a table, so a publish that moves a tier moves the
+            // BattleRank master with it.
+            ApplyBattleRankMaster();
+            PublishMasterState();
+            _logger.LogInformation(
+                "Master version {MasterVersion}: {Count} table(s) reloaded from {Source} ({Tables})",
+                MasterVersion, applied.Count, _otomoMasters.Source, string.Join(", ", applied.OrderBy(n => n, StringComparer.Ordinal)));
+        }
+    }
+
+    // Rebuilds the served GuardianParameter from the current GuardianBalance and BattleRule tables, when the release owns
+    // either. Called with the master lock held. False when neither is bound (the boot-time rows stand) or the inputs do
+    // not parse (the previous rows stand, logged).
+    private bool RegenerateGuardianParameter()
+    {
+        if (!_otomoMasters.Owns("GuardianBalance") && !_otomoMasters.Owns("BattleRule")) return false;
+        try
+        {
+            var balanceJson = MasterJson("GuardianBalance", _contentRoot, GuardianBalance.ConfigPath, GuardianBalance.DefaultJson);
+            var rulesJson = MasterJson("BattleRule", _contentRoot, "config/masters_battle_rule.json", BattleRuleFallbackJson);
+            _encryptedMasters["GuardianParameter"] = EncryptMaster(GuardianBalance.BuildMasterJson(balanceJson, GuardianBalance.RuleTypes(rulesJson)));
+            return true;
+        }
+        catch (Exception exception) when (exception is JsonException or InvalidOperationException or KeyNotFoundException or FormatException)
+        {
+            _logger.LogError("GuardianParameter not regenerated, the previous rows stay served: {Error}", exception.Message);
+            return false;
+        }
+    }
+
+    // Publishes _encryptedMasters as one immutable catalogue under the client's cache key (ComputeMasterVersion). Called
+    // with the master lock held. The King of the Hill rows are derived here and never written back to _encryptedMasters,
+    // so a release that replaces a table, or new bot profiles, is overlaid again from the current rows.
+    private void PublishMasterState()
+    {
+        IReadOnlyDictionary<string, byte[]> served = _encryptedMasters;
+        if (_kothEnabled)
+        {
+            if (WithKoth() is not { } overlaid)
+            {
+                // Rooms, ranks and the rotation already treat the mode as on, so it cannot be withdrawn mid-run.
+                _logger.LogError("King of the Hill is on but the new tables cannot carry it; the previous catalogue " +
+                    "({MasterVersion}) stays served until a release that can", MasterVersion);
+                return;
+            }
+            served = overlaid;
+        }
+        if (_festival is { } festival)
+        {
+            try
+            {
+                served = WithFestival(served, festival);
+            }
+            catch (InvalidDataException error)
+            {
+                // Players already have teams, so the event cannot be withdrawn mid-run.
+                _logger.LogError("The festival is on but the new tables cannot carry it ({Error}); the previous catalogue " +
+                    "({MasterVersion}) stays served until a release that can", error.Message, MasterVersion);
+                return;
+            }
+        }
+        // Per-language tables and the help-banner blanking are derived from the finished English set, so a release
+        // from otomo, a balance publish and a bot profile reload all pass through the same localization.
+        var state = CreateMasterState(served);
+        Volatile.Write(ref _masterState, state);
+        _logger.LogInformation("Master version {MasterVersion} ({Count} tables)", state.MasterVersion, state.Masters.Count);
+    }
+
+    // Decided once, at startup, after every table is resolved. Two things must hold, or the mode stays completely off:
+    // the published ladder keeps a standing for it (session refuses an award for a rule type its policy does not name),
+    // and the served tables can carry its rows.
+    private void EnableKoth()
+    {
+        var ruleType = _socialOptions.RuleTypeName((int)ProgressionKey.KingOfTheHill);
+        if (ruleType is null || CurrentLadder()?.RuleTypes.Contains(ruleType, StringComparer.Ordinal) != true)
+        {
+            _logger.LogError("King of the Hill is enabled but stays OFF: the published {Namespace} document names no " +
+                "rule type '{RuleType}'. Publish it, then restart", RankLadderNamespace, ruleType ?? "(not configured)");
+            return;
+        }
+        if (WithKoth() is null) return;
+
         foreach (var (ruleId, matchType) in new[] { (KothRules.CasualRuleId, 1), (KothRules.RankedRuleId, 2) })
         {
             _battleRuleTypeById[ruleId] = KothRules.BattleRuleType;
             _battleMatchTypeById[ruleId] = matchType;
             _battleTimeSecondsById[ruleId] = KothRules.BattleTimeSeconds;
         }
-        _logger.LogInformation("King of the Hill enabled ({Tables})", string.Join(", ", changed));
+        _kothEnabled = true;
+        _logger.LogInformation("King of the Hill enabled (ladder {RuleType})", ruleType);
+    }
+
+    // The current tables plus the King of the Hill rows, or null (logged by the overlay) when they cannot be built.
+    private Dictionary<string, byte[]>? WithKoth()
+    {
+        var key = Encoding.ASCII.GetBytes(CommonCode);
+        var tables = _encryptedMasters.ToDictionary(t => t.Key,
+            t => Encoding.UTF8.GetString(D2CCodec.Decode(t.Value, key)), StringComparer.Ordinal);
+        var changed = KothMasterOverlay.TryApply(tables, _contentRoot, _mastersOverrides.Directory, _logger);
+        if (changed is null) return null;
+
+        var botProfiles = _botAiProfiles.CurrentSnapshot;
+        tables["Translation"] = KothMasterOverlay.ApplyBotRows(tables["Translation"], botProfiles);
+        var served = new Dictionary<string, byte[]>(_encryptedMasters, StringComparer.Ordinal);
+        foreach (var name in changed) served[name] = EncryptMaster(tables[name]);
+        if (ExperimentalAiRoleService.IsEnabled && !string.IsNullOrEmpty(_baseAiParamRows))
+        {
+            served["KickerAiParameter"] = EncryptMaster(
+                ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, botProfiles, includeKoth: true));
+        }
+        served["RankerMatchBattleSchedule"] = EncryptMaster(RankedModeRotation.BuildScheduleJson(koth: true));
+        return served;
     }
 
     public void OnBotAiProfilesReloaded(BotAiProfileSnapshot snapshot)
@@ -900,25 +1136,16 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             if (string.IsNullOrEmpty(_baseAiParamRows)) return;
 
-            var current = Volatile.Read(ref _masterState);
-            var dict = new Dictionary<string, byte[]>(current.Masters, StringComparer.Ordinal);
+            // Through _encryptedMasters, the source of every published state: a release that also replaces a table
+            // publishes again from it, and must not publish the profiles that were current before this one.
             if (aiRoles)
             {
-                dict["KickerAiParameter"] = EncryptMaster(ExperimentalAiRoleService.AppendExperimentalRoleAiRows(
-                    _baseAiParamRows, snapshot, includeKoth: _kothEnabled));
+                _encryptedMasters["KickerAiParameter"] = EncryptMaster(
+                    ExperimentalAiRoleService.AppendExperimentalRoleAiRows(_baseAiParamRows, snapshot));
             }
-            if (_kothEnabled)
-            {
-                var translation = Encoding.UTF8.GetString(
-                    D2CCodec.Decode(dict["Translation"], Encoding.ASCII.GetBytes(CommonCode)));
-                dict["Translation"] = EncryptMaster(KothMasterOverlay.ApplyBotRows(translation, snapshot));
-            }
-
-            var next = CreateMasterState(dict);
-            var newMasterVersion = next.MasterVersion;
-            Volatile.Write(ref _masterState, next);
+            PublishMasterState();
             _logger.LogInformation("Master version {MasterVersion} updated atomically after bot AI profile reload (version {ProfileVersion})",
-                next.MasterVersion, snapshot.Version);
+                MasterVersion, snapshot.Version);
         }
     }
 
@@ -965,6 +1192,7 @@ public sealed partial class DemoSessionApi : IDisposable
     private static string RequestLanguage(HttpContext context) =>
         MasterLocalization.Normalize(context.Request.Headers[MasterLocalization.HeaderName]);
 
+    // The client's cache key: a SHA-256 over every served table, name and bytes.
     private static string ComputeMasterVersion(IReadOnlyDictionary<string, byte[]> masters)
     {
         using var sha = SHA256.Create();
@@ -1010,36 +1238,13 @@ public sealed partial class DemoSessionApi : IDisposable
         return JsonSerializer.Serialize(rows);
     }
 
-    // Loads a player, creating them empty if the id is unknown, and repairs whatever the masters no longer
-    // support. The repair is policy, which is why it stays here: it needs _discIdList, and the store is only
-    // responsible for persisting the document.
+    // Loads a player, creating them empty if the id is unknown. (The repair of a deck naming a disc the masters no longer
+    // carry moved with the decks: DemoSessionApi.Loadout.cs.)
     private SessionState GetOrCreateUserState(long playerId)
     {
         var loaded = _playerStore.TryLoad(playerId);
         if (loaded is not null)
         {
-            foreach (var discId in _discIdList)
-            {
-                if (!loaded.Discs.ContainsKey(discId))
-                {
-                    // A disc added to the masters after this save was written: hand it over at the base level so
-                    // the client's disc list matches the masters it just downloaded.
-                    loaded.Discs[discId] = new UserDiscState { DiscId = discId, Level = 10, Amount = 99 };
-                }
-            }
-            // a deck slot pointing at a disc that no longer exists in masters_disc.json makes the
-            // client throw in PlayerDeckParameter..ctor and the battle never loads: swap it for a valid disc
-            foreach (var (deckNumber, deck) in loaded.Decks)
-            {
-                for (var slot = 0; slot < deck.Count; slot++)
-                {
-                    if (_discIdList.Contains(deck[slot])) continue;
-                    var replacement = _discIdList.FirstOrDefault(id => !deck.Contains(id), _discIdList[0]);
-                    _logger.LogWarning("User {PlayerId} deck {Deck} slot {Slot}: disc {DiscId} is not in the masters, replaced with {Replacement}",
-                        playerId, deckNumber, slot + 1, deck[slot], replacement);
-                    deck[slot] = replacement;
-                }
-            }
             return loaded;
         }
 
@@ -1048,18 +1253,11 @@ public sealed partial class DemoSessionApi : IDisposable
         return state;
     }
 
-    private SessionState NewUserState(long playerId)
-    {
-        var state = new SessionState { UserId = playerId.ToString() };
-        foreach (var discId in _discIdList)
-        {
-            state.Discs[discId] = new UserDiscState { DiscId = discId, Level = 10, Amount = 99 };
-        }
-        return state;
-    }
+    // A new account's save holds no value at all: what it owns is whatever economy says, and a fresh otomo account
+    // owns nothing until a grant has run.
+    private static SessionState NewUserState(long playerId) => new() { UserId = playerId.ToString() };
 
-    private void SaveUserState(SessionState state, string? uuid = null, bool allowEquippedHonorChange = false) =>
-        _badgeAwardRules.SavePlayerState(state, _playerStore, uuid, allowEquippedHonorChange);
+    private void SaveUserState(SessionState state, string? uuid = null) => _playerStore.Save(state, uuid);
 
     // Gym-mode bots use KickerAiParameter row id 100 + kickerId (BattleMatchmakingService.GymAiParameterBase): a copy
     // of the kicker's real row with every motivation at 0, no lock-on and very long skill/dash intervals, so even a
@@ -1193,14 +1391,11 @@ public sealed partial class DemoSessionApi : IDisposable
             return Results.NotFound();
         }
 
-        // The replay blob /battleReplay/play handed out. UnityWebRequest.Get sends no session headers, so this is
-        // authenticated by the one-shot key id in the URL only.
+        // The replay blob /battleReplay/play handed out (DemoSessionApi.Replay.cs). UnityWebRequest.Get sends no session
+        // headers, so this is authenticated by the sealed key id in the URL only.
         if (HttpMethods.IsGet(context.Request.Method) && path.StartsWith("/battleReplay/blob/", StringComparison.Ordinal))
         {
-            var keyId = path["/battleReplay/blob/".Length..];
-            return _replays.TryEncodeBlob(keyId, _timeProvider.GetUtcNow().UtcDateTime, out var encoded)
-                ? Results.Bytes(encoded, "application/octet-stream")
-                : Results.NotFound();
+            return await HandleBattleReplayBlobAsync(context, path["/battleReplay/blob/".Length..]);
         }
 
         if (!HttpMethods.IsPost(context.Request.Method)) return null;
@@ -1226,27 +1421,24 @@ public sealed partial class DemoSessionApi : IDisposable
         var accessToken = context.Request.Headers["x-app-access-token"].ToString();
         if (string.IsNullOrEmpty(accessToken)) return null;
 
-        // The access token decides whose state this is, and there is deliberately no fallback: the previous
-        // behaviour, handing an unrecognised token the most recently issued session key, meant a stale or
-        // forged token read and wrote another player's state. A token the store does not know is a rejection.
-        if (!_sessions.TryGetValue(accessToken, out var cached))
+        // Fail closed when there is no identity provider: the stack still boots without otomo (masters, fixtures,
+        // health, the CDN), but no player request is served under an identity this server cannot vouch for.
+        if (!_identity.Enabled) return IdentityUnavailable(context, path);
+
+        // The token decides whose state this is, and it is verified rather than looked up: it is signed by this
+        // server, and its payload names the otomo account the device signed in as. There is deliberately no
+        // fallback - a token this server did not sign is a rejection, never a licence to read another player's
+        // state, which is what "hand an unknown token the most recent key" used to do.
+        if (!_accessTokens.TryRead(accessToken, out var ticket))
         {
-            var session = _playerStore.FindSession(accessToken);
-            if (session is null)
-            {
-                _logger.LogWarning("Rejecting unknown access token (length {Length})", accessToken.Length);
-                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
-                context.Response.Headers["x-app-status-code"] = "1";
-                return Results.Empty;
-            }
-            // Issued before this process started, which is why the player id comes from the session row rather
-            // than from anything in memory: that is what makes a client's identity survive a redeploy.
-            cached = new CachedSession(session.Key, GetOrCreateUserState(session.PlayerId));
-            cached = _sessions.GetOrAdd(accessToken, cached);
+            _logger.LogWarning("Rejecting an access token this server did not sign ({Path})", path);
+            context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            context.Response.Headers["x-app-status-code"] = "1";
+            return Results.Empty;
         }
 
-        var key = cached.Key;
-        var state = cached.State;
+        var key = ticket.Key;
+        var state = _statesByPlayer.GetOrAdd(ticket.GamePlayerId, GetOrCreateUserState);
         _onlineActivityByPlayer[state.PlayerId] = _timeProvider.GetUtcNow();
         // Chat translation: lets the websocket (which carries no player identity) recognise a player's own messages.
         if (_chat.TranslationEnabled)
@@ -1267,56 +1459,81 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (path == "/disc/change")
         {
-            return await HandleDiscChangeAsync(context, state, key);
+            return await HandleDiscChangeAsync(context, ticket, state, key);
         }
 
         if (path == "/disc/buildup")
         {
-            return await HandleDiscBuildupAsync(context, state, key);
+            return await HandleDiscBuildupAsync(context, ticket, state, key);
         }
 
-        if (path == "/gear/create")
+        // One gear request per player at a time: two sets sent together would both read the same pending roll and equip
+        // it twice.
+        if (path is "/gear/create" or "/gear/set" or "/gear/destroy")
         {
-            return await HandleGearCreateAsync(context, state, key);
-        }
-
-        if (path == "/gear/set")
-        {
-            return await HandleGearSetAsync(context, state, key);
-        }
-
-        if (path == "/gear/destroy")
-        {
-            return await HandleGearDestroyAsync(context, state, key);
+            var gate = _gearGates.GetOrAdd(ticket.OtomoPlayerId, _ => new SemaphoreSlim(1, 1));
+            await gate.WaitAsync(context.RequestAborted);
+            try
+            {
+                return path switch
+                {
+                    "/gear/create" => await HandleGearCreateAsync(context, ticket, state, key),
+                    "/gear/set" => await HandleGearSetAsync(context, ticket, state, key),
+                    _ => await HandleGearDestroyAsync(context, ticket, state, key)
+                };
+            }
+            finally
+            {
+                gate.Release();
+            }
         }
 
         // Round C: the gacha screens, the goods shop, and the real-money IAP endpoints the shop view also calls.
         if (path.StartsWith("/gacha/", StringComparison.Ordinal))
         {
-            var gacha = await TryHandleGachaAsync(path, context, state, key);
+            var gacha = await TryHandleGachaAsync(path, context, ticket, state, key);
             if (gacha is not null) return gacha;
         }
 
         if (path.StartsWith("/goodsShop/", StringComparison.Ordinal) || path.StartsWith("/shop/", StringComparison.Ordinal))
         {
-            var shop = await TryHandleShopAsync(path, context, state, key);
+            var shop = await TryHandleShopAsync(path, context, ticket, state, key);
             if (shop is not null) return shop;
         }
 
         // The name-entry window's submit. This is the only place a name is set on a new account, so it must
         // persist before answering: the client re-issues /startup/index the moment this returns, and that reply
         // has to carry both the name and tutorialProgressStatus = 207 or the home is left inconsistent.
-        if (path == "/tutorial/end")
+        if (path.StartsWith("/festival/", StringComparison.Ordinal) || path == "/battleSummary/festival")
         {
-            return await HandleTutorialEndAsync(context, state, key);
+            var festival = await TryHandleFestivalAsync(path, context, ticket, state, key);
+            if (festival is not null) return festival;
         }
 
-        // Every other /tutorial/* step (capsuleOpen, discBuildup, gachaDraw, ...) belongs to the long tutorial
-        // the player is never put on - see TutorialStatus - so they stay stubs.
+        if (path == "/tutorial/end")
+        {
+            return await HandleTutorialEndAsync(context, ticket, state, key);
+        }
+
+        // The rest of the tutorial ladder (DemoSessionApi.Tutorial.cs): every step advances the stored progress,
+        // and the disc and kicker steps pay their economy rewards. A step this server does not know answers {}.
         if (path.StartsWith("/tutorial/", StringComparison.Ordinal))
         {
-            context.Response.Headers["x-app-status-code"] = "0";
-            return BinaryJson("{}", key);
+            return await HandleTutorialStepAsync(path, context, ticket, state, key);
+        }
+
+        // Missions are economy's tracks (DemoSessionApi.Missions.cs) and capsules are economy's pools opened with
+        // tokens a battle paid (DemoSessionApi.Capsules.cs). Both run before the neutral stubs, which still answer
+        // /mission/change.
+        if (path.StartsWith("/mission/", StringComparison.Ordinal))
+        {
+            var mission = await TryHandleMissionAsync(path, context, ticket, state, key);
+            if (mission is not null) return mission;
+        }
+
+        if (path is "/capsule/open" or "/capsule/immediateOpen")
+        {
+            return await HandleCapsuleOpenAsync(context, ticket, state, key, immediate: path == "/capsule/immediateOpen");
         }
 
         if (path == "/download/master")
@@ -1330,38 +1547,84 @@ public sealed partial class DemoSessionApi : IDisposable
             return BinaryJson(json, key);
         }
 
+        // Every value-bearing payload is assembled from economy, per request. The adapter holds no balance, no
+        // ticket and no disc, so a startup or a home that cannot read the player's economy state fails closed
+        // rather than answering zeroes the client would believe.
         if (path == "/startup/index")
         {
-            var newLoginHonors = _badgeAwardRules.RecordVerifiedLoginDay(state, _playerStore, _timeProvider.GetUtcNow());
+            // Paid before the read, so the counters this startup sends already hold it: the client prices the
+            // tutorial's build-up button from them, and nothing later in onboarding repeats the item list.
+            await WelcomeReturningPlayerAsync(ticket, state, path, context.RequestAborted);
+            await PayStarterDiscForceAsync(ticket, state, path, context.RequestAborted);
+            // After the grant, so imported decks can be checked against owned discs; before the first loadout read,
+            // which would otherwise save the starter decks.
+            await ImportLegacyAsync(ticket, state, context.RequestAborted);
+            // Badges first, so a login honor is part of the list this answer carries.
+            var newLoginHonors = await RecordBadgeLoginDayAsync(ticket, _timeProvider.GetUtcNow(), context.RequestAborted);
+            var economy = await ReadPlayerEconomyAsync(ticket,
+                EconomyRead.Balances | EconomyRead.Inventory | EconomyRead.Tasks, path, context.RequestAborted);
+            if (economy.Snapshot is null) return EconomyUnavailable(context, path, economy.Error);
+            var snapshot = economy.Snapshot!;
+            var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, path);
+            if (own is null) return loadoutFailure!;
+
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
-            var json = BuildStartupJson(state, context.Request, newLoginHonors);
-            _logger.LogInformation("Serving dynamic startup index ({KickerCount} kickers, {DiscCount} discs)", _kickerList.Count, _discIdList.Count);
+            var json = BuildStartupJson(state, snapshot, own, context.Request, newLoginHonors);
+            _logger.LogInformation("Serving dynamic startup index ({ItemRows} item rows, {DiscCount} discs owned, {KickerCount} kickers owned)",
+                EconomyCatalog.ItemMasterIds.Length,
+                snapshot.Items.Count(item => EconomyCatalog.TryDiscId(item.Item, out _)),
+                snapshot.Items.Count(item => EconomyCatalog.TryCostumeId(item.Item, out _)));
             return BinaryJson(json, key);
         }
 
         if (path == "/home/index")
         {
+            // Balances for userPlayer.exp: the client sets its level from it on every home load (UserPlayerInfo.SetExp,
+            // 0x18FCA30), so a home without it puts every player back to level 1.
+            var economy = await ReadPlayerEconomyAsync(ticket,
+                EconomyRead.Balances | EconomyRead.Shop | EconomyRead.Pools | EconomyRead.Tasks,
+                path, context.RequestAborted);
+            if (economy.Snapshot is null) return EconomyUnavailable(context, path, economy.Error);
+            var snapshot = economy.Snapshot!;
+
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-session";
-            var json = BuildHomeJson(state, IncludesKothRank(context.Request), RequestLanguage(context));
-            _logger.LogInformation("Serving dynamic home index (active kickerId={KickerId}, costumeId={CostumeId}, activeDeck={Deck})", state.KickerId, state.KickerCostumeId, state.ActiveDeckNumber);
+            IReadOnlyList<BattleRankLine> ranks;
+            try
+            {
+                ranks = await ReadOwnBattleRanksAsync(ticket, context.RequestAborted);
+            }
+            catch (Exception exception) when (exception is OtomoRankException or OtomoIdentityException)
+            {
+                return SocialUnavailable(context, path, exception);
+            }
+            var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, path);
+            if (own is null) return loadoutFailure!;
+            await DeliverFestivalPrizesAsync(ticket, state, context.RequestAborted);
+            var (capsules, capsuleError) = await TryBuildUserCapsuleListAsync(ticket, state, context.RequestAborted);
+            if (capsules is null) return EconomyUnavailable(context, path, capsuleError);
+            var equippedHonor = await EquippedHonorAsync(ticket, context.RequestAborted);
+            var json = BuildHomeJson(state, snapshot, ranks, own, capsules, equippedHonor, IncludesKothRank(context.Request),
+                RequestLanguage(context));
+            _logger.LogInformation("Serving dynamic home index (active kickerId={KickerId}, costumeId={CostumeId}, activeDeck={Deck}, offers={Offers}, pools={Pools})",
+                state.KickerId, state.KickerCostumeId, own.Loadout.ActiveDeck, snapshot.Offers.Count, snapshot.Pools.Count);
             return BinaryJson(json, key);
         }
 
         if (path == "/battle/teamCreate")
         {
-            return await HandleTeamCreateAsync(context, state, key);
+            return await HandleTeamCreateAsync(context, ticket, state, key);
         }
 
         if (path == "/battle/teamJoin")
         {
-            return await HandleTeamJoinAsync(context, state, key);
+            return await HandleTeamJoinAsync(context, ticket, state, key);
         }
 
         if (path == "/battle/teamRejoin")
         {
-            return await HandleTeamRejoinAsync(context, state, key);
+            return await HandleTeamRejoinAsync(context, ticket, state, key);
         }
 
         if (path == "/battle/teamUpdate")
@@ -1381,7 +1644,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (path == "/battle/entry")
         {
-            return await HandleBattleEntryAsync(context, state, key);
+            return await HandleBattleEntryAsync(context, ticket, state, key);
         }
 
         if (path == "/customBattle/prepare")
@@ -1432,24 +1695,25 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (path == "/battle/result" || path == "/customBattle/result")
         {
-            return await HandleBattleResultAsync(context, state, key);
+            return await HandleBattleResultAsync(context, ticket, state, key);
         }
 
-        // Replays: /battle/upload receives the master client's gzip archive, /battleReplay/index lists the Kicker
-        // and Featured channels, /battleReplay/play hands out a per-download key and blob URL.
+        // Replays (DemoSessionApi.Replay.cs): /battle/upload hands the master client's gzip archive to otomo's patch,
+        // /battleReplay/index lists the Kicker and Featured channels from it, /battleReplay/play hands out a
+        // per-download key and blob URL.
         if (path == "/battle/upload")
         {
-            return await HandleBattleUploadAsync(context, state, key);
+            return await HandleBattleUploadAsync(context, ticket, state, key);
         }
 
         if (path == "/battleReplay/index")
         {
-            return HandleBattleReplayIndex(context, state, key);
+            return await HandleBattleReplayIndexAsync(context, ticket, state, key);
         }
 
         if (path == "/battleReplay/play")
         {
-            return await HandleBattleReplayPlayAsync(context, state, key);
+            return await HandleBattleReplayPlayAsync(context, ticket, state, key);
         }
 
         if (path == "/battle/cancel")
@@ -1489,12 +1753,12 @@ public sealed partial class DemoSessionApi : IDisposable
 
         if (path == "/follow/index")
         {
-            return await HandleFollowIndexAsync(context, state, key);
+            return await HandleFollowIndexAsync(context, ticket, state, key);
         }
 
         if (path == "/follow/online")
         {
-            return await HandleFollowOnlineAsync(context, state, key);
+            return await HandleFollowOnlineAsync(context, ticket, state, key);
         }
 
         if (path == "/user/online")
@@ -1505,7 +1769,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
         // Screens the client opens but this server has no data for (rankings, presents, missions, replays...).
         // They answer with a schema-complete neutral payload so the UI renders instead of showing "Network Error".
-        var stub = await TryHandleStubAsync(path, context, state, key);
+        var stub = await TryHandleStubAsync(path, context, ticket, state, key);
         if (stub is not null) return stub;
 
         return null;
@@ -1542,9 +1806,16 @@ public sealed partial class DemoSessionApi : IDisposable
         }
     }
 
-    private async Task<IResult?> HandleDiscChangeAsync(HttpContext context, SessionState state, byte[] key)
+    // /disc/change {discDeckNumber, userDiscDeckList[{number, discIdList}]}: the active deck and any decks the player edited,
+    // written to the ext of their session card. Session replaces a field whole on a merge, so the decks are written as the
+    // full set: the player's current decks with the edited ones put over them.
+    private async Task<IResult?> HandleDiscChangeAsync(HttpContext context, KfIdentityTicket ticket, SessionState state,
+        byte[] key)
     {
+        const string path = "/disc/change";
         var body = await ReadBodyAsync(context.Request);
+        int? activeDeck = null;
+        var edited = new Dictionary<int, List<int>>();
         try
         {
             var plaintext = D2CCodec.Decode(body, key);
@@ -1552,7 +1823,7 @@ public sealed partial class DemoSessionApi : IDisposable
             var root = document.RootElement;
             if (root.TryGetProperty("discDeckNumber", out var deckProp))
             {
-                state.ActiveDeckNumber = deckProp.GetInt32();
+                activeDeck = deckProp.GetInt32();
             }
             if (root.TryGetProperty("userDiscDeckList", out var deckListProp) && deckListProp.ValueKind == JsonValueKind.Array)
             {
@@ -1562,102 +1833,328 @@ public sealed partial class DemoSessionApi : IDisposable
                         deckEl.TryGetProperty("discIdList", out var discListProp) &&
                         discListProp.ValueKind == JsonValueKind.Array)
                     {
-                        var deckNumber = numProp.GetInt32();
-                        var ids = discListProp.EnumerateArray().Select(x => x.GetInt32()).ToList();
-                        state.Decks[deckNumber] = ids;
+                        edited[numProp.GetInt32()] = discListProp.EnumerateArray().Select(x => x.GetInt32()).ToList();
                     }
                 }
             }
-
-            SaveUserState(state);
-            _logger.LogInformation("Disc deck updated: activeDeck={ActiveDeck}", state.ActiveDeckNumber);
-            context.Response.Headers["x-app-status-code"] = "0";
-            context.Response.Headers["x-kickflight-fixture"] = "dynamic-disc-change";
-            return BinaryJson("{}", key);
         }
         catch (Exception ex)
         {
             _logger.LogWarning("Could not decode disc change request: {Error}", ex.Message);
             return null;
         }
+
+        if (activeDeck is not null || edited.Count > 0)
+        {
+            var (own, readFailure) = await TryReadOwnLoadoutAsync(context, ticket, path);
+            if (own is null) return readFailure!;
+            var (saved, failure) = await TryEditLoadoutAsync(context, ticket, key, path, own, loadout =>
+            {
+                if (activeDeck is { } number) loadout.ActiveDeck = number;
+                foreach (var (deckNumber, discs) in edited) loadout.DeckSets[deckNumber] = [.. discs];
+            });
+            if (saved is null) return failure;
+        }
+        _logger.LogInformation("Disc deck updated: activeDeck={ActiveDeck}, edited decks {Edited}", activeDeck,
+            string.Join(",", edited.Keys));
+        context.Response.Headers["x-app-status-code"] = "0";
+        context.Response.Headers["x-kickflight-fixture"] = "dynamic-disc-change";
+        return BinaryJson("{}", key);
     }
 
-    private async Task<IResult?> HandleDiscBuildupAsync(HttpContext context, SessionState state, byte[] key)
+    // /disc/buildup {discId}: one level, paid for in one economy transaction.
+    //
+    // The price is the served DiscBuildup master's, read the way the client reads it (Otomo/EconomyDiscLevels.cs):
+    // going from L to L + 1 costs row L + 1's Disc Force and total(L + 1) - total(L) duplicate copies of this same
+    // disc, which are disc_copy:<discId> items (the stack a gacha duplicate grants) and never the disc:<discId>
+    // possession itself. Both leave through POST /internal/economy/consume in a single call - copies and Disc Force together or
+    // neither - keyed by the disc and the level it reaches (level-up:<player>:<disc>:<level>). Two requests that
+    // both read level L, such as the adapter's own resend or a retry racing its original, name the same fact, and
+    // economy answers the second with the first's result instead of spending again.
+    //
+    // A retry that arrives after the new level is stored reads L + 1, so the key alone would price it as the next
+    // level-up. The client marks a retry itself: it resends a request whose answer it lost with the same
+    // x-app-response-cache-id (NetworkManager.SendRequestAsync threads cacheId into AddRequestHeaderResponseCache),
+    // and the save keeps the id of the request that raised each disc last. A match is answered with the disc as it
+    // now stands and spends nothing. A new tap carries a new id and is a new level-up at its own price.
+    //
+    // Two economy calls, one fact. The consume is the charge; the advance (POST /internal/economy/items/advance) is
+    // the level it bought, because the level is attrs.level on the disc's own possession and economy is where that
+    // lives now. They carry different keys on purpose: economy keys idempotency per player across every operation, so
+    // a key shared with the consume would be answered as that consume's replay instead of moving anything.
+    //
+    // Economy checks that the player holds enough copies; that the player owns the disc being raised is checked here
+    // against a fresh read before anything is sent, since the consume does not touch the disc's own possession.
+    // Every refusal is the game's error dialog, and only an unreachable economy is a 503.
+    private async Task<IResult?> HandleDiscBuildupAsync(HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
+        const string path = "/disc/buildup";
         var body = await ReadBodyAsync(context.Request);
+        int discId;
+        int targetLevel;
         try
         {
             var plaintext = D2CCodec.Decode(body, key);
             using var document = JsonDocument.Parse(plaintext);
-            var root = document.RootElement;
-            var discId = root.GetProperty("discId").GetInt32();
-            var targetLevel = root.TryGetProperty("level", out var lvlProp) ? lvlProp.GetInt32() : -1;
-
-            if (!state.Discs.TryGetValue(discId, out var discState))
-            {
-                discState = new UserDiscState { DiscId = discId, Level = 10, Amount = 99 };
-                state.Discs[discId] = discState;
-            }
-
-            var previousLevel = discState.Level;
-            if (targetLevel > 0)
-            {
-                discState.Level = targetLevel;
-            }
-            else
-            {
-                discState.Level = Math.Min(50, discState.Level + 1);
-            }
-
-            // A retried request (level already applied) or a multi-level jump is not a verified single upgrade,
-            // and only discs that exist in the masters count toward badges.
-            var countsAsUpgrade = _discIdList.Contains(discId) && previousLevel < 50 && discState.Level == previousLevel + 1;
-            var receivedHonors = countsAsUpgrade
-                ? _badgeAwardRules.RecordVerifiedDiscUpgrade(state, _playerStore).ToArray()
-                : Array.Empty<int>();
-            state.ItemDiscForce = Math.Max(0, state.ItemDiscForce - 1100);
-            SaveUserState(state);
-
-            var resp = new
-            {
-                userDisc = new
-                {
-                    discId = discState.DiscId,
-                    amount = discState.Amount,
-                    level = discState.Level,
-                    exp = 0,
-                    registerDatetime = "2026-09-01 00:00:00"
-                },
-                receivedUserHonorList = receivedHonors.Select(honorId => new { honorId, newFlag = true }).ToArray(),
-                userItem = new
-                {
-                    itemId = 3,
-                    amount = state.ItemDiscForce
-                }
-            };
-
-            _logger.LogInformation("Disc buildup succeeded: discId={DiscId}, newLevel={Level}", discId, discState.Level);
-            context.Response.Headers["x-app-status-code"] = "0";
-            context.Response.Headers["x-kickflight-fixture"] = "dynamic-disc-buildup";
-            return BinaryJson(JsonSerializer.Serialize(resp), key);
+            discId = document.RootElement.GetProperty("discId").GetInt32();
+            // The level the client expects back, when it names one. 0 = it named none.
+            targetLevel = document.RootElement.TryGetProperty("level", out var levelProp) &&
+                          levelProp.ValueKind == JsonValueKind.Number
+                ? levelProp.GetInt32()
+                : 0;
         }
         catch (Exception ex)
         {
             _logger.LogWarning("Could not decode disc buildup request: {Error}", ex.Message);
-            return null;
+            return BuildupRefused(context, "This disc cannot be levelled up.");
         }
+
+        if (!_discRarity.TryGetValue(discId, out var rarity))
+        {
+            _logger.LogWarning("{Path} for user {UserId}: disc {DiscId} is not in the served Disc master", path,
+                state.UserId, discId);
+            return BuildupRefused(context, "This disc cannot be levelled up.");
+        }
+
+        var economy = await ReadPlayerEconomyAsync(ticket,
+            EconomyRead.Balances | EconomyRead.Inventory | EconomyRead.Tasks, path, context.RequestAborted);
+        if (economy.Snapshot is null) return EconomyUnavailable(context, path, economy.Error);
+        var snapshot = economy.Snapshot;
+        var discItem = $"disc:{discId}";
+        // The copies a level-up spends are disc_copy:<id>, a stack of its own: economy grants one for each draw that
+        // lands on a disc the player already owns. The disc itself is a possession and is never spent.
+        var copyItem = EconomyCatalog.DiscCopyItem(discId);
+        var owned = snapshot.Items.FirstOrDefault(item => item.Item == discItem);
+        var ownedQty = owned?.Qty ?? 0;
+        var copies = snapshot.Items.FirstOrDefault(item => item.Item == copyItem)?.Qty ?? 0;
+        // What the client counts as held: the disc and its copies.
+        var held = ownedQty + copies;
+
+        // DiscBuildupResponseData. The stats are not in it: the client recomputes attack, HP and cool time from
+        // the DiscGrow master at the level it is handed (DiscParameterUtil.CalcGrowParameter).
+        IResult Answer(long heldNow, long discForceNow, int levelNow, IReadOnlyList<int> honors) => OkJson(context, key, JsonSerializer.Serialize(new
+        {
+            userDisc = EconomyPayloads.BuildUserDisc(discId, heldNow, StandingAt(rarity, levelNow), owned?.AcquiredAt),
+            userItem = new
+            {
+                itemId = EconomyCatalog.DiscForceItemId, amount = (int)Math.Clamp(discForceNow, 0, int.MaxValue)
+            },
+            userMissionProgressList = MissionRows(state, snapshot.Tracks),
+            receivedUserHonorList = honors.Select(honorId => new { honorId, newFlag = true }).ToArray()
+        }));
+
+        // The level the disc stands at now, from its possession's attrs: economy's answer, not a saved one.
+        //
+        // `stored` is the raw attrs value, where 0 means economy holds no level for this disc - a disc nobody has ever
+        // raised, which reads as its rarity's start level. That is why the advance below moves by the distance to the
+        // target rather than by one: at 0, economy has to be told the level the disc reaches (3, say), not the one step
+        // the client thinks it took, or the two would disagree for the rest of the disc's life.
+        var stored = (int)Math.Clamp(owned?.Attrs?.Level ?? 0, 0, int.MaxValue);
+        var level = stored > 0 ? stored : _tuning.StartLevel(rarity);
+
+        var cacheId = context.Request.Headers["x-app-response-cache-id"].ToString();
+        if (cacheId.Length > 0 && state.DiscBuildupRequests.TryGetValue(discId, out var lastCacheId) &&
+            lastCacheId == cacheId)
+        {
+            _logger.LogInformation("{Path}: user {UserId} resent the level-up of disc {DiscId} (cache id {CacheId}); " +
+                "answering level {Level} without a second spend", path, state.UserId, discId, cacheId, level);
+            return Answer(held, DiscForceOf(snapshot), level, []);
+        }
+
+        // A level the disc already has is a retry of an answer the client lost: answered from the current
+        // standing, with nothing spent and nothing counted. A level beyond the next step is a client that
+        // disagrees with the DiscBuildup master; it is left where it is rather than granted a jump for the price
+        // of one step.
+        if (targetLevel > 0 && targetLevel <= level)
+        {
+            _logger.LogInformation("{Path}: user {UserId} asked for disc {DiscId} at level {Target}, which it " +
+                "already has (cache id {CacheId}); answering without a second spend", path, state.UserId, discId,
+                targetLevel, cacheId);
+            return Answer(held, DiscForceOf(snapshot), level, []);
+        }
+        var step = _discLevels.Next(rarity, level);
+        if (step is null)
+        {
+            _logger.LogInformation("{Path} for user {UserId}: disc {DiscId} (rarity {Rarity}) at level {Level} has no " +
+                "next level in the DiscBuildup master (cap {Cap})", path, state.UserId, discId, rarity, level,
+                _discLevels.MaxLevel(rarity));
+            return BuildupRefused(context, "This disc is already at its highest level.");
+        }
+        if (ownedQty < 1 || copies < step.Copies)
+        {
+            _logger.LogInformation("{Path} for user {UserId}: disc {DiscId} level {Level} -> {Target} needs {Copies} " +
+                "{CopyItem} and the disc itself; economy holds {Owned} disc and {Held} copies", path, state.UserId, discId,
+                level, step.TargetLevel, step.Copies, copyItem, ownedQty, copies);
+            return BuildupRefused(context, ownedQty < 1
+                ? "You do not own this disc."
+                : "You do not have enough copies of this disc to level it up.");
+        }
+
+        // A level well past the next step is a client that disagrees with the DiscBuildup master. It is told the
+        // disc's current standing rather than granted the jump for the price of one step.
+        if (targetLevel > level + 1)
+        {
+            _logger.LogWarning("{Path} for user {UserId}: disc {DiscId} is at level {Level} and the request " +
+                "names {Target}, more than one step; leaving it where it is", path, state.UserId, discId, level,
+                targetLevel);
+            return Answer(held, DiscForceOf(snapshot), level, []);
+        }
+
+        var consumeKey = EconomyDiscLevels.Key(ticket.OtomoPlayerId, discId, step.TargetLevel);
+        EconomyConsumeResult spent;
+        try
+        {
+            spent = await _economy.ConsumeAsync(new EconomyConsumeRequest(
+                    ticket.OtomoPlayerId, consumeKey, "disc level-up", ProgressKeyPart($"disc-buildup:{discId}"),
+                    step.Copies > 0 ? [new EconomyItemCost(copyItem, step.Copies)] : [],
+                    [new EconomyCurrencyCost(EconomyCatalog.DiscForceCurrency, step.DiscForce)]),
+                context.RequestAborted);
+        }
+        catch (OtomoEconomyException ex) when (ex.Failure == OtomoEconomyFailure.Refused)
+        {
+            // insufficient_funds or insufficient_items: nothing has moved, and the level stays where it was.
+            _logger.LogInformation("{Path} for user {UserId}: economy refused disc {DiscId} level {Level} -> {Target} " +
+                "({Copies} copies, {Force} disc_force): {Status} {Code}", path, state.UserId, discId, level,
+                step.TargetLevel, step.Copies, step.DiscForce, ex.StatusCode, ex.Code);
+            return BuildupRefused(context, ex.Code == "insufficient_items"
+                ? "You do not have enough copies of this disc to level it up."
+                : "You do not have enough Disc Force to level up this disc.");
+        }
+        catch (OtomoEconomyException ex)
+        {
+            return EconomyUnavailable(context, path, ex);
+        }
+
+        // The charge has happened; this is the level it bought. A failure here is reported as an outage rather than
+        // swallowed: the consume above already spent, and a retry of it is a replay that spends nothing, so the
+        // client's next attempt reaches this call again and converges on the same level.
+        EconomyAdvanceResult advanced;
+        try
+        {
+            advanced = await _economy.AdvanceAsync(new EconomyAdvanceRequest(
+                    ticket.OtomoPlayerId, discItem, EconomyDiscLevels.AdvanceKey(ticket.OtomoPlayerId, discId, step.TargetLevel),
+                    "disc level-up", ProgressKeyPart($"disc-buildup:{discId}"), EconomyDiscLevels.LevelField,
+                    Math.Max(1, step.TargetLevel - stored), _discLevels.MaxLevel(rarity)),
+                context.RequestAborted);
+        }
+        catch (OtomoEconomyException ex)
+        {
+            _logger.LogError("{Path} for user {UserId}: disc {DiscId} was charged for level {Target} but the advance " +
+                "was refused or unreachable ({Failure} {Status} {Code}); a retry spends nothing and moves it",
+                path, state.UserId, discId, step.TargetLevel, ex.Failure, ex.StatusCode, ex.Code);
+            return EconomyUnavailable(context, path, ex);
+        }
+
+        // The retry ledger only: what the disc's level is, economy has just been told.
+        lock (state)
+        {
+            if (cacheId.Length > 0) state.DiscBuildupRequests[discId] = cacheId;
+            SaveUserState(state);
+        }
+
+        // The badge fact comes from the advance's own answer, which is the only thing that knows the level moved:
+        // a single verified step on a disc the masters carry is what a badge records, and a jump of more than one
+        // level is not, which is the same rule main applies to its own level mutation.
+        var countsAsUpgrade = _discIdList.Contains(discId) && level < 50 && advanced.Value == level + 1;
+        var receivedHonors = countsAsUpgrade
+            ? (await RecordBadgeUpgradeAsync(ticket, discItem, advanced.Value,
+                EconomyDiscLevels.AdvanceKey(ticket.OtomoPlayerId, discId, step.TargetLevel), context.RequestAborted)).ToArray()
+            : Array.Empty<int>();
+
+        // The answer's own totals; a consume that answered without them is what was read before, less the price. The
+        // disc itself is not spent, so it is still the one it was.
+        var copiesAfter = spent.Items?.FirstOrDefault(move => move.Item == copyItem)?.Total ?? copies - step.Copies;
+        var heldAfter = ownedQty + copiesAfter;
+        var discForce = spent.Balances?.FirstOrDefault(balance => balance.Currency == EconomyCatalog.DiscForceCurrency)?.Balance
+                        ?? Math.Max(0, DiscForceOf(snapshot) - step.DiscForce);
+        _logger.LogInformation("{Path}: user {UserId} raised disc {DiscId} from level {Level} to {Target}, spending " +
+            "{Copies} copies and {Force} disc_force under {Key}{Replayed}; holds {Held} copies and {DiscForce} disc_force",
+            path, state.UserId, discId, level, step.TargetLevel, step.Copies, step.DiscForce, consumeKey,
+            spent.Replayed ? " (replayed)" : "", heldAfter, discForce);
+        return Answer(heldAfter, discForce, (int)advanced.Value, receivedHonors);
     }
 
-    // Slot array of a costume: always three entries, padded from whatever the save file holds (a file from before
-    // gear support, or a short hand-edited array, must read as empty slots instead of throwing).
-    private static int[] GearSlots(SessionState state, int kickerCostumeId)
+    // The client has no ErrorType for "cannot afford": its build-up button is greyed out by its own check
+    // (CalcBuildupParameter against the counters it was sent), so this answer is for a client whose counters were
+    // stale. It is the game's error contract - HTTP 200, a non-zero x-app-status-code and a PLAINTEXT
+    // {"error":{code,title,message}} body, because NetworkManager.GetResponseErrorFromResponse (0x31B2AE0) reads it
+    // without D2C-decoding. 2502 (GoodsUnreceivable) is not one of the codes NetworkManager.OpenErrorWindowOnFailed
+    // (0x31B7F98) special-cases, so the dialog prints this title and message. 2002-2004 would not do: that function
+    // replaces their text with the localized name-rule messages.
+    private IResult BuildupRefused(HttpContext context, string message) =>
+        InsufficientFundsRefused(context, "Disc level-up", message);
+
+    // The same answer for any spend the wallet cannot cover (an early capsule open is one): the title names the screen.
+    private IResult InsufficientFundsRefused(HttpContext context, string title, string message,
+        int httpStatus = StatusCodes.Status200OK)
     {
-        var slots = new int[3];
-        if (state.CostumeGears is not null && state.CostumeGears.TryGetValue(kickerCostumeId, out var stored) && stored is not null)
+        const string code = "2502";
+        var language = RequestLanguage(context);
+        title = _localization.Text(language, title);
+        message = _localization.Text(language, message);
+        context.Response.Headers["x-app-status-code"] = code;
+        var body = JsonSerializer.Serialize(new { error = new { code, title, message } });
+        return Results.Text(body, "application/json", Encoding.UTF8, httpStatus);
+    }
+
+    // A disc as the client is to be shown it: the level economy holds for it, and the copies that level has already
+    // spent.
+    private DiscStanding DiscStandingOf(EconomySnapshot snapshot, int discId) =>
+        StandingAt(_discRarity.GetValueOrDefault(discId), DiscLevelOf(snapshot, discId));
+
+    private DiscStanding StandingAt(int rarity, int level) =>
+        new(level, _discLevels.CopiesSpent(rarity, level, _tuning.StartLevel(rarity)));
+
+    // The level of a disc, from the attrs on its own possession (economy's closed schema: level, counter,
+    // available_at). 0 is "economy has been told nothing", which is a disc nobody has raised, and it reads as the
+    // rarity's start level - the same answer the save gave for a disc it had no entry for.
+    private int DiscLevelOf(EconomySnapshot snapshot, int discId)
+    {
+        var item = $"disc:{discId}";
+        var level = (int)Math.Clamp(
+            snapshot.Items.FirstOrDefault(row => row.Item == item)?.Attrs?.Level ?? 0, 0, int.MaxValue);
+        return level > 0 ? level : _tuning.StartLevel(_discRarity.GetValueOrDefault(discId));
+    }
+
+    // The disc levels an entry is issued with, read from economy's inventory. A level is a possession's attr now, so
+    // a ranked entry needs that read; with levels ranked-only off nothing reads them, and no call is made.
+    private async Task<EconomyLoad> ReadDeckLevelEconomyAsync(KfIdentityTicket ticket, string path, HttpContext context) =>
+        _tuning.LevelsRankedOnly
+            ? await ReadPlayerEconomyAsync(ticket, EconomyRead.Inventory, path, context.RequestAborted)
+            : new EconomyLoad(EconomySnapshot.None, null);
+
+    // What each disc of a deck fights at in a battle of this match type. Casual (anything but matchType 2) fights
+    // at the tuning's flat level so a fresh account and a veteran meet on equal discs; ranked fights at the levels
+    // the player has actually raised. The levels are fixed when the entry is issued, like the rest of the entry.
+    private List<int> DeckLevelsFor(EconomySnapshot snapshot, IReadOnlyList<int> deck, int? matchType) =>
+        deck.Select(discId => matchType == 2 || !_tuning.LevelsRankedOnly
+            ? DiscLevelOf(snapshot, discId)
+            : _tuning.CasualDiscLevel).ToList();
+
+    // The gear a battle entry carries: the slots of the costume taken into the battle, as Gear master row ids, from the
+    // loadout the handler already read for the deck (so no extra call, and a gear set just before queuing is there).
+    // Anything that is not a gear reads as an empty slot, and gear never fails the entry.
+    private int[] BattleGearIds(OwnLoadout own, int costumeId)
+    {
+        try
         {
-            Array.Copy(stored, slots, Math.Min(stored.Length, slots.Length));
+            var slots = own.Loadout.GearSlots(costumeId);
+            var known = GearRolls().GearIds;
+            for (var slot = 0; slot < slots.Length; slot++)
+            {
+                if (slots[slot] == 0 || known.Contains(slots[slot])) continue;
+                _logger.LogWarning("Costume {CostumeId} gear slot {Slot}: gear {GearId} is not in the masters, battle entry carries none",
+                    costumeId, slot + 1, slots[slot]);
+                slots[slot] = 0;
+            }
+            return slots;
         }
-        return slots;
+        catch (Exception exception)
+        {
+            _logger.LogWarning("Gear of costume {CostumeId} not read ({Error}); battle entry carries none", costumeId, exception.Message);
+            return new int[3];
+        }
     }
 
     // The one error shape this server uses: any non-zero x-app-status-code aborts the client flow and it shows the
@@ -1669,9 +2166,12 @@ public sealed partial class DemoSessionApi : IDisposable
     }
 
     // gear/create: retail rolls a random gear for the requested kicker and hands the id back; the player then either
-    // equips it (gear/set) or discards it (gear/destroy), both of which clear the pending roll.
-    private async Task<IResult?> HandleGearCreateAsync(HttpContext context, SessionState state, byte[] key)
+    // equips it (gear/set) or discards it (gear/destroy), both of which clear the pending roll. The roll waits in the ext
+    // of the player's session card (pending_gear), so a restart or a second server still has it.
+    private async Task<IResult?> HandleGearCreateAsync(HttpContext context, KfIdentityTicket ticket, SessionState state,
+        byte[] key)
     {
+        const string path = "/gear/create";
         var body = await ReadBodyAsync(context.Request);
         var kickerId = state.KickerId;
         try
@@ -1692,15 +2192,29 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
-        if (_gearIdList.Count == 0 || _kickerList.All(k => k.Id != kickerId))
+        var rolls = GearRolls();
+        if (rolls.IsEmpty || _kickerList.All(k => k.Id != kickerId))
         {
-            _logger.LogWarning("Rejected gear/create for unknown kicker {KickerId} ({GearCount} gears in master)", kickerId, _gearIdList.Count);
+            _logger.LogWarning("Rejected gear/create for unknown kicker {KickerId} ({GearCount} gears in master)", kickerId, rolls.GearIds.Count);
             return StatusError(context, key);
         }
 
-        var gearId = _gearIdList[Random.Shared.Next(_gearIdList.Count)];
-        state.PendingGear = new PendingGearState { KickerId = kickerId, GearId = gearId };
-        SaveUserState(state);
+        // One chip per roll, taken before the roll is stored. The response carries no item list: the client takes the
+        // chip off its own counter after a success (0x1766DF4), the kicker's own chip when it has one, else a shared
+        // chip, so this spends by the same rule. The key is the request's cache id, so a retried request spends once.
+        var (chipPaid, chipFailure) = await SpendGearChipAsync(context, ticket, key, path, kickerId);
+        if (!chipPaid) return chipFailure;
+
+        var gearId = rolls.Roll(Random.Shared);
+        var (written, failure) = await TryWriteGearRollAsync(context, ticket, key, path, "gear-create",
+            new GearRoll(kickerId, gearId));
+        if (written is null) return failure;
+        if (!written.Applied)
+        {
+            // A retry of a roll session already stored: the gear the player was shown is the one stored, not this roll.
+            var stored = Loadout.RollFromExt(written.Ext);
+            if (stored.GearId != 0) gearId = stored.GearId;
+        }
 
         context.Response.Headers["x-app-status-code"] = "0";
         context.Response.Headers["x-kickflight-fixture"] = "dynamic-gear-create";
@@ -1708,86 +2222,152 @@ public sealed partial class DemoSessionApi : IDisposable
         return BinaryJson($"{{\"gearId\":{gearId}}}", key);
     }
 
-    private async Task<IResult?> HandleGearSetAsync(HttpContext context, SessionState state, byte[] key)
+    // Spends one gear chip for a gear/create: the kicker's own material when the player holds one, else the shared one
+    // (KickerGearMaterial kickerId -1). Economy refuses a spend the player cannot cover, and then nothing has moved.
+    private async Task<(bool Paid, IResult? Failure)> SpendGearChipAsync(HttpContext context, KfIdentityTicket ticket,
+        byte[] key, string path, int kickerId)
     {
+        var economy = await ReadPlayerEconomyAsync(ticket, EconomyRead.Balances, path, context.RequestAborted);
+        if (economy.Snapshot is null)
+            return (false, economy.Error is null ? StatusError(context, key) : EconomyUnavailable(context, path, economy.Error));
+
+        var candidates = _gearMaterials.Where(m => m.KickerId == kickerId)
+            .Concat(_gearMaterials.Where(m => m.KickerId == -1))
+            .Select(m => EconomyCatalog.CurrencyForItemId(m.ItemId))
+            .OfType<string>()
+            .Distinct()
+            .ToList();
+        var currency = candidates.FirstOrDefault(c =>
+            economy.Snapshot.Balances.FirstOrDefault(b => b.Currency == c)?.Balance >= 1) ?? candidates.FirstOrDefault();
+        if (currency is null)
+        {
+            _logger.LogWarning("gear/create for kicker {KickerId}: no KickerGearMaterial row names an economy currency", kickerId);
+            return (false, StatusError(context, key));
+        }
+
+        var cacheId = ProgressKeyPart(context.Request.Headers["x-app-response-cache-id"].ToString());
+        var spendKey = cacheId.Length > 0 ? $"gear-chip:{cacheId}" : $"gear-chip:{Guid.NewGuid():N}";
+        try
+        {
+            await _economy.ConsumeAsync(new EconomyConsumeRequest(ticket.OtomoPlayerId, spendKey, "gear_create", path,
+                [], [new EconomyCurrencyCost(currency, 1)]), context.RequestAborted);
+            return (true, null);
+        }
+        catch (OtomoEconomyException ex) when (ex.Failure == OtomoEconomyFailure.Refused)
+        {
+            _logger.LogWarning("gear/create for kicker {KickerId}: economy refused the {Currency} spend: {Status} {Code}",
+                kickerId, currency, ex.StatusCode, ex.Code);
+            return (false, StatusError(context, key));
+        }
+        catch (OtomoEconomyException ex)
+        {
+            return (false, EconomyUnavailable(context, path, ex));
+        }
+    }
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, SemaphoreSlim> _gearGates = new();
+
+    // The last gear/set that succeeded for each player, so that the client's retry of it (same
+    // x-app-response-cache-id, costume and slot) is answered as a success although its roll is already used. In memory
+    // only: after a restart such a retry is refused, with the gear already in place.
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string CacheId, int CostumeId, int Slot)>
+        _lastGearSets = new();
+
+    // gear/set carries no gear id: the gear is always the one this player's last gear/create rolled and session holds,
+    // and it is used up here.
+    private async Task<IResult?> HandleGearSetAsync(HttpContext context, KfIdentityTicket ticket, SessionState state,
+        byte[] key)
+    {
+        const string path = "/gear/set";
         var body = await ReadBodyAsync(context.Request);
+        int costumeId, slotNumber;
         try
         {
             var plaintext = D2CCodec.Decode(body, key);
             using var document = JsonDocument.Parse(plaintext);
             var root = document.RootElement;
-            var costumeId = root.TryGetProperty("kickerCostumeId", out var costumeProp) ? costumeProp.GetInt32() : 0;
-            var slotNumber = root.TryGetProperty("gearIdNumber", out var slotProp) ? slotProp.GetInt32() : 0;
-
-            var gearId = state.PendingGear?.GearId ?? 0;
-            if (slotNumber is < 1 or > 3 || !_costumeKicker.ContainsKey(costumeId) || !_gearIdList.Contains(gearId))
-            {
-                _logger.LogWarning("Rejected gear/set: costume={CostumeId} slot={Slot} pendingGear={GearId}", costumeId, slotNumber, gearId);
-                return StatusError(context, key);
-            }
-
-            if (!state.CostumeGears.TryGetValue(costumeId, out var slots))
-            {
-                slots = new int[3];
-                state.CostumeGears[costumeId] = slots;
-            }
-            else if (slots.Length < 3)
-            {
-                Array.Resize(ref slots, 3);
-                state.CostumeGears[costumeId] = slots;
-            }
-            slots[slotNumber - 1] = gearId;
-            state.PendingGear = new PendingGearState();
-            SaveUserState(state);
-
-            context.Response.Headers["x-app-status-code"] = "0";
-            context.Response.Headers["x-kickflight-fixture"] = "dynamic-gear-set";
-            _logger.LogInformation("Equipped gear {GearId} in slot {Slot} of costume {CostumeId} (user {UserId})", gearId, slotNumber, costumeId, state.UserId);
-            return BinaryJson("{}", key);
+            costumeId = root.TryGetProperty("kickerCostumeId", out var costumeProp) ? costumeProp.GetInt32() : 0;
+            slotNumber = root.TryGetProperty("gearIdNumber", out var slotProp) ? slotProp.GetInt32() : 0;
         }
         catch (Exception ex)
         {
             _logger.LogWarning("Could not decode gear set request: {Error}", ex.Message);
             return StatusError(context, key);
         }
+
+        var cacheId = ProgressKeyPart(context.Request.Headers["x-app-response-cache-id"].ToString());
+        if (cacheId.Length > 0 && _lastGearSets.TryGetValue(ticket.OtomoPlayerId, out var last) &&
+            last == (cacheId, costumeId, slotNumber))
+        {
+            context.Response.Headers["x-app-status-code"] = "0";
+            context.Response.Headers["x-kickflight-fixture"] = "dynamic-gear-set";
+            return BinaryJson("{}", key);
+        }
+
+        var (own, failure) = await TryReadOwnLoadoutAsync(context, ticket, path);
+        if (own is null) return failure!;
+        var gearId = own.Loadout.Roll.GearId;
+        if (slotNumber is < 1 or > 3 || !_costumeKicker.ContainsKey(costumeId) || !GearRolls().GearIds.Contains(gearId))
+        {
+            _logger.LogWarning("Rejected gear/set: costume={CostumeId} slot={Slot} pendingGear={GearId}", costumeId, slotNumber, gearId);
+            return StatusError(context, key);
+        }
+
+        // A refusal here leaves the roll pending, so the player can still equip it on a costume of theirs.
+        var economy = await ReadPlayerEconomyAsync(ticket, EconomyRead.Inventory, path, context.RequestAborted);
+        if (economy.Snapshot is null)
+            return economy.Error is null ? StatusError(context, key) : EconomyUnavailable(context, path, economy.Error);
+        if (!Payloads(state).OwnsCostume(economy.Snapshot, costumeId))
+        {
+            _logger.LogWarning("Rejected gear/set: user {UserId} does not own costume {CostumeId}", state.UserId, costumeId);
+            return StatusError(context, key);
+        }
+
+        // The gear goes into the loadout first and the roll is cleared after: a failure between the two leaves the gear
+        // equipped and the roll still offered (equipping it again is the same write), never a roll lost without its gear.
+        var (saved, saveFailure) = await TryEditLoadoutAsync(context, ticket, key, path, own, loadout =>
+        {
+            var slots = loadout.GearSlots(costumeId);
+            slots[slotNumber - 1] = gearId;
+            loadout.GearsByCostume[costumeId] = slots;
+        });
+        if (saved is null) return saveFailure;
+        var (written, writeFailure) = await TryWriteGearRollAsync(context, ticket, key, path, "gear-set", GearRoll.None);
+        if (written is null) return writeFailure;
+        if (cacheId.Length > 0) _lastGearSets[ticket.OtomoPlayerId] = (cacheId, costumeId, slotNumber);
+
+        context.Response.Headers["x-app-status-code"] = "0";
+        context.Response.Headers["x-kickflight-fixture"] = "dynamic-gear-set";
+        _logger.LogInformation("Equipped gear {GearId} in slot {Slot} of costume {CostumeId} (user {UserId})", gearId, slotNumber, costumeId, state.UserId);
+        return BinaryJson("{}", key);
     }
 
-    private Task<IResult?> HandleGearDestroyAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleGearDestroyAsync(HttpContext context, KfIdentityTicket ticket, SessionState state,
+        byte[] key)
     {
-        state.PendingGear = new PendingGearState();
-        SaveUserState(state);
+        var (written, failure) = await TryWriteGearRollAsync(context, ticket, key, "/gear/destroy", "gear-destroy",
+            GearRoll.None);
+        if (written is null) return failure;
 
         context.Response.Headers["x-app-status-code"] = "0";
         context.Response.Headers["x-kickflight-fixture"] = "dynamic-gear-destroy";
         _logger.LogInformation("Discarded the pending gear of user {UserId}", state.UserId);
-        return Task.FromResult<IResult?>(BinaryJson("{}", key));
+        return BinaryJson("{}", key);
     }
 
-    private string BuildStartupJson(SessionState state, HttpRequest request, IReadOnlyCollection<int>? newHonorIds = null)
+    private string BuildStartupJson(SessionState state, EconomySnapshot economy, OwnLoadout own, HttpRequest request,
+        IReadOnlyCollection<int>? newHonorIds = null)
     {
         NormalizeCostume(state);
-        var pendingGear = state.PendingGear ?? new PendingGearState();
-        var userKickerList = _kickerList.Select(k =>
-        {
-            var costumes = _costumesByKicker.GetValueOrDefault(k.Id, [1]);
-            var selectedCostume = k.Id == state.KickerId ? state.KickerCostumeId : costumes[0];
-            return new
-            {
-                kickerId = k.Id,
-                kickerCostumeId = selectedCostume,
-                userKickerCostumeList = costumes.Select(c =>
-                {
-                    var slots = GearSlots(state, c);
-                    return new
-                    {
-                        kickerCostumeId = c,
-                        gearId1 = slots[0],
-                        gearId2 = slots[1],
-                        gearId3 = slots[2]
-                    };
-                }).ToArray()
-            };
-        }).ToArray();
+        // The status decides which masters the client downloads next, and with them whether it can take mission rows.
+        var tutorialStatus = TutorialStatus(state, economy);
+        RecordStartupStatus(state, tutorialStatus);
+        var pendingGear = own.Loadout.Roll;
+        var payloads = Payloads(state, own.Loadout);
+        // The kickers and costumes the player owns, from the inventory's skin:<costumeId> items: owning a costume
+        // owns its kicker. The active costume is always included, so a save whose inventory says nothing still
+        // renders the player it says is selected.
+        var userKickerList = payloads.BuildUserKickerList(economy, state.KickerId, state.KickerCostumeId);
 
         var kickerTrainingList = _kickerList.Select(k => new
         {
@@ -1795,28 +2375,18 @@ public sealed partial class DemoSessionApi : IDisposable
             clearTrainingMissionTaskCount = 0
         }).ToArray();
 
-        var userDiscList = _discIdList.Select(discId =>
-        {
-            var dState = state.Discs.GetValueOrDefault(discId) ?? new UserDiscState { DiscId = discId, Level = 10, Amount = 99 };
-            return new
-            {
-                discId = dState.DiscId,
-                amount = dState.Amount,
-                level = dState.Level,
-                exp = 0,
-                registerDatetime = "2026-09-01 00:00:00"
-            };
-        }).ToArray();
+        // The discs the player owns, from the inventory's disc:<discId> items, at the level economy holds on each.
+        var userDiscList = payloads.BuildUserDiscList(economy, discId => DiscStandingOf(economy, discId));
 
         var data = new
         {
             userKickerList,
             userDiscList,
-            userHonorList = BadgeAwardRules.GetOwnedHonorIds(state)
+            userHonorList = OwnedHonorIds(economy)
                 .Select(honorId => new { honorId, registerDatetime = "2026-09-01 00:00:00", newFlag = newHonorIds?.Contains(honorId) == true }).ToArray(),
             // All 8 Item master rows: 1-4 the legacy counters, 5-8 the round C stocks (gear stamps, disc fragments
             // and the two gacha tickets) that the gear screen and the shop read their counters from.
-            userItemList = BuildUserItemList(state),
+            userItemList = payloads.BuildUserItemList(economy),
             // The client reads userGear.gearId != 0 as "there is a rolled gear waiting for equip/discard", and
             // userGear.kickerId as whose it is; with nothing pending it keeps pointing at the active kicker.
             userGear = new
@@ -1825,13 +2395,17 @@ public sealed partial class DemoSessionApi : IDisposable
                 gearId = pendingGear.GearId
             },
             userStampList = _stampIdList.Select(stampId => new { stampId, registerDatetime = "2026-09-01 00:00:00" }).ToArray(),
-            userMissionProgressList = Array.Empty<object>(),
+            // Economy's tracks, as the mission masters name them (Otomo/EconomyMissions.cs), for a client that loads
+            // those masters with this answer (DemoSessionApi.Missions.cs).
+            userMissionProgressList = MissionRows(state, economy.Tracks),
             userDailyRandomMissionTaskList = Array.Empty<object>(),
             kickerTrainingList,
             userPremium = new { premiumId = 0, startDatetime = "", endDatetime = "" },
             userSeasonPass = new { seasonPassId = 1, startDatetime = "2019-01-01 00:00:00", endDatetime = "2030-01-01 23:59:59" },
-            userFestivalTeam = new { battleRuleId = 5, festivalTeamId = 1, festivalPoint = 0 },
-            tutorialProgressStatus = TutorialStatus(state),
+            userFestivalTeam = _festival is null
+                ? new { battleRuleId = 5, festivalTeamId = 1, festivalPoint = 0 }
+                : UserFestivalTeam(state),
+            tutorialProgressStatus = tutorialStatus,
             birthdayConfirmFlag = true,
             dataUsageAgreementConfirmFlag = true,
             dataUsageAgreementAvailableFlag = false,
@@ -1871,14 +2445,16 @@ public sealed partial class DemoSessionApi : IDisposable
 
         var isIos = IsIosClient(context.Request);
         var clientVersion = context.Request.Headers["x-app-application-version"].ToString();
-        if (!_clientUpdate.IsOutdated(clientVersion, isIos)) return null;
+        var (outdated, message) = _clientUpdate.Check(clientVersion, isIos,
+            context.Request.Headers["x-app-language"].ToString(), _logger);
+        if (!outdated) return null;
 
         _logger.LogInformation("Client update: refused {Path} from {Platform} version {Version}", path,
             isIos ? "iOS" : "Android",
             string.IsNullOrWhiteSpace(clientVersion) ? "(missing)" : clientVersion);
         context.Response.Headers["x-app-status-code"] = "1";
         var language = RequestLanguage(context);
-        return Results.Text(_clientUpdate.BuildForcedUpdateJson(text => _localization.Text(language, text)), "application/json", Encoding.UTF8,
+        return Results.Text(_clientUpdate.BuildForcedUpdateJson(message, text => _localization.Text(language, text)), "application/json", Encoding.UTF8,
             StatusCodes.Status200OK);
     }
 
@@ -1929,7 +2505,9 @@ public sealed partial class DemoSessionApi : IDisposable
 
     // KF_CHAT_EXP=1: serve a non-empty chat connection id so the client attempts Firebase chat setup (experiment only).
 
-    private string BuildHomeJson(SessionState state, bool includeKothRank, string language = MasterLocalization.English)
+    private string BuildHomeJson(SessionState state, EconomySnapshot economy, IReadOnlyList<BattleRankLine> ranks,
+        OwnLoadout own, object[] userCapsuleList, int equippedHonor, bool includeKothRank,
+        string language = MasterLocalization.English)
     {
         NormalizeCostume(state);
 
@@ -1937,11 +2515,9 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             userId = state.UserId,
             displayUserId = PlayerDisplayIdCodec.ToPublic(int.TryParse(state.UserId, out var uid) ? uid : 1000001),
-            name = CurrentUserName(state),
-            exp = 38500,
-            honorId = BadgeAwardRules.GetOwnedHonorIds(state).Contains(state.HonorId)
-                ? state.HonorId
-                : BadgeAwardRules.DefaultHonorId,
+            name = OwnName(state, own),
+            exp = PlayerExpOf(economy.Balances),
+            honorId = equippedHonor,
             userFrameList = new[]
             {
                 new { battleRuleType = 1, frameId = 1 },
@@ -1952,11 +2528,11 @@ public sealed partial class DemoSessionApi : IDisposable
             lastNameUpdateDatetime = "2026-09-03 00:00:00",
             kickerId = state.KickerId,
             kickerCostumeId = state.KickerCostumeId,
-            discDeckNumber = state.ActiveDeckNumber,
+            discDeckNumber = own.Loadout.ActiveDeck,
             officialFlag = false
         };
 
-        var userDiscDeckList = state.Decks.Select(d => new
+        var userDiscDeckList = own.Loadout.DeckSets.OrderBy(d => d.Key).Select(d => new
         {
             number = d.Key,
             discIdList = d.Value.ToArray()
@@ -1966,24 +2542,33 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             userPlayer,
             userDiscDeckList,
-            // No capsules are granted: tapping the old placeholder (5010001) softlocked the client, since
-            // /capsule/open and /capsule/immediateOpen are stubs with no real drops.
-            userCapsuleList = Array.Empty<object>(),
+            // The capsules battles have handed out and the player has not opened (DemoSessionApi.Capsules.cs).
+            userCapsuleList = userCapsuleList,
             // The shop's disc/kicker scrollers (Colorful.ShopDiscScroller._data : List<GachaGroupInfo>) are filled
             // from these two lists through GachaGroupListInfo(ResponseGachaGroup[]); serving them empty left the
             // scroller with a data list shorter than the cell range EnhancedScroller._Resize walks and GetCellHeight
             // threw ArgumentOutOfRangeException (List<T>.get_Item).
-            discGachaGroupList = BuildHomeGachaGroupList(DiscGachaGroupId, language),
-            kickerGachaGroupList = BuildHomeGachaGroupList(KickerGachaGroupId, language),
-            userBattleRankList = BuildBattleRankList(state, includeKothRank),
-            userMissionProgressList = Array.Empty<object>(),
+            discGachaGroupList = BuildHomeDiscGachaGroupList(economy, language),
+            kickerGachaGroupList = BuildHomeKickerGachaGroupList(economy, language),
+            userBattleRankList = BuildBattleRankList(ranks, includeKothRank),
+            userMissionProgressList = MissionRows(state, economy.Tracks),
             // shopProductList is the real-money IAP list, which this server does not sell; the goods shop is the
             // JetCoin one and is served in full.
             shopProductList = Array.Empty<object>(),
-            goodsShopProductList = BuildGoodsShopProducts(language),
+            goodsShopProductList = BuildGoodsShopProducts(economy, language),
+            // GoodsShopProductListInfo carries these two counts beside the product list, and the Discs tab draws its
+            // fragment-conversion section from them: without the fields the client falls back to its own baked
+            // numbers and the section renders with a blank banner. Zero products cost fragments, so both are zero.
+            costDiscFragmentProductCount = 0,
+            costDiscFragmentProductMinCost = 0,
             // The exchange tab's own scroller (ShopExchangeScroller) stays empty: no disc fragments are converted.
             discFragmentConversionDiscIdList = Array.Empty<int>(),
-            userMissionTaskStatusNotification = new { newFlagCount = 0, completionCount = 0 },
+            // The badge on the mission button: steps reached and not yet claimed, over the rows MissionRows serves.
+            userMissionTaskStatusNotification = new
+            {
+                newFlagCount = 0,
+                completionCount = MissionBadge(state, economy.Tracks)
+            },
             presentNotificationCount = 0,
             appInformationNotificationFlag = false,
             newFollowerNotificationFlag = false,
@@ -1995,9 +2580,9 @@ public sealed partial class DemoSessionApi : IDisposable
             userBattleReplayNotificationList = Array.Empty<object>(),
             seasonMatchBattleRankResetNotificationFlag = false,
             seasonMatchResultNotification = (object?)null,
-            festivalMatchTeamSelectionNotificationFlag = false,
-            festivalMatchResultNotification = (object?)null,
-            appFestivalMatchResult = (object?)null,
+            festivalMatchTeamSelectionNotificationFlag = FestivalTeamChoiceOpen(state, ranks),
+            festivalMatchResultNotification = TakeFestivalResultNotification(state),
+            appFestivalMatchResult = AppFestivalMatchResult(),
             photonReconnectWaitTimeList = new[] { 0.5, 1.0, 2.0 },
             battleStartWaitTime = BattleMatchmakingService.BattleStartWaitSeconds,
             battlePlayablePingThreshold = 1000,
@@ -2050,29 +2635,56 @@ public sealed partial class DemoSessionApi : IDisposable
 
             var uuid = root.TryGetProperty("uuid", out var uuidProp) ? uuidProp.GetString() ?? "default-user" : "default-user";
 
-            // The device uuid's player, created on first contact and the same one forever after. This is what
-            // used to be an in-memory counter, which re-issued 1000002 to whichever device authenticated first
-            // after a restart.
-            var playerId = _playerStore.ResolvePlayerId(uuid);
-            var state = GetOrCreateUserState(playerId);
+            // otomo decides who this device is: one login per device, cached in the adapter, and nothing is
+            // created here. The numeric row id is only where this player's game state is filed.
+            OtomoSession session;
+            long playerId;
+            try
+            {
+                session = await _identity.GetSessionAsync(uuid, context.RequestAborted);
+                playerId = _playerStore.ResolveGamePlayer(session.PlayerId, uuid);
+            }
+            catch (OtomoIdentityException exception)
+            {
+                return IdentityUnavailable(context, "/auth/index", exception, uuid);
+            }
+
+            // Session holds no profile for an account until the account asks for one (POST /me/init), and every read
+            // of the player's own card - the loadout, the display slots, the startup - answers 404 profile_not_found
+            // until then. Made on every sign-in because it is idempotent: the first creates the profile with
+            // session's provisional name, every later one just answers it. A failure is session's to report, so the
+            // sign-in fails closed rather than handing out a token every later request would be refused with.
+            if (_profile.Enabled)
+            {
+                try
+                {
+                    await _profile.InitOwnProfileAsync(session.AccessToken, context.RequestAborted);
+                }
+                catch (OtomoRankException exception)
+                {
+                    return SessionProfileUnavailable(context, "/auth/index", exception);
+                }
+            }
+
+            var state = _statesByPlayer.GetOrAdd(playerId, GetOrCreateUserState);
 
             // No name is invented here. An empty name is what puts the client on the name-entry window; a
             // name is only ever set by the player, through POST /tutorial/end.
 
             var key = Encoding.ASCII.GetBytes(hash);
-            var sessionToken = $"demo-token-{playerId}-{Guid.NewGuid():N}";
-            _sessions[sessionToken] = new CachedSession(key, state);
-            _sessions[AccessToken] = new CachedSession(key, state);
-            _playerStore.SaveSession(sessionToken, playerId, key);
-            _playerStore.SaveSession(AccessToken, playerId, key);
+            // This is the token the client keeps and echoes as x-app-access-token. It is signed rather than
+            // stored, and it carries the otomo device id and account, so every later request is attributed
+            // without asking otomo again and a logout can revoke exactly this device's family.
+            var accessToken = _accessTokens.Issue(
+                new KfIdentityTicket(OtomoDeviceId.FromDeviceUuid(uuid), session.PlayerId, playerId, key));
 
             context.Response.Headers["x-app-status-code"] = "0";
             context.Response.Headers["x-app-user-id"] = playerId.ToString();
-            context.Response.Headers["x-app-access-token"] = sessionToken;
+            context.Response.Headers["x-app-access-token"] = accessToken;
             context.Response.Headers["x-kickflight-fixture"] = "dynamic-demo-auth";
             context.Response.Headers["x-app-datetime"] = DateTimeOffset.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
-            _logger.LogInformation("Created session for player {PlayerId} (name {UserName:l})",
-                playerId, state.HasName ? state.UserName : "<unset>");
+            _logger.LogInformation("Signed in otomo player {OtomoPlayerId} as game row {PlayerId} (name {UserName:l})",
+                session.PlayerId, playerId, state.HasName ? state.UserName : "<unset>");
             _ops.RecordAuth(state.UserId, OpsClientInfo.FromRequest(context));
             return BinaryJson("{}", key);
         }
@@ -2083,13 +2695,46 @@ public sealed partial class DemoSessionApi : IDisposable
         }
     }
 
+    // The identity client's failures, answered in the game's contract rather than as a 500.
+    //
+    // The body is PLAINTEXT JSON with a non-zero x-app-status-code, for the same reason the name-rejection answer
+    // is: NetworkManager.GetResponseErrorFromResponse JsonUtility-parses downloadHandler.text without D2C-decoding
+    // it, so an encrypted body reads as an empty code and the client shows its generic network error with nothing
+    // an operator can act on.
+    //
+    // A refusal - otomo will not admit this device, or it revoked the session - is this client's 401. Everything
+    // else is a 503: the caller's identity is unknown rather than refused, and the same request works once otomo
+    // answers again. Both are logged once, with the device masked: a device id is a credential.
+    private IResult IdentityUnavailable(HttpContext context, string path,
+        OtomoIdentityException? failure = null, string? deviceUuid = null)
+    {
+        var reason = failure?.Failure ?? OtomoIdentityFailure.Disabled;
+        var detail = failure?.Message ?? "Otomo:Enabled is false";
+        if (deviceUuid is null)
+        {
+            _logger.LogError("Refusing {Path}: identity {Reason} ({Detail})", path, reason, detail);
+        }
+        else
+        {
+            _logger.LogError("Refusing {Path} for device {Device}: identity {Reason} ({Detail})",
+                path, OtomoDeviceId.Mask(OtomoDeviceId.FromDeviceUuid(deviceUuid)), reason, detail);
+        }
+
+        context.Response.Headers["x-app-status-code"] = "1";
+        var rejected = reason == OtomoIdentityFailure.Rejected;
+        return Results.Json(
+            new { error = rejected ? "identity-rejected" : "identity-unavailable", reason = reason.ToString() },
+            statusCode: rejected ? StatusCodes.Status401Unauthorized : StatusCodes.Status503ServiceUnavailable);
+    }
+
     // The name-entry window's submit, and the only place a new account gets a name. It persists before
     // answering because the client re-issues /startup/index the moment this returns, and that reply has to carry
     // both the name and tutorialProgressStatus = 207 or the home is left inconsistent.
     //
     // TutorialEndRequestData carries the name in a field spelled "name"; "userName" is accepted too, for the same
     // reason /user/change accepts both.
-    private async Task<IResult?> HandleTutorialEndAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleTutorialEndAsync(HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
         var body = await ReadBodyAsync(context.Request);
         string name;
@@ -2107,36 +2752,16 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
-        var rejection = NameRejection(state, name);
-        if (rejection is not null)
-        {
-            _logger.LogInformation("Rejected the name submitted by player {PlayerId}: {Reason} ({Length} code units)",
-                state.PlayerId, rejection, name.Length);
-            return NameRejected(context, key, rejection);
-        }
+        // What a name may be - its length, its characters, whether it is unique, how often it changes - is session's
+        // `names` rules, published by the tenant. The adapter asks session and maps a refusal to the client's error.
+        if (await RenameAtSessionAsync(context, key, ticket, state, name, "/tutorial/end") is { } refused) return refused;
 
         state.UserName = name;
-        _badgeAwardRules.RecordRegistrationComplete(state, _playerStore);
+        state.TutorialProgress = TutorialStatusComplete;
         SaveUserState(state);
+        await RecordBadgeRegistrationAsync(ticket, context.RequestAborted);
         _logger.LogInformation("Player {PlayerId} chose the name {UserName:l}", state.PlayerId, name);
         return OkJson(context, key, "{}");
-    }
-
-    // The client caps typing at 10 UTF-16 code units and truncates with Substring(0, 10) on end-edit, so 10 is the
-    // limit here too: the server must never reject a name the client let the player type. Surrogates and the
-    // zero-width joiner would let a name render as something other than what it compares as, and a control
-    // character would break the single line the name is drawn on.
-    private const int NameMaxLength = 10;
-
-    private string? NameRejection(SessionState state, string name)
-    {
-        if (name.Length == 0) return "empty";
-        if (name.Length > NameMaxLength) return "too-long";
-        if (name.Any(char.IsSurrogate)) return "surrogate";
-        if (name.Contains('‍')) return "zero-width-joiner";
-        if (name.Any(char.IsControl)) return "control-character";
-        if (_playerStore.IsNameTaken(name, state.PlayerId)) return "taken";
-        return null;
     }
 
     // A rejection is HTTP 200 carrying a non-zero x-app-status-code: the code, not the HTTP status, is what the
@@ -2157,9 +2782,6 @@ public sealed partial class DemoSessionApi : IDisposable
                 title = _localization.Text(RequestLanguage(context), "Invalid name"),
                 message = reason switch
                 {
-                    "empty" => _localization.Text(RequestLanguage(context), "Enter a name."),
-                    "too-long" => string.Format(CultureInfo.InvariantCulture,
-                        _localization.Text(RequestLanguage(context), "Names cannot be longer than {0} characters."), NameMaxLength),
                     "taken" => _localization.Text(RequestLanguage(context), "That name is already used by another player."),
                     _ => _localization.Text(RequestLanguage(context), "That name cannot be used.")
                 }
@@ -2168,7 +2790,8 @@ public sealed partial class DemoSessionApi : IDisposable
         return Results.Text(body, "application/json", Encoding.UTF8, StatusCodes.Status200OK);
     }
 
-    private async Task<IResult?> HandleTeamCreateAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleTeamCreateAsync(HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
         using var request = await ReadTeamRequestAsync(context, state, key);
         if (request is null
@@ -2179,14 +2802,22 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
+        if (await FestivalRefusalAsync(context, ticket, state, battleRuleId, "/battle/teamCreate") is { } refused) return refused;
+
         NormalizeCostume(state);
-        var deck = state.Decks.GetValueOrDefault(state.ActiveDeckNumber) ?? [3010001, 3010002, 3010003, 3010004];
+        var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/teamCreate");
+        if (own is null) return loadoutFailure!;
+        var deck = own.Loadout.ActiveDeckDiscs();
         var ruleMetadata = BattleRuleMetadata(battleRuleId);
+        var levels = await ReadDeckLevelEconomyAsync(ticket, "/battle/teamCreate", context);
+        if (levels.Snapshot is null) return EconomyUnavailable(context, "/battle/teamCreate", levels.Error);
         var entry = _matchmaking.CreateTeam(
-            state.UserId, state.UserName, state.KickerId, state.KickerCostumeId, battleRuleId, deck, code,
+            state.UserId, EntryName(state, own), state.KickerId, state.KickerCostumeId, battleRuleId, deck, code,
             isDiag: IsDiagClient(context), matchType: ruleMetadata.MatchType,
-            battleRuleType: ruleMetadata.BattleRuleType);
-        SetRosterProfile(state, entry.BattleEntryId);
+            battleRuleType: ruleMetadata.BattleRuleType,
+            deckLevels: DeckLevelsFor(levels.Snapshot, deck, ruleMetadata.MatchType),
+            gearIds: BattleGearIds(own, state.KickerCostumeId));
+        await SetRosterProfileAsync(ticket, state, entry.BattleEntryId, context.RequestAborted);
         // TeamCreate is called before Photon joins the recruiting room. Echo the app-asset revision the client
         // already has; an empty list is interpreted as missing application data and sends it to the update/restart
         // flow before it reaches Photon.
@@ -2209,7 +2840,8 @@ public sealed partial class DemoSessionApi : IDisposable
         return BinaryJson(JsonSerializer.Serialize(response), key);
     }
 
-    private async Task<IResult?> HandleTeamJoinAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleTeamJoinAsync(HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
         using var request = await ReadTeamRequestAsync(context, state, key);
         if (request is null
@@ -2218,14 +2850,24 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             return StatusError(context, key);
         }
+        if (_matchmaking.GetTeams([teamId]).FirstOrDefault() is { } team
+            && await FestivalRefusalAsync(context, ticket, state, team.BattleRuleId, "/battle/teamJoin") is { } refused)
+            return refused;
 
         NormalizeCostume(state);
-        var deck = state.Decks.GetValueOrDefault(state.ActiveDeckNumber) ?? [3010001, 3010002, 3010003, 3010004];
+        var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/teamJoin");
+        if (own is null) return loadoutFailure!;
+        var deck = own.Loadout.ActiveDeckDiscs();
+        // The joiner does not choose the rule - the team does - so the levels are chosen for whatever the team
+        // turns out to be playing. The read is taken before the join because the lambda below is evaluated inside it.
+        var levels = await ReadDeckLevelEconomyAsync(ticket, "/battle/teamJoin", context);
+        if (levels.Snapshot is null) return EconomyUnavailable(context, "/battle/teamJoin", levels.Error);
         var entry = _matchmaking.JoinTeam(
-            teamId, state.UserId, state.UserName, state.KickerId, state.KickerCostumeId, deck,
-            isDiag: IsDiagClient(context));
+            teamId, state.UserId, EntryName(state, own), state.KickerId, state.KickerCostumeId, deck,
+            isDiag: IsDiagClient(context), deckLevels: matchType => DeckLevelsFor(levels.Snapshot, deck, matchType),
+            gearIds: BattleGearIds(own, state.KickerCostumeId));
         if (entry is null) return StatusError(context, key);
-        SetRosterProfile(state, entry.BattleEntryId);
+        await SetRosterProfileAsync(ticket, state, entry.BattleEntryId, context.RequestAborted);
 
         var response = new
         {
@@ -2255,7 +2897,7 @@ public sealed partial class DemoSessionApi : IDisposable
     /// (client CallbackTeamRejoinFailed) instead of the old catch-all {} that left assetList null and crashed
     /// RejoinTeamDirect.
     /// </summary>
-    private async Task<IResult?> HandleTeamRejoinAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleTeamRejoinAsync(HttpContext context, KfIdentityTicket ticket, SessionState state, byte[] key)
     {
         using var request = await ReadTeamRequestAsync(context, state, key);
         if (request is null
@@ -2264,15 +2906,24 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             return StatusError(context, key);
         }
+        if (_matchmaking.GetBattleResultEntry(battleEntryId) is { } previous
+            && await FestivalRefusalAsync(context, ticket, state, previous.BattleRuleId, "/battle/teamRejoin") is { } refused)
+            return refused;
 
         NormalizeCostume(state);
-        var deck = state.Decks.GetValueOrDefault(state.ActiveDeckNumber) ?? [3010001, 3010002, 3010003, 3010004];
+        var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/teamRejoin");
+        if (own is null) return loadoutFailure!;
+        var deck = own.Loadout.ActiveDeckDiscs();
+        var levels = await ReadDeckLevelEconomyAsync(ticket, "/battle/teamRejoin", context);
+        if (levels.Snapshot is null) return EconomyUnavailable(context, "/battle/teamRejoin", levels.Error);
         var entry = _matchmaking.RejoinTeam(
-            battleEntryId, state.UserId, state.KickerId, state.KickerCostumeId, deck, isDiag: IsDiagClient(context));
+            battleEntryId, state.UserId, state.KickerId, state.KickerCostumeId, deck, isDiag: IsDiagClient(context),
+            deckLevels: matchType => DeckLevelsFor(levels.Snapshot, deck, matchType),
+            gearIds: BattleGearIds(own, state.KickerCostumeId));
         if (entry is null) return StatusError(context, key);
         if (entry.BattleEntryId != battleEntryId)
         {
-            SetRosterProfile(state, entry.BattleEntryId);
+            await SetRosterProfileAsync(ticket, state, entry.BattleEntryId, context.RequestAborted);
             var rejoinedRule = _matchmaking.GetBattleResultEntry(entry.BattleEntryId);
             _ops.RecordEntry(state.UserId, entry.BattleEntryId, entry.TicketId, rejoinedRule?.BattleRuleId ?? 0,
                 rejoinedRule?.MatchType, state.KickerId, state.KickerCostumeId, IsDiagClient(context),
@@ -2319,6 +2970,10 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             return StatusError(context, key);
         }
+        // Members were checked when they came in; the event can have closed while the team waited.
+        if (_festival is not null && FestivalPhaseNow() != FestivalPhase.Open
+            && _matchmaking.GetTeams([teamId]).FirstOrDefault()?.BattleRuleId == FestivalEvent.RuleId)
+            return FestivalRefused(context, FestivalClosedMessage);
         if (!_matchmaking.StartTeam(teamId, state.UserId, userIds))
         {
             _logger.LogWarning("Rejected team entry {TeamId} from {UserId}", teamId, state.UserId);
@@ -2450,7 +3105,8 @@ public sealed partial class DemoSessionApi : IDisposable
         return [new ApplicationAssetRevision(platform, revision)];
     }
 
-    private async Task<IResult?> HandleBattleEntryAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleBattleEntryAsync(HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
         var body = await ReadBodyAsync(context.Request);
         int battleRuleId = 1;
@@ -2483,14 +3139,22 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
-        var deck = state.Decks.GetValueOrDefault(state.ActiveDeckNumber) ?? [3010001, 3010002, 3010003, 3010004];
+        if (await FestivalRefusalAsync(context, ticket, state, battleRuleId, "/battle/entry") is { } refused) return refused;
+
+        var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/entry");
+        if (own is null) return loadoutFailure!;
+        var deck = own.Loadout.ActiveDeckDiscs();
         NormalizeCostume(state);
         var ruleMetadata = BattleRuleMetadata(battleRuleId);
+        var levels = await ReadDeckLevelEconomyAsync(ticket, "/battle/entry", context);
+        if (levels.Snapshot is null) return EconomyUnavailable(context, "/battle/entry", levels.Error);
         var (battleEntryId, ticketId) = _matchmaking.RegisterEntry(
-            state.UserId, state.UserName, state.KickerId, state.KickerCostumeId, battleRuleId, deck,
+            state.UserId, EntryName(state, own), state.KickerId, state.KickerCostumeId, battleRuleId, deck,
             isDiag: IsDiagClient(context), matchType: ruleMetadata.MatchType,
-            battleRuleType: ruleMetadata.BattleRuleType);
-        SetRosterProfile(state, battleEntryId);
+            battleRuleType: ruleMetadata.BattleRuleType,
+            deckLevels: DeckLevelsFor(levels.Snapshot, deck, ruleMetadata.MatchType),
+            gearIds: BattleGearIds(own, state.KickerCostumeId));
+        await SetRosterProfileAsync(ticket, state, battleEntryId, context.RequestAborted);
 
         var resp = new
         {
@@ -2588,10 +3252,12 @@ public sealed partial class DemoSessionApi : IDisposable
         // GuardianParameterMaster is looked up by the id returned here (CallbackBattleStartSuccess), so a rule
         // whose guardian is the revivable ball-goal variant (battleRuleType 3) gets the weaker row 2.
         // Gym: row 3 = same HP, attack 0, so the guardian's eye laser cannot hurt anyone.
-        var guardianRank = GuardianRoomRank(state, KeyFor(battleRuleId, battleRuleType), battleId);
+        var guardianRank = await GuardianRoomRankAsync(state, KeyFor(battleRuleId, battleRuleType), battleId, context.RequestAborted);
         var guardianId = GuardianBalance.RowId(battleRuleId, guardianRank);
         // The arena: the room's draw (same for every human in it) or a fresh draw when the room is unknown.
-        var fieldId = _matchmaking.GetRoomFieldId(battleId) ?? BattleMatchmakingService.PickRandomField();
+        var fieldId = _matchmaking.GetRoomFieldId(battleId) ?? _matchmaking.PickField(battleRuleId);
+        // Drawn here for the client's ready screen and again, identically, when the result pays it.
+        var lotteryFestivalPointId = battleRuleId == FestivalEvent.RuleId ? _festival?.Draw(battleId)?.Id ?? 0 : 0;
         var resp = new
         {
             fieldId,
@@ -2600,7 +3266,7 @@ public sealed partial class DemoSessionApi : IDisposable
                 id = guardianId,
                 rank = guardianRank
             },
-            lotteryFestivalPointId = 0
+            lotteryFestivalPointId
         };
 
         context.Response.Headers["x-app-status-code"] = "0";
@@ -2612,32 +3278,81 @@ public sealed partial class DemoSessionApi : IDisposable
         return BinaryJson(JsonSerializer.Serialize(resp), key);
     }
 
-    // Matchmaking roster display: the player's stored rank for the queued rule and their equipped badge, instead of
-    // the old constants (rank 13 / default honor). Display only - pairing never reads either value.
-    private void SetRosterProfile(SessionState state, string battleEntryId) =>
-        _matchmaking.SetEntryProfile(battleEntryId,
-            (ruleId, ruleType) => _playerStore.LoadRank(state.PlayerId, KeyFor(ruleId, ruleType ?? RegularBattleRuleType)).Rank,
-            EquippedHonorId(state));
+    // Matchmaking roster display (display only - pairing never reads either value): the player's session rank for the
+    // queued rule, translated to the client's 0..16, and their equipped badge (session display slot). Any otomo failure
+    // keeps the old constant for that value (rank 13 / default honor) and is logged; it never fails the request.
+    internal const int RosterFallbackRank = 13;
 
-    // guardianParameter.rank: the plain ladder rank (0..16) of the ROOM, the lowest stored rank among its humans (see
+    private async Task SetRosterProfileAsync(KfIdentityTicket ticket, SessionState state, string battleEntryId,
+        CancellationToken cancellationToken)
+    {
+        async Task<IReadOnlyList<BattleRankLine>?> Ranks()
+        {
+            try { return await ReadOwnBattleRanksAsync(ticket, cancellationToken); }
+            catch (Exception exception)
+            {
+                _logger.LogWarning("Roster rank of {UserId} not read ({Error}); showing rank {Rank}", state.UserId, exception.Message, RosterFallbackRank);
+                return null;
+            }
+        }
+        async Task<int> Honor()
+        {
+            try { return await EquippedHonorAsync(ticket, cancellationToken); }
+            catch (Exception exception)
+            {
+                _logger.LogWarning("Roster badge of {UserId} not read ({Error}); showing the default", state.UserId, exception.Message);
+                return BadgeCatalog.DefaultHonorId;
+            }
+        }
+        // Matchmaking puts a festival team on one side. Every way into a queue passes here.
+        _matchmaking.SetEntryFestivalTeam(battleEntryId, FestivalEntryOf(state)?.TeamId ?? 0);
+        var ranks = Ranks();
+        var honor = Honor();
+        var lines = await ranks;
+        var honorId = await honor;
+        _matchmaking.SetEntryProfile(battleEntryId,
+            (ruleId, ruleType) => lines is null
+                ? RosterFallbackRank
+                : RankOnRule(lines, KeyFor(ruleId, ruleType ?? RegularBattleRuleType)),
+            honorId);
+    }
+
+    private static int RankOnRule(IReadOnlyList<BattleRankLine> lines, ProgressionKey progression) =>
+        (lines.FirstOrDefault(line => line.Key == progression) ?? lines[0]).Rank;
+
+    // A player's rank on one rule, through session's internal plane by otomo id.
+    private async Task<int> PlayerRuleRankAsync(long playerId, ProgressionKey progression, CancellationToken cancellationToken)
+    {
+        var link = _playerStore.FindOtomoPlayer(playerId) ?? throw new OtomoRankException(OtomoRankFailure.Refused,
+            $"player {playerId} has no otomo account");
+        return RankOnRule(TranslateRanks(await _rank.GetPlayerAsync(link.OtomoPlayerId, cancellationToken)), progression);
+    }
+
+    // guardianParameter.rank: the plain ladder rank (0..16) of the ROOM, the lowest session rank among its humans (see
     // GuardianBalance.RoomRank), so every client of the room receives the same value. The client shows it as the
     // battle-start "Guardian Rank" league icon (thumbnail_league_<n>), so it must stay a real rank, never a composite
     // key; the mode is told apart by the row's matchType = battle rule id. An unknown room (restart, no roster) falls
-    // back to the requester's own rank. Custom battles have no matchmaking roster and are unranked: rank C.
-    private int GuardianRoomRank(SessionState state, ProgressionKey key, string? battleId)
+    // back to the requester's own rank. Any otomo failure falls back to rank C, logged.
+    private async Task<int> GuardianRoomRankAsync(SessionState state, ProgressionKey progression, string battleId,
+        CancellationToken cancellationToken)
     {
-        int Load(long playerId) => _playerStore.LoadRank(playerId, key).Rank;
-        var rank = GuardianBalance.RankC;
         try
         {
-            if (battleId is not null)
-            {
-                var roster = _matchmaking.GetRoomRoster(battleId).Select(p => (p.userId, p.kickerAiParameterId));
-                rank = GuardianBalance.RoomRank(roster, Load, Load(state.PlayerId));
-            }
+            var roster = _matchmaking.GetRoomRoster(battleId).Select(p => (p.userId, p.kickerAiParameterId)).ToList();
+            var ids = roster.Where(p => p.kickerAiParameterId == 0)
+                .Select(p => long.TryParse(p.userId, out var id) ? id : (long?)null)
+                .OfType<long>().Distinct().ToList();
+            if (ids.Count == 0) ids.Add(state.PlayerId);
+            var reads = await Task.WhenAll(ids.Select(async id =>
+                (Id: id, Rank: await PlayerRuleRankAsync(id, progression, cancellationToken))));
+            var ranks = reads.ToDictionary(read => read.Id, read => read.Rank);
+            return GuardianBalance.RoomRank(roster, id => ranks[id], ranks.GetValueOrDefault(state.PlayerId, GuardianBalance.RankC));
         }
-        catch (Exception ex) { _logger.LogWarning("Guardian rank fallback to C for {UserId}: {Error}", state.UserId, ex.Message); }
-        return rank;
+        catch (Exception exception)
+        {
+            _logger.LogWarning("Guardian rank fallback to C for {UserId}: {Error}", state.UserId, exception.Message);
+            return GuardianBalance.RankC;
+        }
     }
 
     private async Task<IResult?> HandleCustomBattleStartAsync(HttpContext context, SessionState state, byte[] key)
@@ -2657,7 +3372,7 @@ public sealed partial class DemoSessionApi : IDisposable
 
             // CustomBattleRuleField is the client's source of legal rule/map pairs. Enforce that same pair at
             // start so the saved map and the selected mode cannot drift after the lobby has been created.
-            using var customFields = JsonDocument.Parse(LoadJson(
+            using var customFields = JsonDocument.Parse(MasterJson("CustomBattleRuleField",
                 _contentRoot, "config/masters_custom_battle_rule_field.json", "[]"));
             var fieldIsAllowed = customFields.RootElement.EnumerateArray().Any(row =>
                 row.TryGetProperty("battleRuleType", out var type) && type.GetInt32() == battleRuleType
@@ -2670,8 +3385,7 @@ public sealed partial class DemoSessionApi : IDisposable
             }
 
             guardianId = GuardianBalance.ProfileFor(false, battleRuleType);
-            // Custom battles carry no battle rule id, only a type, so they can never be KotH.
-            guardianRank = GuardianRoomRank(state, (ProgressionKey)battleRuleType, null);
+            guardianRank = GuardianBalance.RankC; // custom battles are unranked and have no matchmaking roster
         }
         catch (Exception ex) when (ex is CryptographicException or JsonException or InvalidOperationException
                                    or KeyNotFoundException or FormatException)
@@ -2725,20 +3439,21 @@ public sealed partial class DemoSessionApi : IDisposable
         }
     }
 
-    private async Task<IResult?> HandleBattleResultAsync(HttpContext context, SessionState state, byte[] key)
+    private async Task<IResult?> HandleBattleResultAsync(HttpContext context, KfIdentityTicket ticket,
+        SessionState state, byte[] key)
     {
         var battleEntryId = "";
         string? resultBodyJson = null;
+        // The one counter the client reports outside userScoreList. It is the client's word, so it is bounded by the
+        // same per-match limit the stat evaluator applies before it reaches economy.
+        var killCount = 0;
         try
         {
             var body = await ReadBodyAsync(context.Request);
             if (body.Length > 16)
             {
                 resultBodyJson = Encoding.UTF8.GetString(D2CCodec.Decode(body, key));
-                using var document = JsonDocument.Parse(resultBodyJson);
-                if (document.RootElement.TryGetProperty("battleEntryId", out var entryProp)
-                    && entryProp.ValueKind == JsonValueKind.String)
-                    battleEntryId = entryProp.GetString() ?? "";
+                (battleEntryId, killCount) = ReadBattleResult(resultBodyJson);
             }
         }
         catch (Exception ex)
@@ -2746,14 +3461,32 @@ public sealed partial class DemoSessionApi : IDisposable
             _logger.LogWarning("Failed to parse battle result body: {Error}", ex.Message);
         }
 
+        using var turn = await EnterBattleResultAsync(state, context.RequestAborted);
+        var settled = string.IsNullOrEmpty(battleEntryId) ? null : SettledBattleOf(state, battleEntryId);
+        if (settled?.Response is { } answered)
+        {
+            _logger.LogInformation("Battle result for {UserId} entry {BattleEntryId} sent again, answered as before",
+                state.UserId, battleEntryId);
+            return BattleResultAnswer(context, answered, key);
+        }
+        if (settled is not null)
+        {
+            resultBodyJson = settled.Request;
+            (_, killCount) = ReadBattleResult(resultBodyJson);
+        }
+
         // Only an issued entry owned by this session can be ranked. Missing/forged IDs (including custom battle
         // results, which have no normal entry) fail closed. matchType 2 is the ranked mode in BattleRule master.
         var entry = string.IsNullOrEmpty(battleEntryId) ? null : _matchmaking.GetBattleResultEntry(battleEntryId);
         var ownedEntry = entry is { } candidate && candidate.UserId == state.UserId ? candidate : null;
-        // The wire always carries the client's battleRuleType; storage is addressed by the progression key.
+        // The wire always carries the client's battleRuleType; session's ladder and economy's facts are addressed by
+        // the progression key, so King of the Hill (a Flag Flight rule type) never moves Flag Flight.
         var battleRuleType = ownedEntry?.BattleRuleType ?? RegularBattleRuleType;
         var progressionKey = KeyFor(ownedEntry?.BattleRuleId ?? 0, battleRuleType);
         var applyProgression = ownedEntry is { MatchType: 2, BattleRuleType: >= 1 and <= 3 };
+        // A regular match moves the same ladder, but through the regular_* outcomes, whose session.rank outcome_limits
+        // stop it at S: regular play climbs a player to S and never touches anyone already above it.
+        var regularRank = ownedEntry is { MatchType: 1, BattleRuleType: >= 1 and <= 3 };
         if (!string.IsNullOrEmpty(battleEntryId) && entry is null)
         {
             _logger.LogWarning("Battle result for {UserId}: unknown entry {BattleEntryId}, rank left unchanged",
@@ -2786,6 +3519,17 @@ public sealed partial class DemoSessionApi : IDisposable
                     state.UserId, battleEntryId, statReport.Reason);
         }
 
+        // Only a match pays: an entry this server issued to this player that was matched into a room with the player
+        // on its roster. An invented id, another player's entry or an entry that never reached a room earns nothing.
+        // There is no server-side proof that the match was played to the end, so no time floor is applied here: it
+        // would withhold a short legitimate result. Each payout below is keyed by the entry and happens once.
+        var playedMatch = ownedEntry is not null && _matchmaking.GetBadgeBattleContext(battleEntryId)
+            is { RoomFinalizedUtc: not null, OwnTeamType: not null };
+        // Won is the validated report's, not the match type, and the first judgement of this entry is the one kept.
+        var creditedReport = statReport is { CreditStats: true } ? statReport : null;
+        var wonBattle = settled?.Won ?? RankWinFor(creditedReport, out _) == true;
+        if (playedMatch && settled is null) RememberBattle(state, battleEntryId, resultBodyJson!, wonBattle);
+
         // Non-sensitive numeric summary of the client's report, kept permanently to validate field units live
         // (movingDistance raw value + JSON type). The user is identified by a short hash only.
         _logger.LogInformation("Battle result parsed: user={UserHash} {Summary} outcome={Outcome} credited={Credited} capReason={CapReason}",
@@ -2797,48 +3541,86 @@ public sealed partial class DemoSessionApi : IDisposable
         // win -> win points, loss -> loss points; tie, undetermined and breakaway/badConnection callers leave the
         // rank untouched (no relief rule exists in the masters, so a flagged caller is not punished either).
         // The persistence callback runs at most once per entry; a null return applies and caches nothing.
-        var processedRankedResult = applyProgression
-            ? _matchmaking.ProcessRankedResultOnce(battleEntryId, state.UserId, ranked =>
+        BattleMatchmakingService.BattleResultProcessing? processedRankedResult = null;
+        BattleRankStanding before;
+        BattleRankStanding after;
+        try
+        {
+            if (applyProgression || regularRank)
             {
-                var rankWon = RankWinFor(statReport, out var skipReason);
-                if (rankWon is null)
-                {
-                    _logger.LogInformation("Ranked result for {UserId} entry {BattleEntryId}: rank unchanged ({Reason})",
-                        state.UserId, battleEntryId, skipReason);
-                    return null;
-                }
-                var rankedKey = KeyFor(ranked.BattleRuleId, ranked.BattleRuleType!.Value);
-                var beforeRank = _playerStore.LoadRank(state.PlayerId, rankedKey);
-                var afterRank = RankProgression.Apply(beforeRank, won: rankWon.Value);
-                _playerStore.SaveRank(state.PlayerId, rankedKey, afterRank);
-                return new BattleMatchmakingService.RankedResultSnapshot(rankedKey, beforeRank, afterRank);
-            })
-            : null;
-        var rankSnapshot = processedRankedResult?.RankedResult;
-        var before = rankSnapshot?.Before ?? _playerStore.LoadRank(state.PlayerId, progressionKey);
-        var after = rankSnapshot?.After ?? before;
-        var receivedHonors = ownedEntry is null
-            ? Array.Empty<int>()
-            : _badgeAwardRules.RecordVerifiedBattle(
-                state,
-                _playerStore,
-                battleEntryId,
-                applyProgression ? progressionKey : null,
-                applyProgression ? after.Rank : null,
-                statReport,
-                _timeProvider.GetUtcNow()).ToArray();
+                var outcomePrefix = applyProgression ? "" : RegularOutcomePrefix;
+                processedRankedResult = await _matchmaking.ProcessRankedResultOnceAsync(battleEntryId, state.UserId,
+                    ranked => AwardRankedResultAsync(ticket, state, battleEntryId,
+                        KeyFor(ranked.BattleRuleId, ranked.BattleRuleType!.Value), statReport,
+                        outcomePrefix, context.RequestAborted));
+            }
+            var rankSnapshot = processedRankedResult?.RankedResult;
+            before = rankSnapshot?.Before ?? await ReadOwnStandingAsync(ticket, progressionKey, context.RequestAborted);
+            after = rankSnapshot?.After ?? before;
+        }
+        catch (Exception exception) when (exception is OtomoRankException or OtomoIdentityException)
+        {
+            // The award (or the standing the screen must show) could not be had from session. It is not dropped and not
+            // guessed: the result is answered 503, nothing was cached, and the client's retry carries the same award
+            // key, which session applies once.
+            _logger.LogError(exception,
+                "Battle result for {UserId} entry {BattleEntryId} could not be ranked by session; answering 503",
+                state.UserId, battleEntryId);
+            return SocialUnavailable(context, "/battle/result", exception);
+        }
+        // The battle goes to economy as a declared fact, once per verified battle (keyed by the entry); the tenant's
+        // tracks decide what it earns, and the rungs it reached are claimed here so the result can say so.
+        var battleHonors = !playedMatch || statReport is null
+            ? (Honors: (IReadOnlyList<int>)[], Fact: (EconomyFact?)null)
+            : await RecordBadgeBattleAsync(ticket, battleEntryId, statReport, progressionKey,
+                applyProgression ? (int)progressionKey : 0, applyProgression ? after.Rank : -1, context.RequestAborted);
+        var receivedHonors = battleHonors.Honors.ToArray();
+
+        // The battle's counters go to economy as facts, before the client is told the battle is over: what they
+        // are worth is a track's step, claimed later on the player's own plane.
+        // A regular-match win counts, and the MVP flag is the validated report's: the caller's own row in userScoreList
+        // (the result body has no top-level mvpFlag).
+        var mvpBattle = creditedReport is not null && creditedReport.Stats.GetValueOrDefault(BadgeStatNames.Mvp) > 0;
+        // Before the counters: a festival mission counts only a battle the festival accepted.
+        var festivalPoint = CreditFestivalBattle(state, battleEntryId, ownedEntry?.BattleRuleId, statReport);
+        if (playedMatch)
+        {
+            var festivalMissions = FestivalMissions().Count > 0 && IsCreditedFestivalBattle(state, battleEntryId);
+            await ReportBattleProgressAsync(ticket, battleEntryId, wonBattle, killCount, mvpBattle, festivalMissions,
+                context.RequestAborted);
+        }
+
+        // The battle's reward (experience, Disc Force, whatever the tenant's class pays): one class per issued battle
+        // (win or loss), keyed by the entry, so a retry pays once.
+        var reward = !playedMatch
+            ? new BattleReward(await ReadPlayerExpAsync(ticket, "/battle/result", context.RequestAborted), [])
+            : await PayBattleRewardAsync(ticket, battleEntryId, wonBattle, context.RequestAborted);
+        var userExp = reward.UserExp;
+        // A victory also pays Jet Coin, by the match type of the server's entry (DemoSessionApi.Economy.cs).
+        var coins = playedMatch && wonBattle
+            ? await PayVictoryCoinsAsync(ticket, battleEntryId, ownedEntry!.MatchType, context.RequestAborted)
+            : new VictoryCoins([], Settled: true);
+        var levelUp = ownedEntry is null
+            ? new LevelUpReward([], [])
+            : await PayLevelUpsAsync(ticket, state, reward, context.RequestAborted);
+
+        // A capsule, for a battle this server issued to this player (DemoSessionApi.Capsules.cs): the battle fact's
+        // entitlement trigger mints it. Keyed by the entry, so a retried result shows the same capsule.
+        var capsule = await ShownBattleCapsuleAsync(ticket, state, battleEntryId, battleHonors.Fact, context.RequestAborted);
+        var missionProgress = await ReadMissionProgressAfterBattleAsync(ticket, state, context.RequestAborted);
 
         var rank = new { battleRuleType, battlePoint = after.BattlePoint, rank = after.Rank };
         var resp = new
         {
-            userExp = 38500 + 800, // the user's total exp (see the static exp served at startup) plus this battle's reward
+            userExp, // the player_exp balance after this battle's class; the client reads the level from PlayerLevelExp
             userBattleRank = rank,
             beforeUserBattleRank = new { battleRuleType, battlePoint = before.BattlePoint, rank = before.Rank },
-            playerLevelUpRewardList = Array.Empty<object>(),
-            receivedUserCapsuleList = Array.Empty<object>(),
-            receivedUserItemList = Array.Empty<object>(),
+            playerLevelUpRewardList = levelUp.Levels,
+            receivedUserCapsuleList = capsule is null ? Array.Empty<object>() : [UserCapsuleRow(capsule)],
+            receivedUserItemList = reward.ReceivedUserItems.Concat(coins.ReceivedUserItems)
+                .Concat(levelUp.ReceivedUserItems).ToArray(),
             receivedUserPresentList = Array.Empty<object>(),
-            userMissionProgressList = Array.Empty<object>(),
+            userMissionProgressList = missionProgress,
             userDailyRandomMissionTaskList = Array.Empty<object>(),
             receivedUserHonorList = receivedHonors.Select(honorId => new { honorId, newFlag = true }).ToArray(),
             receivedRewardList = Array.Empty<object>(),
@@ -2847,23 +3629,43 @@ public sealed partial class DemoSessionApi : IDisposable
             battleWinCount = 0,
             matchmakingTeamId = "team-1",
             campaignList = Array.Empty<object>(),
-            userFestivalTeam = new { battleRuleId = 1, festivalTeamId = 0, festivalPoint = 0 },
-            festivalPoint = 0,
-            lotteryFestivalPointId = 0
+            userFestivalTeam = _festival is null
+                ? new { battleRuleId = 1, festivalTeamId = 0, festivalPoint = 0 }
+                : UserFestivalTeam(state),
+            festivalPoint,
+            lotteryFestivalPointId = ownedEntry?.BattleRuleId == FestivalEvent.RuleId
+                ? FestivalMultiplierOfEntry(battleEntryId)?.Id ?? 0 : 0
         };
 
-        context.Response.Headers["x-app-status-code"] = "0";
-        context.Response.Headers["x-kickflight-fixture"] = "dynamic-battle-result";
         _ops.RecordBattleResult(state.UserId, battleEntryId, OpsClientInfo.FromRequest(context));
         _logger.LogInformation("Handled /battle/result for {UserId}: entry={BattleEntryId} rule={RuleId} type={RuleType} matchType={MatchType} ranked={Applied}",
             state.UserId, battleEntryId, entry?.BattleRuleId, battleRuleType, entry?.MatchType, applyProgression);
-        return BinaryJson(JsonSerializer.Serialize(resp), key);
+        var response = JsonSerializer.Serialize(resp);
+        // An unpaid reward is tried again, with the first outcome, when the result is sent again.
+        if (playedMatch && reward.Paid && coins.Settled) RememberBattleAnswer(state, battleEntryId, response);
+        return BattleResultAnswer(context, response, key);
+    }
+
+    private int _missingWinOutcomeLogged;
+
+    // The `win` outcome of the published ladder; 0 (logged once) when the document is missing or declares none.
+    private int PublishedWinBattlePoint()
+    {
+        if (CurrentLadder()?.WinOutcome is { } win) return win;
+        if (Interlocked.Exchange(ref _missingWinOutcomeLogged, 1) == 0)
+        {
+            _logger.LogWarning(
+                "The published {Namespace} ladder declares no 'win' outcome, so /battle/end shows battlePoint 0",
+                RankLadderNamespace);
+        }
+        return 0;
     }
 
     private async Task<IResult?> HandleBattleEndAsync(HttpContext context, SessionState state, byte[] key)
     {
-        state.ItemKickPoints += 200;
-        state.ItemJetCoins += 1000;
+        // The battle pays nothing here. What a finished battle is worth is economy's - a counter reported by
+        // /battle/result and a track the player claims - and an adapter that minted coins on its own would be a
+        // second, unaudited economy.
         SaveUserState(state);
 
         // Snapshot the match while the matchmaking room is still in memory: /battle/upload arrives seconds later
@@ -2876,11 +3678,13 @@ public sealed partial class DemoSessionApi : IDisposable
             // The master client uploads the replay because of this flag (GameManager.CallbackBattleEndSuccess ->
             // ArchiveData.set_IsUploadReplayData). Everything else is unchanged.
             replayUploadFlag = true,
-            // The same delta /battle/result persisted, so the reward screen and the stored rank agree.
-            battlePoint = RankProgression.WinBattlePoint,
+            // What the published ladder says a win is worth, where this used to be a constant.
+            battlePoint = PublishedWinBattlePoint(),
             exp = 800,
             kickPoint = 200,
-            jetCoin = 1000
+            // Nothing is paid by this route: a victory's Jet Coin is granted by /battle/result, whose
+            // receivedUserItemList carries the new balance. BattleEndResponseData reads only replayUploadFlag.
+            jetCoin = 0
         };
 
         context.Response.Headers["x-app-status-code"] = "0";
@@ -3047,94 +3851,6 @@ public sealed partial class DemoSessionApi : IDisposable
         if (prop.ValueKind == JsonValueKind.True) { value = true; return true; }
         if (prop.ValueKind == JsonValueKind.False) { value = false; return true; }
         return false;
-    }
-
-    // /battle/upload: base64( gzip( archive ) ) inside the D2C body, exactly what ReplayUtility.GetReplayWorkZipData
-    // hands to Convert.ToBase64String (see docs/REPLAYS.md). The response DTO is empty.
-    private async Task<IResult?> HandleBattleUploadAsync(HttpContext context, SessionState state, byte[] key)
-    {
-        var body = await ReadBodyAsync(context.Request);
-        try
-        {
-            var plaintext = D2CCodec.Decode(body, key);
-            using var document = JsonDocument.Parse(plaintext);
-            var root = document.RootElement;
-            var battleId = TryGetString(root, "battleId", out var parsedId) ? parsedId : "";
-            var uploadFile = TryGetString(root, "uploadFile", out var parsedFile) ? parsedFile : "";
-            if (string.IsNullOrEmpty(uploadFile)) return StatusError(context, key);
-
-            // Reject on the base64 length before allocating the decoded buffer (base64 is 4/3 of the raw size).
-            if (uploadFile.Length > _replays.MaxUploadBytes / 3 * 4 + 8)
-            {
-                _logger.LogWarning("Rejected /battle/upload for {UserId}: base64 upload is over the {Cap}-byte cap",
-                    state.UserId, _replays.MaxUploadBytes);
-                return StatusError(context, key);
-            }
-
-            byte[] gzip;
-            try
-            {
-                gzip = Convert.FromBase64String(uploadFile);
-            }
-            catch (FormatException)
-            {
-                _logger.LogWarning("Rejected /battle/upload for {UserId}: uploadFile is not base64", state.UserId);
-                return StatusError(context, key);
-            }
-
-            var stored = _replays.StoreUpload(battleId, gzip, _timeProvider.GetUtcNow().UtcDateTime);
-            context.Response.Headers["x-app-status-code"] = "0";
-            context.Response.Headers["x-kickflight-fixture"] = "dynamic-battle-upload";
-            _logger.LogInformation("Handled /battle/upload for {UserId}: battle={BattleId} bytes={Bytes} stored={Stored}",
-                state.UserId, battleId, gzip.Length, stored);
-            return BinaryJson("{}", key);
-        }
-        catch (Exception ex) when (ex is CryptographicException or JsonException or ArgumentException or InvalidDataException or IOException)
-        {
-            _logger.LogWarning("Could not handle /battle/upload for {UserId}: {Error}", state.UserId, ex.Message);
-            return StatusError(context, key);
-        }
-    }
-
-    // /battleReplay/index: Featured is channel id 1 (the served type-3 master row); each kicker is 1000+kickerId
-    // (the type-2 rows). The client matches entries by battleReplayChannelId against BattleReplayChannelMaster.
-    private IResult HandleBattleReplayIndex(HttpContext context, SessionState state, byte[] key)
-    {
-        var kickerIds = _kickerList.Select(k => k.Id).OrderBy(id => id).ToArray();
-        var json = _replays.BuildIndexJson(kickerIds, DefaultCostumeRowId, _timeProvider.GetUtcNow().UtcDateTime);
-        context.Response.Headers["x-kickflight-fixture"] = "dynamic-battle-replay-index";
-        return OkJson(context, key, json);
-    }
-
-    private int DefaultCostumeRowId(int kickerId) =>
-        _costumesByKicker.TryGetValue(kickerId, out var rows) && rows.Count > 0 ? rows[0] : 1;
-
-    private async Task<IResult?> HandleBattleReplayPlayAsync(HttpContext context, SessionState state, byte[] key)
-    {
-        var replayId = "";
-        try
-        {
-            var body = await ReadBodyAsync(context.Request);
-            if (body.Length > D2CCodec.VectorSizeBytes)
-            {
-                using var document = JsonDocument.Parse(D2CCodec.Decode(body, key));
-                if (TryGetString(document.RootElement, "battleReplayId", out var parsed)) replayId = parsed;
-            }
-        }
-        catch (Exception ex) when (ex is CryptographicException or JsonException or ArgumentException)
-        {
-            _logger.LogWarning("Could not decode /battleReplay/play request: {Error}", ex.Message);
-            return StatusError(context, key);
-        }
-
-        var (keyId, encryptionKey) = _replays.CreatePlayKey(replayId, _timeProvider.GetUtcNow().UtcDateTime);
-        var url = string.IsNullOrEmpty(keyId)
-            ? ""
-            : $"{context.Request.Scheme}://{context.Request.Host}/battleReplay/blob/{keyId}";
-        _logger.LogInformation("Handled /battleReplay/play for {UserId}: replay={ReplayId} found={Found}",
-            state.UserId, replayId, !string.IsNullOrEmpty(keyId));
-        context.Response.Headers["x-kickflight-fixture"] = "dynamic-battle-replay-play";
-        return OkJson(context, key, JsonSerializer.Serialize(new { battleReplayUrl = url, encryptionKey }));
     }
 
     private static LocalFixtureResult BinaryJson(string json, byte[] key) =>

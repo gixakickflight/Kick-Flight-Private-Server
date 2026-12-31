@@ -6,17 +6,26 @@ namespace KickFlight.BootstrapApi.PlayerStore;
 
 // Player state in PostgreSQL, which is what the deployment uses.
 //
-// Shape, and why it is not fully normalised: the four things a service actually queries - identity, the
-// display name, the currencies and the battle rank - are real columns, and the rest of the state is one
-// `state jsonb` document. Decks, owned discs, costume gears and the pending gear roll are only ever read and
-// written as a whole (the API loads a player, mutates, saves), so normalising them would buy nothing and cost
-// a mapping layer plus the chance of a half-applied save. See deploy/README.md.
+// Shape, and why it is not fully normalised: the two things a service actually queries - identity and the
+// display name - are real columns, and the rest of the state is one `state jsonb` document. Currencies moved to
+// otomo's economy (migration 5), battle points to otomo's session (migration 7) and badges to economy facts, tracks and
+// items plus a session display slot (migration 9). What is left is read and written as a whole (the API loads a player,
+// mutates, saves), so normalising it would buy nothing and cost a mapping layer plus the chance of a half-applied
+// save. See deploy/README.md.
+//
+// The identity column is otomo's player id, not a device and not a password: this schema holds no account of its
+// own and no session at all (migration 4 dropped the sessions table). `id` is only the numeric handle the KF
+// client's protocol requires.
 //
 // Migrations are embedded rather than run by hand so a fresh database reaches the current schema by starting
-// the API once. `schema_meta` records which have been applied, so applying is idempotent and additive.
+// the API once. `schema_meta` records which have been applied, so applying is idempotent.
+//
+// Nothing a migration removes is lost: versions 4-9 copy every table and column they drop into a legacy_archive_*
+// table first, in the same transaction. deploy/sql/rollback-otomo-schema.sql restores the version 3 schema from
+// those copies, and LoadLegacy reads them for the one-time import (DemoSessionApi.LegacyImport.cs).
 public sealed class PostgresPlayerStore : IPlayerStore
 {
-    private const int SchemaVersion = 3;
+    private const int SchemaVersion = 9;
 
     private static readonly (int Version, string Sql)[] Migrations =
     [
@@ -133,8 +142,95 @@ public sealed class PostgresPlayerStore : IPlayerStore
                 awarded_at timestamptz not null default now(),
                 primary key (player_id, honor_id)
             );
+            """),
+        (4, """
+            -- Identity moves to otomo: the adapter stops creating accounts and stops storing sessions, and a
+            -- player becomes an otomo player id plus game-side state.
+            --
+            -- uuid was the device this adapter keyed players by. It is kept, renamed for what it now is, because
+            -- it is the only thing an existing row can be matched on: otomo's account id is a uuid that otomo
+            -- assigns and indexes by an HMAC of the device id under a pepper this process never sees, so the
+            -- account id of an existing player cannot be computed here. Those rows are adopted instead, in
+            -- ResolveGamePlayer: the first otomo account that presents the device takes the row over, keeping its
+            -- name, rank, inventory and friends. A player who never connects again stays unmapped - reported by
+            -- the query in docs/OTOMO_IDENTITY.md, never guessed.
+            -- Every original row, documents included, as it was before the server first wrote to it.
+            create table if not exists legacy_archive_players as table players;
+            create table if not exists legacy_archive_sessions as table sessions;
+
+            alter table players rename column uuid to legacy_device_uuid;
+            alter table players add column otomo_player_id text unique;
+
+            -- The sessions table is dropped rather than left behind: the access token handed to the client is
+            -- signed, and the device's refresh family lives in otomo. A table here would only look authoritative.
+            drop table sessions;
+            """),
+        (5, """
+            -- The economy moved to otomo: a balance, a ticket and a disc are no longer this table's. The four
+            -- counters are dropped rather than left to drift, because a column nothing reads is a column that
+            -- will be read again by mistake. They are copied to the archive first.
+            create table if not exists legacy_archive_player_items as
+                select id, item_jet_coins, item_paid_jet_coins, item_disc_force, item_kick_points from players;
+            alter table players
+                drop column if exists item_jet_coins,
+                drop column if exists item_paid_jet_coins,
+                drop column if exists item_disc_force,
+                drop column if exists item_kick_points;
+            """),
+        (6, """
+            -- The social relation moved to otomo's session service: who follows whom, and the friend invitation that
+            -- used to be a token here. The three tables are dropped rather than left to drift, because every write to
+            -- them is gone and a table nothing writes is a table something reads by mistake.
+            --
+            -- The old rows are kept in the archive.
+            create table if not exists legacy_archive_player_follows as table player_follows;
+            create table if not exists legacy_archive_real_friend_tokens as table real_friend_tokens;
+            create table if not exists legacy_archive_player_real_friends as table player_real_friends;
+            drop table if exists player_follows;
+            drop table if exists real_friend_tokens;
+            drop table if exists player_real_friends;
+            """),
+        (7, """
+            -- Battle points moved to otomo's session service: a player's points, tier and the ladder they sit on are
+            -- session's, and the adapter translates units and keeps nothing. The table is dropped rather than left to
+            -- drift, because every read and write of it is gone.
+            --
+            -- The old standings are kept in the archive.
+            create table if not exists legacy_archive_player_ranks as table player_ranks;
+            drop table if exists player_ranks;
+            """),
+        (8, """
+            -- The loadout moved to otomo's session service: a player's decks, active deck, costume gears and pending gear
+            -- roll are the ext of their session card (ext.session.player), and capsules are economy entitlements. The
+            -- active deck column is dropped rather than left to drift, because every read and write of it is gone; the
+            -- `state` document keys for decks, gears and capsules simply stop being written. The column is copied to
+            -- the archive first; the original documents are in legacy_archive_players.
+            create table if not exists legacy_archive_player_active_deck as
+                select id, active_deck_number from players;
+            alter table players drop column if exists active_deck_number;
+            """),
+        (9, """
+            -- Badges moved to otomo. What a player has earned is the honor:* items in their economy inventory, the
+            -- progress toward the next one is lifetime tracks fed by facts this adapter reports (battle.result,
+            -- login.day, item.upgraded, like.received, registration.completed), and the badge a player shows is a
+            -- session display slot. The four tables are dropped rather than left to drift, because every read and
+            -- write of them is gone and a table nothing writes is a table something reads by mistake. The `state`
+            -- document keys for honors, counters, login days and the processed-battle ledger simply stop being
+            -- written. The tables are copied to the archive first.
+            create table if not exists legacy_archive_player_badge_ledger as table player_badge_ledger;
+            create table if not exists legacy_archive_player_badge_counters as table player_badge_counters;
+            create table if not exists legacy_archive_player_badge_streaks as table player_badge_streaks;
+            create table if not exists legacy_archive_player_honors as table player_honors;
+            drop table if exists player_badge_ledger;
+            drop table if exists player_badge_counters;
+            drop table if exists player_badge_streaks;
+            drop table if exists player_honors;
             """)
     ];
+
+    // For the migration test, which builds main's schema from these statements.
+    public static IEnumerable<(int Version, string Sql)> MigrationsUpTo(int version) =>
+        Migrations.Where(migration => migration.Version <= version);
 
     private readonly NpgsqlDataSource _dataSource;
     private readonly ILogger<PostgresPlayerStore> _logger;
@@ -213,52 +309,129 @@ public sealed class PostgresPlayerStore : IPlayerStore
         }
     }
 
+    public long ResolveGamePlayer(string otomoPlayerId, string legacyDeviceUuid)
+    {
+        if (string.IsNullOrWhiteSpace(otomoPlayerId))
+            throw new ArgumentException("An otomo player id is required.", nameof(otomoPlayerId));
+
+        using var connection = _dataSource.OpenConnection();
+        using var transaction = connection.BeginTransaction();
+
+        // 1. The account already has a row: that is the answer, whichever device it arrives from.
+        if (FindPlayerId(connection, transaction, "select id from players where otomo_player_id = $1",
+                command => command.Parameters.AddWithValue(otomoPlayerId)) is { } known)
+        {
+            transaction.Commit();
+            return known;
+        }
+
+        // 2. A pre-otomo row for this device is adopted by the account presenting it, so an existing player keeps
+        //    their name, rank, inventory and friends. Only a row that has no account yet can be adopted, which is
+        //    what keeps two accounts from taking over the same row.
+        if (!string.IsNullOrEmpty(legacyDeviceUuid) &&
+            FindPlayerId(connection, transaction,
+                "update players set otomo_player_id = $1 where legacy_device_uuid = $2 and otomo_player_id is null returning id",
+                command =>
+                {
+                    command.Parameters.AddWithValue(otomoPlayerId);
+                    command.Parameters.AddWithValue(legacyDeviceUuid);
+                }) is { } adopted)
+        {
+            _logger.LogInformation("otomo player {OtomoPlayerId} adopted the existing row {PlayerId}", otomoPlayerId, adopted);
+            transaction.Commit();
+            return adopted;
+        }
+
+        // 3. A new account: one new row. `on conflict do nothing` covers the two writers that can race here - the
+        //    same account on two requests, and a device that two accounts somehow present at once.
+        var defaults = new SessionState();
+        var inserted = FindPlayerId(connection, transaction, """
+            insert into players (
+                id, otomo_player_id, legacy_device_uuid, kicker_id, kicker_costume_id, state)
+            values (nextval('player_id_seq'), $1, $2, $3, $4, '{}'::jsonb)
+            on conflict do nothing
+            returning id
+            """,
+            command =>
+            {
+                command.Parameters.AddWithValue(otomoPlayerId);
+                command.Parameters.AddWithValue(string.IsNullOrEmpty(legacyDeviceUuid) ? DBNull.Value : legacyDeviceUuid);
+                command.Parameters.AddWithValue(defaults.KickerId);
+                command.Parameters.AddWithValue(defaults.KickerCostumeId);
+            });
+        if (inserted is { } created)
+        {
+            _logger.LogInformation("otomo player {OtomoPlayerId} assigned game row {PlayerId}", otomoPlayerId, created);
+            transaction.Commit();
+            return created;
+        }
+
+        // 4. Another request for this account won the insert: read the row it made.
+        if (FindPlayerId(connection, transaction, "select id from players where otomo_player_id = $1",
+                command => command.Parameters.AddWithValue(otomoPlayerId)) is { } raced)
+        {
+            transaction.Commit();
+            return raced;
+        }
+
+        transaction.Rollback();
+        throw new InvalidOperationException(
+            $"No game row for otomo player {otomoPlayerId}, and one could not be created: its legacy device is already " +
+            "attached to another account.");
+    }
+
+    // The device's player, created on first contact: main's identity path, kept for a server whose identity
+    // provider is not configured. A row it creates carries no otomo_player_id, so an account that later presents
+    // the same device adopts it in ResolveGamePlayer and keeps its name, rank and inventory.
     public long ResolvePlayerId(string uuid)
     {
+        if (string.IsNullOrWhiteSpace(uuid))
+            throw new ArgumentException("A device uuid is required.", nameof(uuid));
+
         using var connection = _dataSource.OpenConnection();
+        using var transaction = connection.BeginTransaction();
 
-        // The whole identity guarantee, in one statement: insert-if-absent then read back, so a uuid that is
-        // already known keeps its player id no matter how many devices race here or how often the API
-        // restarts. nextval is evaluated before the conflict is detected, so a lost race burns an id - that is
-        // the intended trade, since ids need only be unique, not contiguous.
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            insert into players (
-                id, uuid, kicker_id, kicker_costume_id, active_deck_number,
-                item_jet_coins, item_paid_jet_coins, item_disc_force, item_kick_points, state)
-            values (nextval('player_id_seq'), $1, $2, $3, $4, $5, $6, $7, $8, '{}'::jsonb)
-            on conflict (uuid) do nothing
-            returning id
-            """;
-        command.Parameters.AddWithValue(uuid);
+        if (FindPlayerId(connection, transaction, "select id from players where legacy_device_uuid = $1",
+                command => command.Parameters.AddWithValue(uuid)) is { } existing)
+        {
+            transaction.Commit();
+            return existing;
+        }
+
         var defaults = new SessionState();
-        command.Parameters.AddWithValue(defaults.KickerId);
-        command.Parameters.AddWithValue(defaults.KickerCostumeId);
-        command.Parameters.AddWithValue(defaults.ActiveDeckNumber);
-        command.Parameters.AddWithValue(defaults.ItemJetCoins);
-        command.Parameters.AddWithValue(defaults.ItemPaidJetCoins);
-        command.Parameters.AddWithValue(defaults.ItemDiscForce);
-        command.Parameters.AddWithValue(defaults.ItemKickPoints);
+        var created = FindPlayerId(connection, transaction, """
+            insert into players (id, legacy_device_uuid, kicker_id, kicker_costume_id, state)
+            values (nextval('player_id_seq'), $1, $2, $3, '{}'::jsonb)
+            returning id
+            """,
+            command =>
+            {
+                command.Parameters.AddWithValue(uuid);
+                command.Parameters.AddWithValue(defaults.KickerId);
+                command.Parameters.AddWithValue(defaults.KickerCostumeId);
+            });
+        transaction.Commit();
+        return created ?? throw new InvalidOperationException($"No player row for device {uuid}, and one could not be created.");
+    }
 
-        var inserted = command.ExecuteScalar();
-        if (inserted is not null and not DBNull) return Convert.ToInt64(inserted);
-
-        using var read = connection.CreateCommand();
-        read.CommandText = "select id from players where uuid = $1";
-        read.Parameters.AddWithValue(uuid);
-        return Convert.ToInt64(read.ExecuteScalar());
+    // One statement, one row id: the shared shape of the lookups and the two writes above.
+    private static long? FindPlayerId(NpgsqlConnection connection, NpgsqlTransaction transaction, string sql,
+        Action<NpgsqlCommand> bind)
+    {
+        using var command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        bind(command);
+        var result = command.ExecuteScalar();
+        return result is null or DBNull ? null : Convert.ToInt64(result);
     }
 
     public SessionState? TryLoad(long playerId)
     {
         using var connection = _dataSource.OpenConnection();
-        // One snapshot for the player row and the badge tables, so a concurrent award is seen whole or not at all.
-        using var transaction = connection.BeginTransaction(System.Data.IsolationLevel.RepeatableRead);
         using var command = connection.CreateCommand();
-        command.Transaction = transaction;
         command.CommandText = """
-            select display_name, kicker_id, kicker_costume_id, active_deck_number,
-                   item_jet_coins, item_paid_jet_coins, item_disc_force, item_kick_points, state
+            select display_name, kicker_id, kicker_costume_id, state
             from players where id = $1
             """;
         command.Parameters.AddWithValue(playerId);
@@ -268,21 +441,11 @@ public sealed class PostgresPlayerStore : IPlayerStore
 
         // The document carries everything except the identity and the columns that a service queries; those
         // are authoritative in their own columns and are copied over whatever the document said.
-        var state = DecodeDocument(reader.GetString(8));
+        var state = DecodeDocument(reader.GetString(3));
         state.UserId = playerId.ToString();
         state.UserName = reader.IsDBNull(0) ? "" : reader.GetString(0);
         state.KickerId = reader.GetInt32(1);
         state.KickerCostumeId = reader.GetInt32(2);
-        state.ActiveDeckNumber = reader.GetInt32(3);
-        state.ItemJetCoins = reader.GetInt32(4);
-        state.ItemPaidJetCoins = reader.GetInt32(5);
-        state.ItemDiscForce = reader.GetInt32(6);
-        state.ItemKickPoints = reader.GetInt32(7);
-        reader.Close();
-
-        // The tables are authoritative for badge facts; the document may be older (or newer, if a previous
-        // binary wrote it), so the two are folded together without ever lowering a value.
-        BadgeTableMapping.ApplyTo(state, ReadBadgeTables(connection, transaction, playerId), replaceLedgers: false);
         return state;
     }
 
@@ -293,11 +456,6 @@ public sealed class PostgresPlayerStore : IPlayerStore
         {
             var state = JsonSerializer.Deserialize<SessionState>(json);
             if (state is null) return new SessionState();
-            state.CostumeGears ??= new Dictionary<int, int[]>();
-            state.PendingGear ??= new PendingGearState();
-            state.ItemAmounts ??= new Dictionary<int, int>();
-            state.Discs ??= new Dictionary<int, UserDiscState>();
-            state.Decks ??= new Dictionary<int, List<int>>();
             return state;
         }
         catch (JsonException ex)
@@ -308,6 +466,8 @@ public sealed class PostgresPlayerStore : IPlayerStore
         }
     }
 
+    // `uuid` is main's device-first creation hint. Identity here is decided once, in ResolveGamePlayer (the
+    // account is otomo's), so a save never moves a row and the argument is ignored.
     public void Save(SessionState state, string? uuid = null)
     {
         if (state.PlayerId == 0)
@@ -316,23 +476,12 @@ public sealed class PostgresPlayerStore : IPlayerStore
             return;
         }
 
-        // The columns above are the ones services read, so they are written from the state and the document
-        // keeps the rest. uuid is only ever set at creation, and is left alone here: a device that reconnects
-        // must not be able to move a player to another uuid.
+        // The document excludes nothing today, but the columns above are the ones services read, so they are
+        // written from the state and the document keeps the rest. Neither identity column is written here: the
+        // account a row belongs to is decided once, in ResolveGamePlayer, and a later save must not move it.
         using var connection = _dataSource.OpenConnection();
         using var transaction = connection.BeginTransaction();
 
-        // Badge facts: this whole-document save may come from a stale session, so it can only ever add to the
-        // badge tables (greatest / union), and the document written back is rebuilt from the tables.
-        var stored = LockAndReadDocument(connection, transaction, state.PlayerId);
-        if (stored is null)
-        {
-            _logger.LogWarning("Save for player {PlayerId} matched no row", state.PlayerId);
-            return;
-        }
-        MergeIntoTables(connection, transaction, state.PlayerId, BadgeTableMapping.Flatten(stored), "legacy");
-        MergeIntoTables(connection, transaction, state.PlayerId, BadgeTableMapping.Flatten(state), "save");
-        BadgeTableMapping.ApplyTo(state, ReadBadgeTables(connection, transaction, state.PlayerId), replaceLedgers: true);
         var document = JsonSerializer.Serialize(state);
 
         using var command = connection.CreateCommand();
@@ -342,12 +491,7 @@ public sealed class PostgresPlayerStore : IPlayerStore
                 display_name        = nullif($2, ''),
                 kicker_id           = $3,
                 kicker_costume_id   = $4,
-                active_deck_number  = $5,
-                item_jet_coins      = $6,
-                item_paid_jet_coins = $7,
-                item_disc_force     = $8,
-                item_kick_points    = $9,
-                state               = $10::jsonb,
+                state               = $5::jsonb,
                 updated_at          = now()
             where id = $1
             """;
@@ -357,11 +501,6 @@ public sealed class PostgresPlayerStore : IPlayerStore
         command.Parameters.AddWithValue(state.UserName);
         command.Parameters.AddWithValue(state.KickerId);
         command.Parameters.AddWithValue(state.KickerCostumeId);
-        command.Parameters.AddWithValue(state.ActiveDeckNumber);
-        command.Parameters.AddWithValue(state.ItemJetCoins);
-        command.Parameters.AddWithValue(state.ItemPaidJetCoins);
-        command.Parameters.AddWithValue(state.ItemDiscForce);
-        command.Parameters.AddWithValue(state.ItemKickPoints);
         command.Parameters.AddWithValue(document);
 
         if (command.ExecuteNonQuery() == 0)
@@ -371,319 +510,64 @@ public sealed class PostgresPlayerStore : IPlayerStore
         transaction.Commit();
     }
 
-    // The atomic badge path. Everything below runs in ONE transaction that holds the player's row lock
-    // (select ... for update), so any two writers of the same player - in this process or another API
-    // container - are serialised, and a loser always starts from the winner's committed state.
-    public BadgeMutationResult MutateBadges(
-        long playerId, SessionState? fallback, BadgeLedgerKey? ledger, Func<SessionState, IReadOnlyList<int>?> mutate)
-    {
-        ArgumentNullException.ThrowIfNull(mutate);
-        if (playerId <= 0) return new BadgeMutationResult(false, [], null);
-
-        using var connection = _dataSource.OpenConnection();
-        using var transaction = connection.BeginTransaction();
-
-        var current = LockAndReadDocument(connection, transaction, playerId);
-        if (current is null) return new BadgeMutationResult(false, [], null);
-        current.UserId = playerId.ToString();
-
-        // Fold whatever the document holds (legacy data, or writes of a binary that predates the tables) into
-        // the tables, then work from the tables.
-        MergeIntoTables(connection, transaction, playerId, BadgeTableMapping.Flatten(current), "legacy");
-        BadgeTableMapping.ApplyTo(current, ReadBadgeTables(connection, transaction, playerId), replaceLedgers: true);
-        var before = BadgeTableMapping.Flatten(current);
-
-        if (ledger is not null)
-        {
-            // Claim the key. Losing the insert means this exact mutation was already applied: hand back what it
-            // awarded and change nothing (no second count).
-            using var claim = connection.CreateCommand();
-            claim.Transaction = transaction;
-            claim.CommandText = """
-                insert into player_badge_ledger (player_id, ledger_kind, entry_key, created_at, payload)
-                values ($1, $2, $3, to_timestamp($4), '{"honors":[]}'::jsonb)
-                on conflict (player_id, ledger_kind, entry_key) do nothing
-                """;
-            claim.Parameters.AddWithValue(playerId);
-            claim.Parameters.AddWithValue(ledger.Kind);
-            claim.Parameters.AddWithValue(ledger.Key);
-            claim.Parameters.AddWithValue((double)ledger.NowUnix);
-            if (claim.ExecuteNonQuery() == 0)
-            {
-                using var read = connection.CreateCommand();
-                read.Transaction = transaction;
-                read.CommandText = "select payload::text from player_badge_ledger where player_id = $1 and ledger_kind = $2 and entry_key = $3";
-                read.Parameters.AddWithValue(playerId);
-                read.Parameters.AddWithValue(ledger.Kind);
-                read.Parameters.AddWithValue(ledger.Key);
-                var previous = BadgeTableMapping.DecodePayload(read.ExecuteScalar() as string);
-                transaction.Commit();
-                return new BadgeMutationResult(false, previous, current);
-            }
-        }
-
-        var awarded = mutate(current);
-        if (awarded is null)
-        {
-            transaction.Rollback(); // also releases the ledger claim
-            return new BadgeMutationResult(false, [], current);
-        }
-        if (ledger is not null) BadgeTableMapping.RecordLedgerAwards(current, ledger, awarded);
-        BadgeTableMapping.ApplyTo(current, new BadgeTableSnapshot(), replaceLedgers: false); // normalise
-
-        var after = BadgeTableMapping.Flatten(current);
-        var delta = new BadgeTableSnapshot();
-        foreach (var (key, value) in after.Counters)
-        {
-            var increase = value - before.Counters.GetValueOrDefault(key);
-            if (increase > 0) delta.Counters[key] = increase;
-        }
-        foreach (var (mode, streak) in after.Streaks)
-        {
-            if (!before.Streaks.TryGetValue(mode, out var old)
-                || old.Battles != streak.Battles || old.Current != streak.Current || old.Best != streak.Best)
-                delta.Streaks[mode] = streak;
-        }
-        foreach (var honor in after.Honors) if (!before.Honors.Contains(honor)) delta.Honors.Add(honor);
-        foreach (var (key, entry) in after.Ledger) if (!before.Ledger.ContainsKey(key)) delta.Ledger[key] = entry;
-
-        UpsertCounters(connection, transaction, playerId, delta.Counters, add: true);
-        UpsertStreaks(connection, transaction, playerId, delta.Streaks);
-        InsertHonors(connection, transaction, playerId, delta.Honors, "rule");
-        InsertLedger(connection, transaction, playerId, delta.Ledger);
-        if (ledger is not null)
-        {
-            using var settle = connection.CreateCommand();
-            settle.Transaction = transaction;
-            settle.CommandText = "update player_badge_ledger set payload = $4::jsonb where player_id = $1 and ledger_kind = $2 and entry_key = $3";
-            settle.Parameters.AddWithValue(playerId);
-            settle.Parameters.AddWithValue(ledger.Kind);
-            settle.Parameters.AddWithValue(ledger.Key);
-            settle.Parameters.AddWithValue(BadgeTableMapping.EncodePayload(awarded));
-            settle.ExecuteNonQuery();
-        }
-
-        // Keep the document mirror current, from the tables (never from the possibly bounded in-memory view).
-        BadgeTableMapping.ApplyTo(current, ReadBadgeTables(connection, transaction, playerId), replaceLedgers: true);
-        WriteMirror(connection, transaction, playerId, current);
-        transaction.Commit();
-        return new BadgeMutationResult(true, awarded, current);
-    }
-
-    private SessionState? LockAndReadDocument(NpgsqlConnection connection, NpgsqlTransaction transaction, long playerId)
-    {
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = "select state::text from players where id = $1 for update";
-        command.Parameters.AddWithValue(playerId);
-        return command.ExecuteScalar() is string json ? DecodeDocument(json) : null;
-    }
-
-    private static void WriteMirror(NpgsqlConnection connection, NpgsqlTransaction transaction, long playerId, SessionState state)
-    {
-        using var full = JsonSerializer.SerializeToDocument(state);
-        var patch = new Dictionary<string, JsonElement>(StringComparer.Ordinal);
-        foreach (var name in BadgeTableMapping.MirroredProperties)
-            if (full.RootElement.TryGetProperty(name, out var value)) patch[name] = value;
-
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = "update players set state = state || $2::jsonb, updated_at = now() where id = $1";
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(JsonSerializer.Serialize(patch));
-        command.ExecuteNonQuery();
-    }
-
-    private static BadgeTableSnapshot ReadBadgeTables(NpgsqlConnection connection, NpgsqlTransaction transaction, long playerId)
-    {
-        var snapshot = new BadgeTableSnapshot();
-        using var batch = new NpgsqlBatch(connection, transaction);
-        void Add(string sql)
-        {
-            var command = new NpgsqlBatchCommand(sql);
-            command.Parameters.Add(new NpgsqlParameter { Value = playerId });
-            batch.BatchCommands.Add(command);
-        }
-        Add("select counter_key, value from player_badge_counters where player_id = $1");
-        Add("select streak_key, current_streak, best_streak, battles from player_badge_streaks where player_id = $1");
-        Add("select honor_id from player_honors where player_id = $1");
-        Add($"""
-            (select ledger_kind, entry_key, extract(epoch from created_at)::bigint, payload::text from player_badge_ledger
-              where player_id = $1 and ledger_kind = '{BadgeLedgerKinds.Battle}' order by created_at desc, entry_key limit {BadgeTableMapping.MirroredLedgerRows})
-            union all
-            (select ledger_kind, entry_key, extract(epoch from created_at)::bigint, payload::text from player_badge_ledger
-              where player_id = $1 and ledger_kind = '{BadgeLedgerKinds.Like}' order by created_at desc, entry_key limit {BadgeTableMapping.MirroredLedgerRows})
-            union all
-            (select ledger_kind, entry_key, extract(epoch from created_at)::bigint, payload::text from player_badge_ledger
-              where player_id = $1 and ledger_kind = '{BadgeLedgerKinds.LoginDay}')
-            """);
-
-        using var reader = batch.ExecuteReader();
-        while (reader.Read()) snapshot.Counters[reader.GetString(0)] = reader.GetInt64(1);
-        reader.NextResult();
-        while (reader.Read())
-        {
-            if (int.TryParse(reader.GetString(0), System.Globalization.NumberStyles.Integer,
-                    System.Globalization.CultureInfo.InvariantCulture, out var mode))
-                snapshot.Streaks[mode] = new WinStreakState
-                    { Current = reader.GetInt32(1), Best = reader.GetInt32(2), Battles = reader.GetInt64(3) };
-        }
-        reader.NextResult();
-        while (reader.Read()) snapshot.Honors.Add(reader.GetInt32(0));
-        reader.NextResult();
-        while (reader.Read())
-            snapshot.Ledger[(reader.GetString(0), reader.GetString(1))] =
-                (reader.GetInt64(2), BadgeTableMapping.DecodePayload(reader.IsDBNull(3) ? null : reader.GetString(3)));
-        return snapshot;
-    }
-
-    // Whole-snapshot merge: counters by greatest, streaks by the monotonic battle sequence, honors and ledger
-    // rows by insert-if-absent. Idempotent, and incapable of lowering or removing anything.
-    private static void MergeIntoTables(
-        NpgsqlConnection connection, NpgsqlTransaction transaction, long playerId, BadgeTableSnapshot snapshot, string source)
-    {
-        UpsertCounters(connection, transaction, playerId, snapshot.Counters, add: false);
-        UpsertStreaks(connection, transaction, playerId, snapshot.Streaks);
-        InsertHonors(connection, transaction, playerId, snapshot.Honors, source);
-        InsertLedger(connection, transaction, playerId, snapshot.Ledger);
-    }
-
-    private static void UpsertCounters(
-        NpgsqlConnection connection, NpgsqlTransaction transaction, long playerId, Dictionary<string, long> counters, bool add)
-    {
-        if (counters.Count == 0) return;
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = $"""
-            insert into player_badge_counters (player_id, counter_key, value)
-            select $1, k, v from unnest($2::text[], $3::bigint[]) as t(k, v)
-            on conflict (player_id, counter_key) do update set
-                value = {(add ? "player_badge_counters.value + excluded.value" : "excluded.value")},
-                updated_at = now()
-            {(add ? "" : "where excluded.value > player_badge_counters.value")}
-            """;
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(counters.Keys.ToArray());
-        command.Parameters.AddWithValue(counters.Values.ToArray());
-        command.ExecuteNonQuery();
-    }
-
-    private static void UpsertStreaks(
-        NpgsqlConnection connection, NpgsqlTransaction transaction, long playerId, Dictionary<int, WinStreakState> streaks)
-    {
-        if (streaks.Count == 0) return;
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        // The copy that has seen more battles of the mode holds the live streak; the best is a pure maximum.
-        command.CommandText = """
-            insert into player_badge_streaks (player_id, streak_key, current_streak, best_streak, battles)
-            select $1, k, c, b, n from unnest($2::text[], $3::integer[], $4::integer[], $5::bigint[]) as t(k, c, b, n)
-            on conflict (player_id, streak_key) do update set
-                current_streak = case when excluded.battles > player_badge_streaks.battles
-                                      then excluded.current_streak else player_badge_streaks.current_streak end,
-                best_streak = greatest(player_badge_streaks.best_streak, excluded.best_streak),
-                battles = greatest(player_badge_streaks.battles, excluded.battles),
-                updated_at = now()
-            where excluded.battles > player_badge_streaks.battles or excluded.best_streak > player_badge_streaks.best_streak
-            """;
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(streaks.Keys.Select(mode => mode.ToString(System.Globalization.CultureInfo.InvariantCulture)).ToArray());
-        command.Parameters.AddWithValue(streaks.Values.Select(streak => streak.Current).ToArray());
-        command.Parameters.AddWithValue(streaks.Values.Select(streak => streak.Best).ToArray());
-        command.Parameters.AddWithValue(streaks.Values.Select(streak => streak.Battles).ToArray());
-        command.ExecuteNonQuery();
-    }
-
-    private static void InsertHonors(
-        NpgsqlConnection connection, NpgsqlTransaction transaction, long playerId, HashSet<int> honors, string source)
-    {
-        if (honors.Count == 0) return;
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = """
-            insert into player_honors (player_id, honor_id, source)
-            select $1, h, $3 from unnest($2::integer[]) as t(h)
-            on conflict (player_id, honor_id) do nothing
-            """;
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(honors.ToArray());
-        command.Parameters.AddWithValue(source);
-        command.ExecuteNonQuery();
-    }
-
-    private static void InsertLedger(
-        NpgsqlConnection connection, NpgsqlTransaction transaction, long playerId,
-        Dictionary<(string Kind, string Key), (long Unix, List<int> Honors)> ledger)
-    {
-        if (ledger.Count == 0) return;
-        using var command = connection.CreateCommand();
-        command.Transaction = transaction;
-        command.CommandText = """
-            insert into player_badge_ledger (player_id, ledger_kind, entry_key, created_at, payload)
-            select $1, kind, entry, case when unix > 0 then to_timestamp(unix) else now() end, body::jsonb
-            from unnest($2::text[], $3::text[], $4::bigint[], $5::text[]) as t(kind, entry, unix, body)
-            on conflict (player_id, ledger_kind, entry_key) do nothing
-            """;
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(ledger.Keys.Select(key => key.Kind).ToArray());
-        command.Parameters.AddWithValue(ledger.Keys.Select(key => key.Key).ToArray());
-        command.Parameters.AddWithValue(ledger.Values.Select(value => value.Unix).ToArray());
-        command.Parameters.AddWithValue(ledger.Values.Select(value => BadgeTableMapping.EncodePayload(value.Honors)).ToArray());
-        command.ExecuteNonQuery();
-    }
-
-    public void SaveSession(string accessToken, long playerId, byte[] key)
+    public IReadOnlyList<FestivalTeamTotal> FestivalTotals(string eventId)
     {
         using var connection = _dataSource.OpenConnection();
         using var command = connection.CreateCommand();
         command.CommandText = """
-            insert into sessions (access_token, player_id, session_key) values ($1, $2, $3)
-            on conflict (access_token) do update set player_id = excluded.player_id, session_key = excluded.session_key
+            select (state->'Festival'->>'TeamId')::int, count(*)::int, sum((state->'Festival'->>'Points')::bigint)::bigint
+            from players where state->'Festival'->>'EventId' = $1
+            group by 1 order by 1
             """;
-        command.Parameters.AddWithValue(accessToken);
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(key);
-        command.ExecuteNonQuery();
-    }
-
-    public SessionRecord? FindSession(string accessToken)
-    {
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = "select player_id, session_key from sessions where access_token = $1";
-        command.Parameters.AddWithValue(accessToken);
+        command.Parameters.AddWithValue(eventId);
+        var totals = new List<FestivalTeamTotal>();
         using var reader = command.ExecuteReader();
-        return reader.Read() ? new SessionRecord(reader.GetInt64(0), reader.GetFieldValue<byte[]>(1)) : null;
+        while (reader.Read()) totals.Add(new FestivalTeamTotal(reader.GetInt32(0), reader.GetInt32(1), reader.GetInt64(2)));
+        return totals;
     }
 
-    public RankState LoadRank(long playerId, ProgressionKey key)
+    public LegacySave? LoadLegacy(long playerId)
     {
         using var connection = _dataSource.OpenConnection();
+        if (!TableExists(connection, "legacy_archive_players")) return null;
+
         using var command = connection.CreateCommand();
-        command.CommandText = "select battle_point, rank from player_ranks where player_id = $1 and battle_rule_type = $2";
+        command.CommandText = "select state::text from legacy_archive_players where id = $1";
         command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue((int)key);
+        if (command.ExecuteScalar() is not string json) return null;
+
+        var document = LegacySave.ParseDocument(json);
+        if (document is null)
+        {
+            _logger.LogError("The archived document of player {PlayerId} is not readable as JSON", playerId);
+            return null;
+        }
+        return new LegacySave(document,
+            ReadLongs(connection, "legacy_archive_player_honors",
+                "select honor_id from legacy_archive_player_honors where player_id = $1", playerId)
+                .Select(id => (int)id).ToArray(),
+            ReadLongs(connection, "legacy_archive_player_follows",
+                "select followed_id from legacy_archive_player_follows where follower_id = $1", playerId));
+    }
+
+    private static bool TableExists(NpgsqlConnection connection, string table)
+    {
+        using var command = connection.CreateCommand();
+        command.CommandText = "select to_regclass($1) is not null";
+        command.Parameters.AddWithValue(table);
+        return command.ExecuteScalar() is true;
+    }
+
+    private static IReadOnlyList<long> ReadLongs(NpgsqlConnection connection, string table, string sql, long playerId)
+    {
+        if (!TableExists(connection, table)) return [];
+        using var command = connection.CreateCommand();
+        command.CommandText = sql;
+        command.Parameters.AddWithValue(playerId);
+        var values = new List<long>();
         using var reader = command.ExecuteReader();
-        return reader.Read() ? new RankState(reader.GetInt32(0), reader.GetInt32(1)) : RankProgression.Starting;
-    }
-
-    public void SaveRank(long playerId, ProgressionKey key, RankState rank)
-    {
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            insert into player_ranks (player_id, battle_rule_type, battle_point, rank)
-            values ($1, $2, $3, $4)
-            on conflict (player_id, battle_rule_type) do update set
-                battle_point = excluded.battle_point,
-                rank         = excluded.rank,
-                updated_at   = now()
-            """;
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue((int)key);
-        command.Parameters.AddWithValue(rank.BattlePoint);
-        command.Parameters.AddWithValue(rank.Rank);
-        command.ExecuteNonQuery();
+        while (reader.Read()) values.Add(Convert.ToInt64(reader.GetValue(0)));
+        return values;
     }
 
     public IReadOnlyList<PushRegistration> ListPushRegistrations()
@@ -698,17 +582,6 @@ public sealed class PostgresPlayerStore : IPlayerStore
         using var reader = command.ExecuteReader();
         while (reader.Read()) result.Add(new PushRegistration(reader.GetInt64(0), reader.GetString(1)));
         return result;
-    }
-
-    public bool IsNameTaken(string name, long exceptPlayerId)
-    {
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText =
-            "select exists (select 1 from players where lower(display_name) = lower($1) and id <> $2)";
-        command.Parameters.AddWithValue(name);
-        command.Parameters.AddWithValue(exceptPlayerId);
-        return Convert.ToBoolean(command.ExecuteScalar());
     }
 
     public PlayerProfile? FindProfile(long playerId)
@@ -747,289 +620,47 @@ public sealed class PostgresPlayerStore : IPlayerStore
         return profiles;
     }
 
-    public IReadOnlyList<long> FindFollowedIds(long followerId, IReadOnlyCollection<long> candidateIds)
+    // The otomo account behind each of these accounts: the id mapping and nothing else.
+    public IReadOnlyList<OtomoPlayer> FindOtomoPlayers(IReadOnlyCollection<string> otomoPlayerIds)
     {
-        ArgumentNullException.ThrowIfNull(candidateIds);
-        if (candidateIds.Count == 0) return Array.Empty<long>();
+        ArgumentNullException.ThrowIfNull(otomoPlayerIds);
+        if (otomoPlayerIds.Count == 0) return Array.Empty<OtomoPlayer>();
 
         using var connection = _dataSource.OpenConnection();
         using var command = connection.CreateCommand();
-        command.CommandText = """
-            select followed_id from player_follows
-            where follower_id = $1 and followed_id = any($2)
-            order by followed_id
-            """;
-        command.Parameters.AddWithValue(followerId);
+        command.CommandText = OtomoPlayerQuery + " where otomo_player_id = any($1) order by id";
         command.Parameters.Add(new NpgsqlParameter
         {
-            NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Bigint,
-            Value = candidateIds.Distinct().ToArray()
+            NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Text,
+            Value = otomoPlayerIds.Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToArray()
         });
 
-        var result = new List<long>();
+        var players = new List<OtomoPlayer>();
         using var reader = command.ExecuteReader();
-        while (reader.Read()) result.Add(reader.GetInt64(0));
-        return result;
+        while (reader.Read()) players.Add(ReadOtomoPlayer(reader));
+        return players;
     }
 
-    public void AddFollow(long followerId, long followedId)
+    public OtomoPlayer? FindOtomoPlayer(long playerId)
     {
-        ValidateFollowIds(followerId, followedId);
+        if (playerId <= 0) return null;
         using var connection = _dataSource.OpenConnection();
         using var command = connection.CreateCommand();
-        command.CommandText = """
-            insert into player_follows (follower_id, followed_id)
-            values ($1, $2)
-            on conflict (follower_id, followed_id) do nothing
-            """;
-        command.Parameters.AddWithValue(followerId);
-        command.Parameters.AddWithValue(followedId);
-        command.ExecuteNonQuery();
-    }
-
-    public void RemoveFollow(long followerId, long followedId)
-    {
-        ValidateFollowIds(followerId, followedId);
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = "delete from player_follows where follower_id = $1 and followed_id = $2";
-        command.Parameters.AddWithValue(followerId);
-        command.Parameters.AddWithValue(followedId);
-        command.ExecuteNonQuery();
-    }
-
-    public int CountFollowing(long playerId) => CountFollowEdges("follower_id", playerId);
-
-    public int CountFollowers(long playerId) => CountFollowEdges("followed_id", playerId);
-
-    public IReadOnlyList<FollowedProfile> ListFollowing(long playerId, int offset, int limit)
-    {
-        ValidatePage(offset, limit);
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            select p.id, coalesce(p.display_name, ''), p.kicker_id, p.kicker_costume_id,
-                   f.created_at, false
-            from player_follows f
-            join players p on p.id = f.followed_id
-            where f.follower_id = $1
-            order by f.created_at desc, p.id asc
-            offset $2 limit $3
-            """;
+        command.CommandText = OtomoPlayerQuery + " where id = $1";
         command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(offset);
-        command.Parameters.AddWithValue(limit);
-        return ReadFollowedProfiles(command);
-    }
-
-    public IReadOnlyList<FollowedProfile> ListFollowers(long playerId, int offset, int limit)
-    {
-        ValidatePage(offset, limit);
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            select p.id, coalesce(p.display_name, ''), p.kicker_id, p.kicker_costume_id,
-                   f.created_at, f.read_at is null
-            from player_follows f
-            join players p on p.id = f.follower_id
-            where f.followed_id = $1
-            order by f.created_at desc, p.id asc
-            offset $2 limit $3
-            """;
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(offset);
-        command.Parameters.AddWithValue(limit);
-        return ReadFollowedProfiles(command);
-    }
-
-    public int CountNewFollowers(long playerId)
-    {
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = "select count(*) from player_follows where followed_id = $1 and read_at is null";
-        command.Parameters.AddWithValue(playerId);
-        return Convert.ToInt32(command.ExecuteScalar());
-    }
-
-    public void MarkFollowersRead(long playerId, IReadOnlyCollection<long> followerIds)
-    {
-        ArgumentNullException.ThrowIfNull(followerIds);
-        if (followerIds.Count == 0) return;
-
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            update player_follows set read_at = coalesce(read_at, now())
-            where followed_id = $1 and follower_id = any($2)
-            """;
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.Add(new NpgsqlParameter
-        {
-            NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Bigint,
-            Value = followerIds.Distinct().ToArray()
-        });
-        command.ExecuteNonQuery();
-    }
-
-    public string GetOrCreateRealFriendToken(long playerId)
-    {
-        if (playerId <= 0) throw new ArgumentOutOfRangeException(nameof(playerId));
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            insert into real_friend_tokens (player_id, token) values ($1, $2)
-            on conflict (player_id) do update set player_id = excluded.player_id
-            returning token
-            """;
-        command.Parameters.AddWithValue(playerId);
-        command.Parameters.AddWithValue(CreateOpaqueToken());
-        return Convert.ToString(command.ExecuteScalar())!;
-    }
-
-    public long? TryGetRealFriendTokenOwner(string token)
-    {
-        if (string.IsNullOrWhiteSpace(token)) return null;
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = "select player_id from real_friend_tokens where token = $1";
-        command.Parameters.AddWithValue(token);
-        var owner = command.ExecuteScalar();
-        return owner is null or DBNull ? null : Convert.ToInt64(owner);
-    }
-
-    public void AddRealFriend(long firstPlayerId, long secondPlayerId)
-    {
-        ValidateFollowIds(firstPlayerId, secondPlayerId);
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            insert into player_real_friends (player_low_id, player_high_id)
-            values ($1, $2)
-            on conflict (player_low_id, player_high_id) do nothing
-            """;
-        command.Parameters.AddWithValue(Math.Min(firstPlayerId, secondPlayerId));
-        command.Parameters.AddWithValue(Math.Max(firstPlayerId, secondPlayerId));
-        command.ExecuteNonQuery();
-    }
-
-    public bool AreRealFriends(long firstPlayerId, long secondPlayerId)
-    {
-        ValidateFollowIds(firstPlayerId, secondPlayerId);
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = """
-            select exists (
-                select 1 from player_real_friends
-                where player_low_id = $1 and player_high_id = $2
-            )
-            """;
-        command.Parameters.AddWithValue(Math.Min(firstPlayerId, secondPlayerId));
-        command.Parameters.AddWithValue(Math.Max(firstPlayerId, secondPlayerId));
-        return Convert.ToBoolean(command.ExecuteScalar());
-    }
-
-    public IReadOnlyList<RankedPlayer> ListRanks(
-        ProgressionKey key,
-        IReadOnlyCollection<long>? playerIds,
-        int offset,
-        int limit)
-    {
-        ValidatePage(offset, limit);
-        if (playerIds is { Count: 0 }) return Array.Empty<RankedPlayer>();
-
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = playerIds is null
-            ? RankingQuery(includePlayerFilter: false)
-            : RankingQuery(includePlayerFilter: true);
-        command.Parameters.AddWithValue((int)key);
-        command.Parameters.AddWithValue(RankProgression.StartBattlePoint);
-        command.Parameters.AddWithValue(RankProgression.StartRank);
-        if (playerIds is not null)
-        {
-            command.Parameters.Add(new NpgsqlParameter
-            {
-                NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Bigint,
-                Value = playerIds.Distinct().ToArray()
-            });
-        }
-        command.Parameters.AddWithValue(offset);
-        command.Parameters.AddWithValue(limit);
-
-        var result = new List<RankedPlayer>();
         using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            var profile = ReadProfile(reader, 0);
-            result.Add(new RankedPlayer(profile, reader.GetInt32(4), reader.GetInt32(5), reader.GetInt64(6)));
-        }
-        return result;
-    }
-
-    private static string RankingQuery(bool includePlayerFilter)
-    {
-        var filter = includePlayerFilter ? "where id = any($4)" : "";
-        var offsetParameter = includePlayerFilter ? "$5" : "$4";
-        var limitParameter = includePlayerFilter ? "$6" : "$5";
-        return $"""
-            with scored as (
-                select p.id, coalesce(p.display_name, '') as display_name, p.kicker_id, p.kicker_costume_id,
-                       coalesce(r.battle_point, $2) as battle_point,
-                       coalesce(r.rank, $3) as rank,
-                       row_number() over (order by coalesce(r.battle_point, $2) desc, p.id asc) as position
-                from players p
-                left join player_ranks r on r.player_id = p.id and r.battle_rule_type = $1
-                where nullif(p.display_name, '') is not null
-            )
-            select id, display_name, kicker_id, kicker_costume_id, battle_point, rank, position
-            from scored
-            {filter}
-            order by position
-            offset {offsetParameter} limit {limitParameter}
-            """;
+        return reader.Read() ? ReadOtomoPlayer(reader) : null;
     }
 
     private static PlayerProfile ReadProfile(NpgsqlDataReader reader, int firstColumn) =>
         new(reader.GetInt64(firstColumn), reader.GetString(firstColumn + 1),
             reader.GetInt32(firstColumn + 2), reader.GetInt32(firstColumn + 3));
 
-    private static IReadOnlyList<FollowedProfile> ReadFollowedProfiles(NpgsqlCommand command)
-    {
-        var result = new List<FollowedProfile>();
-        using var reader = command.ExecuteReader();
-        while (reader.Read())
-        {
-            var createdAt = DateTime.SpecifyKind(reader.GetDateTime(4), DateTimeKind.Utc);
-            result.Add(new FollowedProfile(ReadProfile(reader, 0), new DateTimeOffset(createdAt), reader.GetBoolean(5)));
-        }
-        return result;
-    }
+    private const string OtomoPlayerQuery = """
+        select id, otomo_player_id
+        from players
+        """;
 
-    private static void ValidateFollowIds(long followerId, long followedId)
-    {
-        if (followerId <= 0) throw new ArgumentOutOfRangeException(nameof(followerId));
-        if (followedId <= 0) throw new ArgumentOutOfRangeException(nameof(followedId));
-        if (followerId == followedId) throw new ArgumentException("A player cannot follow themselves.", nameof(followedId));
-    }
-
-    private static void ValidatePage(int offset, int limit)
-    {
-        if (offset < 0) throw new ArgumentOutOfRangeException(nameof(offset));
-        if (limit < 0) throw new ArgumentOutOfRangeException(nameof(limit));
-    }
-
-    private int CountFollowEdges(string playerColumn, long playerId)
-    {
-        using var connection = _dataSource.OpenConnection();
-        using var command = connection.CreateCommand();
-        command.CommandText = $"select count(*) from player_follows where {playerColumn} = $1";
-        command.Parameters.AddWithValue(playerId);
-        return Convert.ToInt32(command.ExecuteScalar());
-    }
-
-    private static string CreateOpaqueToken() =>
-        Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32))
-            .TrimEnd('=')
-            .Replace('+', '-')
-            .Replace('/', '_');
+    private static OtomoPlayer ReadOtomoPlayer(NpgsqlDataReader reader) =>
+        new(reader.GetInt64(0), reader.GetString(1));
 }

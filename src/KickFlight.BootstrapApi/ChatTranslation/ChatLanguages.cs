@@ -8,7 +8,7 @@ public static class ChatLanguages
     public const string Japanese = "ja";
     public const string English = "en";
 
-    /// <summary>Translation targets, in the order they are requested from the model.</summary>
+    /// <summary>The reader languages this adapter can select (otomo chat.rules declares what is actually translated).</summary>
     public static readonly IReadOnlyList<string> All = [Portuguese, Spanish, Japanese, English];
 
     private static readonly HashSet<string> PortugueseCountries = new(StringComparer.Ordinal)

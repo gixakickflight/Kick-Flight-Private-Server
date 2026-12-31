@@ -126,6 +126,8 @@ try {
     if (-not (Test-Path $unityPy)) { $unityPy = 'python' }
     & $unityPy (Join-Path $repo 'scripts\patch-fenix-unity-text.py') $decoded
     if ($LASTEXITCODE -ne 0) { throw "Fenix copyright text patch failed with exit code $LASTEXITCODE." }
+    & $unityPy (Join-Path $repo 'scripts\patch-shop-exchange-icon.py') $decoded
+    if ($LASTEXITCODE -ne 0) { throw "Shop exchange icon patch failed with exit code $LASTEXITCODE." }
 
     & java -jar $apktool b $decoded -o $unsigned
     if ($LASTEXITCODE -ne 0) { throw "Apktool build failed with exit code $LASTEXITCODE." }

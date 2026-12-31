@@ -122,14 +122,14 @@ error.title.warning|Warning|警告|Advertencia|Aviso|警告
 exchange.attention|Notes|注意事項|Avisos|Avisos|注意事項
 exchange.end|Ended|終了|Finalizado|Encerrado|已結束
 exchange.endTime|Ends|終了日時|Termina|Termina|結束時間
-exchange.limit|Limit|上限|Límite|Limite|上限
+exchange.limit|No limit|無制限|Sin límite|Sem limite|無上限
 exchange.monthEnd|Until month end|月末まで|Hasta fin de mes|Até o fim do mês|至月底
 exchange.monthLimit|Monthly limit|月間上限|Límite mensual|Limite mensal|每月上限
 exchangeComfirm.discAmount|Discs owned|所持数|Discos en posesión|Discos que possui|持有光碟
 exchangeComfirm.discMessage|Disc|ディスク|Disco|Disco|光碟
 exchangeConfirm.amount|Amount|数量|Cantidad|Quantidade|數量
 exchangeConfirm.button|Exchange|交換する|Canjear|Trocar|交換
-exchangeConfirm.message|Exchange using Kick Points?|キックポイントを使用して\n交換しますか？|¿Canjear con Kick Points?|Trocar usando Kick Points?|要使用Kick Point交換嗎？
+exchangeConfirm.message|Exchange using Jet Coins?|ジェットコインを使用して\n交換しますか？|¿Canjear con Jet Coins?|Trocar usando Jet Coins?|要使用Jet Coin交換嗎？
 exchangeConfirm.title|Exchange|交換|Canje|Troca|交換
 exchangeInfo.attention|Notes|注意事項|Avisos|Avisos|注意事項
 exchangeInfo.message|Points used to get items at the exchange.|交換所でアイテムと交換するためのポイントです。|Puntos para canjear objetos.|Pontos para trocar por itens.|用於在交換所兌換道具的點數。
@@ -215,7 +215,7 @@ gear.deleteDescription||解析したギアを破棄します|¿Eliminar este eng
 gear.notPossession|You don't own this gear.|このギアは未所持です|No tienes este engranaje.|Você não tem esta engrenagem.|你尚未持有此齒輪。
 gear.notSetDesripction|No gear equipped|ギアが装着されていません|Sin engranaje equipado|Nenhuma engrenagem equipada|未裝備齒輪
 gear.overrideDescription||上書きされたギアは破棄されます|¿Reemplazar el engranaje equipado?|Substituir a engrenagem equipada?|要更換已裝備的齒輪嗎？
-gear.setConfirm||こちらでよろしいですか？|¿Equipar este engranaje?|Equipar esta engrenagem?|要裝備此齒輪嗎？
+gear.setConfirm||こちらでよろしいですか？|¿Equiparlo?|Equipar?|要裝備此齒輪嗎？
 gear.setCostumeTitle||コスチュームを選んでください|Elige un traje|Escolha um traje|選擇服裝
 gear.setExecute||セット|Equipar|Equipar|裝備
 gear.setPositionTitle||セットする場所を選んでください|Elige una ranura|Escolha um espaço|選擇欄位

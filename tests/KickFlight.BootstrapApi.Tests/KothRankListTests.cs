@@ -1,6 +1,4 @@
-using KickFlight.BootstrapApi.PlayerStore;
 using Microsoft.AspNetCore.Hosting;
-using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace KickFlight.BootstrapApi.Tests;
@@ -9,8 +7,8 @@ namespace KickFlight.BootstrapApi.Tests;
 public sealed partial class KothTests
 {
     [Theory]
-    // Gate unset (default), KotH off, old client, iOS, no version header: the three entries as before.
-    [InlineData(true, null, "2.11.900", null, false)]
+    // Gate emptied, KotH off, old client, iOS, no version header: the three entries as before.
+    [InlineData(true, "", "2.11.900", null, false)]
     [InlineData(false, "2.11.900", "2.11.900", null, false)]
     [InlineData(null, "2.11.900", "2.11.900", null, false)]
     [InlineData(true, "2.11.900", "2.11.807", null, false)]
@@ -30,9 +28,8 @@ public sealed partial class KothTests
         if (version is not null) client.DefaultRequestHeaders.Add("x-app-application-version", version);
         if (platform is not null) client.DefaultRequestHeaders.Add("x-app-platform", platform);
         var player = await AuthAsync(client);
-        var store = factory.Services.GetRequiredService<IPlayerStore>();
-        store.SaveRank(player.PlayerId, ProgressionKey.Flag, new RankState(3700, 8));
-        store.SaveRank(player.PlayerId, ProgressionKey.KingOfTheHill, new RankState(4200, 9));
+        _otomo.SeedRank(player.Account, Flag, 3700);
+        _otomo.SeedRank(player.Account, Hill, 4200);
 
         using var home = await PostAsync(client, player, "/home/index", new { });
         using var detail = await PostAsync(client, player, "/user/detail",
@@ -50,6 +47,36 @@ public sealed partial class KothTests
         // Profiles never carry it.
         Assert.Equal(new[] { 1, 2, 3 }, Find(detail.RootElement, "userBattleRankList")!.Value.EnumerateArray()
             .Select(r => r.GetProperty("battleRuleType").GetInt32()));
+    }
+
+    // With no gate configured, a release client gets all four modes: a new player at the ladder's start in each, a
+    // player with progress at their own standing in each.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Default_gate_sends_all_four_modes(bool progress)
+    {
+        var factory = Server(true);
+        var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("x-app-application-version", "2.11.900");
+        var player = await AuthAsync(client);
+        if (progress)
+        {
+            _otomo.SeedRank(player.Account, "crystal_scramble", 900);
+            _otomo.SeedRank(player.Account, Flag, 1400);
+            _otomo.SeedRank(player.Account, "rapid_ball", 1900);
+            _otomo.SeedRank(player.Account, Hill, 2400);
+        }
+
+        using var home = await PostAsync(client, player, "/home/index", new { });
+
+        var list = Find(home.RootElement, "userBattleRankList")!.Value.EnumerateArray()
+            .Select(r => (r.GetProperty("battleRuleType").GetInt32(), r.GetProperty("battlePoint").GetInt32(),
+                r.GetProperty("rank").GetInt32()));
+        (int, int, int)[] expected = progress
+            ? [(1, 900, 3), (2, 1400, 4), (3, 1900, 5), (10, 2400, 6)]
+            : [(1, 200, 1), (2, 200, 1), (3, 200, 1), (10, 200, 1)];
+        Assert.Equal(expected, list);
     }
 
     [Fact]

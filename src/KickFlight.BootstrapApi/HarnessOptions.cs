@@ -22,9 +22,18 @@ public sealed class HarnessOptions
     public bool EnableKoth { get; set; }
     /// <summary>
     /// First Android versionName whose libkfpatch shows King of the Hill's own rank; /home/index adds the
-    /// battleRuleType 10 entry from that version on. Empty (default) = never sent.
+    /// battleRuleType 10 entry from that version on. Empty or unparsable = never sent.
     /// </summary>
-    public string KothRankMinClientVersion { get; set; } = "";
+    public string KothRankMinClientVersion { get; set; } = "2.11.900";
+    /// <summary>
+    /// Runs the festival described by festival_settings.json (FestivalEvent): team choice, festival matches, results.
+    /// </summary>
+    public bool EnableFestival { get; set; }
+
+    /// <summary>
+    /// One-time carry-over of pre-otomo player data: "off" (default), "dryrun" (log counts only) or "apply".
+    /// </summary>
+    public string LegacyImport { get; set; } = "off";
     /// <summary>Wire asset version of the staged iOS test profile. Supplied by deployment (0 = not configured).</summary>
     public int IosTestProfileAssetVersion { get; set; }
     /// <summary>Current revision of the staged iOS test profile. Supplied by deployment (0 = not configured).</summary>

@@ -2,6 +2,7 @@ using System.Net;
 using System.Text;
 using System.Text.Json.Nodes;
 using KickFlight.BootstrapApi;
+using KickFlight.BootstrapApi.Otomo;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
@@ -71,7 +72,7 @@ public sealed partial class KothTests
     }
 
     [Fact]
-    public void Koth_bot_seed_matches_defaults_and_flag_values()
+    public void Koth_bot_seed_matches_the_default_weights()
     {
         var result = BotAiConfigurationValidator.Validate(SeedJson());
         Assert.True(result.IsValid, string.Join("; ", result.Errors));
@@ -80,9 +81,9 @@ public sealed partial class KothTests
         Assert.Equal(14, snapshot.Koth.Count);
         foreach (var (kickerId, koth) in snapshot.Koth)
         {
-            var flag = snapshot.GetPolicyByKicker(1, kickerId)!;
+            // The rows started as copies of Flag Flight's, which this branch has since retuned from live.
             Assert.Equal(KothBotProfiles.DefaultWeights(kickerId), koth.Weights);
-            Assert.Equal(flag with { ParameterId = 71 + kickerId, ModeIndex = KothBotProfiles.ModeIndex }, koth.Native);
+            Assert.Equal((71 + kickerId, KothBotProfiles.ModeIndex), (koth.Native.ParameterId, koth.Native.ModeIndex));
         }
     }
 
@@ -193,18 +194,15 @@ public sealed partial class KothTests
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Koth_bot_save_reaches_the_served_masters_without_restart(bool aiRoles)
+    public async Task Koth_bot_publish_reaches_the_served_masters_without_restart(bool aiRoles)
     {
-        var path = Path.Combine(_root, "bot_ai_profiles.json");
-        var original = WithoutKoth(JsonNode.Parse(SeedJson())!).ToJsonString(); // an override from before KotH
-        File.WriteAllText(path, original);
-        Environment.SetEnvironmentVariable(BotAiProfileProvider.ConfigPathEnvVar, path);
         Environment.SetEnvironmentVariable(ExperimentalAiRoleService.EnvFlagName, aiRoles ? "1" : null);
         try
         {
-            var client = Server(koth: true).CreateClient();
+            // The release's document carries no KotH entries, as every one published before the mode.
+            var factory = Server(koth: true);
+            var client = factory.CreateClient();
             var before = await BotMastersAsync(client);
-            Assert.Equal(original, File.ReadAllText(path));
             var rows = BotRows(before.Translation);
             Assert.Equal(14, rows.Count);
             Assert.Equal(KothBotProfiles.Pack(KothBotProfiles.DefaultWeights(3)).ToString(), rows["koth.bot.3"]);
@@ -213,15 +211,11 @@ public sealed partial class KothTests
             var config = JsonNode.Parse(SeedJson())!;
             BotEntry(config, KothBotProfiles.ModeName, 3)["koth"]!["capture"] = 99;
             BotEntry(config, "FlagFlight", 3)["motivations"]!["attack"] = 7;
-            File.WriteAllText(path, config.ToJsonString()); // picked up by the file watcher
+            _otomo.BotAiDocument = config.ToJsonString();
+            _otomo.Release = "bots-2";
+            Assert.True(await factory.Services.GetRequiredService<OtomoMasters>().RefreshAsync(CancellationToken.None));
 
-            var after = before;
-            for (var i = 0; i < 100 && after.Version == before.Version; i++)
-            {
-                await Task.Delay(100);
-                after = await BotMastersAsync(client);
-            }
-
+            var after = await BotMastersAsync(client);
             Assert.NotEqual(before.Version, after.Version);
             var changed = BotRows(after.Translation);
             Assert.Equal(KothBotProfiles.Pack(KothBotProfiles.DefaultWeights(3) with { Capture = 99 }).ToString(),
@@ -233,54 +227,41 @@ public sealed partial class KothTests
             if (aiRoles)
             {
                 var kothRow = after.Ai.Single(r => Int(r, "id") == 74)!;
-                Assert.Equal(Int(config["profiles"]!.AsArray().First(p => Int(p, "parameterId") == 74)!["motivations"], "attack"),
+                Assert.Equal(Int(BotEntry(config, KothBotProfiles.ModeName, 3)["motivations"], "attack"),
                     Int(kothRow, "attackMotivation")); // the Flag edit did not reach KotH
                 Assert.Equal(7, Int(after.Ai.Single(r => Int(r, "id") == 29), "attackMotivation"));
             }
         }
         finally
         {
-            Environment.SetEnvironmentVariable(BotAiProfileProvider.ConfigPathEnvVar, null);
             Environment.SetEnvironmentVariable(ExperimentalAiRoleService.EnvFlagName, null);
         }
     }
 
     [Fact]
-    public async Task Koth_bot_separate_file_hot_reloads_without_touching_base_file()
+    public async Task Koth_bot_tuning_comes_from_the_tracked_file_until_the_document_carries_it()
     {
-        var basePath = Path.Combine(_root, "bot_ai_profiles.json");
         var kothPath = Path.Combine(_root, KothBotProfiles.ConfigFileName);
-        var baseOriginal = BaseSeedJson();
-        File.WriteAllText(basePath, baseOriginal);
-        File.WriteAllText(kothPath, KothSeedJson());
-        Environment.SetEnvironmentVariable(BotAiProfileProvider.ConfigPathEnvVar, basePath);
+        var kothDoc = JsonNode.Parse(KothSeedJson())!;
+        BotEntry(kothDoc, KothBotProfiles.ModeName, 5)["koth"]!["defend"] = 88;
+        File.WriteAllText(kothPath, kothDoc.ToJsonString());
+        Environment.SetEnvironmentVariable(KothBotProfiles.ConfigPathEnvVar, kothPath);
         try
         {
-            var client = Server(koth: true).CreateClient();
-            var before = await BotMastersAsync(client);
-            var rowsBefore = BotRows(before.Translation);
-            Assert.Equal(KothBotProfiles.Pack(KothBotProfiles.DefaultWeights(5)).ToString(), rowsBefore["koth.bot.5"]);
-
-            var kothDoc = JsonNode.Parse(KothSeedJson())!;
-            BotEntry(kothDoc, KothBotProfiles.ModeName, 5)["koth"]!["defend"] = 88;
-            File.WriteAllText(kothPath, kothDoc.ToJsonString());
-
-            var after = before;
-            for (var i = 0; i < 100 && after.Version == before.Version; i++)
-            {
-                await Task.Delay(100);
-                after = await BotMastersAsync(client);
-            }
-
-            Assert.NotEqual(before.Version, after.Version);
-            Assert.Equal(baseOriginal, File.ReadAllText(basePath));
-            var rowsAfter = BotRows(after.Translation);
+            var factory = Server(koth: true);
+            var client = factory.CreateClient();
             Assert.Equal(KothBotProfiles.Pack(KothBotProfiles.DefaultWeights(5) with { Defend = 88 }).ToString(),
-                rowsAfter["koth.bot.5"]);
+                BotRows((await BotMastersAsync(client)).Translation)["koth.bot.5"]);
+
+            _otomo.BotAiDocument = SeedJson(); // now with its own KotH entries
+            _otomo.Release = "bots-2";
+            await factory.Services.GetRequiredService<OtomoMasters>().RefreshAsync(CancellationToken.None);
+            Assert.Equal(KothBotProfiles.Pack(KothBotProfiles.DefaultWeights(5)).ToString(),
+                BotRows((await BotMastersAsync(client)).Translation)["koth.bot.5"]);
         }
         finally
         {
-            Environment.SetEnvironmentVariable(BotAiProfileProvider.ConfigPathEnvVar, null);
+            Environment.SetEnvironmentVariable(KothBotProfiles.ConfigPathEnvVar, null);
         }
     }
 

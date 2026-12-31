@@ -133,9 +133,13 @@ TEXTS = {
     # main menus / common
     "common.menuOtherTitle": "Other", "common.battleMode": "Battle mode", "common.battlePlayerCount": "{0} players",
     "common.start": "Start", "common.playStart": "Play", "common.live": "Live", "common.watching": "Watching",
-    "common.watchAr": "AR view", "common.copy": "Copy", "common.search": "Search", "common.sort": "Sort", "common.social": "Social",
+    "common.watchAr": "AR view", 
+    # Named by client usage, not by key: common.copy labels only the title screen's copyright texts, and the
+    # client formats common.dataSize as "<text>:<size>MB".
+    "common.copy": "©Fenix", "common.dataSize": "Data size",
+"common.search": "Search", "common.sort": "Sort", "common.social": "Social",
     "common.exchange": "Exchange", "common.up": "UP", "common.sum": "Total", "common.stage": "Stage", "common.scout": "Scout",
-    "common.agree": "Agree", "common.disagree": "Disagree", "common.termsOfServiceAgree": "I agree to the Terms of Service",
+    "common.newTitle": "NEW", "common.agree": "Agree", "common.disagree": "Disagree", "common.termsOfServiceAgree": "I agree to the Terms of Service",
     "common.privacyPolicyAgree": "I agree to the Privacy Policy", "common.paid": "Paid", "common.tweet": "Tweet",
     "common.officialTwitter": "Official Twitter", "common.facebookAuth": "Facebook login", "common.purchaseAlert": "Purchase alert",
     "common.premiumMemberBonus": "Premium bonus", "common.confirmPurchase": "Confirm purchase",

@@ -24,6 +24,7 @@ KF_NO_READY_SCENE=1 the pre-2026-09-21 ready-scene bypass (no intro cinematic / 
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import os
 import json
 import socket
@@ -867,6 +868,137 @@ RANGED_ATTACK_INTERVALS = {
 _ORIGINAL_RANGED_ATTACK_INTERVALS = {"TwoGuns": 0.8, "Gun": 0.6, "Bowgun": 1.4, "ThrowingStar": 1.4, "Drone": 2.0,
                                      "RocketLauncher": 1.5, "Laser": 1.4}
 _ORIGINAL_SINGLE_INSN = {"Drone": bytes.fromhex("e8030232"), "RocketLauncher": bytes.fromhex("e81f0a32")}  # orr w8, wzr, #imm
+
+
+# Language choice: only English, Japanese, Chinese, Spanish and Portuguese (docs/re-notes/language-choice.md).
+# GRE.LanguageType: None=-1, English=0, Japanese=1, TraditionalChinese=2, Korean=3, French=4, German=5,
+# Spanish=6, Portuguese=7. The language list is built in code (no per-language prefab buttons), so no asset change can
+# hide entries. Everything here is an in-place rewrite (no cave, no hook): these run at boot, before kfpatch slots exist.
+LANGUAGE_PATCHES_ARM64 = [
+    {
+        "description": "LanguageListWindowContent.Initialize: 5 language cells instead of 8",
+        "offset": 0x16D5528,
+        "expected": bytes.fromhex("e8031d32"),     # mov w8, #8
+        "replacement": bytes.fromhex("a8008052"),  # mov w8, #5
+    },
+    {
+        # Cell 0 stays the current language. Cells 1-4 list the other allowed languages in enum order:
+        # rank = cur < 3 ? cur : cur - 3; k = d-1 < rank ? d-1 : d; language = k < 3 ? k : k + 3.
+        # The unused Singleton lookup is dropped (get_LanguageType ignores `this`); the NRE path at 0x16D57F0 stays.
+        "description": "LanguageListWindowContent.OnUpdateCell: cells 1-4 pick from en/ja/zh/es/pt only",
+        "offset": 0x16D57B8,
+        "expected": bytes.fromhex(
+            "a86d01d0085546f9b7060051000140f9ed2c4994f60300aa560000b586faec97e00316aae1031faa45e70294ff02006b"
+            "f5b2951a"
+        ),
+        "replacement": bytes.fromhex(
+            "b70600514ee70294"  # sub w23, w21, #1; bl LocalizeManager.get_LanguageType
+            "080c00511f0c0071"  # sub w8, w0, #3; cmp w0, #3
+            "08b0881aff02086b"  # csel w8, w0, w8, lt; cmp w23, w8
+            "f5b2951aa80e0011"  # csel w21, w23, w21, lt; add w8, w21, #3
+            "bf0e0071b5b2881a"  # cmp w21, #3; csel w21, w21, w8, lt
+            "1f2003d51f2003d51f2003d5"  # nop x3
+        ),
+    },
+    {
+        # Read side only: the saved value is not rewritten, so nothing in the account or archive is lost.
+        "description": "LocalizeManager.get_LanguageType: a saved ko/fr/de reads as English",
+        "offset": 0x178F550,
+        "expected": bytes.fromhex("530000b52613ea97fd7b41a9e00313aae1031faaf30742f815956914"),
+        "replacement": bytes.fromhex(
+            "608e40b9"  # ldr w0, [x19, #0x8c]   (ArchiveData._languageType)
+            "080c0051"  # sub w8, w0, #3
+            "1f0d0071"  # cmp w8, #3
+            "e033801a"  # csel w0, wzr, w0, lo   (3..5 -> 0; None = -1 is kept)
+            "fd7b41a9f30742f8c0035fd6"  # ldp x29, x30; ldr x19; ret
+        ),
+    },
+    {
+        "description": "ColorfulManager.GetUpdateAssetBundleNames: download list uses the coerced language",
+        "offset": 0x31E8758,
+        "expected": bytes.fromhex("99300094"),     # bl ArchiveData.get_LanguageType
+        "replacement": bytes.fromhex("679b9697"),  # bl LocalizeManager.get_LanguageType
+    },
+    {
+        "description": "ColorfulManager.GetUpdateResourceNames: download list uses the coerced language",
+        "offset": 0x31E88E8,
+        "expected": bytes.fromhex("35300094"),     # bl ArchiveData.get_LanguageType
+        "replacement": bytes.fromhex("039b9697"),  # bl LocalizeManager.get_LanguageType
+    },
+    {
+        # SystemLanguage Chinese (6, 40, 41) keeps mapping to TraditionalChinese, the client's only Chinese option.
+        "description": "SystemLanguageExtensions.GetLanguageCode: French device -> English",
+        "offset": 0x1CB50E0,
+        "expected": bytes.fromhex("08751e53"),     # lsl w8, w8, #2
+        "replacement": bytes.fromhex("08008052"),  # mov w8, #0
+    },
+    {
+        "description": "SystemLanguageExtensions.GetLanguageCode: Korean device -> English",
+        "offset": 0x1CB5104,
+        "expected": bytes.fromhex("e9070032"),     # mov w9, #3
+        "replacement": bytes.fromhex("09008052"),  # mov w9, #0
+    },
+    {
+        "description": "SystemLanguageExtensions.GetLanguageCode: German device -> English",
+        "offset": 0x1CB511C,
+        "expected": bytes.fromhex("a9008052"),     # mov w9, #5
+        "replacement": bytes.fromhex("09008052"),  # mov w9, #0
+    },
+]
+
+def _disc_exchange_patches() -> list[dict[str, object]]:
+    """The offsets and byte guards live in patch-hide-disc-exchange.py (also usable to overlay an existing APK)."""
+    spec = importlib.util.spec_from_file_location(
+        "patch_hide_disc_exchange", Path(__file__).with_name("patch-hide-disc-exchange.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return [
+        {"description": desc, "offset": rva, "expected": bytes.fromhex(orig), "replacement": bytes.fromhex(new)}
+        for rva, orig, new, desc in module.PATCHES
+    ]
+
+
+# Shop > Discs: no Disc Fragment exchange block (docs/re-notes/disc-exchange-hide.md).
+DISC_EXCHANGE_PATCHES_ARM64 = _disc_exchange_patches()
+
+
+# Shop > Exchange header: everything sold there costs Jet Coin, so show the game's own Jet Coin group instead of the Kick Point one
+# (docs/re-notes/exchange-shop-currency.md). ShopDisplayView.ChangeTab 0x14B8FC0, w19 = tab (Disc 0, Kicker 1, Exchange 3).
+SHOP_CURRENCY_PATCHES_ARM64 = [
+    {
+        "description": "Shop header: ChangeTab _jetCoinGroup visible for Disc and Exchange (cmp w19,#0 -> eon w1,w19,w19,lsr #1)",
+        "offset": 0x14B905C,
+        "expected": bytes.fromhex("7f020071"),
+        "replacement": bytes.fromhex("6106734a"),
+    },
+    {
+        "description": "Shop header: ChangeTab _jetCoinGroup visible for Disc and Exchange (cset w1,eq -> and w1,w1,#1)",
+        "offset": 0x14B9060,
+        "expected": bytes.fromhex("e1179f1a"),
+        "replacement": bytes.fromhex("21000012"),
+    },
+    {
+        "description": "Shop header: ChangeTab _kickPointGroup hidden (cset w1,eq -> mov w1,#0)",
+        "offset": 0x14B9084,
+        "expected": bytes.fromhex("e1179f1a"),
+        "replacement": bytes.fromhex("01008052"),
+    },
+    # ExchangeConfirmWindow.SetData 0x17AB4E4, shared by the Exchange and the disc-fragment exchange. It shows _costKpIcons
+    # for cost type 701 and _costIcons for the rest; make that 303, so only the fragment exchange takes the second set.
+    # patch-shop-exchange-icon.py puts the fragment there and the Jet Coin in _costIcons. Both compares must move together.
+    {
+        "description": "Shop confirm: _costIcons hidden only for DiscFragment (cmp w22,#701 -> #303)",
+        "offset": 0x17AB9B8,
+        "expected": bytes.fromhex("dff60a71"),
+        "replacement": bytes.fromhex("dfbe0471"),
+    },
+    {
+        "description": "Shop confirm: _costKpIcons shown only for DiscFragment (cmp w22,#701 -> #303)",
+        "offset": 0x17ABA88,
+        "expected": bytes.fromhex("dff60a71"),
+        "replacement": bytes.fromhex("dfbe0471"),
+    },
+]
 
 
 def _attack_interval_patches() -> list[dict[str, object]]:
@@ -2776,6 +2908,9 @@ NATIVE_PATCHES: dict[str, list[dict[str, object]]] = {
             "expected": bytes.fromhex("e10342ade20fc03de0030091e1031faa"),
             "replacement": bytes.fromhex("e00313aae1031f2a3f0000941c000014"),
         },
+        *LANGUAGE_PATCHES_ARM64,
+        *DISC_EXCHANGE_PATCHES_ARM64,
+        *SHOP_CURRENCY_PATCHES_ARM64,
         *_attack_interval_patches(),
         # Diagnostics: KF_DIAG=1 installs the full KFDIAG probe set (regions relocated out of LoadDeckSummonModel on
         # 2026-09-20 so disc pets still load); KF_RESULT_DIAG=1 installs only the isolated ResultManager/ResultScene

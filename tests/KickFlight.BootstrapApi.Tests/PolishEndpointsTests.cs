@@ -35,6 +35,10 @@ public sealed class PolishEndpointsFixture : IDisposable
 [Collection("Matchmaking static state")]
 public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
 {
+    // A player session has no points for: the ladder's start_points (200), at the lowest published tier (rank 1).
+    private const int NewPlayerRank = 1;
+    private static readonly int NewPlayerBattlePoint = FakeOtomoSocial.StartPoints;
+
     private const string Host = "kickflight-api.grenge.jp";
     private const string CommonCode = "1a837b9ee2ae11a07a0f529a4cd4b61c";
 
@@ -53,7 +57,10 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         var gearIds = LoadGearIds();
         Assert.NotEmpty(gearIds);
 
-        var session = await CreateSessionAsync();
+        using var gearFactory = GearTestPlane.WithInternalPlane(_factory);
+        var uuid = Guid.NewGuid().ToString("N");
+        var session = await CreateSessionAsync(gearFactory, uuid);
+        GearTestPlane.GiveChipsToDevice(uuid);
         var startup = await PostAsync(session, "/startup/index", null);
 
         var kicker = startup.GetProperty("userKickerList")[0];
@@ -66,7 +73,7 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         var gearId = created.GetProperty("gearId").GetInt32();
         Assert.Contains(gearId, gearIds);
 
-        // ... and the roll stays pending until it is equipped or discarded, in the payload and in the save file
+        // ... and the roll stays pending until it is equipped or discarded, in the payload and in session's ext
         var pending = await PostAsync(session, "/startup/index", null);
         Assert.Equal(gearId, pending.GetProperty("userGear").GetProperty("gearId").GetInt32());
         Assert.Equal(kickerId, pending.GetProperty("userGear").GetProperty("kickerId").GetInt32());
@@ -492,20 +499,20 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         Assert.Equal(3, ranks.Count);
         foreach (var rank in ranks)
         {
-            Assert.Equal(7, rank.GetProperty("rank").GetInt32());
-            Assert.Equal(2900, rank.GetProperty("battlePoint").GetInt32());
+            Assert.Equal(NewPlayerRank, rank.GetProperty("rank").GetInt32());
+            Assert.Equal(NewPlayerBattlePoint, rank.GetProperty("battlePoint").GetInt32());
         }
 
         var result = await PostAsync(session, "/battle/result", null);
-        Assert.Equal(7, result.GetProperty("userBattleRank").GetProperty("rank").GetInt32());
+        Assert.Equal(NewPlayerRank, result.GetProperty("userBattleRank").GetProperty("rank").GetInt32());
         // No issued ranked entry means there is no authoritative ranked mode to apply.
-        Assert.Equal(2900, result.GetProperty("userBattleRank").GetProperty("battlePoint").GetInt32());
-        Assert.Equal(7, result.GetProperty("beforeUserBattleRank").GetProperty("rank").GetInt32());
-        Assert.Equal(2900, result.GetProperty("beforeUserBattleRank").GetProperty("battlePoint").GetInt32());
+        Assert.Equal(NewPlayerBattlePoint, result.GetProperty("userBattleRank").GetProperty("battlePoint").GetInt32());
+        Assert.Equal(NewPlayerRank, result.GetProperty("beforeUserBattleRank").GetProperty("rank").GetInt32());
+        Assert.Equal(NewPlayerBattlePoint, result.GetProperty("beforeUserBattleRank").GetProperty("battlePoint").GetInt32());
 
         // The home profile continues to serve the unchanged persisted standing.
         var after = await PostAsync(session, "/home/index", null);
-        Assert.Equal(2900, after.GetProperty("userBattleRankList")[0].GetProperty("battlePoint").GetInt32());
+        Assert.Equal(NewPlayerBattlePoint, after.GetProperty("userBattleRankList")[0].GetProperty("battlePoint").GetInt32());
     }
 
     [Fact]
@@ -526,6 +533,16 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
             Assert.Equal(i, rows[i].GetProperty("rank").GetInt32());
         }
         Assert.Equal("S⁺9", rows[^1].GetProperty("name").GetString());
+
+        // The values the retail-shaped table has always carried (the pre-otomo literal), now built from the published
+        // session.rank tiers' min_points as they are (the tenant publishes the client's units), with rank 0 at 0.
+        // Asserting them here is what proves there is no offset between the ladder rank_1@200 .. rank_16@7500 and
+        // the served master.
+        int[] retailTotals = [0, 200, 500, 900, 1400, 1900, 2400, 2900, 3400, 3900, 4400, 4900, 5400, 5900, 6400, 6900, 7500];
+        Assert.Equal(retailTotals, rows.Select(row => row.GetProperty("totalBattlePoint").GetInt32()).ToArray());
+        string[] retailNames = ["D", "C", "C⁺", "B", "B⁺", "A", "A⁺", "S", "S⁺1", "S⁺2", "S⁺3", "S⁺4", "S⁺5", "S⁺6", "S⁺7", "S⁺8", "S⁺9"];
+        Assert.Equal(retailNames, rows.Select(row => row.GetProperty("name").GetString()).ToArray());
+        Assert.Equal(Enumerable.Range(1, 17), rows.Select(row => row.GetProperty("id").GetInt32()));
 
         // One row per league badge the client ships (ui/league/thumbnail_league_0 … _16). BattleRankMaster
         // .OnLoadComplete takes RegularEndRank as the first row with regularMatchFlag == 0 and BattleUtil
@@ -553,6 +570,11 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         var format = row.GetProperty("text").GetString();
         Assert.Equal("User ID: {0:D12}", format);
         Assert.Equal("User ID: 000001000028", string.Format(CultureInfo.InvariantCulture, format!, 1000028L));
+
+        // The disc list's NEW badge is a black label whose text comes from this key; without the row it is drawn empty.
+        var badge = Assert.Single(document.RootElement.EnumerateArray(), entry =>
+            entry.GetProperty("key").GetString() == "common.newTitle");
+        Assert.Equal("NEW", badge.GetProperty("text").GetString());
     }
 
     // Every path of the stub table, each with a field its response must carry.
@@ -576,7 +598,6 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
     [InlineData("/present/receipt", "unreceivedUserPresentList")]
     [InlineData("/mission/index", "userMissionProgressList")]
     [InlineData("/mission/read", "userDailyRandomMissionTaskList")]
-    [InlineData("/mission/receipt", "receivedRewardList")]
     [InlineData("/mission/change", "userDailyRandomMissionTask")]
     [InlineData("/mission/tweet", "userMissionProgressList")]
     [InlineData("/battleReplay/index", "battleReplayChannelList")]
@@ -589,8 +610,6 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
     [InlineData("/battleSummary/index", "userBattleSummaryList")]
     [InlineData("/battleSummary/season", "userBattleSummarySeasonList")]
     [InlineData("/battleSummary/festival", "festivalMatchResultList")]
-    [InlineData("/capsule/immediateOpen", "userItemList")]
-    [InlineData("/capsule/open", "capsuleEffectType")]
     public async Task Stub_endpoints_answer_status_zero_with_a_schema_complete_object(string path, string? expectedMember)
     {
         var session = await CreateSessionAsync();
@@ -640,9 +659,13 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         var own = (await PostAsync(session, "/user/search", new { displayUserId = ownId })).GetProperty("userProfile");
         Assert.Equal(session.UserId, own.GetProperty("userId").GetString());
         Assert.Equal(publicOwnId, own.GetProperty("displayUserId").GetInt64());
-        Assert.Equal("", own.GetProperty("name").GetString());
+        // The name on a card is session's, and a player who has not chosen one holds the provisional name session gave
+        // them at first sign-in (this used to be the adapter's own empty copy of it).
+        var ownAccount = _factory.Services.GetRequiredService<KickFlight.BootstrapApi.PlayerStore.IPlayerStore>()
+            .FindOtomoPlayer(ownId)!.OtomoPlayerId;
+        Assert.Equal(OtomoTestEnvironment.Social.Ensure(ownAccount).DisplayName, own.GetProperty("name").GetString());
         Assert.Equal(6010000, own.GetProperty("honorId").GetInt32());
-        Assert.Equal(7, own.GetProperty("userBattleRankList")[0].GetProperty("rank").GetInt32());
+        Assert.Equal(NewPlayerRank, own.GetProperty("userBattleRankList")[0].GetProperty("rank").GetInt32());
 
         var ownByPublicId = (await PostAsync(session, "/user/search", new { displayUserId = publicOwnId })).GetProperty("userProfile");
         Assert.Equal(session.UserId, ownByPublicId.GetProperty("userId").GetString());
@@ -657,12 +680,12 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         Assert.Equal(publicOwnId, home.GetProperty("userPlayer").GetProperty("displayUserId").GetInt64());
 
         var otherSession = await CreateSessionAsync();
-        await PostAsync(otherSession, "/user/change", new { name = "Persisted Search Profile" });
+        await PostAsync(otherSession, "/user/change", new { name = "Persisted1" });
         var otherId = long.Parse(otherSession.UserId);
         var other = (await PostAsync(session, "/user/search", new { displayUserId = otherId })).GetProperty("userProfile");
         Assert.Equal(otherSession.UserId, other.GetProperty("userId").GetString());
         Assert.Equal(PlayerDisplayIdCodec.ToPublic(otherId), other.GetProperty("displayUserId").GetInt64());
-        Assert.Equal("Persisted Search Profile", other.GetProperty("name").GetString());
+        Assert.Equal("Persisted1", other.GetProperty("name").GetString());
         await PostAsync(session, "/user/search", new { displayUserId = 9999999 }, expectStatusZero: false);
     }
 
@@ -705,7 +728,7 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
             Assert.Equal(JsonValueKind.String, row.GetProperty("title").ValueKind);
             Assert.Equal(JsonValueKind.Number, row.GetProperty("sortOrder").ValueKind);
         });
-        Assert.Contains(rows, r => r.GetProperty("id").GetInt32() == BadgeAwardRules.DefaultHonorId);
+        Assert.Contains(rows, r => r.GetProperty("id").GetInt32() == BadgeCatalog.DefaultHonorId);
     }
 
     [Fact]
@@ -727,52 +750,76 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         var owned = startup.GetProperty("userHonorList").EnumerateArray()
             .Select(row => row.GetProperty("honorId").GetInt32()).ToArray();
 
-        Assert.Equal([BadgeAwardRules.DefaultHonorId], owned);
-        Assert.Single(ReadUserState(session).GetProperty("VerifiedLoginDays").EnumerateArray());
-        await PostAsync(session, "/startup/index", null);
-        Assert.Single(ReadUserState(session).GetProperty("VerifiedLoginDays").EnumerateArray());
+        Assert.Equal([BadgeCatalog.DefaultHonorId], owned);
+        // An honor the inventory does not hold is refused by session (403 item_not_owned) and the client is told the
+        // request failed; nothing is shown in the slot.
         await PostAsync(session, "/user/change", new { honorId = 6010101 }, expectStatusZero: false);
+        var account = _factory.Services.GetRequiredService<KickFlight.BootstrapApi.PlayerStore.IPlayerStore>()
+            .FindOtomoPlayer(long.Parse(session.UserId))!.OtomoPlayerId;
+        Assert.Empty(OtomoTestEnvironment.Social.DisplayOf(account));
 
         var home = await PostAsync(session, "/home/index", null);
-        Assert.Equal(BadgeAwardRules.DefaultHonorId, home.GetProperty("userPlayer").GetProperty("honorId").GetInt32());
+        Assert.Equal(BadgeCatalog.DefaultHonorId, home.GetProperty("userPlayer").GetProperty("honorId").GetInt32());
     }
 
+    // A disc level-up is paid for by economy here, so it needs a disc the player owns and a price economy can
+    // charge: an account that owns nothing is refused in the error contract and no badge counter moves. The
+    // counted, paid path (level, spend, counters) is walked in OnboardingEndToEndTests.
     [Fact]
-    public async Task Disc_buildup_counts_only_a_real_single_level_increase_for_badges()
+    public async Task Disc_buildup_for_a_disc_the_player_does_not_own_is_refused_and_not_counted()
     {
         var session = await CreateSessionAsync();
 
-        await PostAsync(session, "/disc/buildup", new { discId = 3010001 });
-        Assert.Equal(1, ReadUserState(session).GetProperty("DiscUpgradeCount").GetInt32());
-
-        // A retry of the same target level succeeds as before but is not counted again.
-        await PostAsync(session, "/disc/buildup", new { discId = 3010002, level = 11 });
-        Assert.Equal(2, ReadUserState(session).GetProperty("DiscUpgradeCount").GetInt32());
-        await PostAsync(session, "/disc/buildup", new { discId = 3010002, level = 11 });
-        Assert.Equal(2, ReadUserState(session).GetProperty("DiscUpgradeCount").GetInt32());
-
-        // A multi-level jump is not a verified single upgrade.
-        await PostAsync(session, "/disc/buildup", new { discId = 3010001, level = 50 });
-        Assert.Equal(2, ReadUserState(session).GetProperty("DiscUpgradeCount").GetInt32());
-
-        // Ids missing from the masters never count.
-        await PostAsync(session, "/disc/buildup", new { discId = 9999999 });
-        Assert.Equal(2, ReadUserState(session).GetProperty("DiscUpgradeCount").GetInt32());
-    }
-
-    [Fact]
-    public async Task Capsule_open_repeats_the_startup_item_counters()
-    {
-        var session = await CreateSessionAsync();
-        var items = (await PostAsync(session, "/startup/index", null)).GetProperty("userItemList");
-
-        var open = await PostAsync(session, "/capsule/immediateOpen", new { slotNumber = 1 });
-        Assert.Equal(4, open.GetProperty("userItemList").GetArrayLength());
-        for (var i = 0; i < 4; i++)
+        // A refusal here is the game's error contract - HTTP 200, x-app-status-code 2502, a plaintext error body -
+        // because the client has no ErrorType for "cannot pay". None of these may move the badge counter: a disc
+        // the player does not own, a level that would jump the ladder for the price of one step, and an id the
+        // masters do not carry.
+        foreach (var body in new object[]
+                 {
+                     new { discId = 3010001 },
+                     new { discId = 3010001, level = 50 },
+                     new { discId = 9999999 }
+                 })
         {
-            Assert.Equal(items[i].GetProperty("itemId").GetInt32(), open.GetProperty("userItemList")[i].GetProperty("itemId").GetInt32());
-            Assert.Equal(items[i].GetProperty("amount").GetInt32(), open.GetProperty("userItemList")[i].GetProperty("amount").GetInt32());
+            var json = JsonSerializer.Serialize(body);
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/disc/buildup")
+            {
+                Content = new ByteArrayContent(D2CCodec.Encode(Encoding.UTF8.GetBytes(json), session.Key, new byte[16]))
+            };
+            request.Headers.Host = Host;
+            using var response = await session.Client.SendAsync(request);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            Assert.Equal("2502", response.Headers.GetValues("x-app-status-code").Single());
         }
+        var account = _factory.Services.GetRequiredService<KickFlight.BootstrapApi.PlayerStore.IPlayerStore>()
+            .FindOtomoPlayer(long.Parse(session.UserId))!.OtomoPlayerId;
+        Assert.DoesNotContain(OtomoTestEnvironment.Economy.FactReports,
+            fact => fact.PlayerId == account && fact.Fact == "item.upgraded");
+    }
+
+    // A capsule is only opened from a slot a battle result filled, and a mission is only claimed when economy says
+    // it is claimable: anything else is refused in the error contract rather than answered as a free stub.
+    [Theory]
+    [InlineData("/capsule/open")]
+    [InlineData("/capsule/immediateOpen")]
+    public async Task Capsule_open_on_an_empty_slot_is_refused(string path)
+    {
+        var session = await CreateSessionAsync();
+
+        var open = await PostAsync(session, path, new { slotNumber = 1 }, expectStatusZero: false);
+
+        Assert.Equal(JsonValueKind.Object, open.ValueKind);
+    }
+
+    [Fact]
+    public async Task Mission_receipt_for_an_unknown_task_is_refused()
+    {
+        var session = await CreateSessionAsync();
+
+        var receipt = await PostAsync(session, "/mission/receipt", new { missionTaskId = 999999, loopCount = 0 },
+            expectStatusZero: false);
+
+        Assert.Equal(JsonValueKind.Object, receipt.ValueKind);
     }
 
     [Theory]
@@ -826,6 +873,11 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         Assert.Equal(206, (await PostAsync(session, "/startup/index", null)).GetProperty("tutorialProgressStatus").GetInt32());
 
         var name = NewName();
+        // The registration badge is what the inventory holds once economy has paid it (the report that pays it is walked
+        // in BadgeOtomoTests, with the internal plane on; this host has it off), and nothing else makes it owned.
+        var account = _factory.Services.GetRequiredService<KickFlight.BootstrapApi.PlayerStore.IPlayerStore>()
+            .FindOtomoPlayer(long.Parse(session.UserId))!.OtomoPlayerId;
+        OtomoTestEnvironment.Economy.Seed(account, items: [("honor:6010001", 1)]);
         await PostAsync(session, "/tutorial/end", new { name });
 
         // The client re-issues /startup/index the moment the name is accepted, so that reply is what has to agree.
@@ -843,7 +895,7 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
-    [InlineData("12345678901")] // 11 code units: one past what the client's own field allows to be typed
+    [InlineData("123456789012345")] // 15 code units: one past the tenant's names.max_length of 14
     public async Task Tutorial_end_rejects_a_name_the_rules_do_not_allow(string name)
     {
         var session = await CreateSessionAsync();
@@ -873,6 +925,84 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         // an encrypted body parsed to an empty code and sent the player to the generic network error unnamed.
         using var error = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal("2005", error.RootElement.GetProperty("error").GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task Tutorial_end_rejects_a_case_variant_of_a_name_another_player_has()
+    {
+        var name = NewName();
+        await PostAsync(await CreateSessionAsync(), "/tutorial/end", new { name });
+
+        using var response = await RawPostAsync(await CreateSessionAsync(), "/tutorial/end", new { name = name.ToUpperInvariant() });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("2005", response.Headers.GetValues("x-app-status-code").Single());
+        using var error = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        Assert.Contains("already used", error.RootElement.GetProperty("error").GetProperty("message").GetString());
+    }
+
+    [Fact]
+    public async Task A_player_may_resubmit_their_own_name()
+    {
+        var session = await CreateSessionAsync();
+        var name = NewName();
+        await PostAsync(session, "/tutorial/end", new { name });
+
+        using var response = await RawPostAsync(session, "/user/change", new { name });
+        Assert.Equal("0", response.Headers.GetValues("x-app-status-code").Single());
+        Assert.Equal(name, ReadUserState(session).GetProperty("UserName").GetString());
+    }
+
+    [Fact]
+    public async Task A_name_of_14_characters_is_accepted_and_one_of_15_is_refused()
+    {
+        var fourteen = "Kf" + Guid.NewGuid().ToString("N")[..12];
+        Assert.Equal(14, fourteen.Length);
+        var session = await CreateSessionAsync();
+        using var accepted = await RawPostAsync(session, "/tutorial/end", new { name = fourteen });
+        Assert.Equal("0", accepted.Headers.GetValues("x-app-status-code").Single());
+        Assert.Equal(fourteen, ReadUserState(session).GetProperty("UserName").GetString());
+
+        using var refused = await RawPostAsync(await CreateSessionAsync(), "/tutorial/end", new { name = fourteen + "x" });
+        Assert.Equal("2005", refused.Headers.GetValues("x-app-status-code").Single());
+    }
+
+    private string OtomoAccountOf(DemoSession session) =>
+        _factory.Services.GetRequiredService<KickFlight.BootstrapApi.PlayerStore.IPlayerStore>()
+            .FindOtomoPlayer(long.Parse(session.UserId))!.OtomoPlayerId;
+
+    [Fact]
+    public async Task Naming_with_session_down_is_a_503_and_the_name_is_not_saved()
+    {
+        var session = await CreateSessionAsync();
+        var account = OtomoAccountOf(session);
+        OtomoTestEnvironment.Social.SetRenamesUnavailable(account, true);
+        try
+        {
+            using var response = await RawPostAsync(session, "/tutorial/end", new { name = NewName() });
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            Assert.Equal("1", response.Headers.GetValues("x-app-status-code").Single());
+            Assert.Equal("", ReadUserState(session).GetProperty("UserName").GetString());
+            Assert.Equal(206, (await PostAsync(session, "/startup/index", null)).GetProperty("tutorialProgressStatus").GetInt32());
+        }
+        finally { OtomoTestEnvironment.Social.SetRenamesUnavailable(account, false); }
+    }
+
+    [Fact]
+    public async Task Renaming_with_session_down_is_a_503_and_the_name_is_unchanged()
+    {
+        var session = await CreateSessionAsync();
+        var name = NewName();
+        await PostAsync(session, "/tutorial/end", new { name });
+        var account = OtomoAccountOf(session);
+        OtomoTestEnvironment.Social.SetRenamesUnavailable(account, true);
+        try
+        {
+            using var response = await RawPostAsync(session, "/user/change", new { name = NewName() });
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            Assert.Equal("1", response.Headers.GetValues("x-app-status-code").Single());
+            Assert.Equal(name, ReadUserState(session).GetProperty("UserName").GetString());
+        }
+        finally { OtomoTestEnvironment.Social.SetRenamesUnavailable(account, false); }
     }
 
     [Fact]
@@ -930,11 +1060,27 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         return document.RootElement.Clone();
     }
 
-    private int ReadPendingGearId(DemoSession session) =>
-        ReadUserState(session).GetProperty("PendingGear").GetProperty("GearId").GetInt32();
+    // The gear roll is the ext of the player's session card (the decks and costume gears are session's loadout), so what these
+    // assertions cover is what session holds, not a file this server wrote.
+    private JsonElement ReadSessionExt(DemoSession session)
+    {
+        var account = _factory.Services.GetRequiredService<KickFlight.BootstrapApi.PlayerStore.IPlayerStore>()
+            .FindOtomoPlayer(long.Parse(session.UserId))!.OtomoPlayerId;
+        using var document = JsonDocument.Parse(OtomoTestEnvironment.Social.ExtOf(account));
+        return document.RootElement.Clone();
+    }
 
-    private int ReadCostumeGearSlot(DemoSession session, int costumeId, int slotNumber) =>
-        ReadUserState(session).GetProperty("CostumeGears").GetProperty(costumeId.ToString())[slotNumber - 1].GetInt32();
+    private int ReadPendingGearId(DemoSession session) =>
+        ReadSessionExt(session).GetProperty("pending_gear").GetProperty("gear_id").GetInt32();
+
+    // The gear on a costume is the player's loadout, not ext.
+    private int ReadCostumeGearSlot(DemoSession session, int costumeId, int slotNumber)
+    {
+        var account = _factory.Services.GetRequiredService<KickFlight.BootstrapApi.PlayerStore.IPlayerStore>()
+            .FindOtomoPlayer(long.Parse(session.UserId))!.OtomoPlayerId;
+        using var document = JsonDocument.Parse(OtomoTestEnvironment.Social.LoadoutOf(account).Document!);
+        return document.RootElement.GetProperty("costume_gears").GetProperty(costumeId.ToString())[slotNumber - 1].GetInt32();
+    }
 
     // A POST that is allowed to fail: the rejection codes (2005 for a name the client refuses to accept, 401 for a
     // session the server no longer knows) are exactly what these tests are about, so the status header is left to
@@ -950,11 +1096,11 @@ public sealed class PolishEndpointsTests : IClassFixture<PolishEndpointsFixture>
         return await session.Client.SendAsync(request);
     }
 
-    private async Task<DemoSession> CreateSessionAsync(WebApplicationFactory<Program>? factory = null)
+    private async Task<DemoSession> CreateSessionAsync(WebApplicationFactory<Program>? factory = null, string? uuid = null)
     {
         var client = (factory ?? _factory).CreateClient();
         var key = Encoding.ASCII.GetBytes("0123456789abcdef0123456789abcdef");
-        var payload = JsonSerializer.Serialize(new { hash = Encoding.ASCII.GetString(key), uuid = Guid.NewGuid().ToString("N") });
+        var payload = JsonSerializer.Serialize(new { hash = Encoding.ASCII.GetString(key), uuid = uuid ?? Guid.NewGuid().ToString("N") });
 
         using var request = new HttpRequestMessage(HttpMethod.Post, "/auth/index")
         {

@@ -47,7 +47,7 @@ public sealed class LatestInformationState
 This is a private test server. Progress is local and may be reset without notice.
 
 **Shop and gacha**
-The shop and gacha are not available yet; they will arrive in a future update.
+The shop and gacha are open: get discs with Jet Coins and Kicker skins with tickets.
 """;
 
     private static readonly JsonSerializerOptions FileJson = new() { WriteIndented = true };

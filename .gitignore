@@ -26,6 +26,8 @@ logs/
 *.db-wal
 # Maintenance switch (MaintenanceState), written under the API content root
 **/data/maintenance.json*
+# Player saves written by a running server (already tracked fixtures stay tracked)
+**/data/users/
 
 # Android packages and protected game assets
 *.apk
@@ -44,6 +46,7 @@ logs/
 !content/resources/ui-koth/*.bundle
 !content/resources/ui-help-banners/*.bundle
 !content/resources/ui-localize-art/*.bundle
+!content/resources/ui-festival/*.bundle
 !content/resources/actioneditor/41616564303032_dee54a556d81fcda9d315a76db8890b7.bundle
 !content/resources/actioneditor/41616564303033_3f32616ee89bb55126b858bff3e7c7b0.bundle
 !content/resources/actioneditor/41616564303036_cb77a351fe13164d9b51b953bac6e47e.bundle

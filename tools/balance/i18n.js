@@ -59,7 +59,6 @@
       header: {
         title: "Kick Flight Fenix Balance",
         topHintMasters: "las modificaciones se guardan en <code>.local/masters-overrides</code> (nunca en <code>config/</code>) &mdash; reinicia la API para cargarlas",
-        topHintBotAi: "Se aplican cuando el jugador vuelve a la pantalla de título.",
         currentUser: "Usuario: {user}",
         logout: "Cerrar sesión",
         langLabel: "Idioma",
@@ -71,7 +70,6 @@
         text: "Texto",
         guardians: "Guardianes",
         carrySlowdown: "Ralentización",
-        botAi: "IA de bots",
         koth: "KotH",
         latestInformation: "Última información",
         health: "Salud",
@@ -180,152 +178,6 @@
         noTranslation: "sin traducción (en blanco en el juego)",
         outsideCanvas: "fuera del canvas (contenido con desplazamiento / layout group)",
         noRowInMasters: "sin fila en masters_translation.json (en blanco en juego) - ejecuta scripts/generate_translations.py"
-      },
-      botAi: {
-        heading: "¿Qué quieres que haga?",
-        subheading: "Elige el comportamiento principal del bot o ajusta parámetros individuales más abajo.",
-        modeLabel: "Modo de juego",
-        rosterTitle: "Kickers en este perfil",
-        affectsLabel: "Afecta a: {names}",
-        kickerSelectLabel: "Kicker a editar:",
-        editingKicker: "Editando kicker: {name}",
-        kickerListCount: "14 kickers ({mode})",
-        dirtyBadge: "Borrador con cambios sin guardar",
-        dirtyModified: "modificado",
-        intentChipLabel: "Intención: ",
-        intentActiveBadge: "✓ Activo",
-        behaviorSelected: "Comportamiento seleccionado:",
-        advancedToggle: "🛠️ Ajustes avanzados de comportamiento (opcional)",
-        discardDraft: "Descartar borrador",
-        reviewSave: "Revisar y guardar",
-        saveDirect: "Guardar cambios",
-        saveBtn: "Guardar cambios",
-        reviewModalHead: "📋 Guardar cambios en el servidor",
-        reviewModalNotice: "Revisa los cambios. Al guardar cambia la versión de masters del servidor: cada jugador los recibe en la siguiente petición HTTP (si hay una batalla en curso, el resultado se guarda en el servidor antes de pedirle volver al título).",
-        reviewModalConfirm: "Guardar en servidor",
-        reviewModalCancel: "Seguir editando",
-        reviewModalDiffDetails: "Ver detalle de valores numéricos",
-        conflictModalHead: "⚠️ Conflicto de Concurrencia (409)",
-        conflictModalNotice: "El archivo de configuración fue modificado externamente en el disco por otro proceso o usuario. Para evitar sobrescribir cambios ajenos, tu guardado ha sido detenido.",
-        conflictModalMemo: "Tus borradores locales se conservan en memoria. Puedes recargar la versión actual del servidor para actualizar la base manteniendo tus cambios pendientes.",
-        conflictModalClose: "Cerrar y conservar borrador",
-        conflictModalReload: "Recargar del servidor",
-        toastSaved: "Configuración de IA de bots guardada exitosamente en el servidor.",
-        toastDiscarded: "Borrador descartado.",
-        toastSaveFailed: "Error al guardar el perfil: {err}",
-        loading: "Cargando perfiles de IA de bots desde el servidor...",
-        booting: "Iniciando editor de IA de bots...",
-        retryBtn: "Reintentar carga",
-        paramIdPrefix: "Identificador de parámetro: ",
-        nativeLowHpNotice: "Umbral huida vida baja (constante nativa 35%)",
-        nativeLowHpExplanation: "Límite nativo: 35% de HP para retirada (constante del cliente)",
-        paramHelp: {
-          motAttack: "¿Cuánto prioriza buscar y combatir rivales?",
-          motDefense: "¿Cuánto prioriza replegarse o vigilar áreas?",
-          motScore: "¿Cuánto prioriza recolectar cristales o avanzar con el balón?",
-          dashAttack: "Segundos entre impulsos ofensivos (menor = más frecuente).",
-          dashDefense: "Segundos entre impulsos defensivos.",
-          dashScore: "Segundos entre impulsos hacia cristales o balón.",
-          skillAttack: "Enfriamiento entre usos de habilidades ofensivas.",
-          skillHeal: "Enfriamiento entre usos de curaciones.",
-          skillBuff: "Enfriamiento entre potenciadores o mejoras.",
-          skillTrap: "Enfriamiento entre colocación de trampas.",
-          skillEscape: "Enfriamiento entre habilidades de escape o retirada.",
-          lowHpRetreat: "% de vida bajo el cual el bot intentará huir o curarse.",
-          crystalDeposit: "Cantidad de cristales requeridos para ir al guardián.",
-          crystalGreed: "Cristales adicionales a recolectar antes de depositar.",
-          engagementDist: "Distancia en metros para iniciar combate."
-        },
-        paramLabels: {
-          motAttack: "⚔️ Agresividad en combate (Ataque)",
-          motDefense: "🛡️ Instinto defensivo (Defensa)",
-          motScore: "💎 Enfoque en objetivo (Puntuación)",
-          dashAttack: "Frecuencia impulso dash en ataque",
-          dashDefense: "Frecuencia impulso dash en defensa",
-          dashScore: "Frecuencia impulso dash hacia objetivo",
-          skillAttack: "Intervalo habilidad de ataque",
-          skillHeal: "Intervalo habilidad curativa",
-          skillBuff: "Intervalo habilidad de mejora (Buff)",
-          skillTrap: "Intervalo habilidad de trampa",
-          skillEscape: "Intervalo habilidad de escape",
-          lowHpRetreat: "Umbral retirada por salud baja",
-          crystalDeposit: "Cristales para depositar",
-          crystalGreed: "Avaricia de cristales extra",
-          engagementDist: "Distancia de enganche de combate",
-          lockon: "Permitir fijar blanco"
-        },
-        behaviors: {
-          moreFight: "Más prioridad a pelear",
-          lessFight: "Menos prioridad a pelear",
-          moreDefend: "Más prioridad a defender",
-          lessDefend: "Menos prioridad a defender",
-          moreCollect: "Más prioridad a recoger",
-          lessCollect: "Menos prioridad a recoger",
-          dashMoreFreq: "Impulsos más frecuentes",
-          dashLessFreq: "Impulsos menos frecuentes",
-          dashMoreFreqCombat: "Impulsos más frecuentes en combate",
-          dashLessFreqCombat: "Impulsos menos frecuentes en combate",
-          dashMoreFreqDefend: "Impulsos más frecuentes al defender",
-          dashLessFreqDefend: "Impulsos menos frecuentes al defender",
-          dashMoreFreqCollect: "Impulsos más frecuentes al recoger",
-          dashLessFreqCollect: "Impulsos menos frecuentes al recoger",
-          skillFaster: "Usa habilidades más seguido",
-          skillSlower: "Usa habilidades con más calma",
-          retreatFaster: "Se retira antes al recibir daño",
-          retreatLater: "Aguanta más antes de huir",
-          depositFaster: "Deposita cristales más rápido",
-          depositLater: "Acumula más cristales antes de depositar",
-          chaseDistant: "Persigue rivales desde más lejos",
-          chaseCloser: "Pelea solo a corta distancia",
-          skillAttackMoreFreq: "Habilidades de ataque más frecuentes",
-          skillAttackLessFreq: "Habilidades de ataque menos frecuentes",
-          skillHealMoreFreq: "Habilidades de curación más frecuentes",
-          skillHealLessFreq: "Habilidades de curación menos frecuentes",
-          skillBuffMoreFreq: "Habilidades de mejora más frecuentes",
-          skillBuffLessFreq: "Habilidades de mejora menos frecuentes",
-          skillTrapMoreFreq: "Habilidades de trampa más frecuentes",
-          skillTrapLessFreq: "Habilidades de trampa menos frecuentes",
-          skillWarpMoreFreq: "Habilidades de teletransporte más frecuentes",
-          skillWarpLessFreq: "Habilidades de teletransporte menos frecuentes",
-          lockonEnabled: "Fijar blanco activado",
-          lockonDisabled: "Fijar blanco desactivado",
-          healPreventive: "Curación más preventiva (se cura con menos daño)",
-          healGreedy: "Espera a recibir más daño para curarse",
-          depositMore: "Acumula más cristales antes de depositar",
-          depositLess: "Deposita cristales con mayor frecuencia"
-        },
-        intentChipPrefix: "Intención: ",
-        intentSubtitle: "Selecciona una intención para aplicar una recomendación rápida y editable:",
-        sharedDetailsSummary: "¿Por qué afecta a varios kickers?",
-        sharedDetailsDesc: "En KickFlight, los kickers de este rol comparten la misma plantilla de IA base. Cualquier ajuste realizado aquí se aplicará a todos ellos al jugar con bots.",
-        affectsPrefix: "Afecta a: ",
-        exclusivePrefix: "Personaje exclusivo: ",
-        editingPrefix: "Editando perfil: ",
-        draftModifiedBadge: "Borrador modificado",
-        profileSelectLabel: "Perfil a editar:",
-        profileSelectAria: "Seleccionar perfil de bot",
-        sidebarProfilesCount: "{count} perfiles ({mode})",
-        sidebarModifiedSuffix: " · {count} modificado(s)",
-        sidebarDraftDotTitle: "Borrador con cambios sin guardar",
-        sidebarLoading: "Cargando perfiles...",
-        sidebarError: "Error al cargar",
-        diffTableParam: "Parámetro",
-        diffTableOld: "Valor anterior",
-        diffTableNew: "Nuevo valor",
-        lockonHelp: "Habilita si el bot puede fijar la mira automáticamente en rivales.",
-        lowHpTitle: "Umbral de vida para huir / depositar",
-        lowHpVal: "35% (Fijo nativo)",
-        lowHpHelp: "⚠️ Límite nativo: El ejecutable cliente de KickFlight tiene este valor compilado estrictamente al 35%. No es modificable desde el servidor porque el cliente ignora valores distintos.",
-        applyDisclosureSummary: "ℹ️ ¿Cómo se aplican estos cambios?",
-        applyDisclosureP1: "Los cambios se guardan directamente en el servidor y se aplican cuando el jugador vuelve a la pantalla de título.",
-        applyDisclosureP2: "⚠️ Aviso sobre batallas en curso: guardar cambia la versión de masters (x-app-master-hash) en el servidor. /battle/result se guarda en el servidor antes de responder 200, pero en su siguiente petición HTTP tras la partida el juego descargará los nuevos datos y volverá a la pantalla de título. No es necesario reiniciar el servidor.",
-        advSummary: "⚙️ Parámetros técnicos nativos",
-        advParamId: "Identificador de parámetro: ",
-        advKickerId: "Kicker ID: ",
-        advCostumeId: "Disfraz ID: ",
-        advRank: "Rango: ",
-        advLowHpThreshold: "Umbral huida vida baja: ",
-        botAiNotFound: "No se encontró el perfil seleccionado en este modo."
       },
       latestInformation: {
         title: "Última información",
@@ -757,7 +609,6 @@
       header: {
         title: "Kick Flight Fenix Balance",
         topHintMasters: "saves write <code>.local/masters-overrides</code> (never <code>config/</code>) &mdash; restart the API to load them",
-        topHintBotAi: "Changes apply after the player returns to the title screen.",
         currentUser: "User: {user}",
         logout: "Log out",
         langLabel: "Language",
@@ -769,7 +620,6 @@
         text: "Text",
         guardians: "Guardians",
         carrySlowdown: "Carry slowdown",
-        botAi: "Bot AI",
         koth: "KotH",
         latestInformation: "Latest information",
         health: "Health",
@@ -878,152 +728,6 @@
         noTranslation: "no translation (blank in game)",
         outsideCanvas: "outside the canvas (scroll content / layout group)",
         noRowInMasters: "no row in masters_translation.json (blank in game) - run scripts/generate_translations.py"
-      },
-      botAi: {
-        heading: "What do you want it to do?",
-        subheading: "Choose the primary bot behavior or fine-tune individual parameters below.",
-        modeLabel: "Game mode",
-        rosterTitle: "Kickers in this profile",
-        affectsLabel: "Affects: {names}",
-        kickerSelectLabel: "Kicker to edit:",
-        editingKicker: "Editing kicker: {name}",
-        kickerListCount: "14 kickers ({mode})",
-        dirtyBadge: "Draft with unsaved changes",
-        dirtyModified: "modified",
-        intentChipLabel: "Intent: ",
-        intentActiveBadge: "✓ Active",
-        behaviorSelected: "Selected behavior:",
-        advancedToggle: "🛠️ Advanced behavior settings (optional)",
-        discardDraft: "Discard draft",
-        reviewSave: "Review & Save",
-        saveDirect: "Save changes",
-        saveBtn: "Save changes",
-        reviewModalHead: "📋 Save changes to server",
-        reviewModalNotice: "Review changes. Saving bumps the server master version: each player receives them on their next HTTP call (for an in-progress battle, the result is saved server-side before returning to the title screen).",
-        reviewModalConfirm: "Save to server",
-        reviewModalCancel: "Keep editing",
-        reviewModalDiffDetails: "View numeric parameter details",
-        conflictModalHead: "⚠️ Concurrency Conflict (409)",
-        conflictModalNotice: "The configuration file was modified externally on disk by another process or user. To prevent overwriting external changes, your save was halted.",
-        conflictModalMemo: "Your local drafts are preserved in memory. You can reload the current server version to update the base while keeping your pending changes.",
-        conflictModalClose: "Close & keep draft",
-        conflictModalReload: "Reload from server",
-        toastSaved: "Bot AI configuration saved successfully to server.",
-        toastDiscarded: "Draft discarded.",
-        toastSaveFailed: "Failed to save profile: {err}",
-        loading: "Loading bot AI profiles from server...",
-        booting: "Initializing bot AI editor...",
-        retryBtn: "Retry loading",
-        paramIdPrefix: "Parameter identifier: ",
-        nativeLowHpNotice: "Low HP retreat threshold (native 35% constant)",
-        nativeLowHpExplanation: "Native constraint: 35% HP retreat threshold (client constant)",
-        paramHelp: {
-          motAttack: "How much does the bot prioritize seeking and fighting rivals?",
-          motDefense: "How much does the bot prioritize retreating or guarding areas?",
-          motScore: "How much does the bot prioritize collecting crystals or moving with the ball?",
-          dashAttack: "Seconds between offensive dashes (lower = more frequent).",
-          dashDefense: "Seconds between defensive dashes.",
-          dashScore: "Seconds between dashes toward crystals or ball.",
-          skillAttack: "Cooldown between offensive skill uses.",
-          skillHeal: "Cooldown between heal skill uses.",
-          skillBuff: "Cooldown between buff skill uses.",
-          skillTrap: "Cooldown between trap placement uses.",
-          skillEscape: "Cooldown between escape skill uses.",
-          lowHpRetreat: "% of HP below which the bot attempts to retreat or heal.",
-          crystalDeposit: "Number of crystals required before moving to guardian.",
-          crystalGreed: "Extra crystals to collect before depositing.",
-          engagementDist: "Distance in meters to engage targets."
-        },
-        paramLabels: {
-          motAttack: "⚔️ Combat Aggression (Attack)",
-          motDefense: "🛡️ Defensive Instinct (Defense)",
-          motScore: "💎 Objective Focus (Score)",
-          dashAttack: "Dash interval in attack",
-          dashDefense: "Dash interval in defense",
-          dashScore: "Dash interval to objective",
-          skillAttack: "Attack skill interval",
-          skillHeal: "Heal skill interval",
-          skillBuff: "Buff skill interval",
-          skillTrap: "Trap skill interval",
-          skillEscape: "Escape skill interval",
-          lowHpRetreat: "Low HP retreat threshold",
-          crystalDeposit: "Crystals to deposit",
-          crystalGreed: "Extra crystal greed",
-          engagementDist: "Combat engagement distance",
-          lockon: "Allow target lock-on"
-        },
-        behaviors: {
-          moreFight: "Higher priority to fight",
-          lessFight: "Lower priority to fight",
-          moreDefend: "Higher priority to defend",
-          lessDefend: "Lower priority to defend",
-          moreCollect: "Higher priority to collect",
-          lessCollect: "Lower priority to collect",
-          dashMoreFreq: "More frequent dashes",
-          dashLessFreq: "Less frequent dashes",
-          dashMoreFreqCombat: "More frequent dashes in combat",
-          dashLessFreqCombat: "Less frequent dashes in combat",
-          dashMoreFreqDefend: "More frequent dashes while defending",
-          dashLessFreqDefend: "Less frequent dashes while defending",
-          dashMoreFreqCollect: "More frequent dashes while collecting",
-          dashLessFreqCollect: "Less frequent dashes while collecting",
-          skillFaster: "Uses skills more frequently",
-          skillSlower: "Uses skills less frequently",
-          retreatFaster: "Retreats sooner when taking damage",
-          retreatLater: "Stays in combat longer before retreating",
-          depositFaster: "Deposits crystals sooner",
-          depositLater: "Hoards more crystals before depositing",
-          chaseDistant: "Chases rivals from farther away",
-          chaseCloser: "Only fights at close range",
-          skillAttackMoreFreq: "More frequent attack skills",
-          skillAttackLessFreq: "Less frequent attack skills",
-          skillHealMoreFreq: "More frequent healing skills",
-          skillHealLessFreq: "Less frequent healing skills",
-          skillBuffMoreFreq: "More frequent buff skills",
-          skillBuffLessFreq: "Less frequent buff skills",
-          skillTrapMoreFreq: "More frequent trap skills",
-          skillTrapLessFreq: "Less frequent trap skills",
-          skillWarpMoreFreq: "More frequent warp skills",
-          skillWarpLessFreq: "Less frequent warp skills",
-          lockonEnabled: "Target lock-on enabled",
-          lockonDisabled: "Target lock-on disabled",
-          healPreventive: "More preventive healing (heals with less damage taken)",
-          healGreedy: "Waits to take more damage before healing",
-          depositMore: "Hoards more crystals before depositing",
-          depositLess: "Deposits crystals more frequently"
-        },
-        intentChipPrefix: "Intent: ",
-        intentSubtitle: "Select an intent preset to apply a quick, editable recommendation:",
-        sharedDetailsSummary: "Why does this affect multiple kickers?",
-        sharedDetailsDesc: "In KickFlight, kickers with this role share the same base AI template. Any tuning done here applies to all of them in bot matches.",
-        affectsPrefix: "Affects: ",
-        exclusivePrefix: "Exclusive kicker: ",
-        editingPrefix: "Editing profile: ",
-        draftModifiedBadge: "Modified draft",
-        profileSelectLabel: "Profile to edit:",
-        profileSelectAria: "Select bot profile",
-        sidebarProfilesCount: "{count} profiles ({mode})",
-        sidebarModifiedSuffix: " · {count} modified",
-        sidebarDraftDotTitle: "Draft with unsaved changes",
-        sidebarLoading: "Loading profiles...",
-        sidebarError: "Error loading",
-        diffTableParam: "Parameter",
-        diffTableOld: "Previous value",
-        diffTableNew: "New value",
-        lockonHelp: "Enables whether the bot can automatically lock aim on rivals.",
-        lowHpTitle: "Low HP retreat / deposit threshold",
-        lowHpVal: "35% (Native hardcoded)",
-        lowHpHelp: "⚠️ Native limit: The KickFlight client binary has this value hardcoded to 35%. It cannot be altered by the server because the client ignores different values.",
-        applyDisclosureSummary: "ℹ️ How do these changes apply?",
-        applyDisclosureP1: "Changes are saved directly to the server and apply after the player returns to the title screen.",
-        applyDisclosureP2: "⚠️ In-progress battles warning: saving bumps the server master version (x-app-master-hash). /battle/result is saved server-side before returning 200, but on its next HTTP request after the match the client will download the new data and return to the title screen. No server restart is required.",
-        advSummary: "⚙️ Native technical parameters",
-        advParamId: "Parameter identifier: ",
-        advKickerId: "Kicker ID: ",
-        advCostumeId: "Costume ID: ",
-        advRank: "Rank: ",
-        advLowHpThreshold: "Low HP retreat threshold: ",
-        botAiNotFound: "Selected profile not found in this mode."
       },
       latestInformation: {
         title: "Latest information",
@@ -1423,208 +1127,6 @@
   };
 
   // Bot AI data localization structures
-  const BOT_AI_LOCALIZATION = {
-    modes: {
-      CrystalScramble: {
-        es: { name: "Cristales", icon: "💎", fullName: "Batalla Scramble", desc: "Recolección y depósito de cristales en el guardián." },
-        en: { name: "Crystals", icon: "💎", fullName: "Scramble Battle", desc: "Collect and deposit crystals into the guardian." }
-      },
-      FlagFlight: {
-        es: { name: "Bandera", icon: "🚩", fullName: "Vuelo de Bandera", desc: "Captura y defensa de bandera. Sin guardianes ni depósitos." },
-        en: { name: "Flag", icon: "🚩", fullName: "Flag Flight", desc: "Capture and defend flags. No guardians or deposits." }
-      },
-      RapidBall: {
-        es: { name: "Balón", icon: "⚽", fullName: "Balón Rápido", desc: "Control del balón y anotación en portería rival." },
-        en: { name: "Ball", icon: "⚽", fullName: "Rapid Ball", desc: "Ball control and scoring into rival goal." }
-      },
-      KingOfTheHill: {
-        es: { name: "Colina", icon: "👑", fullName: "Rey de la Colina", desc: "Bots del Rey de la Colina. Separado del modo Bandera." },
-        en: { name: "Hill", icon: "👑", fullName: "King of the Hill", desc: "King of the Hill bots. Separate from Flag mode." }
-      }
-    },
-    presets: {
-      run_score: {
-        es: {
-          title: "Quiero que corra y puntúe",
-          behaviorDesc: "El bot prioriza recolectar y anotar con impulsos rápidos continuos.",
-          summaries: {
-            CrystalScramble: "Prioriza recolectar y depositar cristales rápidamente.",
-            FlagFlight: "Prioriza capturar la bandera y llevarla a la meta.",
-            RapidBall: "Prioriza tomar el balón y avanzar hacia la portería rival."
-          },
-          nativeLimit: "No altera la velocidad base del kicker."
-        },
-        en: {
-          title: "Score & Run",
-          behaviorDesc: "The bot prioritizes collecting and scoring with continuous fast dashes.",
-          summaries: {
-            CrystalScramble: "Prioritizes collecting and depositing crystals quickly.",
-            FlagFlight: "Prioritizes capturing the flag and carrying it to the goal.",
-            RapidBall: "Prioritizes taking the ball and advancing to the rival goal."
-          },
-          nativeLimit: "Does not alter kicker base speed."
-        }
-      },
-      fight: {
-        es: {
-          title: "Quiero que busque pelea",
-          behaviorDesc: "El bot persigue activamente a los rivales y gasta recursos en combate.",
-          summaries: {
-            CrystalScramble: "Ignora cristales para presionar y derribar oponentes.",
-            FlagFlight: "Elimina a los portadores y defensores de bandera rivales.",
-            RapidBall: "Ataca a los jugadores rivales para despejar la cancha."
-          },
-          nativeLimit: "No altera el daño base de armas."
-        },
-        en: {
-          title: "Seek Combat & Brawl",
-          behaviorDesc: "The bot actively chases rivals and commits combat resources.",
-          summaries: {
-            CrystalScramble: "Ignores crystals to pressure and take down opponents.",
-            FlagFlight: "Eliminates rival flag carriers and defenders.",
-            RapidBall: "Attacks rival players to clear the field."
-          },
-          nativeLimit: "Does not alter weapon base damage."
-        }
-      },
-      defend_base: {
-        es: {
-          title: "Quiero que cuide la base",
-          behaviorDesc: "El bot vigila el guardián, la bandera o la portería con cautela.",
-          summaries: {
-            CrystalScramble: "Permanece cerca del guardián para interceptar ladrones.",
-            FlagFlight: "Vigila la bandera propia y bloquea avances enemigos.",
-            RapidBall: "Protege la portería y despeja balones peligrosos."
-          },
-          nativeLimit: "No altera la vida máxima del personaje."
-        },
-        en: {
-          title: "Guard Base & Defend",
-          behaviorDesc: "The bot guards the guardian, flag, or goal with caution.",
-          summaries: {
-            CrystalScramble: "Stays near the guardian to intercept thieves.",
-            FlagFlight: "Guards friendly flag and blocks enemy pushes.",
-            RapidBall: "Protects the goal and clears dangerous balls."
-          },
-          nativeLimit: "Does not alter character maximum HP."
-        }
-      },
-      support_team: {
-        es: {
-          title: "Quiero que apoye al equipo",
-          behaviorDesc: "El bot asiste a sus compañeros con curaciones, escudos o control.",
-          summaries: {
-            CrystalScramble: "Escolta al transportador de cristales y lo mantiene vivo.",
-            FlagFlight: "Cubre al portador de la bandera durante el trayecto.",
-            RapidBall: "Da pases y genera espacio para los rematadores."
-          },
-          nativeLimit: "Respeta los tiempos de recarga nativos."
-        },
-        en: {
-          title: "Support Team",
-          behaviorDesc: "The bot assists teammates with heals, shields, or control.",
-          summaries: {
-            CrystalScramble: "Escorts the crystal carrier and keeps them alive.",
-            FlagFlight: "Covers the flag carrier on their run.",
-            RapidBall: "Passes the ball and creates space for finishers."
-          },
-          nativeLimit: "Respects native cooldown timings."
-        }
-      },
-      balanced: {
-        es: {
-          title: "Quiero que sea equilibrado",
-          behaviorDesc: "Comportamiento estándar equilibrado entre combate y objetivo.",
-          summaries: {
-            CrystalScramble: "Balancea recolección, apoyo y defensa de forma flexible.",
-            FlagFlight: "Alterna ataque y defensa de bandera según la situación.",
-            RapidBall: "Juega tácticamente entre recuperación y ataque con balón."
-          },
-          nativeLimit: "Valores por defecto del juego."
-        },
-        en: {
-          title: "Balanced Play",
-          behaviorDesc: "Standard balanced behavior between combat and objective.",
-          summaries: {
-            CrystalScramble: "Balances collecting, support, and defense flexibly.",
-            FlagFlight: "Alternates flag attack and defense based on situation.",
-            RapidBall: "Plays tactically between ball recovery and offensive drive."
-          },
-          nativeLimit: "Default game parameters."
-        }
-      }
-    },
-    roles: {
-      carrier: {
-        es: { title: "Transportador veloz", family: "Objetivo y Movilidad", desc: "Especialista en recolección rápida de cristales y movilidad ágil.", role: "Velocista (Carrier)" },
-        en: { title: "Speed Carrier", family: "Objective & Mobility", desc: "Specialist in fast crystal collection and agile mobility.", role: "Speedster (Carrier)" }
-      },
-      tank_defender: {
-        es: { title: "Defensor Tanque", family: "Defensa Pesada", desc: "Tanque robusto para control de zona, intercepción y aguante bajo presión.", role: "Tanque (Anchor)" },
-        en: { title: "Tank Defender", family: "Heavy Defense", desc: "Robust tank for zone control, interception, and staying power under pressure.", role: "Tank (Anchor)" }
-      },
-      hunter: {
-        es: { title: "Cazador / Asesino", family: "Combate y Bajas", desc: "Enfocado en perseguir rivales, ganar duelos y mantener presión ofensiva.", role: "Ataque (Hunter)" },
-        en: { title: "Hunter / Assassin", family: "Combat & Takedowns", desc: "Focused on chasing opponents, winning duels, and offensive pressure.", role: "Attack (Hunter)" }
-      },
-      objective_attacker: {
-        es: { title: "Atacante de Objetivos", family: "Presión Ofensiva", desc: "Presiona objetivos y asegura zonas clave (Kickers ofensivos genéricos).", role: "Presión general" },
-        en: { title: "Objective Attacker", family: "Offensive Pressure", desc: "Pressures objectives and locks down key areas (Generic offensive kickers).", role: "General pressure" }
-      },
-      healer: {
-        es: { title: "Sanador de Apoyo", family: "Soporte", desc: "Soporte con habilidades curativas genérico (Ruriha tiene perfil dedicado).", role: "Curación genérica" },
-        en: { title: "Support Healer", family: "Support", desc: "Generic support with healing abilities (Ruriha has dedicated profile).", role: "Generic healing" }
-      },
-      speed_support: {
-        es: { title: "Apoyo de Velocidad", family: "Soporte", desc: "Soporte enfocado en movilidad y aceleración (Grenhawk tiene perfil dedicado).", role: "Movilidad y aceleración" },
-        en: { title: "Speed Support", family: "Support", desc: "Support focused on mobility and acceleration (Grenhawk has dedicated profile).", role: "Mobility & acceleration" }
-      },
-      damage_support: {
-        es: { title: "Apoyo de Daño", family: "Soporte", desc: "Soporte auxiliar que combina daño a distancia y utilidad (Sid tiene perfil dedicado).", role: "Daño y control" },
-        en: { title: "Damage Support", family: "Support", desc: "Auxiliary support combining ranged damage and utility (Sid has dedicated profile).", role: "Damage & utility" }
-      },
-      trap_defender: {
-        es: { title: "Defensor con Trampas", family: "Defensa y Control", desc: "Zonificación y colocación de trampas defensivas (Owlbert tiene perfil dedicado).", role: "Trampas genéricas" },
-        en: { title: "Trap Defender", family: "Defense & Control", desc: "Zoning and defensive trap placement (Owlbert has dedicated profile).", role: "Generic traps" }
-      },
-      Yuyan: {
-        es: { title: "Especialista: Yuyan", family: "Especialización Única", desc: "Configuración dedicada exclusivamente a Yuyan como atacante de objetivos.", role: "Especialización exclusiva" },
-        en: { title: "Specialist: Yuyan", family: "Unique Specialization", desc: "Dedicated configuration exclusively for Yuyan as an objective attacker.", role: "Exclusive specialization" }
-      },
-      Owlbert: {
-        es: { title: "Especialista: Owlbert", family: "Especialización Única", desc: "Configuración dedicada exclusivamente a Owlbert como trampero táctico.", role: "Especialización exclusiva" },
-        en: { title: "Specialist: Owlbert", family: "Unique Specialization", desc: "Dedicated configuration exclusively for Owlbert as a tactical trapper.", role: "Exclusive specialization" }
-      },
-      Ruriha: {
-        es: { title: "Especialista: Ruriha", family: "Especialización Única", desc: "Configuración dedicada exclusivamente a Ruriha como sanadora de soporte.", role: "Especialización exclusiva" },
-        en: { title: "Specialist: Ruriha", family: "Unique Specialization", desc: "Dedicated configuration exclusively for Ruriha as a support healer.", role: "Exclusive specialization" }
-      },
-      Grenhawk: {
-        es: { title: "Especialista: Grenhawk", family: "Especialización Única", desc: "Configuración dedicada exclusivamente a Grenhawk como soporte veloz.", role: "Especialización exclusiva" },
-        en: { title: "Specialist: Grenhawk", family: "Unique Specialization", desc: "Dedicated configuration exclusively for Grenhawk as a speed support.", role: "Exclusive specialization" }
-      },
-      Sid: {
-        es: { title: "Especialista: Sid", family: "Especialización Única", desc: "Configuración dedicada exclusivamente a Sid como soporte ofensivo.", role: "Especialización exclusiva" },
-        en: { title: "Specialist: Sid", family: "Unique Specialization", desc: "Dedicated configuration exclusively for Sid as an offensive support.", role: "Exclusive specialization" }
-      }
-    },
-    kickers: {
-      1: { name: "Tsubame", es: { role: "Velocista (Carrier)" }, en: { role: "Speedster (Carrier)" } },
-      2: { name: "Ruriha", es: { role: "Soporte (Healer)" }, en: { role: "Support (Healer)" } },
-      3: { name: "Coco", es: { role: "Tanque (Anchor)" }, en: { role: "Tank (Anchor)" } },
-      4: { name: "Kite", es: { role: "Ataque (Hunter)" }, en: { role: "Attack (Hunter)" } },
-      5: { name: "Owlbert", es: { role: "Soporte (Trampas)" }, en: { role: "Support (Traps)" } },
-      6: { name: "Pitophy", es: { role: "Ataque (Hunter)" }, en: { role: "Attack (Hunter)" } },
-      7: { name: "Grenhawk", es: { role: "Soporte (Velocidad)" }, en: { role: "Support (Speed)" } },
-      8: { name: "Anna", es: { role: "Velocista (Carrier)" }, en: { role: "Speedster (Carrier)" } },
-      9: { name: "Jay", es: { role: "Velocista (Carrier)" }, en: { role: "Speedster (Carrier)" } },
-      10: { name: "Yuyan", es: { role: "Ataque (Disruptor)" }, en: { role: "Attack (Disruptor)" } },
-      11: { name: "Diatrius", es: { role: "Tanque (Anchor)" }, en: { role: "Tank (Anchor)" } },
-      12: { name: "Buzzy Big", es: { role: "Tanque (Anchor)" }, en: { role: "Tank (Anchor)" } },
-      13: { name: "Hitagi", es: { role: "Ataque (Hunter)" }, en: { role: "Attack (Hunter)" } },
-      14: { name: "Sid", es: { role: "Soporte (Daño)" }, en: { role: "Support (Damage)" } }
-    }
-  };
 
   function parseCookieLang() {
     try {
@@ -1688,7 +1190,6 @@
     DEFAULT_LANG: DEFAULT_LANG,
     SUPPORTED_LANGS: SUPPORTED_LANGS,
     dictionaries: DICTIONARIES,
-    botAiLocalization: BOT_AI_LOCALIZATION,
 
     getLang: function () {
       return currentLang;
@@ -1840,31 +1341,9 @@
       return err;
     },
 
-    getBotAiMode: function (modeId) {
-      const entry = BOT_AI_LOCALIZATION.modes[modeId];
-      if (!entry) return { id: modeId, name: modeId, icon: "🎮", fullName: modeId, desc: "" };
-      const loc = entry[currentLang] || entry[DEFAULT_LANG];
-      return { id: modeId, name: loc.name, icon: loc.icon, fullName: loc.fullName, desc: loc.desc };
-    },
 
-    getBotAiPreset: function (presetId) {
-      const entry = BOT_AI_LOCALIZATION.presets[presetId];
-      if (!entry) return null;
-      return entry[currentLang] || entry[DEFAULT_LANG];
-    },
 
-    getBotAiRole: function (roleKey) {
-      const entry = BOT_AI_LOCALIZATION.roles[roleKey];
-      if (!entry) return null;
-      return entry[currentLang] || entry[DEFAULT_LANG];
-    },
 
-    getBotAiKicker: function (kickerId) {
-      const entry = BOT_AI_LOCALIZATION.kickers && BOT_AI_LOCALIZATION.kickers[Number(kickerId)];
-      if (!entry) return { id: Number(kickerId), name: "Kicker " + kickerId, role: "General" };
-      const loc = entry[currentLang] || entry[DEFAULT_LANG];
-      return { id: Number(kickerId), name: entry.name, role: loc.role };
-    }
   };
 
   // Sync html lang immediately on evaluation if possible

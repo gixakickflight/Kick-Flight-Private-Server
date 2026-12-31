@@ -35,7 +35,7 @@ public sealed class HarnessTests : IClassFixture<ServerTestHostFixture>
         Assert.Equal("not-ready", body.GetProperty("status").GetString());
         Assert.Contains(
             body.GetProperty("errors").EnumerateArray().Select(error => error.GetString()),
-            error => error is not null && error.Contains("apk-remote-211900: Source file was not found.", StringComparison.Ordinal));
+            error => error is not null && error.Contains("apk-remote-2111000: Source file was not found.", StringComparison.Ordinal));
     }
 
     [Theory]
@@ -469,14 +469,30 @@ public sealed class HarnessTests : IClassFixture<ServerTestHostFixture>
         var root = FindRepositoryRoot();
         var sourceFiles = Directory.GetFiles(Path.Combine(root, "src"), "*.cs", SearchOption.AllDirectories);
         var forbidden = new[] { "HttpClient", "SocketsHttpHandler", "WebRequest.Create", "TcpClient" };
+        // The policy this pins is that production code never proxies to the defunct upstream, which is why it is
+        // strict about the symbol rather than about where a request would go. The exceptions are the otomo
+        // clients - identity, masters, economy, chat, session (the follow relation, the ranking board and
+        // battle points, docs/OTOMO_SOCIAL_DISCS.md) and patch (recorded replays, docs/REPLAYS.md) - plus the FCM push sender: otomo is a service this project runs, and none of it can be delegated without
+        // an outbound call. Every other file stays forbidden, and this list stays this short.
+        var exempt = new[]
+        {
+            Path.Combine("src", "KickFlight.BootstrapApi", "Otomo", "OtomoIdentity.cs"),
+            Path.Combine("src", "KickFlight.BootstrapApi", "Otomo", "OtomoMasters.cs"),
+            Path.Combine("src", "KickFlight.BootstrapApi", "Otomo", "OtomoEconomy.cs"),
+            Path.Combine("src", "KickFlight.BootstrapApi", "Otomo", "OtomoSocial.cs"),
+            Path.Combine("src", "KickFlight.BootstrapApi", "Otomo", "OtomoRank.cs"),
+            Path.Combine("src", "KickFlight.BootstrapApi", "Otomo", "OtomoChat.cs"),
+            Path.Combine("src", "KickFlight.BootstrapApi", "Otomo", "OtomoRecordings.cs"),
+            // The update gate reads otomo ops' internal snapshot (versions and maintenance).
+            Path.Combine("src", "KickFlight.BootstrapApi", "Otomo", "OtomoUpdateGate.cs"),
+            // The FCM push sender calls Google's FCM/OAuth endpoints, never an upstream Kick-Flight/Grenge API.
+            Path.Combine("src", "KickFlight.BootstrapApi", "Push", "FcmSender.cs"),
+            // Balance-post translation calls Google's Gemini API, never an upstream Kick-Flight/Grenge API.
+            Path.Combine("src", "KickFlight.BootstrapApi", "BalanceUpdates", "TextGeneration.cs")
+        };
         foreach (var file in sourceFiles)
         {
-            // The one sanctioned outbound client: the FCM push sender (Push/FcmSender.cs) calls Google's FCM/OAuth
-            // endpoints, never an upstream Kick-Flight/Grenge API.
-            if (file.EndsWith(Path.Combine("Push", "FcmSender.cs"), StringComparison.Ordinal)) continue;
-            // Chat translation calls Google's Gemini API (ChatTranslation/GeminiInteractionsClient.cs), likewise never an
-            // upstream Kick-Flight/Grenge API.
-            if (file.EndsWith(Path.Combine("ChatTranslation", "GeminiInteractionsClient.cs"), StringComparison.Ordinal)) continue;
+            if (exempt.Any(relative => file.EndsWith(relative, StringComparison.OrdinalIgnoreCase))) continue;
             var source = File.ReadAllText(file);
             foreach (var symbol in forbidden) Assert.DoesNotContain(symbol, source);
         }
@@ -586,10 +602,15 @@ public sealed class HarnessTests : IClassFixture<ServerTestHostFixture>
         var startupBytes = await startupResponse.Content.ReadAsByteArrayAsync();
         var startupDecrypted = D2CCodec.Decode(startupBytes, sessionKeyBytes);
         using var startupDoc = JsonDocument.Parse(startupDecrypted);
+        // Ownership is economy's, and a fresh otomo account owns nothing: the startup payload carries the fourteen kickers
+        // every account may play, each in its standard costume, and no discs at all. That the masters still carry every
+        // kicker, costume and disc is asserted through /download/master above and below, which is the catalogue's
+        // own contract - a player owning rows of it is a different question, and economy answers it.
         var userKickerList = startupDoc.RootElement.GetProperty("userKickerList");
         Assert.Equal(14, userKickerList.GetArrayLength());
+        Assert.Equal(1, userKickerList[0].GetProperty("kickerId").GetInt32());
         var userDiscList = startupDoc.RootElement.GetProperty("userDiscList");
-        Assert.Equal(131, userDiscList.GetArrayLength());   // every disc in masters_disc.json
+        Assert.Empty(userDiscList.EnumerateArray());
 
         // 7. Request POST /home/index (initial kickerId = 1, 5 decks)
         using var homeRequest = new HttpRequestMessage(HttpMethod.Post, "/home/index")

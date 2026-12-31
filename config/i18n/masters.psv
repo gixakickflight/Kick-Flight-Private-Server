@@ -208,7 +208,7 @@ JetCoin|ジェットコイン|Jet Coin|Jet Coin|噴射幣
 PaidJetCoin|有償ジェットコイン|Jet Coin de pago|Jet Coin paga|付費JetCoin
 DiscForce|ディスクフォース|Disc Force|Disc Force|光碟之力
 KickPoint|キックポイント|Kick Point|Kick Point|Kick點數
-GearMaterial|ギア素材|Material de engranaje|Material de engrenagem|齒輪素材
+Gear Stamps|ギア素材|Material de engranaje|Material de engrenagem|齒輪素材
 DiscFragment|ディスクの欠片|Fragmento de disco|Fragmento de disco|光碟碎片
 KickerGachaTicket|キッカーガチャチケット|Boleto de Kicker|Ingresso de Kicker|踢手轉蛋券
 DiscGachaTicket|ディスクガチャチケット|Boleto de discos|Ingresso de discos|光碟轉蛋券
@@ -816,4 +816,203 @@ There are no new announcements.|新しいお知らせはありません。|No ha
 This page is not available on this server.|このページはこのサーバーでは利用できません。|Esta página no está disponible en este servidor.|Esta página não está disponível neste servidor.|此伺服器未提供此頁面。
 Interceptor|インターセプター|Maestro de la intercepción|Mestre da interceptação|攔截者
 # Built-in notice (LatestInformationState.DefaultContent); operator-written news is not translated.
-**Welcome to Fenix**\nThis is a private test server. Progress is local and may be reset without notice.\n\n**Shop and gacha**\nThe shop and gacha are not available yet; they will arrive in a future update.|**Fenixへようこそ**\nここは非公式のテストサーバーです。進行状況はこのサーバーに保存され、予告なくリセットされる場合があります。\n\n**ショップとガチャ**\nショップとガチャはまだ利用できません。今後のアップデートで追加されます。|**Te damos la bienvenida a Fenix**\nEste es un servidor privado de pruebas. El progreso es local y puede reiniciarse sin aviso.\n\n**Tienda y gacha**\nLa tienda y el gacha todavía no están disponibles; llegarán en una próxima actualización.|**Boas-vindas ao Fenix**\nEste é um servidor privado de testes. O progresso é local e pode ser reiniciado sem aviso.\n\n**Loja e gacha**\nA loja e o gacha ainda não estão disponíveis; chegarão em uma próxima atualização.|**歡迎來到Fenix**\n這是私人測試伺服器。遊戲進度僅保存於本伺服器，可能會不經通知而重置。\n\n**商店與轉蛋**\n商店與轉蛋尚未開放，將於日後更新時推出。
+**Welcome to Fenix**\nThis is a private test server. Progress is local and may be reset without notice.\n\n**Shop and gacha**\nThe shop and gacha are open: get discs with Jet Coins and Kicker skins with tickets.|**Fenixへようこそ**\nここは非公式のテストサーバーです。進行状況はこのサーバーに保存され、予告なくリセットされる場合があります。\n\n**ショップとガチャ**\nショップとガチャを利用できます。ジェットコインでディスクを、チケットでキッカーのスキンを手に入れよう。|**Te damos la bienvenida a Fenix**\nEste es un servidor privado de pruebas. El progreso es local y puede reiniciarse sin aviso.\n\n**Tienda y gacha**\nLa tienda y el gacha ya están abiertos: consigue discos con Jet Coin y skins de Kicker con boletos.|**Boas-vindas ao Fenix**\nEste é um servidor privado de testes. O progresso é local e pode ser reiniciado sem aviso.\n\n**Loja e gacha**\nA loja e o gacha estão abertos: ganhe discos com Jet Coin e skins de Kicker com ingressos.|**歡迎來到Fenix**\n這是私人測試伺服器。遊戲進度僅保存於本伺服器，可能會不經通知而重置。\n\n**商店與轉蛋**\n商店與轉蛋已開放：可用噴射幣抽光碟，用抽獎券獲得踢手造型。
+# Economy shop, gacha and seasonal outfits (Otomo release)
+Disc Group 1 (x11)|ディスクグループ1（11回）|Grupo de discos 1 (x11)|Grupo de discos 1 (x11)|光碟組1（x11）
+Each draw uses one Kicker ticket.|1回につきキッカーチケットを1枚使います。|Cada tirada usa un boleto de Kickers.|Cada sorteio usa um ingresso de Kickers.|每次抽獎使用一張踢手券。
+Get Kicker skins with Kicker tickets.|キッカーチケットでキッカーのスキンを手に入れよう。|Consigue skins de Kicker con boletos de Kickers.|Ganhe skins de Kicker com ingressos de Kickers.|使用踢手券獲得踢手造型。
+Get new discs with Jet Coins.|ジェットコインで新しいディスクを手に入れよう。|Consigue discos nuevos con Jet Coin.|Ganhe discos novos com Jet Coin.|使用噴射幣獲得新光碟。
+One draw costs 150 Jet Coins; eleven draws cost 1650.|1回はジェットコイン150枚、11回は1650枚です。|Una tirada cuesta 150 Jet Coin; once tiradas cuestan 1650.|Um sorteio custa 150 Jet Coin; onze sorteios custam 1650.|抽一次需150噴射幣，抽十一次需1650噴射幣。
+Anna - Halloween Outfit|アンナ - ハロウィン衣装|Anna - Traje de Halloween|Anna - Traje de Halloween|Anna - 萬聖節服裝
+Buzzy Big - Christmas Outfit|Buzzy Big - クリスマス衣装|Buzzy Big - Traje de Navidad|Buzzy Big - Traje de Natal|Buzzy Big - 聖誕服裝
+Coco - Christmas Outfit|ココ - クリスマス衣装|Coco - Traje de Navidad|Coco - Traje de Natal|Coco - 聖誕服裝
+Diatrius - Halloween Outfit|Diatrius - ハロウィン衣装|Diatrius - Traje de Halloween|Diatrius - Traje de Halloween|Diatrius - 萬聖節服裝
+Jay - Halloween Outfit|Jay - ハロウィン衣装|Jay - Traje de Halloween|Jay - Traje de Halloween|Jay - 萬聖節服裝
+Owlbert - Halloween Outfit|Owlbert - ハロウィン衣装|Owlbert - Traje de Halloween|Owlbert - Traje de Halloween|Owlbert - 萬聖節服裝
+Pitophy - Christmas Outfit|Pitophy - クリスマス衣装|Pitophy - Traje de Navidad|Pitophy - Traje de Natal|Pitophy - 聖誕服裝
+Ruriha - Christmas Outfit|ルリハ - クリスマス衣装|Ruriha - Traje de Navidad|Ruriha - Traje de Natal|Ruriha - 聖誕服裝
+Tsubame - Christmas Outfit|ツバメ - クリスマス衣装|Tsubame - Traje de Navidad|Tsubame - Traje de Natal|Tsubame - 聖誕服裝
+Yuyan - Halloween Outfit|Yuyan - ハロウィン衣装|Yuyan - Traje de Halloween|Yuyan - Traje de Halloween|Yuyan - 萬聖節服裝
+Yuyan - Summer Outfit|Yuyan - サマー衣装|Yuyan - Traje de verano|Yuyan - Traje de verão|Yuyan - 夏季服裝
+# Economy missions, badge missions, festival and level-up refusals (Otomo release)
+Disc level-up|ディスクLvアップ|Subir nivel de disco|Subir nível do disco|光碟升級
+This disc cannot be levelled up.|このディスクはLvアップできません。|Este disco no puede subir de nivel.|Este disco não pode subir de nível.|此光碟無法升級。
+This disc is already at its highest level.|このディスクはすでに最大Lvです。|Este disco ya está al nivel máximo.|Este disco já está no nível máximo.|此光碟已達最高等級。
+You do not own this disc.|このディスクを持っていません。|No tienes este disco.|Você não tem este disco.|你沒有此光碟。
+You do not have enough copies of this disc to level it up.|Lvアップに必要な同じディスクが足りません。|No tienes suficientes copias de este disco para subirlo de nivel.|Você não tem cópias suficientes deste disco para subir de nível.|此光碟的複本不足，無法升級。
+You do not have enough Disc Force to level up this disc.|Lvアップに必要なディスクフォースが足りません。|No tienes suficiente Disc Force para subir este disco de nivel.|Você não tem Disc Force suficiente para subir este disco de nível.|光碟之力不足，無法升級此光碟。
+Capsule|カプセル|Cápsula|Cápsula|膠囊
+You do not have enough to open this capsule now.|今すぐカプセルを開けるには所持数が足りません。|No tienes suficiente para abrir esta cápsula ahora.|Você não tem o suficiente para abrir esta cápsula agora.|持有量不足，目前無法開啟此膠囊。
+Tutorial Capsule|チュートリアルカプセル|Cápsula del tutorial|Cápsula do tutorial|教學膠囊
+Play festival battles|フェスで対戦する|Juega en festival|Jogue no festival|進行祭典對戰
+Win festival battles|フェスで勝利する|Gana en festival|Vença no festival|贏得祭典對戰
+Play 3 battles|バトルを3回プレイする|Juega 3 batallas|Jogue 3 batalhas|進行3場對戰
+Win a battle|バトルで1回勝利する|Gana una batalla|Vença uma batalha|贏得1場對戰
+Be the MVP of a battle|バトルでMVPになる|Sé el MVP de una batalla|Seja o MVP de uma batalha|在對戰中獲得MVP
+Knock out 10 kickers|キッカーを10人倒す|Derriba a 10 Kickers|Derrube 10 Kickers|擊倒10名踢手
+Play 100 battles|バトルを100回プレイする|Juega 100 batallas|Jogue 100 batalhas|進行100場對戰
+Win battles|バトルで勝利する|Gana batallas|Vença batalhas|贏得對戰
+Which side are you on: Cake or Presents?|ケーキとプレゼント、あなたはどっち派？|¿De qué lado estás: pastel o regalos?|De que lado você está: bolo ou presentes?|蛋糕或禮物，你支持哪一邊？
+Team Cake|ケーキチーム|Equipo Pastel|Equipe Bolo|蛋糕隊
+Team Presents|プレゼントチーム|Equipo Regalos|Equipe Presentes|禮物隊
+Pick a side|チームを選ぼう|Elige un bando|Escolha um lado|選擇陣營
+Choose a team. You can't change it later.|チームを選んでください。後から変更はできません。|Elige un equipo. No podrás cambiarlo después.|Escolha uma equipe. Não será possível mudar depois.|請選擇隊伍，之後無法變更。
+Festival match|フェスマッチ|Partida de festival|Partida do festival|祭典對戰
+Play {0} matches in the snowy night arenas.|雪の夜のステージで{0}をプレイしよう。|Juega partidas de {0} en las arenas nevadas de noche.|Jogue partidas de {0} nas arenas nevadas à noite.|在雪夜場地進行{0}對戰。
+100 crystals|クリスタル100個|100 cristales|100 cristais|100個水晶
+Twice the crystals of a normal Scramble.|通常のスクランブルの2倍のクリスタル。|El doble de cristales que un Barullo normal.|O dobro de cristais de um Barulho normal.|水晶數量是一般爭奪戰的兩倍。
+Hold more crystals than the other team when time runs out.|時間切れのときに相手チームより多くのクリスタルを持っていれば勝利。|Ten más cristales que el otro equipo cuando se acabe el tiempo.|Tenha mais cristais que a outra equipe quando o tempo acabar.|時間結束時持有比對方隊伍更多的水晶。
+Earn points|ポイントを稼ごう|Gana puntos|Ganhe pontos|賺取點數
+Every match scores. Wins score more.|どの試合でもポイント獲得。勝つとさらに多くもらえます。|Todas las partidas puntúan. Las victorias puntúan más.|Toda partida pontua. Vitórias pontuam mais.|每場對戰都可得分，勝利得分更多。
+Results|結果|Resultados|Resultados|結果
+Winners get 3 featured discs. Others get 1.|勝利チームはピックアップディスク3枚、それ以外は1枚もらえます。|Los ganadores reciben 3 discos destacados; los demás, 1.|Os vencedores ganham 3 discos em destaque; os demais, 1.|獲勝隊伍可獲得3張精選光碟，其他人獲得1張。
+How it works|遊び方|Cómo funciona|Como funciona|活動說明
+Festival points|フェスポイント|Puntos de festival|Pontos do festival|祭典點數
+Festival points earned|獲得フェスポイント|Puntos de festival obtenidos|Pontos de festival obtidos|獲得的祭典點數
+Your team|あなたのチーム|Tu equipo|Sua equipe|你的隊伍
+Counting points|集計中|Contando puntos|Contando pontos|統計中
+Your team: {0}|あなたのチーム：{0}|Tu equipo: {0}|Sua equipe: {0}|你的隊伍：{0}
+No friends have joined yet|参加しているフレンドはまだいません|Todavía no participa ningún amigo|Nenhum amigo participando ainda|尚無好友參加
+Disc levels are fixed in festival matches|フェスマッチではディスクのLvは固定です|El nivel de los discos es fijo en las partidas de festival|O nível dos discos é fixo nas partidas do festival|祭典對戰中光碟等級固定
+{0} days left|残り{0}日|Quedan {0} días|Restam {0} dias|剩{0}天
+{0} - {1}|{0}～{1}|{0} - {1}|{0} - {1}|{0} - {1}
+{0} wins!|{0}の勝利！|¡Gana {0}!|{0} venceu!|{0}獲勝！
+It's a draw!|引き分け！|¡Empate!|Empate!|平手！
+Players win a Festival Capsule!|参加者にフェスカプセルをプレゼント！|¡Los participantes ganan una cápsula de festival!|Os participantes ganham uma cápsula do festival!|參加者可獲得祭典膠囊！
+Your points|あなたのポイント|Tus puntos|Seus pontos|你的點數
+Players|参加者|Participantes|Participantes|參加人數
+Festivals|フェス|Festivales|Festivais|祭典
+No festivals yet|まだフェスの記録はありません|Todavía no hay festivales|Ainda não há festivais|尚無祭典紀錄
+{0} players|{0}の参加者|Jugadores de {0}|Jogadores de {0}|{0}的參加者
+Awarded when the player successfully completes the tutorial registration flow.|チュートリアル登録を完了すると獲得。|Se obtiene al completar el registro del tutorial.|Obtida ao concluir o cadastro do tutorial.|完成教學註冊即可獲得。
+Log-in 30 days|30日ログインする。|Inicia sesión 30 días.|Entre no jogo por 30 dias.|登入30天。
+Log-in for 100 days.|100日ログインする。|Inicia sesión 100 días.|Entre no jogo por 100 dias.|登入100天。
+Log-in for 200 days.|200日ログインする。|Inicia sesión 200 días.|Entre no jogo por 200 dias.|登入200天。
+Log-in for 300 days.|300日ログインする。|Inicia sesión 300 días.|Entre no jogo por 300 dias.|登入300天。
+Log-in for 1 year.|1年間ログインする。|Inicia sesión durante 1 año.|Entre no jogo por 1 ano.|登入1年。
+Earn MVP 5 times.|MVPを5回獲得する。|Sé el MVP 5 veces.|Seja o MVP 5 vezes.|獲得MVP 5次。
+Earn MVP 10 times.|MVPを10回獲得する。|Sé el MVP 10 veces.|Seja o MVP 10 vezes.|獲得MVP 10次。
+Earn MVP 50 times.|MVPを50回獲得する。|Sé el MVP 50 veces.|Seja o MVP 50 vezes.|獲得MVP 50次。
+Earn MVP 100 times.|MVPを100回獲得する。|Sé el MVP 100 veces.|Seja o MVP 100 vezes.|獲得MVP 100次。
+Earn MVP 500 times.|MVPを500回獲得する。|Sé el MVP 500 veces.|Seja o MVP 500 vezes.|獲得MVP 500次。
+Fly a total distance of 10 km.|通算10km飛行する。|Vuela 10 km en total.|Voe 10 km no total.|累計飛行10公里。
+Fly a total distance of 42.195 km.|通算42.195km飛行する。|Vuela 42.195 km en total.|Voe 42.195 km no total.|累計飛行42.195公里。
+Fly a total distance of 400km.|通算400km飛行する。|Vuela 400 km en total.|Voe 400 km no total.|累計飛行400公里。
+Fly a total distance of 3000 km.|通算3000km飛行する。|Vuela 3000 km en total.|Voe 3000 km no total.|累計飛行3000公里。
+Fly a total distance of 10000 km.|通算10000km飛行する。|Vuela 10000 km en total.|Voe 10000 km no total.|累計飛行10000公里。
+Fly a total distance of 40000km.|通算40000km飛行する。|Vuela 40000 km en total.|Voe 40000 km no total.|累計飛行40000公里。
+Reach S rank in Scramble.|スクランブルでSランクに到達する。|Alcanza el rango S en Barullo.|Alcance o ranque S em Barulho.|在爭奪戰達到S階級。
+Reach s+6 rank in Scramble.|スクランブルでS+6ランクに到達する。|Alcanza el rango S+6 en Barullo.|Alcance o ranque S+6 em Barulho.|在爭奪戰達到S+6階級。
+Win 3 consecutive battles of Scramble.|スクランブルで3連勝する。|Gana 3 partidas seguidas de Barullo.|Vença 3 partidas seguidas de Barulho.|爭奪戰連勝3場。
+Win 5 consecutive battles of Scramble.|スクランブルで5連勝する。|Gana 5 partidas seguidas de Barullo.|Vença 5 partidas seguidas de Barulho.|爭奪戰連勝5場。
+Win 10 consecutive battles of Scramble.|スクランブルで10連勝する。|Gana 10 partidas seguidas de Barullo.|Vença 10 partidas seguidas de Barulho.|爭奪戰連勝10場。
+Collect 1,000 crystals.|クリスタルを1,000個集める。|Recoge 1,000 cristales.|Colete 1,000 cristais.|收集1,000個水晶。
+Collect 10,000 Crystals.|クリスタルを10,000個集める。|Recoge 10,000 cristales.|Colete 10,000 cristais.|收集10,000個水晶。
+Collect 100,000 crystals.|クリスタルを100,000個集める。|Recoge 100,000 cristales.|Colete 100,000 cristais.|收集100,000個水晶。
+Reach S+6 rank in Flag Flight.|フラッグフライトでS+6ランクに到達する。|Alcanza el rango S+6 en Vuelo de Banderas.|Alcance o ranque S+6 em Voo das Bandeiras.|在奪旗飛行達到S+6階級。
+Win 3 consecutive battles of flag flight.|フラッグフライトで3連勝する。|Gana 3 partidas seguidas de Vuelo de Banderas.|Vença 3 partidas seguidas de Voo das Bandeiras.|奪旗飛行連勝3場。
+Win 5 consecutive battles of Flag Flight.|フラッグフライトで5連勝する。|Gana 5 partidas seguidas de Vuelo de Banderas.|Vença 5 partidas seguidas de Voo das Bandeiras.|奪旗飛行連勝5場。
+Win 10 consecutive battles of Flag Flight.|フラッグフライトで10連勝する。|Gana 10 partidas seguidas de Vuelo de Banderas.|Vença 10 partidas seguidas de Voo das Bandeiras.|奪旗飛行連勝10場。
+Score a total of 100 flag goals.|フラッグゴールを通算100回決める。|Marca 100 goles de bandera en total.|Marque 100 gols de bandeira no total.|累計奪旗得分100次。
+Score a total of 1000 flag goals.|フラッグゴールを通算1000回決める。|Marca 1000 goles de bandera en total.|Marque 1000 gols de bandeira no total.|累計奪旗得分1000次。
+Score a total of 10000 flag goals.|フラッグゴールを通算10000回決める。|Marca 10000 goles de bandera en total.|Marque 10000 gols de bandeira no total.|累計奪旗得分10000次。
+Get to S+6 rank in Rapid Ball.|ラピッドボールでS+6ランクに到達する。|Alcanza el rango S+6 en Bola Rápida.|Alcance o ranque S+6 em Bola Veloz.|在極速球達到S+6階級。
+Win 3 times in a row in Rapid ball.|ラピッドボールで3連勝する。|Gana 3 partidas seguidas de Bola Rápida.|Vença 3 partidas seguidas de Bola Veloz.|極速球連勝3場。
+Win 5 consecutive Rapid Ball matches.|ラピッドボールで5連勝する。|Gana 5 partidas seguidas de Bola Rápida.|Vença 5 partidas seguidas de Bola Veloz.|極速球連勝5場。
+Win 10 consecutive Rapid Ball matches.|ラピッドボールで10連勝する。|Gana 10 partidas seguidas de Bola Rápida.|Vença 10 partidas seguidas de Bola Veloz.|極速球連勝10場。
+Score 500 goals.|ゴールを500回決める。|Marca 500 goles.|Marque 500 gols.|進球500次。
+Score 5000 goals.|ゴールを5000回決める。|Marca 5000 goles.|Marque 5000 gols.|進球5000次。
+Receive 10 Likes from other players.|ほかのプレイヤーからいいねを10回もらう。|Recibe 10 Me gusta de otros jugadores.|Receba 10 curtidas de outros jogadores.|獲得其他玩家10個讚。
+Receive 100 Likes from other players.|ほかのプレイヤーからいいねを100回もらう。|Recibe 100 Me gusta de otros jugadores.|Receba 100 curtidas de outros jogadores.|獲得其他玩家100個讚。
+Get 1000 Likes|いいねを1000回もらう。|Consigue 1000 Me gusta.|Receba 1000 curtidas.|獲得1000個讚。
+Win 3 times with Tsubame.|ツバメで3回勝利する。|Gana 3 veces con Tsubame.|Vença 3 vezes com Tsubame.|使用Tsubame獲勝3次。
+Win 10 times with Tsubame.|ツバメで10回勝利する。|Gana 10 veces con Tsubame.|Vença 10 vezes com Tsubame.|使用Tsubame獲勝10次。
+Win 100 times with Tsubame.|ツバメで100回勝利する。|Gana 100 veces con Tsubame.|Vença 100 vezes com Tsubame.|使用Tsubame獲勝100次。
+Win 500 times with Tsubame.|ツバメで500回勝利する。|Gana 500 veces con Tsubame.|Vença 500 vezes com Tsubame.|使用Tsubame獲勝500次。
+Win 1000 times with Tsubame.|ツバメで1000回勝利する。|Gana 1000 veces con Tsubame.|Vença 1000 vezes com Tsubame.|使用Tsubame獲勝1000次。
+Win 3 times with Ruriha.|ルリハで3回勝利する。|Gana 3 veces con Ruriha.|Vença 3 vezes com Ruriha.|使用Ruriha獲勝3次。
+Win 10 times with Ruriha.|ルリハで10回勝利する。|Gana 10 veces con Ruriha.|Vença 10 vezes com Ruriha.|使用Ruriha獲勝10次。
+Win 100 times with Ruriha.|ルリハで100回勝利する。|Gana 100 veces con Ruriha.|Vença 100 vezes com Ruriha.|使用Ruriha獲勝100次。
+Win 500 times with Ruriha.|ルリハで500回勝利する。|Gana 500 veces con Ruriha.|Vença 500 vezes com Ruriha.|使用Ruriha獲勝500次。
+Win 1000 times with Ruriha.|ルリハで1000回勝利する。|Gana 1000 veces con Ruriha.|Vença 1000 vezes com Ruriha.|使用Ruriha獲勝1000次。
+Win 3 times with Coco Guamrail.|ココ・グアムレールで3回勝利する。|Gana 3 veces con Coco Guamrail.|Vença 3 vezes com Coco Guamrail.|使用Coco Guamrail獲勝3次。
+Win 10 times with Coco Guamrail.|ココ・グアムレールで10回勝利する。|Gana 10 veces con Coco Guamrail.|Vença 10 vezes com Coco Guamrail.|使用Coco Guamrail獲勝10次。
+Win 100 times with Coco Guamrail.|ココ・グアムレールで100回勝利する。|Gana 100 veces con Coco Guamrail.|Vença 100 vezes com Coco Guamrail.|使用Coco Guamrail獲勝100次。
+Win 500 times with Coco Guamrail.|ココ・グアムレールで500回勝利する。|Gana 500 veces con Coco Guamrail.|Vença 500 vezes com Coco Guamrail.|使用Coco Guamrail獲勝500次。
+Win 1000 times with Coco Guamrail.|ココ・グアムレールで1000回勝利する。|Gana 1000 veces con Coco Guamrail.|Vença 1000 vezes com Coco Guamrail.|使用Coco Guamrail獲勝1000次。
+Win 3 times with Kite.|Kiteで3回勝利する。|Gana 3 veces con Kite.|Vença 3 vezes com Kite.|使用Kite獲勝3次。
+Win 10 times with Kite.|Kiteで10回勝利する。|Gana 10 veces con Kite.|Vença 10 vezes com Kite.|使用Kite獲勝10次。
+Win 100 times with Kite.|Kiteで100回勝利する。|Gana 100 veces con Kite.|Vença 100 vezes com Kite.|使用Kite獲勝100次。
+Win 500 times with Kite.|Kiteで500回勝利する。|Gana 500 veces con Kite.|Vença 500 vezes com Kite.|使用Kite獲勝500次。
+Win 1000 times with Kite.|Kiteで1000回勝利する。|Gana 1000 veces con Kite.|Vença 1000 vezes com Kite.|使用Kite獲勝1000次。
+Win 3 times with Owlbert.|Owlbertで3回勝利する。|Gana 3 veces con Owlbert.|Vença 3 vezes com Owlbert.|使用Owlbert獲勝3次。
+Win 10 time with Owlbert.|Owlbertで10回勝利する。|Gana 10 veces con Owlbert.|Vença 10 vezes com Owlbert.|使用Owlbert獲勝10次。
+Win 100 times with Owlbert.|Owlbertで100回勝利する。|Gana 100 veces con Owlbert.|Vença 100 vezes com Owlbert.|使用Owlbert獲勝100次。
+Win 500 times with Owlbert.|Owlbertで500回勝利する。|Gana 500 veces con Owlbert.|Vença 500 vezes com Owlbert.|使用Owlbert獲勝500次。
+Win 1000 times with Owlbert.|Owlbertで1000回勝利する。|Gana 1000 veces con Owlbert.|Vença 1000 vezes com Owlbert.|使用Owlbert獲勝1000次。
+Win 3 times with Pitophy.|Pitophyで3回勝利する。|Gana 3 veces con Pitophy.|Vença 3 vezes com Pitophy.|使用Pitophy獲勝3次。
+Win 10 times with Pitophy.|Pitophyで10回勝利する。|Gana 10 veces con Pitophy.|Vença 10 vezes com Pitophy.|使用Pitophy獲勝10次。
+Win 100 times with Pitophy.|Pitophyで100回勝利する。|Gana 100 veces con Pitophy.|Vença 100 vezes com Pitophy.|使用Pitophy獲勝100次。
+Win 500 times with Pitophy.|Pitophyで500回勝利する。|Gana 500 veces con Pitophy.|Vença 500 vezes com Pitophy.|使用Pitophy獲勝500次。
+Win 1000 times with Pitophy.|Pitophyで1000回勝利する。|Gana 1000 veces con Pitophy.|Vença 1000 vezes com Pitophy.|使用Pitophy獲勝1000次。
+Win 3 times with Grenhawk.|Grenhawkで3回勝利する。|Gana 3 veces con Grenhawk.|Vença 3 vezes com Grenhawk.|使用Grenhawk獲勝3次。
+Win 10 times with Grenhawk.|Grenhawkで10回勝利する。|Gana 10 veces con Grenhawk.|Vença 10 vezes com Grenhawk.|使用Grenhawk獲勝10次。
+Win 100 times with Grenhawk.|Grenhawkで100回勝利する。|Gana 100 veces con Grenhawk.|Vença 100 vezes com Grenhawk.|使用Grenhawk獲勝100次。
+Win 500 times with Grenhawk.|Grenhawkで500回勝利する。|Gana 500 veces con Grenhawk.|Vença 500 vezes com Grenhawk.|使用Grenhawk獲勝500次。
+Win 1000 times with Grenhawk.|Grenhawkで1000回勝利する。|Gana 1000 veces con Grenhawk.|Vença 1000 vezes com Grenhawk.|使用Grenhawk獲勝1000次。
+Win 3 times with Anna Starling.|アンナ・スターリンで3回勝利する。|Gana 3 veces con Anna Starling.|Vença 3 vezes com Anna Starling.|使用Anna Starling獲勝3次。
+Win 10 times with Anna Starling.|アンナ・スターリンで10回勝利する。|Gana 10 veces con Anna Starling.|Vença 10 vezes com Anna Starling.|使用Anna Starling獲勝10次。
+Win 100 times with Anna Starling.|アンナ・スターリンで100回勝利する。|Gana 100 veces con Anna Starling.|Vença 100 vezes com Anna Starling.|使用Anna Starling獲勝100次。
+Win 500 times with Anna Starling.|アンナ・スターリンで500回勝利する。|Gana 500 veces con Anna Starling.|Vença 500 vezes com Anna Starling.|使用Anna Starling獲勝500次。
+Win 1000 times with Anna Starling.|アンナ・スターリンで1000回勝利する。|Gana 1000 veces con Anna Starling.|Vença 1000 vezes com Anna Starling.|使用Anna Starling獲勝1000次。
+Win 3 times with Yuyan.|Yuyanで3回勝利する。|Gana 3 veces con Yuyan.|Vença 3 vezes com Yuyan.|使用Yuyan獲勝3次。
+Win 10 times with Yuyan.|Yuyanで10回勝利する。|Gana 10 veces con Yuyan.|Vença 10 vezes com Yuyan.|使用Yuyan獲勝10次。
+Win 100 times with Yuyan.|Yuyanで100回勝利する。|Gana 100 veces con Yuyan.|Vença 100 vezes com Yuyan.|使用Yuyan獲勝100次。
+Win 500 times with Yuyan.|Yuyanで500回勝利する。|Gana 500 veces con Yuyan.|Vença 500 vezes com Yuyan.|使用Yuyan獲勝500次。
+Win 1000 times with Yuyan.|Yuyanで1000回勝利する。|Gana 1000 veces con Yuyan.|Vença 1000 vezes com Yuyan.|使用Yuyan獲勝1000次。
+Win 3 times with Jay.|Jayで3回勝利する。|Gana 3 veces con Jay.|Vença 3 vezes com Jay.|使用Jay獲勝3次。
+Win 10 times with Jay.|Jayで10回勝利する。|Gana 10 veces con Jay.|Vença 10 vezes com Jay.|使用Jay獲勝10次。
+Win 100 times with Jay.|Jayで100回勝利する。|Gana 100 veces con Jay.|Vença 100 vezes com Jay.|使用Jay獲勝100次。
+Win 500 times with Jay.|Jayで500回勝利する。|Gana 500 veces con Jay.|Vença 500 vezes com Jay.|使用Jay獲勝500次。
+Win 1000 times with Jay.|Jayで1000回勝利する。|Gana 1000 veces con Jay.|Vença 1000 vezes com Jay.|使用Jay獲勝1000次。
+Win 3 times with Diatrius.|Diatriusで3回勝利する。|Gana 3 veces con Diatrius.|Vença 3 vezes com Diatrius.|使用Diatrius獲勝3次。
+Win 10 times with Diatrius.|Diatriusで10回勝利する。|Gana 10 veces con Diatrius.|Vença 10 vezes com Diatrius.|使用Diatrius獲勝10次。
+Win 1000 times with Diatrius.|Diatriusで1000回勝利する。|Gana 1000 veces con Diatrius.|Vença 1000 vezes com Diatrius.|使用Diatrius獲勝1000次。
+Win 3 times with Buzzy Big.|Buzzy Bigで3回勝利する。|Gana 3 veces con Buzzy Big.|Vença 3 vezes com Buzzy Big.|使用Buzzy Big獲勝3次。
+Win 10 times with Buzzy Big.|Buzzy Bigで10回勝利する。|Gana 10 veces con Buzzy Big.|Vença 10 vezes com Buzzy Big.|使用Buzzy Big獲勝10次。
+Win 100 times with Buzzy Big.|Buzzy Bigで100回勝利する。|Gana 100 veces con Buzzy Big.|Vença 100 vezes com Buzzy Big.|使用Buzzy Big獲勝100次。
+Win 500 times with Buzzy Big.|Buzzy Bigで500回勝利する。|Gana 500 veces con Buzzy Big.|Vença 500 vezes com Buzzy Big.|使用Buzzy Big獲勝500次。
+Win 1000 times with Buzzy Big.|Buzzy Bigで1000回勝利する。|Gana 1000 veces con Buzzy Big.|Vença 1000 vezes com Buzzy Big.|使用Buzzy Big獲勝1000次。
+Enhance 30 discs.|ディスクを30回強化する。|Mejora discos 30 veces.|Aprimore discos 30 vezes.|強化光碟30次。
+Enhance 50 discs.|ディスクを50回強化する。|Mejora discos 50 veces.|Aprimore discos 50 vezes.|強化光碟50次。
+Enhance 100 discs.|ディスクを100回強化する。|Mejora discos 100 veces.|Aprimore discos 100 vezes.|強化光碟100次。
+Enhance 300 discs.|ディスクを300回強化する。|Mejora discos 300 veces.|Aprimore discos 300 vezes.|強化光碟300次。
+Enhance 500 discs.|ディスクを500回強化する。|Mejora discos 500 veces.|Aprimore discos 500 vezes.|強化光碟500次。
+Defeat 1,000 opponents.|相手を1,000回倒す。|Derrota a 1,000 rivales.|Derrote 1,000 adversários.|擊倒1,000名對手。
+Defeat opponents 5000 times in total.|通算5000回相手を倒す。|Derrota a rivales 5000 veces en total.|Derrote adversários 5000 vezes no total.|累計擊倒對手5000次。
+Defeat opponents 10000 times in total.|通算10000回相手を倒す。|Derrota a rivales 10000 veces en total.|Derrote adversários 10000 vezes no total.|累計擊倒對手10000次。
+Defeated 1000 times in total.|通算1000回倒される。|Sé derrotado 1000 veces en total.|Seja derrotado 1000 vezes no total.|累計被擊倒1000次。
+Defeated 5000 times in total.|通算5000回倒される。|Sé derrotado 5000 veces en total.|Seja derrotado 5000 vezes no total.|累計被擊倒5000次。
+Win 100 times (solo battle).|ソロバトルで100回勝利する。|Gana 100 veces en batallas individuales.|Vença 100 vezes em batalhas solo.|單人對戰獲勝100次。
+Win 1000 times (solo battle).|ソロバトルで1000回勝利する。|Gana 1000 veces en batallas individuales.|Vença 1000 vezes em batalhas solo.|單人對戰獲勝1000次。
+Win 5000 times (solo battle).|ソロバトルで5000回勝利する。|Gana 5000 veces en batallas individuales.|Vença 5000 vezes em batalhas solo.|單人對戰獲勝5000次。
+Win 100 times (team battle).|チームバトルで100回勝利する。|Gana 100 veces en batallas por equipos.|Vença 100 vezes em batalhas em equipe.|團隊對戰獲勝100次。
+Release 1,000 crystals from Guardians.|ガーディアンからクリスタルを1,000個解放する。|Libera 1,000 cristales de los guardianes.|Liberte 1,000 cristais dos guardiões.|從守護者身上釋放1,000個水晶。
+Make enemies drop 10000 crystals.|敵にクリスタルを10000個落とさせる。|Haz que los rivales suelten 10000 cristales.|Faça os adversários soltarem 10000 cristais.|使敵人掉落10000個水晶。
+Make enemies drop 100000 Crystals.|敵にクリスタルを100000個落とさせる。|Haz que los rivales suelten 100000 cristales.|Faça os adversários soltarem 100000 cristais.|使敵人掉落100000個水晶。
+Make enemies drop 100 flags.|敵にフラッグを100回落とさせる。|Haz que los rivales suelten 100 banderas.|Faça os adversários soltarem 100 bandeiras.|使敵人掉落旗幟100次。
+Make enemies drop 1000 flags.|敵にフラッグを1000回落とさせる。|Haz que los rivales suelten 1000 banderas.|Faça os adversários soltarem 1000 bandeiras.|使敵人掉落旗幟1000次。
+Make 500 balls to be dropped.|ボールを500回落とさせる。|Haz que se caigan 500 balones.|Faça 500 bolas serem derrubadas.|使球掉落500次。
+Make enemies drop 5000 Balls.|敵にボールを5000回落とさせる。|Haz que los rivales suelten 5000 balones.|Faça os adversários soltarem 5000 bolas.|使敵人掉落5000次球。
+Win 3 times with Hitagi.|Hitagiで3回勝利する。|Gana 3 veces con Hitagi.|Vença 3 vezes com Hitagi.|使用Hitagi獲勝3次。
+Win 10 times with Hitagi.|Hitagiで10回勝利する。|Gana 10 veces con Hitagi.|Vença 10 vezes com Hitagi.|使用Hitagi獲勝10次。
+Win 100 Times with Hitagi.|Hitagiで100回勝利する。|Gana 100 veces con Hitagi.|Vença 100 vezes com Hitagi.|使用Hitagi獲勝100次。
+Win 500 Times with Hitagi.|Hitagiで500回勝利する。|Gana 500 veces con Hitagi.|Vença 500 vezes com Hitagi.|使用Hitagi獲勝500次。
+Win 1000 times with Hitagi.|Hitagiで1000回勝利する。|Gana 1000 veces con Hitagi.|Vença 1000 vezes com Hitagi.|使用Hitagi獲勝1000次。
+Win 3 times with Sid.|Sidで3回勝利する。|Gana 3 veces con Sid.|Vença 3 vezes com Sid.|使用Sid獲勝3次。
+Win 10 times with Sid.|Sidで10回勝利する。|Gana 10 veces con Sid.|Vença 10 vezes com Sid.|使用Sid獲勝10次。
+Win 100 times with Sid.|Sidで100回勝利する。|Gana 100 veces con Sid.|Vença 100 vezes com Sid.|使用Sid獲勝100次。
+Win 500 times with Sid.|Sidで500回勝利する。|Gana 500 veces con Sid.|Vença 500 vezes com Sid.|使用Sid獲勝500次。
+Win 1000 times with Sid.|Sidで1000回勝利する。|Gana 1000 veces con Sid.|Vença 1000 vezes com Sid.|使用Sid獲勝1000次。
+Festival matches open at rank S in Scramble.|フェス対戦はスクランブルのSランクから参加できます。|Las partidas de festival se abren en el rango S de Barullo.|As partidas do festival abrem no nível S de Barulho.|祭典對戰需在爭奪戰達到S階級。
+You need a team in an open festival to play.|開催中のフェスでチームを選ぶと参加できます。|Para jugar necesitas un equipo en un festival abierto.|Para jogar, é preciso ter uma equipe em um festival aberto.|需在舉行中的祭典選擇隊伍才能參加。

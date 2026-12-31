@@ -39,6 +39,7 @@ public sealed class MasterLocalization
         ["Item"] = ["name"],
         ["Kicker"] = ["name", "shortName", "nameSpelling", "voiceActorName", "cv"],
         ["KickerCostume"] = ["costumeName"],
+        ["Mission"] = ["title"],
         ["KickerDetail"] =
         [
             "kickerIntroductionText", "profileText", "profile",
@@ -145,7 +146,8 @@ public sealed class MasterLocalization
             if (translation)
             {
                 // A blank row is deliberate (rule help pages covered by banner images): keep it blank.
-                if (Str(row["key"]) is { } key && byKey.TryGetValue(key, out var text) && Str(row["text"]) is { Length: > 0 } current
+                if (Str(row["key"]) is { } key && Str(row["text"]) is { Length: > 0 } current
+                    && ((FestivalWrites(key) && byEnglish.TryGetValue(current, out var text)) || byKey.TryGetValue(key, out text))
                     && current != text)
                 {
                     row["text"] = text;
@@ -164,6 +166,15 @@ public sealed class MasterLocalization
         }
         return changed ? rows.ToJsonString(Json) : null;
     }
+
+    // FestivalEvent.Texts puts its own sentence under these client keys ("{0} wins!" where the client's table says
+    // "Result"), so the sentence is translated, and the key's usual translation is only the fallback.
+    private static bool FestivalWrites(string key) =>
+        key.StartsWith("festival.", StringComparison.Ordinal)
+        || key.StartsWith("battleSummary.festival", StringComparison.Ordinal)
+        || key.StartsWith("battleRuleDescription.festival", StringComparison.Ordinal)
+        || key.StartsWith("common.battleRuleFestival", StringComparison.Ordinal)
+        || key is "common.lastDay" or "season.termFormat" or "matching.festivalFixedLevelDescription";
 
     private static string? Str(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue<string>(out var s) ? s : null;

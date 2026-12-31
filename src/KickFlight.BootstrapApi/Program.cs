@@ -2,6 +2,7 @@ using System.Security.Cryptography.X509Certificates;
 using KickFlight.BootstrapApi;
 using KickFlight.BootstrapApi.BalanceUpdates;
 using KickFlight.BootstrapApi.Ops;
+using KickFlight.BootstrapApi.Otomo;
 using KickFlight.BootstrapApi.PlayerStore;
 using Microsoft.Extensions.Options;
 
@@ -23,6 +24,12 @@ builder.Services.AddSingleton<IosTestProfileStore>();
 builder.Services.AddSingleton<SafeRequestInspector>();
 builder.Services.AddSingleton<IPhotonServerManager, PhotonServerManager>();
 builder.Services.AddSingleton<MaintenanceState>();
+// The update gate is otomo's when Otomo:UpdateGate:SnapshotUrl is set (Otomo/OtomoUpdateGate.cs): ops' snapshot,
+// polled as the optional game_server reader. Unset, ClientUpdateState keeps its own minimum as before.
+builder.Services.Configure<KickFlight.BootstrapApi.Otomo.OtomoUpdateGateOptions>(
+    builder.Configuration.GetSection(KickFlight.BootstrapApi.Otomo.OtomoUpdateGateOptions.SectionName));
+builder.Services.AddSingleton<KickFlight.BootstrapApi.Otomo.OtomoUpdateGate>();
+builder.Services.AddHostedService(services => services.GetRequiredService<KickFlight.BootstrapApi.Otomo.OtomoUpdateGate>());
 builder.Services.AddSingleton<ClientUpdateState>();
 builder.Services.AddSingleton<LatestInformationState>();
 builder.Services.AddSingleton(TimeProvider.System);
@@ -32,10 +39,69 @@ builder.Services.AddSingleton<BattleReplayService>();
 builder.Services.AddSingleton<OpenMatchFrontendService>();
 // Player state: PostgreSQL when a connection string is configured, the per-user JSON files otherwise.
 builder.Services.AddSingleton<IPlayerStore>(services => PlayerStoreFactory.Create(services, builder.Configuration));
+// Identity: otomo owns every account (see docs/OTOMO_IDENTITY.md). This adapter's client for it is a singleton
+// because its per-device token cache is the only session state in the process.
+builder.Services.Configure<OtomoOptions>(builder.Configuration.GetSection(OtomoOptions.SectionName));
+builder.Services.AddSingleton(services => new KfAccessTokenCodec(
+    builder.Configuration[$"{OtomoOptions.SectionName}:TokenSecret"],
+    services.GetRequiredService<ILogger<KfAccessTokenCodec>>()));
+builder.Services.AddSingleton<IOtomoIdentity>(services => OtomoIdentity.Create(
+    services.GetRequiredService<IOptions<OtomoOptions>>(),
+    services.GetRequiredService<TimeProvider>(),
+    services.GetRequiredService<ILogger<OtomoIdentity>>()));
+// Economy: every balance, ticket, disc and costume is otomo's (docs/OTOMO_ECONOMY.md). One client, holding no state
+// of its own: a request reads the slices it needs on the player's own token, and this process keeps nothing.
+builder.Services.Configure<OtomoEconomyOptions>(builder.Configuration.GetSection(OtomoEconomyOptions.SectionName));
+builder.Services.AddSingleton<IOtomoEconomy>(services => OtomoEconomy.Create(
+    services.GetRequiredService<IOptions<OtomoEconomyOptions>>(),
+    services.GetRequiredService<ILogger<OtomoEconomy>>()));
+builder.Services.AddSingleton<EconomyRedelivery>();
+builder.Services.AddHostedService(services => services.GetRequiredService<EconomyRedelivery>());
+// Social: who follows whom, and the ranking board built on those points, are otomo's session service
+// (DemoSessionApi.SocialRanking.cs). One client, holding no edge of its own: migration 6 dropped the three tables this
+// adapter used to keep, and nothing here writes a follow anywhere but otomo.
+builder.Services.Configure<OtomoSocialOptions>(builder.Configuration.GetSection(OtomoSocialOptions.SectionName));
+builder.Services.AddSingleton<IOtomoSocial>(services => OtomoSocial.Create(
+    services.GetRequiredService<IOptions<OtomoSocialOptions>>(),
+    services.GetRequiredService<ILogger<OtomoSocial>>()));
+// Rank: every player's battle points are otomo's session service (DemoSessionApi.SocialRanking.cs, the battle result).
+// One client, holding no standing of its own: migration 7 dropped player_ranks, and the tier thresholds are read from
+// the published session.rank document through OtomoMasters.
+builder.Services.Configure<OtomoRankOptions>(builder.Configuration.GetSection(OtomoRankOptions.SectionName));
+builder.Services.AddSingleton(services => OtomoRank.Create(
+    services.GetRequiredService<IOptions<OtomoRankOptions>>(),
+    services.GetRequiredService<IOptions<OtomoSocialOptions>>(),
+    services.GetRequiredService<ILogger<OtomoRank>>()));
+builder.Services.AddSingleton<IOtomoRank>(services => services.GetRequiredService<OtomoRank>());
+// Profile: a player's loadout (decks, gears, the active deck, a pending gear roll) is ext on their session card. Same
+// listener, key and failure model as the rank client above, so it is the same instance behind a second interface.
+builder.Services.AddSingleton<IOtomoProfile>(services => services.GetRequiredService<OtomoRank>());
+// Recordings: replays are otomo's patch service (BattleReplayService, DemoSessionApi.Replay.cs). One client, holding no
+// replay, index or rotation of its own: the Replays:* storage section is gone, and retention is patch's.
+builder.Services.Configure<OtomoRecordingsOptions>(builder.Configuration.GetSection(OtomoRecordingsOptions.SectionName));
+builder.Services.AddSingleton<IOtomoRecordings>(services => OtomoRecordings.Create(
+    services.GetRequiredService<IOptions<OtomoRecordingsOptions>>(),
+    services.GetRequiredService<IOptions<OtomoSocialOptions>>(),
+    services.GetRequiredService<ILogger<OtomoRecordings>>()));
+// Masters: otomo publishes them as a release and this adapter follows the channel (docs/OTOMO_MASTERS.md). The
+// tables named in Otomo:Masters:Tables are read from otomo and from nowhere else; every other table is still a
+// file under config/. The refresher is what turns a publish into a running server's new values.
+builder.Services.Configure<OtomoMastersOptions>(builder.Configuration.GetSection(OtomoMastersOptions.SectionName));
+builder.Services.AddSingleton(services => OtomoMasters.Create(
+    services.GetRequiredService<IOptions<OtomoMastersOptions>>(),
+    services.GetRequiredService<TimeProvider>(),
+    services.GetRequiredService<ILogger<OtomoMasters>>()));
+builder.Services.AddHostedService<OtomoMastersRefresher>();
 // Ops telemetry (Ops/OpsTelemetryService): the Record* calls are made by DemoSessionApi and the matchmaking room
 // events; the same singleton is the background batch writer and 60 s status sweep.
 builder.Services.AddSingleton<OpsTelemetryService>();
 builder.Services.AddHostedService(services => services.GetRequiredService<OpsTelemetryService>());
+// Chat is otomo's (services/chat). The adapter translates the client's websocket frames and HTTP write onto it.
+builder.Services.Configure<OtomoChatOptions>(builder.Configuration.GetSection(OtomoChatOptions.SectionName));
+builder.Services.AddSingleton<IOtomoChat>(services => OtomoChat.Create(
+    services.GetRequiredService<IOptions<OtomoChatOptions>>(),
+    services.GetRequiredService<ILogger<OtomoChat>>()));
+builder.Services.AddSingleton<IChatSenders, ChatSenders>();
 KickFlight.BootstrapApi.Push.PushServiceCollectionExtensions.AddRankedPush(builder.Services, builder.Configuration);
 KickFlight.BootstrapApi.ChatTranslation.ChatTranslationServiceCollectionExtensions.AddChatTranslation(builder.Services);
 builder.Services.AddSingleton<ChatService>();
@@ -63,6 +129,16 @@ builder.WebHost.ConfigureKestrel(options =>
 
 var app = builder.Build();
 
+// With identity on, the access token handed to the client is signed with this secret. Left empty, the key is random per
+// process and every restart signs every player out, so outside Development that is refused at boot.
+if (!app.Environment.IsDevelopment() &&
+    app.Configuration.GetValue<bool>($"{OtomoOptions.SectionName}:Enabled") &&
+    string.IsNullOrWhiteSpace(app.Configuration[$"{OtomoOptions.SectionName}:TokenSecret"]))
+{
+    throw new InvalidOperationException(
+        "Otomo:TokenSecret must be set to a stable, non-empty value when Otomo:Enabled is true outside Development.");
+}
+
 // Resolve the player store here rather than on the first request. Its constructor is what applies the schema
 // migrations and opens the connection pool, so a database that is unreachable has to fail the start loudly: if
 // this were left lazy, the first request would throw and /health/ready - which never touches the store - would
@@ -73,6 +149,13 @@ app.Services.GetRequiredService<MaintenanceState>();
 // Loads data/client-update.json now, so a restart keeps the forced-update minimum from the first request.
 app.Services.GetRequiredService<ClientUpdateState>();
 app.Services.GetRequiredService<LatestInformationState>();
+// Masters that come from otomo are fetched before the API resolves them: DemoSessionApi reads the tables it needs
+// in its constructor, so this is the one place where "otomo first, then files for the rest" is decided. It blocks
+// the boot on purpose - the same reason the player store is resolved here - and falls back to the last good bundle
+// on disk, so a restart while otomo is down still serves what it last served.
+await app.Services.GetRequiredService<OtomoMasters>().LoadInitialAsync(CancellationToken.None);
+// The provider the bot AI profiles are read from has to be in place before the matchmaker and the adapter are
+// resolved, so their reload subscriptions exist from the first request.
 ExperimentalAiRoleService.CurrentProvider = app.Services.GetRequiredService<IBotAiProfileProvider>();
 // Loads every master now (rather than on the first player request) so the one-line "master overrides"
 // startup summary - and any missing config - is reported while the server boots.
@@ -146,7 +229,7 @@ IResult ServeApk(string fileName)
         : Results.Json(new { error = "apk-not-built", expected = path }, statusCode: 404);
 }
 app.MapGet("/apk", () => ServeApk("KickFlight-2.11.0-current-patches.apk"));
-app.MapGet("/apk/remote", () => ServeApk("Fenix-2.11.900.apk"));
+app.MapGet("/apk/remote", () => ServeApk("Fenix-2.11.1000.apk"));
 app.MapGet("/apk/diag", () => ServeApk("KickFlight-2.11.0-DIAG.apk"));
 app.MapGet("/apk/diag-remote", () => ServeApk("KickFlight-2.11.0-DIAG-remote.apk"));
 // Merged patch set (offline combat + Photon 2-player, scripts/patch-il2cpp-endpoints.py since 46f9392), built by

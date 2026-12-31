@@ -121,8 +121,7 @@ idempotente. La versión aplicada queda en `schema_meta`.
 | --- | --- |
 | `schema_meta` | versiones de migración aplicadas; la API las aplica en orden, bajo advisory lock y dentro de transacciones |
 | `player_id_seq` | ids de jugador, empieza en **1000001** |
-| `players` | `id`, `uuid` (único), `display_name` (NULL hasta que elige nombre), kicker y disfraz activos, deck activo, las cuatro monedas, `state jsonb` (decks, discos, gears, objetos), timestamps |
-| `sessions` | `access_token` → `player_id` + `session_key`; por esto un reinicio ya no expulsa a todo el mundo |
+| `players` | `id`, `otomo_player_id` (único, la cuenta en otomo), `legacy_device_uuid`, `display_name` (NULL hasta que elige nombre), kicker y disfraz activos, deck activo, las cuatro monedas, `state jsonb` (decks, discos, gears, objetos), timestamps |
 | `player_ranks` | por `(player_id, battle_rule_type)`: puntos de batalla y rango |
 | `player_follows` | aristas dirigidas `(follower_id, followed_id)`, fecha y lectura del aviso de nuevo seguidor; FK con borrado en cascada y sin auto-seguimiento |
 | `real_friend_tokens` | un token opaco, estable y reusable por jugador para vincular amistades reales; único por dueño y por valor |
@@ -155,9 +154,8 @@ un `select`. Un uuid ⇒ un jugador, para siempre.
 | `Harness:MaxCapturedBodyBytes` | `65536` | truncado del cuerpo capturado |
 | `Harness:OctoCdnUrlFormat` | vacío | fija el formato de URL del CDN en vez de derivarlo del `Host` |
 | `KF_REPO_ROOT` | vacío | raíz con la que se resuelven todas las rutas relativas |
-| `GEMINI_API_KEY` | vacío | clave de Google AI Studio; vacío desactiva la traducción del chat ([`docs/CHAT_TRANSLATION.md`](CHAT_TRANSLATION.md)) |
-| `KF_CHAT_TRANSLATE_MODEL` | `gemini-3.5-flash-lite` | modelo Gemini para traducir el chat |
-| `KF_CHAT_TRANSLATE_CONTEXT_MESSAGES` | `20` | mensajes previos de la sala enviados como contexto |
+| `Chat:Translation:Enabled` | `true` | selección del idioma del lector y retención de mensajes `pending`; la traducción la hace otomo chat ([`docs/CHAT_TRANSLATION.md`](CHAT_TRANSLATION.md)) |
+| `Chat:Translation:MaxBroadcastDelayMs` | `10000` | máximo que se retiene un mensaje cuya traducción sigue `pending`, desde su `sent_at` |
 | `KF_GEOIP_DB` | vacío | ruta del mmdb DB-IP Country Lite; sin él el chat se sirve en inglés |
 | `KF_CHAT_FORCE_LANGUAGE` / `KF_CHAT_FORCE_COUNTRY` | vacío | solo desarrollo: fuerza `pt`/`es`/`ja`/`en` o un país ISO para todos los lectores |
 

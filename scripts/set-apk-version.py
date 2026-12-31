@@ -25,8 +25,8 @@ import re
 import sys
 from pathlib import Path
 
-VERSION_NAME = "2.11.807"
-VERSION_CODE = 72
+VERSION_NAME = "2.11.1000"
+VERSION_CODE = 75
 BASE_VERSION_CODE = 55  # base.apk
 
 

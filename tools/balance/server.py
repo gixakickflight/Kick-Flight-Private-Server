@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """Balance WebUI for the Kick-Flight combat master tables.
 
+NOTE: bot AI profiles are no longer edited here. They are the otomo config namespace ``kf.bot_ai_profiles``,
+edited in otomo's admin UI and followed by the adapter through ``OtomoMasters``. This tool has no bot AI route
+any more (the /api/bot-ai/profiles routes and the Bot AI tab button are gone); the master tables below are unchanged.
+See docs/bot-ai-hot-reload.md.
+
 Serves ``tools/balance/index.html``, the icon folder and a small JSON API over the
 ``masters_*.json`` directory the game server reads, so the KS/SS/disc/kicker numbers can be
 tuned from the browser and effect rows can be added or deleted.  Python standard library only.
@@ -78,60 +83,6 @@ MASTERS_DIR = _env_path("KF_BALANCE_BASE_DIR", _env_path("KF_BALANCE_MASTERS_DIR
 OVERRIDE_DIR = _env_path("KF_BALANCE_OVERRIDE_DIR", REPO_ROOT / ".local" / "masters-overrides")
 BACKUP_DIR = _env_path("KF_BALANCE_BACKUP_DIR", BALANCE_DIR / "backups")
 
-# Bot AI configuration: durable override lives under .local/masters-overrides/bot_ai_profiles.json
-# (survives VPS deployments because .local/ is excluded from CI rsync).
-# Tracked config/bot_ai_profiles.json remains the SEED fallback, never overwritten by the panel.
-BOT_AI_SEED_FILE = _env_path(
-    "KF_BOT_AI_SEED_PATH",
-    (MASTERS_DIR / "bot_ai_profiles.json") if (MASTERS_DIR / "bot_ai_profiles.json").is_file() else (CONFIG_DIR / "bot_ai_profiles.json")
-)
-BOT_AI_PROFILES_FILE = _env_path(
-    "KF_BOT_AI_PROFILES_PATH",
-    OVERRIDE_DIR / "bot_ai_profiles.json"
-)
-BOT_AI_SCHEMA_FILE = _env_path(
-    "KF_BOT_AI_SCHEMA_PATH",
-    (MASTERS_DIR / "bot_ai_profiles.schema.json") if (MASTERS_DIR / "bot_ai_profiles.schema.json").is_file() else (CONFIG_DIR / "bot_ai_profiles.schema.json")
-)
-
-KOTH_BOT_PROFILES_NAME = "koth_bot_profiles.json"
-
-def get_bot_ai_files() -> tuple[Path, Path]:
-    """Return (durable_override_path, seed_fallback_path)."""
-    return BOT_AI_PROFILES_FILE, BOT_AI_SEED_FILE
-
-def get_koth_bot_ai_files() -> tuple[Path, Path]:
-    """Return (durable_koth_override_path, seed_koth_fallback_path) alongside bot_ai_profiles.json."""
-    durable_path, seed_path = get_bot_ai_files()
-    env_koth = os.environ.get("KF_KOTH_BOT_PROFILES_PATH")
-    if env_koth:
-        p = Path(env_koth)
-        koth_durable = p if p.is_absolute() else (REPO_ROOT / p).resolve()
-    else:
-        koth_durable = durable_path.parent / KOTH_BOT_PROFILES_NAME
-    koth_seed = seed_path.parent / KOTH_BOT_PROFILES_NAME
-    return koth_durable, koth_seed
-
-def _bot_ai_combined_hash(base_raw: bytes, koth_durable_path: Path) -> str:
-    if koth_durable_path.is_file():
-        return hashlib.sha256(base_raw + b"\0" + koth_durable_path.read_bytes()).hexdigest()
-    return hashlib.sha256(base_raw).hexdigest()
-
-def _load_koth_bot_entries(path: Path) -> list[dict] | None:
-    if not path.is_file():
-        return None
-    try:
-        raw = path.read_bytes().decode("utf-8")
-        data = json.loads(raw, parse_constant=_reject_json_constant, object_pairs_hook=_reject_json_duplicates)
-        profiles = data.get("profiles") if isinstance(data, dict) else None
-        if not isinstance(profiles, list) or len(profiles) != 14:
-            return None
-        if not all(isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE for p in profiles):
-            return None
-        return profiles
-    except Exception:
-        return None
-
 # KotH settings: one flat non-master object.  The game server reads the override (same directory as the
 # master overrides) at startup and falls back to the tracked seed, which the panel never writes.
 KOTH_SEED_FILE = (MASTERS_DIR / "koth_settings.json") if (MASTERS_DIR / "koth_settings.json").is_file() \
@@ -205,6 +156,12 @@ HEALTH_CMD = os.environ.get(
     "KF_BALANCE_HEALTH_CMD", "docker exec %s curl -fsS %s" % (API_CONTAINER, HEALTH_URL)
 )
 APPLY_TIMEOUT = float(os.environ.get("KF_BALANCE_APPLY_TIMEOUT", "120"))
+# Once the deployed API reads its masters from Otomo, an override only takes effect after it is published there. The
+# deploy installs the helper (scripts/otomo/kf_publish.py) and the sudo rule for exactly that command.
+DEPLOYED_COMPOSE = Path(os.environ.get(
+    "KF_BALANCE_COMPOSE_FILE", "/opt/kickflight/deploy/docker-compose.vps.yml"))
+PUBLISH_CMD = os.environ.get("KF_BALANCE_PUBLISH_CMD", "sudo -n /usr/local/sbin/kf-otomo-publish")
+PUBLISH_TIMEOUT = float(os.environ.get("KF_BALANCE_PUBLISH_TIMEOUT", "600"))
 HEALTH_INTERVAL = float(os.environ.get("KF_BALANCE_HEALTH_INTERVAL", "2"))
 
 # Maintenance toggle.  The game server only accepts it from its own loopback
@@ -836,25 +793,8 @@ def write_table(name, rows):
     return text
 
 
-def backup_bot_ai_profiles(original_text: str) -> Path:
-    """Copy the bot AI profiles file about to be replaced into the backup directory."""
-    BACKUP_DIR.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
-    stem = "bot_ai_profiles-%s" % stamp
-    path = BACKUP_DIR / ("%s.json" % stem)
-    suffix = 1
-    while path.exists():
-        path = BACKUP_DIR / ("%s-%d.json" % (stem, suffix))
-        suffix += 1
-    with path.open("w", encoding="utf-8", newline="\n") as handle:
-        handle.write(original_text)
-    return path
-
-
-def write_bot_ai_profiles(payload: dict, target_path: Path | None = None) -> str:
-    """Write the bot AI profiles file atomically with same-directory tempfile + fsync + os.replace."""
-    if target_path is None:
-        target_path = BOT_AI_PROFILES_FILE
+def write_json_file(payload: dict, target_path: Path) -> str:
+    """Write one JSON file atomically with same-directory tempfile + fsync + os.replace."""
     if target_path.is_symlink():
         target_dest = os.readlink(target_path)
         raise OSError(f"Refusing to write over symlink {target_path} -> {target_dest}")
@@ -889,197 +829,8 @@ def write_bot_ai_profiles(payload: dict, target_path: Path | None = None) -> str
     return target_path.read_text(encoding="utf-8")
 
 
-BOT_AI_VALID_ROOT_KEYS = {"$schema", "version", "profiles", "expectedHash", "revision"}
-BOT_AI_VALID_PROFILE_KEYS = {
-    "profile", "mode", "parameterId", "kickerId", "kickerCostumeId", "rank",
-    "motivations", "scoreToDeposit", "lowHpDepositThreshold", "dashIntervals",
-    "skillIntervals", "healDamageRate", "canLockon"
-}
-BOT_AI_VALID_MOTIVATION_KEYS = {"attack", "defense", "score"}
-BOT_AI_VALID_DASH_INTERVAL_KEYS = {"attack", "defense", "score"}
-BOT_AI_VALID_SKILL_INTERVAL_KEYS = {"attack", "heal", "buff", "trap", "warp"}
-
-BOT_AI_EXPECTED_MODES = {
-    "CrystalScramble": 0,
-    "FlagFlight": 1,
-    "RapidBall": 2
-}
-
-# King of the Hill (battle rules 9/10). Optional as a whole in a file; gaps are filled from FlagFlight.
-# Mirrors src/KickFlight.BootstrapApi/KothBotProfiles.cs, which is the source of the limits.
-BOT_AI_KOTH_MODE = "KingOfTheHill"
-BOT_AI_KOTH_WEIGHT_KEYS = ("capture", "defend", "block", "fight")
-BOT_AI_KOTH_INTERVAL_KEY = "decisionIntervalMs"
-BOT_AI_KOTH_PARAM_OFFSET = 71  # parameterId = 71 + kickerId
-BOT_AI_KOTH_DEFAULT_WEIGHTS = {  # by kicker role: capture, defend, block, fight
-    1: (60, 45, 45, 40), 8: (60, 45, 45, 40), 9: (60, 45, 45, 40),
-    3: (50, 65, 60, 50), 11: (50, 65, 60, 50), 12: (50, 65, 60, 50),
-    4: (45, 45, 50, 65), 6: (45, 45, 50, 65), 13: (45, 45, 50, 65),
-    2: (50, 60, 45, 40), 5: (45, 60, 65, 45), 7: (60, 50, 45, 45),
-    10: (45, 45, 65, 55), 14: (45, 50, 50, 60),
-}
-
-
-def validate_koth_weights(weights, prefix):
-    if not isinstance(weights, dict):
-        return [f"{prefix}: mode '{BOT_AI_KOTH_MODE}' requires a 'koth' object"]
-    errors = [f"{prefix}: unknown koth property '{k}'" for k in weights
-              if k not in BOT_AI_KOTH_WEIGHT_KEYS and k != BOT_AI_KOTH_INTERVAL_KEY]
-    for k in BOT_AI_KOTH_WEIGHT_KEYS:
-        v = weights.get(k)
-        if type(v) is not int or not 0 <= v <= 100:
-            errors.append(f"{prefix}: koth.{k} must be a whole number from 0 to 100")
-    v = weights.get(BOT_AI_KOTH_INTERVAL_KEY)
-    if type(v) is not int or not 500 <= v <= 8000 or v % 500:
-        errors.append(f"{prefix}: koth.{BOT_AI_KOTH_INTERVAL_KEY} must be a multiple of 500 from 500 to 8000")
-    return errors
-
-
-def with_koth_profiles(profiles, source=None):
-    """Return profiles with a KotH mode: unchanged if present, else copied from source (or itself)."""
-    if any(isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE for p in profiles):
-        return profiles
-    source = profiles if source is None else source
-    koth = [p for p in source if isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE]
-    if not koth:
-        for flag in source:
-            if not isinstance(flag, dict) or flag.get("mode") != "FlagFlight":
-                continue
-            kid = flag.get("kickerId")
-            if kid not in BOT_AI_KOTH_DEFAULT_WEIGHTS:
-                continue
-            entry = json.loads(json.dumps(flag))
-            entry["mode"] = BOT_AI_KOTH_MODE
-            entry["parameterId"] = BOT_AI_KOTH_PARAM_OFFSET + kid
-            entry["koth"] = dict(zip(BOT_AI_KOTH_WEIGHT_KEYS, BOT_AI_KOTH_DEFAULT_WEIGHTS[kid]))
-            entry["koth"][BOT_AI_KOTH_INTERVAL_KEY] = 1500
-            koth.append(entry)
-    return list(profiles) + sorted(koth, key=lambda p: p["kickerId"])
-
-
-BOT_AI_EXPECTED_PROFILES = {
-    "carrier": (0, 8),
-    "tank_defender": (1, 3),
-    "hunter": (2, 4),
-    "objective_attacker": (3, 10),
-    "healer": (4, 2),
-    "speed_support": (5, 7),
-    "damage_support": (6, 14),
-    "trap_defender": (7, 5),
-    "Yuyan": (8, 10),
-    "Owlbert": (9, 5),
-    "Ruriha": (10, 2),
-    "Grenhawk": (11, 7),
-    "Sid": (12, 14)
-}
-
-BOT_AI_KICKER_NAMES = {
-    1: "Tsubame",
-    2: "Ruriha",
-    3: "Coco",
-    4: "Kite",
-    5: "Owlbert",
-    6: "Pitophy",
-    7: "Grenhawk",
-    8: "Anna",
-    9: "Jay",
-    10: "Yuyan",
-    11: "Diatrius",
-    12: "Buzzy Big",
-    13: "Hitagi",
-    14: "Sid"
-}
-
-BOT_AI_NAME_TO_KICKER_ID = {name: kid for kid, name in BOT_AI_KICKER_NAMES.items()}
-
-BOT_AI_KICKER_COSTUMES = {
-    1: 2010101,
-    2: 2020101,
-    3: 2030101,
-    4: 2040101,
-    5: 2050101,
-    6: 2060101,
-    7: 2070101,
-    8: 2080101,
-    9: 2090101,
-    10: 2100101,
-    11: 2110101,
-    12: 2120101,
-    13: 2130101,
-    14: 2140101
-}
-
-BOT_AI_STABLE_PARAMETER_IDS = {
-    (0, 1): 54,
-    (0, 2): 25,
-    (0, 3): 16,
-    (0, 4): 17,
-    (0, 5): 24,
-    (0, 6): 55,
-    (0, 7): 26,
-    (0, 8): 15,
-    (0, 9): 56,
-    (0, 10): 23,
-    (0, 11): 57,
-    (0, 12): 58,
-    (0, 13): 59,
-    (0, 14): 27,
-
-    (1, 1): 60,
-    (1, 2): 38,
-    (1, 3): 29,
-    (1, 4): 30,
-    (1, 5): 37,
-    (1, 6): 61,
-    (1, 7): 39,
-    (1, 8): 28,
-    (1, 9): 62,
-    (1, 10): 36,
-    (1, 11): 63,
-    (1, 12): 64,
-    (1, 13): 65,
-    (1, 14): 40,
-
-    (2, 1): 66,
-    (2, 2): 51,
-    (2, 3): 42,
-    (2, 4): 43,
-    (2, 5): 50,
-    (2, 6): 67,
-    (2, 7): 52,
-    (2, 8): 41,
-    (2, 9): 68,
-    (2, 10): 49,
-    (2, 11): 69,
-    (2, 12): 70,
-    (2, 13): 71,
-    (2, 14): 53,
-}
-
-BOT_AI_V1_INHERITANCE = {
-    1: "carrier",
-    2: "Ruriha",
-    3: "tank_defender",
-    4: "hunter",
-    5: "Owlbert",
-    6: "hunter",
-    7: "Grenhawk",
-    8: "carrier",
-    9: "carrier",
-    10: "Yuyan",
-    11: "tank_defender",
-    12: "tank_defender",
-    13: "hunter",
-    14: "Sid"
-}
-
-BOT_AI_MIN_PARAM_ID = 15
-BOT_AI_MAX_PARAM_ID = 99
-BOT_AI_GYM_PARAM_BASE = 100
-
-
 def _reject_json_constant(val):
-    raise ValueError(f"Constant '{val}' (NaN/Infinity) is forbidden in bot AI configuration")
+    raise ValueError(f"Constant '{val}' (NaN/Infinity) is forbidden")
 
 
 def _reject_json_duplicates(pairs):
@@ -1089,307 +840,6 @@ def _reject_json_duplicates(pairs):
             raise ValueError(f"Duplicate JSON key: {k!r}")
         d[k] = v
     return d
-
-
-def validate_bot_ai_profiles(payload):
-    if not isinstance(payload, dict):
-        return False, ["Payload must be a JSON object"], None
-
-    errors = []
-    for k in payload:
-        if k not in BOT_AI_VALID_ROOT_KEYS:
-            errors.append(f"Unknown root property '{k}'")
-
-    version = payload.get("version")
-    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
-        errors.append("version must be an integer >= 1")
-
-    profiles = payload.get("profiles")
-    koth_count = sum(1 for p in profiles if isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE) \
-        if isinstance(profiles, list) else 0
-    if not isinstance(profiles, list) or len(profiles) - koth_count not in (39, 42):
-        count_str = str(len(profiles) - koth_count) if isinstance(profiles, list) else "non-array"
-        errors.append(f"Expected exactly 42 profiles (3 modes x 14 kickers) or legacy 39 profiles, but found {count_str}.")
-        return False, errors, None
-
-    is_v2 = len(profiles) - koth_count == 42
-
-    covered_v2 = set()
-    covered_v1 = set()
-    covered_koth = set()
-    seen_param_ids = set()
-    raw_validated_profiles = []
-    koth_profiles = []
-
-    for i, p in enumerate(profiles):
-        prefix = f"Profile [{i}]"
-        if not isinstance(p, dict):
-            errors.append(f"{prefix}: must be an object")
-            continue
-
-        is_koth = p.get("mode") == BOT_AI_KOTH_MODE
-        for k in p:
-            if k not in BOT_AI_VALID_PROFILE_KEYS and not (is_koth and k == "koth"):
-                errors.append(f"{prefix}: unknown property '{k}'")
-        for k in BOT_AI_VALID_PROFILE_KEYS:
-            if k not in p:
-                errors.append(f"{prefix}: missing required property '{k}'")
-
-        mode = p.get("mode")
-        if is_koth:
-            mode_idx = -1
-            errors.extend(validate_koth_weights(p.get("koth"), prefix))
-        elif not isinstance(mode, str) or mode not in BOT_AI_EXPECTED_MODES:
-            errors.append(f"{prefix}: invalid mode '{mode}'")
-            mode_idx = -1
-        else:
-            mode_idx = BOT_AI_EXPECTED_MODES[mode]
-
-        kicker_id = p.get("kickerId")
-        if not isinstance(kicker_id, int) or isinstance(kicker_id, bool):
-            errors.append(f"{prefix}: kickerId must be an integer")
-            kicker_id = -1
-
-        param_id = p.get("parameterId")
-        if not isinstance(param_id, int) or isinstance(param_id, bool):
-            errors.append(f"{prefix}: parameterId must be an integer in range [{BOT_AI_MIN_PARAM_ID}..{BOT_AI_MAX_PARAM_ID}]")
-            param_id = None
-        else:
-            if param_id < BOT_AI_MIN_PARAM_ID or param_id > BOT_AI_MAX_PARAM_ID:
-                errors.append(f"{prefix}: parameterId outside allowed range [{BOT_AI_MIN_PARAM_ID}..{BOT_AI_MAX_PARAM_ID}]")
-            if 1 <= param_id <= 14:
-                errors.append(f"{prefix}: parameterId {param_id} overlaps with pristine kicker ID [1..14] (reserved for feature OFF)")
-            if param_id >= BOT_AI_GYM_PARAM_BASE:
-                errors.append(f"{prefix}: parameterId {param_id} violates gym boundary (>={BOT_AI_GYM_PARAM_BASE})")
-            if param_id in seen_param_ids:
-                errors.append(f"{prefix}: duplicate parameterId {param_id}")
-            seen_param_ids.add(param_id)
-
-        prof = p.get("profile")
-        if not isinstance(prof, str):
-            errors.append(f"{prefix}: invalid profile '{prof}'")
-            prof_idx = -1
-        elif is_koth:
-            if kicker_id < 1 or kicker_id > 14:
-                errors.append(f"{prefix}: unknown kickerId {kicker_id}; kickerId is outside valid range [1..14]")
-            else:
-                if BOT_AI_NAME_TO_KICKER_ID.get(prof, kicker_id) != kicker_id:
-                    errors.append(f"{prefix} ({prof}): kickerId {kicker_id} does not match the profile name")
-                if kicker_id in covered_koth:
-                    errors.append(f"{prefix}: duplicate coverage for mode '{mode}' and kickerId {kicker_id}")
-                covered_koth.add(kicker_id)
-                expected_id = BOT_AI_KOTH_PARAM_OFFSET + kicker_id
-                if param_id is not None and param_id != expected_id:
-                    errors.append(f"{prefix} ({mode}/kicker {kicker_id}): parameterId {param_id} does not match canonical formula {expected_id}")
-        else:
-            if is_v2:
-                if kicker_id < 1 or kicker_id > 14:
-                    errors.append(f"{prefix}: kickerId {kicker_id} is outside valid range [1..14]")
-                else:
-                    expected_kid = BOT_AI_NAME_TO_KICKER_ID.get(prof)
-                    if expected_kid is not None and kicker_id != expected_kid:
-                        errors.append(f"{prefix} ({prof}): kickerId {kicker_id} does not match expected kickerId {expected_kid}")
-
-                    if mode_idx >= 0:
-                        if (mode, kicker_id) in covered_v2:
-                            errors.append(f"{prefix}: duplicate coverage for mode '{mode}' and kickerId {kicker_id}")
-                        covered_v2.add((mode, kicker_id))
-
-                        expected_canonical_id = BOT_AI_STABLE_PARAMETER_IDS.get((mode_idx, kicker_id))
-                        if param_id is not None and param_id != expected_canonical_id:
-                            errors.append(f"{prefix} ({mode}/kicker {kicker_id}): parameterId {param_id} does not match canonical formula {expected_canonical_id}")
-            else:
-                if prof not in BOT_AI_EXPECTED_PROFILES:
-                    errors.append(f"{prefix}: invalid profile '{prof}'")
-                    prof_idx, exp_kicker = -1, -1
-                else:
-                    prof_idx, exp_kicker = BOT_AI_EXPECTED_PROFILES[prof]
-                    if mode_idx >= 0:
-                        if (mode, prof) in covered_v1:
-                            errors.append(f"{prefix}: duplicate coverage for mode '{mode}' and profile '{prof}'")
-                        covered_v1.add((mode, prof))
-
-                        canonical_param = 15 + (13 * mode_idx) + prof_idx
-                        if param_id is not None and param_id != canonical_param:
-                            errors.append(f"{prefix} ({mode}/{prof}): parameterId {param_id} does not match canonical formula {canonical_param}")
-
-                    if exp_kicker > 0 and kicker_id != exp_kicker:
-                        errors.append(f"{prefix} ({prof}): kickerId {kicker_id} does not match expected kickerId {exp_kicker}")
-
-        kicker_costume_id = p.get("kickerCostumeId")
-        if not isinstance(kicker_costume_id, int) or isinstance(kicker_costume_id, bool):
-            errors.append(f"{prefix}: kickerCostumeId must be an integer")
-
-        rank = p.get("rank")
-        if not isinstance(rank, int) or isinstance(rank, bool) or rank != 13:
-            errors.append(f"{prefix}: rank {rank} is invalid. Rank must be exactly 13")
-
-        score_deposit = p.get("scoreToDeposit")
-        if not isinstance(score_deposit, int) or isinstance(score_deposit, bool) or score_deposit < 1:
-            errors.append(f"{prefix}: scoreToDeposit must be an integer >= 1")
-
-        low_hp = p.get("lowHpDepositThreshold")
-        if not isinstance(low_hp, (int, float)) or isinstance(low_hp, bool) or not math.isfinite(low_hp) or low_hp < 0.0 or low_hp > 1.0:
-            errors.append(f"{prefix}: lowHpDepositThreshold must be a finite float in [0.0..1.0]")
-
-        heal_rate = p.get("healDamageRate")
-        if not isinstance(heal_rate, (int, float)) or isinstance(heal_rate, bool) or not math.isfinite(heal_rate) or heal_rate < 0.0 or heal_rate > 1.0:
-            errors.append(f"{prefix}: healDamageRate must be a finite float in [0.0..1.0]")
-
-        can_lockon = p.get("canLockon")
-        if not isinstance(can_lockon, bool):
-            errors.append(f"{prefix}: canLockon must be a boolean")
-
-        # Motivations
-        mots = p.get("motivations")
-        norm_mots = {}
-        if not isinstance(mots, dict):
-            errors.append(f"{prefix}: motivations must be an object")
-        else:
-            for k in mots:
-                if k not in BOT_AI_VALID_MOTIVATION_KEYS:
-                    errors.append(f"{prefix}: unknown motivation '{k}'")
-            for k in BOT_AI_VALID_MOTIVATION_KEYS:
-                if k not in mots:
-                    errors.append(f"{prefix}: missing motivation '{k}'")
-                else:
-                    v = mots[k]
-                    if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v):
-                        errors.append(f"{prefix}: motivations.{k} must be a finite number")
-                    else:
-                        clamped = max(0, min(100, int(round(v))))
-                        norm_mots[k] = clamped
-
-        # DashIntervals
-        dash = p.get("dashIntervals")
-        norm_dash = {}
-        if not isinstance(dash, dict):
-            errors.append(f"{prefix}: dashIntervals must be an object")
-        else:
-            for k in dash:
-                if k not in BOT_AI_VALID_DASH_INTERVAL_KEYS:
-                    errors.append(f"{prefix}: unknown dashInterval '{k}'")
-            for k in BOT_AI_VALID_DASH_INTERVAL_KEYS:
-                if k not in dash:
-                    errors.append(f"{prefix}: missing dashInterval '{k}'")
-                else:
-                    v = dash[k]
-                    if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v <= 0.0:
-                        errors.append(f"{prefix}: dashIntervals.{k} must be positive finite float")
-                    else:
-                        norm_dash[k] = round(float(v), 4)
-
-        # SkillIntervals
-        skills = p.get("skillIntervals")
-        norm_skills = {}
-        if not isinstance(skills, dict):
-            errors.append(f"{prefix}: skillIntervals must be an object")
-        else:
-            for k in skills:
-                if k not in BOT_AI_VALID_SKILL_INTERVAL_KEYS:
-                    errors.append(f"{prefix}: unknown skillInterval '{k}'")
-            for k in BOT_AI_VALID_SKILL_INTERVAL_KEYS:
-                if k not in skills:
-                    errors.append(f"{prefix}: missing skillInterval '{k}'")
-                else:
-                    v = skills[k]
-                    if not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) or v <= 0.0:
-                        errors.append(f"{prefix}: skillIntervals.{k} must be positive finite float")
-                    else:
-                        norm_skills[k] = round(float(v), 4)
-
-        if errors:
-            continue
-
-        if is_koth:
-            raw_target = koth_profiles
-        else:
-            raw_target = raw_validated_profiles
-        raw_target.append({
-            "profile": prof,
-            "mode": mode,
-            "parameterId": param_id,
-            "kickerId": kicker_id,
-            "kickerCostumeId": kicker_costume_id,
-            "rank": 13,
-            "motivations": norm_mots,
-            "scoreToDeposit": score_deposit,
-            "lowHpDepositThreshold": round(float(low_hp), 4),
-            "dashIntervals": norm_dash,
-            "skillIntervals": norm_skills,
-            "healDamageRate": round(float(heal_rate), 4),
-            "canLockon": can_lockon
-        })
-        if is_koth:
-            koth_profiles[-1]["koth"] = dict(p["koth"])
-
-    if is_v2:
-        for m in BOT_AI_EXPECTED_MODES:
-            for kid in range(1, 15):
-                if (m, kid) not in covered_v2:
-                    errors.append(f"Missing required profile entry for mode '{m}' and kickerId {kid}")
-    else:
-        for m in BOT_AI_EXPECTED_MODES:
-            for pr in BOT_AI_EXPECTED_PROFILES:
-                if (m, pr) not in covered_v1:
-                    errors.append(f"Missing required profile entry for mode '{m}' and profile '{pr}'")
-
-    if koth_count:
-        for kid in range(1, 15):
-            if kid not in covered_koth:
-                errors.append(f"Missing required profile entry for mode '{BOT_AI_KOTH_MODE}' and kickerId {kid}")
-
-    if errors:
-        return False, errors, None
-
-    if is_v2:
-        # Sort by (modeIndex, parameterId)
-        normalized_profiles = sorted(
-            raw_validated_profiles,
-            key=lambda item: (BOT_AI_EXPECTED_MODES[item["mode"]], item["parameterId"])
-        )
-    else:
-        # Transparent migration from 39 V1 profiles into 42 independent V2 profiles
-        v1_dict = {(p["mode"], p["profile"]): p for p in raw_validated_profiles}
-        migrated = []
-        for mode, mode_idx in BOT_AI_EXPECTED_MODES.items():
-            for kid in range(1, 15):
-                src_prof_name = BOT_AI_V1_INHERITANCE[kid]
-                src = v1_dict.get((mode, src_prof_name))
-                if src is None:
-                    errors.append(f"Cannot migrate: missing source profile ({mode}, {src_prof_name})")
-                    continue
-                param_id = BOT_AI_STABLE_PARAMETER_IDS[(mode_idx, kid)]
-                kicker_name = BOT_AI_KICKER_NAMES[kid]
-                costume_id = BOT_AI_KICKER_COSTUMES[kid]
-                migrated.append({
-                    "profile": kicker_name,
-                    "mode": mode,
-                    "parameterId": param_id,
-                    "kickerId": kid,
-                    "kickerCostumeId": costume_id,
-                    "rank": 13,
-                    "motivations": dict(src["motivations"]),
-                    "scoreToDeposit": src["scoreToDeposit"],
-                    "lowHpDepositThreshold": src["lowHpDepositThreshold"],
-                    "dashIntervals": dict(src["dashIntervals"]),
-                    "skillIntervals": dict(src["skillIntervals"]),
-                    "healDamageRate": src["healDamageRate"],
-                    "canLockon": src["canLockon"]
-                })
-        if errors:
-            return False, errors, None
-        normalized_profiles = sorted(
-            migrated,
-            key=lambda item: (BOT_AI_EXPECTED_MODES[item["mode"]], item["parameterId"])
-        )
-
-    normalized_payload = {
-        "$schema": payload.get("$schema", "./bot_ai_profiles.schema.json"),
-        "version": payload["version"],
-        "profiles": normalized_profiles + sorted(koth_profiles, key=lambda item: item["kickerId"])
-    }
-    return True, [], normalized_payload
 
 
 def read_koth_settings(path: Path) -> tuple[bytes, dict]:
@@ -1790,9 +1240,39 @@ def apply_status():
     return state
 
 
+def publish_command():
+    """The command Apply must run first, or None while the deployed API does not read from Otomo."""
+    try:
+        compose = DEPLOYED_COMPOSE.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    return PUBLISH_CMD if "Otomo__Enabled" in compose else None
+
+
+def publish_overrides(command):
+    """(ok, output) of publishing the overrides to Otomo."""
+    try:
+        completed = subprocess.run(
+            command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=PUBLISH_TIMEOUT,
+        )
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return False, "publish command failed: %s" % error
+    return completed.returncode == 0, _combined(completed)
+
+
 def apply_changes():
-    """(status, payload) after running the restart command and waiting for health."""
+    """(status, payload) after publishing (when Otomo is in use), restarting and waiting for health."""
     started = time.time()
+    publish = publish_command()
+    published = ""
+    if publish:
+        ok, published = publish_overrides(publish)
+        if not ok:
+            return 502, {
+                "ok": False, "command": publish, "output": published,
+                "error": "not published, so the API was not restarted and keeps the previous balance: %s"
+                         % (published[-600:] or "no output"),
+            }
     # A command that exits 0 without restarting anything (a bare "docker" from an unquoted systemd
     # Environment= line did exactly that) must not report success, so compare the container start time.
     container_started_before = api_started_at()
@@ -1810,7 +1290,7 @@ def apply_changes():
     except OSError as error:
         return 502, {"ok": False, "command": APPLY_CMD, "error": "apply command failed: %s" % error}
 
-    output = _combined(completed)
+    output = "\n".join(part for part in (published, _combined(completed)) if part)
     if completed.returncode != 0:
         return 502, {
             "ok": False, "command": APPLY_CMD,
@@ -2098,9 +1578,6 @@ class BalanceHandler(BaseHTTPRequestHandler):
         if path == "/api/enums":
             self.handle_enums()
             return
-        if path == "/api/bot-ai/profiles":
-            self.handle_get_bot_ai_profiles()
-            return
         if path == "/api/koth/settings":
             self.handle_get_koth_settings()
             return
@@ -2185,12 +1662,6 @@ class BalanceHandler(BaseHTTPRequestHandler):
             return
         if path == "/api/latest-information":
             self.handle_post_latest_information()
-            return
-        if path == "/api/bot-ai/profiles":
-            self.handle_post_bot_ai_profiles()
-            return
-        if path == "/api/bot-ai/profiles/revert":
-            self.handle_revert_bot_ai_profiles()
             return
         if path == "/api/koth/settings":
             self.handle_post_koth_settings()
@@ -2731,252 +2202,6 @@ class BalanceHandler(BaseHTTPRequestHandler):
                 return
             remaining -= len(chunk)
 
-    def handle_get_bot_ai_profiles(self):
-        durable_path, seed_path = get_bot_ai_files()
-        koth_durable_path, koth_seed_path = get_koth_bot_ai_files()
-        target_path = durable_path if durable_path.is_file() else seed_path
-        if not target_path.is_file():
-            self.send_error_json(404, "bot_ai_profiles.json not found")
-            return
-        with WRITE_LOCK:
-            try:
-                raw_bytes = target_path.read_bytes()
-                text = raw_bytes.decode("utf-8")
-                data = json.loads(text, parse_constant=_reject_json_constant, object_pairs_hook=_reject_json_duplicates)
-            except Exception as err:
-                self.send_error_json(500, f"could not read or parse bot_ai_profiles.json: {err}")
-                return
-
-            file_hash = _bot_ai_combined_hash(raw_bytes, koth_durable_path)
-            koth_entries = _load_koth_bot_entries(koth_durable_path)
-            if koth_entries is None:
-                koth_entries = _load_koth_bot_entries(koth_seed_path)
-
-        profiles_list = data.get("profiles", [])
-        if isinstance(profiles_list, list):
-            has_embedded_koth = any(isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE for p in profiles_list)
-            legacy = sum(1 for p in profiles_list
-                         if isinstance(p, dict) and p.get("mode") != BOT_AI_KOTH_MODE) == 39
-            if legacy:
-                valid, _, norm = validate_bot_ai_profiles(data)
-                if valid and norm:
-                    profiles_list = norm["profiles"]
-            # Priority: durable koth_bot_profiles.json > legacy embedded KotH > seed koth_bot_profiles.json > Flag fallback.
-            base_only = [p for p in profiles_list if not (isinstance(p, dict) and p.get("mode") == BOT_AI_KOTH_MODE)]
-            durable_koth = _load_koth_bot_entries(koth_durable_path)
-            if durable_koth is not None:
-                profiles_list = with_koth_profiles(base_only, durable_koth)
-            elif has_embedded_koth:
-                profiles_list = with_koth_profiles(profiles_list)
-            else:
-                profiles_list = with_koth_profiles(base_only, koth_entries)
-
-        self.send_json_with_headers(200, {
-            "ok": True,
-            "$schema": data.get("$schema", "./bot_ai_profiles.schema.json"),
-            "version": data.get("version", 1),
-            "profiles": profiles_list,
-            "hash": file_hash,
-            "revision": file_hash,
-            "source": "override" if target_path == durable_path and durable_path.is_file() else "seed",
-        }, {"ETag": f'"{file_hash}"'})
-
-    def handle_post_bot_ai_profiles(self):
-        body, error = self.read_body(max_bytes=131072)
-        if error is not None:
-            self.send_error_json(error[0], error[1])
-            return
-
-        try:
-            raw_text = body.decode("utf-8")
-            payload = json.loads(
-                raw_text,
-                parse_constant=_reject_json_constant,
-                object_pairs_hook=_reject_json_duplicates
-            )
-        except UnicodeDecodeError as decode_error:
-            self.send_error_json(400, f"body is not valid UTF-8: {decode_error}")
-            return
-        except ValueError as parse_error:
-            self.send_error_json(400, f"body is not valid JSON: {parse_error}")
-            return
-
-        if not isinstance(payload, dict):
-            self.send_error_json(400, "body must be a JSON object")
-            return
-
-        expected_hash = payload.get("expectedHash")
-        if not expected_hash:
-            if_match = self.headers.get("If-Match")
-            if if_match:
-                expected_hash = if_match.strip('"')
-
-        durable_path, seed_path = get_bot_ai_files()
-        koth_durable_path, koth_seed_path = get_koth_bot_ai_files()
-
-        with WRITE_LOCK:
-            if durable_path.is_symlink():
-                try:
-                    target_dest = os.readlink(durable_path)
-                except OSError:
-                    target_dest = "(desconocido)"
-                self.send_error_json(
-                    409,
-                    f"El archivo de configuración '{durable_path}' es un enlace simbólico que apunta a '{target_dest}'. "
-                    "Se rechaza la escritura (409) para preservar el enlace simbólico y su destino."
-                )
-                return
-
-            if koth_durable_path.is_symlink():
-                try:
-                    target_dest = os.readlink(koth_durable_path)
-                except OSError:
-                    target_dest = "(desconocido)"
-                self.send_error_json(
-                    409,
-                    f"El archivo de configuración '{koth_durable_path}' es un enlace simbólico que apunta a '{target_dest}'. "
-                    "Se rechaza la escritura (409) para preservar el enlace simbólico y su destino."
-                )
-                return
-
-            existing_text = None
-            if durable_path.exists():
-                try:
-                    existing_raw = durable_path.read_bytes()
-                    existing_text = existing_raw.decode("utf-8")
-                    # Reject silent overwrite if on-disk file is malformed
-                    json.loads(existing_text, parse_constant=_reject_json_constant, object_pairs_hook=_reject_json_duplicates)
-                except Exception as malformed_err:
-                    self.send_error_json(
-                        409,
-                        f"El archivo existente en disco está corrupto o malformado ({malformed_err}). "
-                        "No se sobrescribirá automáticamente para evitar pérdida de datos sin intervención del operador."
-                    )
-                    return
-
-                current_hash = _bot_ai_combined_hash(existing_raw, koth_durable_path)
-                if expected_hash and expected_hash != current_hash:
-                    self.send_json(409, {
-                        "ok": False,
-                        "conflict": True,
-                        "error": "Conflicto de concurrencia: El archivo fue modificado en el disco por otro proceso. "
-                                 "Recargue la configuración antes de guardar.",
-                        "currentHash": current_hash,
-                        "expectedHash": expected_hash,
-                    })
-                    return
-            else:
-                # First save: durable override does not exist yet. Validate against seed file.
-                if seed_path.exists():
-                    try:
-                        seed_raw = seed_path.read_bytes()
-                        existing_text = seed_raw.decode("utf-8")
-                        json.loads(existing_text, parse_constant=_reject_json_constant, object_pairs_hook=_reject_json_duplicates)
-                    except Exception as malformed_err:
-                        self.send_error_json(
-                            409,
-                            f"El archivo base de configuración está corrupto o malformado ({malformed_err}). "
-                            "No se creará el override automáticamente para evitar datos inconsistentes."
-                        )
-                        return
-
-                    seed_hash = _bot_ai_combined_hash(seed_raw, koth_durable_path)
-                    if expected_hash and expected_hash != seed_hash:
-                        self.send_json(409, {
-                            "ok": False,
-                            "conflict": True,
-                            "error": "Conflicto de concurrencia: El archivo base fue modificado antes de crear el override inicial. "
-                                     "Recargue la configuración antes de guardar.",
-                            "currentHash": seed_hash,
-                            "expectedHash": expected_hash,
-                        })
-                        return
-
-            is_valid, errors, normalized_payload = validate_bot_ai_profiles(payload)
-            if not is_valid:
-                self.send_error_json(400, "; ".join(errors))
-                return
-
-            base_profiles = [p for p in normalized_payload["profiles"] if p["mode"] != BOT_AI_KOTH_MODE]
-            incoming_koth = [p for p in normalized_payload["profiles"] if p["mode"] == BOT_AI_KOTH_MODE]
-
-            koth_to_write = incoming_koth
-            if not koth_to_write:
-                # Preserve existing KotH entries from separate file or legacy embedded file.
-                koth_to_write = _load_koth_bot_entries(koth_durable_path)
-                if koth_to_write is None and existing_text is not None:
-                    stored_data = json.loads(existing_text)
-                    stored_valid, _, stored_norm = validate_bot_ai_profiles(stored_data)
-                    if stored_valid:
-                        koth_to_write = [p for p in stored_norm["profiles"] if p["mode"] == BOT_AI_KOTH_MODE]
-                if not koth_to_write:
-                    koth_to_write = _load_koth_bot_entries(koth_seed_path) or []
-
-            # Keep bot_ai_profiles.json 100% compatible with origin/main (42 regular profiles only).
-            base_payload = {
-                "$schema": normalized_payload.get("$schema", "./bot_ai_profiles.schema.json"),
-                "version": normalized_payload.get("version", 1),
-                "profiles": base_profiles,
-            }
-
-            try:
-                if existing_text is not None:
-                    backup_bot_ai_profiles(existing_text)
-                if koth_durable_path.is_file():
-                    backup_bot_ai_profiles(koth_durable_path.read_text(encoding="utf-8"))
-            except OSError as backup_error:
-                self.send_error_json(500, f"could not write backup: {backup_error}")
-                return
-
-            try:
-                write_bot_ai_profiles(base_payload, target_path=durable_path)
-                if koth_to_write:
-                    koth_payload = {
-                        "version": normalized_payload.get("version", 1),
-                        "profiles": koth_to_write,
-                    }
-                    write_bot_ai_profiles(koth_payload, target_path=koth_durable_path)
-            except OSError as write_error:
-                self.send_error_json(500, f"could not write bot AI profiles: {write_error}")
-                return
-
-            new_hash = _bot_ai_combined_hash(durable_path.read_bytes(), koth_durable_path)
-
-        self.send_json_with_headers(200, {
-            "ok": True,
-            "written": len(base_profiles) + len(koth_to_write),
-            "hash": new_hash,
-            "revision": new_hash,
-            "path": str(durable_path),
-            "source": "override"
-        }, {"ETag": f'"{new_hash}"'})
-
-    def handle_revert_bot_ai_profiles(self):
-        durable_path, seed_path = get_bot_ai_files()
-        koth_durable_path, _ = get_koth_bot_ai_files()
-        with WRITE_LOCK:
-            if durable_path.is_symlink() or koth_durable_path.is_symlink():
-                self.send_error_json(409, "Cannot revert symlinked configuration file.")
-                return
-            if not durable_path.is_file() and not koth_durable_path.is_file():
-                self.send_error_json(404, "bot_ai_profiles.json has no override to revert")
-                return
-            try:
-                if durable_path.is_file():
-                    backup_bot_ai_profiles(durable_path.read_text(encoding="utf-8"))
-                    durable_path.unlink()
-                if koth_durable_path.is_file():
-                    backup_bot_ai_profiles(koth_durable_path.read_text(encoding="utf-8"))
-                    koth_durable_path.unlink()
-            except OSError as err:
-                self.send_error_json(500, f"could not revert bot AI profiles: {err}")
-                return
-        self.send_json(200, {
-            "ok": True,
-            "reverted": "bot_ai_profiles",
-            "source": "seed" if seed_path.is_file() else None,
-        })
-
     def handle_get_koth_settings(self):
         with WRITE_LOCK:
             path, source = effective_koth_file()
@@ -3026,7 +2251,7 @@ class BalanceHandler(BaseHTTPRequestHandler):
             data.update(converted)  # the other keys keep their stored values and order
             try:
                 backup_table("koth_settings", raw.decode("utf-8"))
-                written = write_bot_ai_profiles(data, target_path=KOTH_SETTINGS_FILE)  # generic atomic writer
+                written = write_json_file(data, target_path=KOTH_SETTINGS_FILE)
             except OSError as write_error:
                 self.send_error_json(500, "could not write KotH settings: %s" % write_error)
                 return
@@ -3096,7 +2321,7 @@ def lan_addresses():
 
 
 def main(argv=None):
-    global MASTERS_DIR, OVERRIDE_DIR, BACKUP_DIR, BOT_AI_PROFILES_FILE, BOT_AI_SEED_FILE
+    global MASTERS_DIR, OVERRIDE_DIR, BACKUP_DIR
     parser = argparse.ArgumentParser(description="Balance WebUI for masters_*.json")
     parser.add_argument(
         "--port", type=int, default=int(os.environ.get("KF_BALANCE_PORT", "8765")),
@@ -3125,13 +2350,8 @@ def main(argv=None):
 
     if args.masters_dir:
         MASTERS_DIR = Path(args.masters_dir).expanduser()
-        if "KF_BOT_AI_SEED_PATH" not in os.environ:
-            seed_candidate = MASTERS_DIR / "bot_ai_profiles.json"
-            BOT_AI_SEED_FILE = seed_candidate if seed_candidate.is_file() else (CONFIG_DIR / "bot_ai_profiles.json")
     if args.override_dir:
         OVERRIDE_DIR = Path(args.override_dir).expanduser()
-        if "KF_BOT_AI_PROFILES_PATH" not in os.environ:
-            BOT_AI_PROFILES_FILE = OVERRIDE_DIR / "bot_ai_profiles.json"
     if args.backup_dir:
         BACKUP_DIR = Path(args.backup_dir).expanduser()
 
@@ -3179,7 +2399,6 @@ def main(argv=None):
     print("base masters: %s" % MASTERS_DIR)
     print("overrides (written here): %s" % OVERRIDE_DIR)
     print("backups: %s" % BACKUP_DIR)
-    print("bot AI durable profiles: %s (seed: %s)" % (BOT_AI_PROFILES_FILE, BOT_AI_SEED_FILE))
     if ADMIN_URL:
         print("maintenance via %s" % ADMIN_URL)
     else:

@@ -53,9 +53,33 @@ PROBE_SCORE_BASE = 7600         # + 0..49  -> 7600..7649
 PROBE_FRAME_END = 7699
 
 
+def role_log_enabled() -> bool:
+    """KFDIAG lines from the AI role caves (about 900 per battle) are opt-in.
+
+    KF_NATIVE builds run the caves from src/native/kfpatch/caves_gen.S, so after setting KF_AI_ROLE_LOG=1 rerun
+    scripts/re/kfpatch_cavegen.py <pristine libil2cpp.so> (the patcher refuses to build otherwise).
+    """
+    return os.environ.get("KF_AI_ROLE_LOG") == "1"
+
+
 def generate_ai_role_cave_bytes():
     from keystone import Ks, KS_ARCH_ARM64, KS_MODE_LITTLE_ENDIAN
     ks = Ks(KS_ARCH_ARM64, KS_MODE_LITTLE_ENDIAN)
+
+    # The probes call log_probe either way; without KF_AI_ROLE_LOG=1 it is NOPs (same size, same layout) and a ret.
+    log_body = """
+        stp x29, x30, [sp, #-0x30]!
+        mov x29, sp
+        stp x0, x1, [sp, #0x10]
+        stp x2, x3, [sp, #0x20]
+        mov w3, w0
+        mov w0, #3
+        adr x1, tag_kfdiag
+        adr x2, fmt_kfdiag
+        bl LOG_PRINT
+        ldp x2, x3, [sp, #0x20]
+        ldp x0, x1, [sp, #0x10]
+        ldp x29, x30, [sp], #0x30""" if role_log_enabled() else "        nop\n" * 12
 
     asm = f"""
     .equ LOG_PRINT, {LOG_PRINT_PLT}
@@ -285,18 +309,7 @@ def generate_ai_role_cave_bytes():
         b RET_ADDR
 
     log_probe:
-        stp x29, x30, [sp, #-0x30]!
-        mov x29, sp
-        stp x0, x1, [sp, #0x10]
-        stp x2, x3, [sp, #0x20]
-        mov w3, w0
-        mov w0, #3
-        adr x1, tag_kfdiag
-        adr x2, fmt_kfdiag
-        bl LOG_PRINT
-        ldp x2, x3, [sp, #0x20]
-        ldp x0, x1, [sp, #0x10]
-        ldp x29, x30, [sp], #0x30
+{log_body}
         ret
 
     tag_kfdiag:

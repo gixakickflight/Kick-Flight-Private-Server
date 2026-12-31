@@ -111,6 +111,23 @@ The label is temporary: a late result recomputes the participant status and the 
 still in memory (10 minutes after its outcome). It stays only if the result comes later than that or after a server
 restart. It affects the ops panel only. The threshold was not changed.
 
+## On the otomo adapter
+
+This branch keeps no rank, streak or badge of its own, so the storage notes under "Progression" describe `main` only.
+Here the same separation is otomo's:
+
+- Rank: session's ladder `king_of_the_hill` (`Otomo:Social:RuleTypeNames:10`). It must be in the published
+  `session.rank` `rule_types`; without it the mode stays off and the log says why. Start, floor and points are the
+  document's, so a new player starts at 200 (C), not `main`'s 2900.
+- Casual rule 9 moves that ladder too, through `regular_win` / `regular_loss`, as every regular match does here.
+- Badges: the `battle.result` fact carries `rule_type` 10 and, when ranked, `rank_rule` 10. No track reads 10 yet.
+- Tables: the rows are laid over the current otomo release on every publish. If a later release cannot carry them (rule
+  id 9 or 10 taken), the previous catalogue stays served and an error is logged.
+- Bots: `KingOfTheHill` rows in `kf.bot_ai_profiles` win; without them `config/koth_bot_profiles.json` is used. The
+  `/balance` panel edits only the zone settings.
+- Activation: publish `session.rank`, raise the Android minimum in otomo's update gate, then set `KF_KOTH_ENABLED=true`
+  and recreate the API container.
+
 ## Progression (separate from Flag)
 
 VERIFIED here means server code and tests. Client statements come from static analysis of Android 2.11.0
@@ -224,16 +241,17 @@ The ranked push text names no mode.
 
 ## Activation and rollback
 
-A KotH-unaware client would play plain Flag under the KotH name, so the order matters. Note that
-`Harness__KothRankMinClientVersion` is **empty** by default: while empty, the server does **not** send the KotH rank
-entry (`battleRuleType 10`) in `/home/index`.
+A KotH-unaware client would play plain Flag under the KotH name, so the order matters.
+`Harness__KothRankMinClientVersion` defaults to `2.11.900` (code and compose; an empty env value gets the default too):
+`/home/index` sends the KotH rank entry (`battleRuleType 10`) to Android clients from that version on. Set it to `off`
+to stop sending it.
 
 1. Merge PR #104 to `main` (deploys server with KotH disabled by default, `koth_bot_profiles.json` separate for safe
    rollback, and catalog revision `47` additive over `46`).
 2. Build & publish the signed Android APK with `KF_NATIVE=1` (passing the mandatory release gate in `AGENTS.md`
    against the live VPS).
-3. Raise the Android minimum client version (after release-gate proof) and set `Harness__KothRankMinClientVersion` to
-   the KotH APK version (so clients receive KotH rank `battleRuleType 10` in `/home/index`).
+3. Raise the Android minimum client version (after release-gate proof). `Harness__KothRankMinClientVersion` already
+   defaults to the first KotH APK (`2.11.900`).
 4. Set `KF_KOTH_ENABLED=true` in `/opt/kickflight/.env` and recreate the `api` container with `--force-recreate`.
 
 `docker restart` (the panel's Apply button) does **not** re-read `.env`. A normal deploy recreates the container
