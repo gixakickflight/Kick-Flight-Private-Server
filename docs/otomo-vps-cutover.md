@@ -48,6 +48,18 @@ Things to know:
 - `publish.sh --dry-run` lists some balance namespaces as "would cut a version" even when nothing changed; the real run
   answers "already serves this content".
 
+## Before turning a festival on
+
+As root, from a copy of the release being deployed, after the newer fork (if any) is installed in `/opt/kf-otomo`:
+
+```sh
+python3 scripts/otomo/check_festival_capsules.py /opt/kf-otomo   # must print OK
+```
+
+- [ ] The check prints `OK`. Do not set `KF_FESTIVAL_ENABLED=true` otherwise.
+- [ ] Set it and deploy. The deploy publishes the capsule pool and classes before it replaces the containers; if the
+      release is already deployed, publish with the balance panel's Apply first. Publishing again changes nothing.
+
 ## What players see at the cutover
 
 Observed on two emulators with the published 2.11.900 APK (not on phones or iOS).
