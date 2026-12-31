@@ -61,9 +61,9 @@ public sealed partial class FakeOtomoEconomy
         return (price.Currency, price.Amount * Math.Max(1, units));
     }
 
-    private static string? GuardRefusal(DateTimeOffset availableAt)
+    private static string? GuardRefusal(DateTimeOffset availableAt, DateTimeOffset now)
     {
-        var wait = availableAt - DateTimeOffset.UtcNow;
+        var wait = availableAt - now;
         // A second of slack: the adapter's and the fake's clocks are read a moment apart.
         return wait < DelayMin - TimeSpan.FromSeconds(1) || wait > DelayMax + TimeSpan.FromSeconds(1)
             ? "available_at_out_of_range"

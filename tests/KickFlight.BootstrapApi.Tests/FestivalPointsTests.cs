@@ -131,6 +131,9 @@ public sealed partial class KothTests
         Assert.Equal((FestivalEvent.Wire(start), FestivalEvent.Wire(start.AddDays(3))),
             (term["startDatetime"]!.GetValue<string>(), term["endDatetime"]!.GetValue<string>()));
         Assert.Equal(on.Table("MissionReward").Count, on.Table("MissionReward").Select(row => Int(row, "id")).Distinct().Count());
+        // Blank, so the client writes nothing over the tab's logo.
+        var tab = on.Table("Translation").Single(row => row["key"]!.GetValue<string>() == "missionListType.festival")!;
+        Assert.Equal("", tab["text"]!.GetValue<string>());
     }
 
     [Theory]

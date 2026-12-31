@@ -222,8 +222,7 @@ public sealed partial class DemoSessionApi
                 BadgeBattleOutcome.Loss or BadgeBattleOutcome.Tie => festival.LossPoints,
                 _ => 0
             };
-            while (entry.Battles.Count >= MaxRememberedFestivalBattles) entry.Battles.Remove(entry.Battles.Keys.First());
-            entry.Battles[battleEntryId] = earned;
+            entry.Remember(battleEntryId, earned, MaxRememberedFestivalBattles);
             entry.Points += earned;
             SaveUserState(state);
             _logger.LogInformation("Festival {EventId}: {UserId} earned {Points} for team {TeamId} (total {Total})",
@@ -322,7 +321,7 @@ public sealed partial class DemoSessionApi
             try
             {
                 await _economy.CreateEntitlementAsync(new EconomyEntitlementRequest(ticket.OtomoPlayerId, CapsuleKind,
-                    $"{CapsuleRulePrefix}festival.{prize.Discs}", "festival", DateTimeOffset.UtcNow + FestivalCapsuleWait, null,
+                    $"{CapsuleRulePrefix}festival.{prize.Discs}", "festival", _timeProvider.GetUtcNow() + FestivalCapsuleWait, null,
                     ProgressKeyPart($"festival:{prize.EventId}")), cancellationToken);
             }
             catch (OtomoEconomyException exception) when (exception.Code == "entitlement_cap")

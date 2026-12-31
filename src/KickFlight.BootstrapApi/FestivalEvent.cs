@@ -297,6 +297,8 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
     {
         yield return ("common.battleRuleFestival", Name);
         yield return ("common.battleRuleFestivalMatch", Name);
+        // The mission window's Festival tab is a logo; the client writes this label over it. Blank in every language.
+        yield return ("missionListType.festival", "");
         for (var page = 0; page < Rules.Count; page++)
         {
             yield return ($"battleRuleDescription.festival{page + 1}Title", Rules[page].Title);
@@ -356,6 +358,15 @@ public sealed class FestivalEntry
     public int Points { get; set; }
     /// <summary>What each recent battle earned, so a result the client sends twice counts once.</summary>
     public Dictionary<string, int> Battles { get; set; } = new();
+
+    /// <summary>Records a battle, dropping the oldest ones past <paramref name="max"/>.</summary>
+    public void Remember(string battleEntryId, int earned, int max)
+    {
+        // A new dictionary instead of Remove: a freed slot is reused, which would lose the insertion order.
+        if (Battles.Count >= max) Battles = Battles.Skip(Battles.Count - max + 1).ToDictionary();
+        Battles[battleEntryId] = earned;
+    }
+
     public bool ResultShown { get; set; }
     /// <summary>Whether this event's prize has been added to SessionState.FestivalPrizes (or there is none to add).</summary>
     public bool PrizeDecided { get; set; }

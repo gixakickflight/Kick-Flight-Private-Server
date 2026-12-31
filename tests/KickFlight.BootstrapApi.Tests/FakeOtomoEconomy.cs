@@ -52,6 +52,8 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
     // The players whose task list carries the festival tracks (kf-otomo's to declare); what they count is what was
     // reported to the progress route.
     public System.Collections.Concurrent.ConcurrentDictionary<string, bool> FestivalTrackAccounts { get; } = new();
+    // For a test whose API clock has travelled: the delay guard reads that player's clock, as if both had moved together.
+    public System.Collections.Concurrent.ConcurrentDictionary<string, TimeProvider> Clocks { get; } = new();
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Track, int Step)> _festivalClaims = new();
 
     private static readonly (string Track, string Counter, long[] Targets)[] FestivalTrackTable =
@@ -724,7 +726,8 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
                 return Error(context, StatusCodes.Status422UnprocessableEntity, "class_unknown", "the rule names no configured reward class");
             if (!CapsuleClasses.Contains(rule))
                 return Error(context, StatusCodes.Status422UnprocessableEntity, "class_not_allowed", "the kind does not pay that class");
-            if (GuardRefusal(availableAt) is { } guard)
+            var now = Clocks.TryGetValue(playerId, out var clock) ? clock.GetUtcNow() : DateTimeOffset.UtcNow;
+            if (GuardRefusal(availableAt, now) is { } guard)
                 return Error(context, StatusCodes.Status422UnprocessableEntity, guard, "available_at is outside the kind's delay");
 
             lock (_lock)

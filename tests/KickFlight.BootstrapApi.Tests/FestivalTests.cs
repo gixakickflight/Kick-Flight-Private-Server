@@ -311,6 +311,8 @@ public sealed partial class KothTests
         await JsonAsync(arena, 0, "/home/index", new { });
         Assert.Empty(Festival(winner)); // still open: nothing yet
 
+        // From here on the API's clock is the future one, and economy's has moved with it.
+        economy.Clocks[winner] = economy.Clocks[loser] = arena.Clock;
         arena.Clock.Now = start.AddDays(4).AddHours(1);
         for (var visit = 0; visit < 2; visit++)
         {
@@ -320,6 +322,9 @@ public sealed partial class KothTests
         }
         Assert.Equal(new[] { "match.capsule.festival.3" }, Festival(winner));
         Assert.Empty(Festival(loser));
+        // Due by the API's clock, to the second the economy wire keeps.
+        var due = economy.EntitlementsOf(winner).Single(row => row.Rule == "match.capsule.festival.3").AvailableAt;
+        Assert.InRange(due, arena.Clock.Now.AddMinutes(15).AddSeconds(-1), arena.Clock.Now.AddMinutes(15).AddSeconds(1));
 
         // The loser opens one after the event is gone altogether, and the next Home hands the prize out.
         arena.Clock.Now = start.AddDays(20);
@@ -335,6 +340,19 @@ public sealed partial class KothTests
         Assert.Equal(0, economy.BalanceOf(loser, "capsule_festival"));
         await JsonAsync(arena, 1, "/home/index", new { });
         Assert.Single(Festival(loser));
+    }
+
+    [Fact]
+    public void Remembered_battles_drop_the_oldest_first_also_after_a_reload()
+    {
+        var entry = new FestivalEntry();
+        for (var i = 1; i <= 5; i++) entry.Remember($"b{i}", i, 3);
+        Assert.Equal(new[] { "b3", "b4", "b5" }, entry.Battles.Keys);
+
+        var loaded = JsonSerializer.Deserialize<FestivalEntry>(JsonSerializer.Serialize(entry))!;
+        loaded.Remember("b6", 6, 3);
+        loaded.Remember("b7", 7, 3);
+        Assert.Equal(new[] { "b5", "b6", "b7" }, loaded.Battles.Keys);
     }
 
     [Fact]
