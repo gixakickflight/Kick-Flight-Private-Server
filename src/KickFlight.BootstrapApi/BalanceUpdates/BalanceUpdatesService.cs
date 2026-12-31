@@ -8,12 +8,12 @@ namespace KickFlight.BootstrapApi.BalanceUpdates;
 /// <summary>Hook for the translator: called after a publish (and, later, a preview). Must return quickly.</summary>
 public interface IBalanceTranslationQueue
 {
-    void Enqueue(string postId, int revision);
+    void Enqueue(string postId, int revision, bool retryFailed = true);
 }
 
 public sealed class NullBalanceTranslationQueue : IBalanceTranslationQueue
 {
-    public void Enqueue(string postId, int revision) { }
+    public void Enqueue(string postId, int revision, bool retryFailed = true) { }
 }
 
 /// <summary>A rejected request: an HTTP status and a body made of machine codes.</summary>
@@ -254,11 +254,11 @@ public sealed partial class BalanceUpdatesService
         });
 
     /// <summary>Asks the translator to work on a post; failures are logged and never reach the caller.</summary>
-    public void QueueTranslations(string postId, int revision)
+    public void QueueTranslations(string postId, int revision, bool retryFailed = true)
     {
         try
         {
-            _translations.Enqueue(postId, revision);
+            _translations.Enqueue(postId, revision, retryFailed);
         }
         catch (Exception ex)
         {
@@ -298,8 +298,10 @@ public sealed partial class BalanceUpdatesService
         }
 
         // A publish or dismiss that saved the post but not the state: finish it.
+        // Oldest first: when state.json was lost, the baseline must end on the newest snapshot already announced.
         foreach (var post in posts.Where(post => IsAutoKind(post) && !state.Consumed.Contains(post.Id) &&
-                     (post.PublishedAt is not null || post.Status == BalancePostStatuses.Dismissed)))
+                     (post.PublishedAt is not null || post.Status == BalancePostStatuses.Dismissed))
+                     .OrderBy(post => post.PublishedAt ?? post.UpdatedAt))
         {
             Consume(state, post);
         }
@@ -633,7 +635,8 @@ public sealed partial class BalanceUpdatesService
         if (string.IsNullOrWhiteSpace(content.Title)) codes.Add("title_required");
         if (string.IsNullOrWhiteSpace(content.Body)) codes.Add("body_required");
 
-        var unknown = UnknownNames(content, int.MaxValue);
+        // Capped: every unknown name is a fuzzy search of the whole catalogue, under the store lock.
+        var unknown = UnknownNames(content, 50);
 
         if (unknown.Count > 0) codes.Add("unknown_name");
 

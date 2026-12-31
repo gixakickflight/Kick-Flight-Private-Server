@@ -19,7 +19,7 @@ public sealed partial class BalanceUpdatesService
     }
 
     /// <summary>After a publish: marks what needs a translation and returns the source hashes with pending work.</summary>
-    public IReadOnlyList<string> MarkTranslationsPending(string postId) => Locked(() =>
+    public IReadOnlyList<string> MarkTranslationsPending(string postId, bool retryFailed = true) => Locked(() =>
     {
         var post = Find(postId);
         var changed = false;
@@ -39,6 +39,7 @@ public sealed partial class BalanceUpdatesService
                 }
 
                 if (translation.Origin == TranslationOrigins.Manual) continue;
+                if (!retryFailed && translation.State == TranslationStates.Failed) continue;
 
                 var current = translation.SourceHash == content.SourceHash && translation.Body.Length > 0;
                 var state = current && (translation.Origin == TranslationOrigins.Template ||

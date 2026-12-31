@@ -105,6 +105,36 @@ public sealed class BalanceUpdatesStoreTests : IDisposable
     }
 
     [Fact]
+    public void Lost_state_file_rebuilds_the_baseline_from_the_newest_announcement()
+    {
+        for (var value = 2; value <= 7; value++)
+        {
+            var service = Boot(value, 1);
+            var draft = Draft(service);
+            service.Publish(draft.Id, draft.Revision, "ana");
+        }
+
+        File.Delete(Path.Combine(_directory, "state.json"));
+
+        Assert.Null(Boot(7, 1).Status.AutoDraftId);
+    }
+
+    [Fact]
+    public void Failed_write_leaves_no_temporary_file()
+    {
+        // A directory where state.json goes makes the final rename fail.
+        Directory.CreateDirectory(Path.Combine(_directory, "state.json"));
+        var service = new BalanceUpdatesService(
+            new BalancePostStore(_directory), () => Snapshot(2, 1), _ => Reference, Catalog,
+            new NullBalanceTranslationQueue(), TimeProvider.System, NullLogger.Instance);
+
+        service.Initialize();
+
+        Assert.Equal("failed", service.Status.DiffState);
+        Assert.Empty(Directory.EnumerateFiles(_directory, "*.tmp", SearchOption.AllDirectories));
+    }
+
+    [Fact]
     public void Publish_dismiss_and_restart_neither_lose_nor_repeat_changes()
     {
         var service = Boot(2, 1);

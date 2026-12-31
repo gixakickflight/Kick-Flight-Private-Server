@@ -81,7 +81,7 @@ var demoSessionApi = app.Services.GetRequiredService<DemoSessionApi>();
 var balanceUpdates = app.Services.GetRequiredService<BalanceUpdatesService>();
 balanceUpdates.Start();
 // A shutdown during the diff lets it finish writing instead of pulling the services and files from under it.
-app.Lifetime.ApplicationStopping.Register(() => balanceUpdates.Startup.Wait(TimeSpan.FromSeconds(20)));
+app.Lifetime.ApplicationStopping.Register(() => balanceUpdates.Startup.Wait(TimeSpan.FromSeconds(8))); // under Docker's 10 s stop timeout
 // One server_runs row per start, tagged with the release (KF_RELEASE_SHA from the deploy workflow): the Health
 // dashboard's default window starts at the first run of the current release.
 app.Services.GetRequiredService<OpsTelemetryService>().RecordServerStart(

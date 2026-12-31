@@ -32,9 +32,9 @@ public sealed class BalanceTranslationQueue : BackgroundService, IBalanceTransla
     /// <summary>Jobs queued or being worked on.</summary>
     public int Outstanding => Volatile.Read(ref _outstanding);
 
-    public void Enqueue(string postId, int revision)
+    public void Enqueue(string postId, int revision, bool retryFailed = true)
     {
-        foreach (var hash in _service().MarkTranslationsPending(postId)) Schedule(postId, hash);
+        foreach (var hash in _service().MarkTranslationsPending(postId, retryFailed)) Schedule(postId, hash);
     }
 
     /// <summary>Queues the translations already marked pending for this source text.</summary>

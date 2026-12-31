@@ -156,6 +156,29 @@ public sealed class BalanceTranslationTests : IDisposable
     }
 
     [Fact]
+    public async Task PreviewingDoesNotRetryFailedTranslations()
+    {
+        var client = new FakeClient((_, input) =>
+        {
+            input["body"] = "lost everything";
+            return FakeClient.Echo(input);
+        });
+        var (service, queue) = Build(client);
+        var draft = Draft(service);
+        service.QueueTranslations(draft.Id, draft.Revision, retryFailed: false);
+        await Idle(queue);
+        var sent = client.Requests.Count;
+
+        service.QueueTranslations(draft.Id, draft.Revision, retryFailed: false);
+        await Idle(queue);
+        Assert.Equal(sent, client.Requests.Count);
+
+        Publish(service, draft);
+        await Idle(queue);
+        Assert.True(client.Requests.Count > sent);
+    }
+
+    [Fact]
     public async Task ManualTextIsOnlyReplacedByAnExplicitRetry()
     {
         var client = new FakeClient();

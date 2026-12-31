@@ -130,7 +130,8 @@ public static class BalancePages
         shown.PublishedAt ??= time.GetUtcNow();
         var html = PostPage(service.Catalog, shown, content, lang, BalanceIcons.DataUri);
         var unknown = service.UnknownNames(content, MaxUnknownNames);
-        if (!unsaved) service.QueueTranslations(post!.Id, post.Revision);
+        // A preview must not spend the daily cap retrying what already failed; publish and "translate again" do.
+        if (!unsaved) service.QueueTranslations(post!.Id, post.Revision, retryFailed: false);
         return new Preview(html, unknown, Select(content, lang).State);
     }
 
