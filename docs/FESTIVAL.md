@@ -28,7 +28,12 @@ Team names, points, the crystal count and the prize are also drawn into the pict
     python scripts/make-festival-art.py <folder with the font and sprites> assets/generated/festival
     python scripts/build-festival-bundles.py --regenerate-catalog
 
-The folder needs `RoGSanSrfStd-UB.ttf` from the client and the game's own `ui_goods_thumbnail_5010006.png` and
+The pictures exist in en (`assets/generated/festival`), ja, es, pt and zh (a folder each); the client asks for its own
+language's `ui/localize/<language>/banner/festival/6/`. Team and event names come from `config/i18n/masters.psv`; the
+words that are only in pictures are `WORDS` in the script. They show no dates.
+
+The folder needs `RoGSanSrfStd-UB.ttf` (client font of `font/localize/ja`), `FOTC-arnewheib5heavy.otf` (the client's zh
+font, from `font/localize/zh`), and the game's own `ui_goods_thumbnail_5010006.png` and
 `ui_disc_thumbnail_<id>.png`. The teams have plain name plates: there is no team art.
 
 ## The prize
@@ -54,7 +59,7 @@ stays owed and the log says so. The results window has no place for prizes, so i
 ## Not done
 
 - The per-match point multiplier (`lotteryFestivalPointId`) and festival missions.
-- Pictures exist in English only. Other client languages show the windows without them.
+- Pictures in ko, fr and de are missing (the server does not translate into those languages either).
 - The pictures are new, except the capsule and the discs. None of the original event's art was preserved.
 - iOS is untested.
 
