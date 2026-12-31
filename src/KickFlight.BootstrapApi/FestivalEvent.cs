@@ -2,12 +2,16 @@ using System.Globalization;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using KickFlight.BootstrapApi.Otomo;
 
 namespace KickFlight.BootstrapApi;
 
 public sealed record FestivalTeam(int Id, string Name, string Color);
 
 public sealed record FestivalRulePage(string Title, string Text);
+
+/// <summary>One outcome of the point lottery (the client's LotteryFestivalPointParameter master).</summary>
+public sealed record FestivalMultiplier(int Id, string Name, int Coefficient, int Weight);
 
 /// <summary>Before the start, open for play, counting (the client's "aggregate"), results shown, over.</summary>
 public enum FestivalPhase { Before, Open, Counting, Results, Over }
@@ -29,6 +33,31 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
     public const int MinimumRank = 7;
     public const string SettingsFileName = "festival_settings.json";
     private const string DateFormat = "yyyy-MM-ddTHH:mm:sszzz";
+
+    /// <summary>
+    /// Drawn by the server for each festival match; the player chooses and pays nothing. Empty means no lottery.
+    /// </summary>
+    public IReadOnlyList<FestivalMultiplier> Multipliers { get; init; } = [];
+
+    /// <summary>The Festival tab's missions. Empty unless missions_enabled: economy has to hold their tracks first.</summary>
+    public IReadOnlyList<EconomyMissions.Mission> Missions { get; init; } = [];
+
+    private const string LotteryTable = "LotteryFestivalPointParameter";
+    private const string MissionTrackPrefix = "mission.festival.";
+    private const int MissionTermId = 2, MissionConditionId = 2;
+
+    /// <summary>
+    /// The multiplier of one match: the same for everyone in it and for a repeated request, so nothing is stored and
+    /// nothing is taken from the client. Null without a lottery or a match id.
+    /// </summary>
+    public FestivalMultiplier? Draw(string? battleId)
+    {
+        if (Multipliers.Count == 0 || string.IsNullOrEmpty(battleId)) return null;
+        var hash = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes($"{EventId}:{battleId}"));
+        var roll = (int)(System.Buffers.Binary.BinaryPrimitives.ReadUInt32LittleEndian(hash)
+                         % (uint)Multipliers.Sum(row => row.Weight));
+        return Multipliers.First(row => (roll -= row.Weight) < 0);
+    }
 
     public FestivalPhase PhaseAt(DateTimeOffset now) =>
         now < Start ? FestivalPhase.Before
@@ -65,7 +94,14 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
             root.GetProperty("teams").EnumerateArray()
                 .Select(team => new FestivalTeam(team.GetProperty("id").GetInt32(), Text(team, "name"), Text(team, "color"))).ToArray(),
             root.GetProperty("rules").EnumerateArray()
-                .Select(rule => new FestivalRulePage(Text(rule, "title"), Text(rule, "text"))).ToArray());
+                .Select(rule => new FestivalRulePage(Text(rule, "title"), Text(rule, "text"))).ToArray())
+        {
+            Multipliers = root.TryGetProperty("point_lottery", out var lottery)
+                ? lottery.EnumerateArray().Select(row => new FestivalMultiplier(row.GetProperty("id").GetInt32(),
+                    Text(row, "name"), row.GetProperty("coefficient").GetInt32(), row.GetProperty("weight").GetInt32())).ToArray()
+                : [],
+            Missions = ParseMissions(root)
+        };
 
         if (!(parsed.Start < parsed.End && parsed.End <= parsed.ResultAt && parsed.ResultAt < parsed.ResultUntil))
             throw new InvalidDataException("the dates must run start < end <= result_at < result_until");
@@ -82,7 +118,51 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         if (parsed.WinnerDiscs is < 1 or > 5 || parsed.OtherDiscs is < 1 or > 5)
             throw new InvalidDataException("winner_discs and other_discs must be 1..5");
         if (parsed.WinPoints < 0 || parsed.LossPoints < 0) throw new InvalidDataException("points cannot be negative");
+        // The client truncates the coefficient to an integer on screen, so only whole ones are honest.
+        if (parsed.Multipliers.Any(row => row.Id <= 0 || row.Coefficient is < 1 or > 10 || row.Weight is < 1 or > 1000)
+            || parsed.Multipliers.Select(row => row.Id).Distinct().Count() != parsed.Multipliers.Count)
+            throw new InvalidDataException("point_lottery needs unique positive ids, coefficients 1..10 and weights 1..1000");
         return parsed;
+    }
+
+    // Checked whether or not they are switched on, so a bad table is found before the day it is.
+    private static IReadOnlyList<EconomyMissions.Mission> ParseMissions(JsonElement root)
+    {
+        if (!root.TryGetProperty("missions", out var list)) return [];
+        var missions = list.EnumerateArray().Select(row =>
+        {
+            var id = row.GetProperty("id").GetInt32();
+            var track = row.GetProperty("track").GetString() ?? "";
+            var title = row.GetProperty("title").GetString() ?? "";
+            // MissionType (dump.cs): BattlePlay 4, BattleWin 5.
+            var type = row.GetProperty("condition").GetString() switch
+            {
+                "play" => 4,
+                "win" => 5,
+                var other => throw new InvalidDataException($"a festival mission counts play or win, not {other}")
+            };
+            var steps = row.GetProperty("steps").EnumerateArray().Select((step, index) =>
+            {
+                var coins = step.TryGetProperty("coins", out var c) ? c.GetInt32() : 0;
+                var tickets = step.TryGetProperty("tickets", out var t) ? t.GetInt32() : 0;
+                var rewards = new List<EconomyMissions.Reward>();
+                if (coins > 0) rewards.Add(EconomyMissions.Coins(coins));
+                if (tickets > 0) rewards.Add(EconomyMissions.Tickets(tickets));
+                var target = step.GetProperty("target").GetInt64();
+                if (target <= 0 || coins < 0 || tickets < 0 || rewards.Count == 0)
+                    throw new InvalidDataException("a festival mission step needs a positive target and a reward");
+                return new EconomyMissions.Step(index, target, rewards);
+            }).ToArray();
+            // 4xx: the other mission ids are 1xx and 3xx.
+            if (id is < 401 or > 499 || !track.StartsWith(MissionTrackPrefix, StringComparison.Ordinal) || title.Length == 0
+                || steps.Length is 0 or > 9 || steps.Zip(steps.Skip(1)).Any(pair => pair.First.Target >= pair.Second.Target))
+                throw new InvalidDataException("a festival mission needs an id 401..499, a mission.festival. track, a title and rising steps");
+            return new EconomyMissions.Mission(track, id, type, 3 /* MissionTermType.Limited */, title, steps);
+        }).ToArray();
+        if (missions.Select(m => m.MissionId).Distinct().Count() != missions.Length
+            || missions.Select(m => m.TrackId).Distinct().Count() != missions.Length)
+            throw new InvalidDataException("festival mission ids and tracks are unique");
+        return root.TryGetProperty("missions_enabled", out var enabled) && enabled.GetBoolean() ? missions : [];
     }
 
     // --- masters -------------------------------------------------------------------------------------------------
@@ -91,6 +171,11 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
 
     /// <summary>Tables ApplyTo reads and replaces.</summary>
     public static readonly string[] Tables = ["BattleRule", "BattleRuleField", "BattleRuleParameter", "Field", "Festival", "FestivalTeam", "Translation"];
+
+    /// <summary>The served tables this event needs to read.</summary>
+    public IEnumerable<string> ReadTables => Missions.Count == 0
+        ? Tables
+        : Tables.Concat(["Mission", "MissionTask", "MissionReward", "MissionTerm", "MissionCondition"]);
 
     /// <summary>Writes this event into the served tables (name to plain JSON). Rows of other rules never move.</summary>
     public void ApplyTo(IDictionary<string, string> tables)
@@ -143,6 +228,69 @@ public sealed record FestivalEvent(string EventId, string Name, string Theme, Da
         tables["Festival"] = JsonSerializer.Serialize(new[] { new { id = 1, battleRuleId = RuleId, theme = Theme } }, Json);
         tables["FestivalTeam"] = JsonSerializer.Serialize(
             Teams.Select(team => new { id = team.Id, battleRuleId = RuleId, name = team.Name, color = team.Color }), Json);
+        if (Multipliers.Count > 0)
+            tables[LotteryTable] = JsonSerializer.Serialize(Multipliers.Select(row => new
+            {
+                id = row.Id, lotteryFestivalPointId = row.Id, name = row.Name, coefficient = row.Coefficient
+            }), Json);
+        if (Missions.Count > 0) ApplyMissions(tables);
+    }
+
+    // The client files a mission under its Festival tab by the condition's battleRuleId (MissionUtil.GetFestivalMissionTasks).
+    private void ApplyMissions(IDictionary<string, string> tables)
+    {
+        var missionIds = Missions.Select(m => m.MissionId).ToHashSet();
+        var taskIds = Missions.SelectMany(m => m.Steps.Select(step => m.TaskId(step.Index))).ToHashSet();
+
+        JsonArray Without(string table, string column, HashSet<int> ids)
+        {
+            var rows = Rows(tables, table);
+            foreach (var row in rows.OfType<JsonObject>().Where(row => Int(row, column) is { } id && ids.Contains(id)).ToList())
+                rows.Remove(row);
+            return rows;
+        }
+        void Add(JsonArray rows, object row) => rows.Add(JsonSerializer.SerializeToNode(row, Json));
+
+        var missions = Without("Mission", "id", missionIds);
+        var tasks = Without("MissionTask", "id", taskIds);
+        var rewards = Without("MissionReward", "missionTaskId", taskIds);
+        var rewardId = rewards.OfType<JsonObject>().Select(row => Int(row, "id") ?? 0).DefaultIfEmpty(0).Max();
+        foreach (var mission in Missions)
+        {
+            Add(missions, new
+            {
+                id = mission.MissionId, missionType = mission.MissionType, missionTermType = mission.TermType,
+                missionTargetType = 1, randomGroupId = 0, title = mission.Title, sortOrder = mission.MissionId,
+                missionTermId = MissionTermId, missionConditionId = MissionConditionId, displayFlag = true, presentFlag = false
+            });
+            foreach (var step in mission.Steps)
+            {
+                Add(tasks, new { id = mission.TaskId(step.Index), missionId = mission.MissionId, value = step.Target, displayFlag = true });
+                foreach (var reward in step.Rewards)
+                    Add(rewards, new
+                    {
+                        id = ++rewardId, missionTaskId = mission.TaskId(step.Index), goodsType = reward.GoodsType,
+                        goodsId = EconomyMissions.GoodsThumbnailId(reward.GoodsType), amount = reward.Amount
+                    });
+            }
+        }
+
+        var terms = Without("MissionTerm", "id", [MissionTermId]);
+        Add(terms, new
+        {
+            id = MissionTermId, startDatetime = Wire(Start), endDatetime = Wire(End), entryStartDatetime = Wire(Start),
+            entryEndDatetime = Wire(End), availableTermDay = 0, receiptExpirationDatetime = Wire(ResultUntil), displayFlag = true
+        });
+        var conditions = Without("MissionCondition", "id", [MissionConditionId]);
+        Add(conditions, new
+        {
+            id = MissionConditionId, battleRuleId = RuleId, battleRuleType = -1, battleEntryType = -1, roleType = -1,
+            kickerId = 0, premiumId = 0, seasonPassId = 0, missionTargetGroupId = 0, tweetText = ""
+        });
+
+        foreach (var (name, rows) in new[] { ("Mission", missions), ("MissionTask", tasks), ("MissionReward", rewards),
+                     ("MissionTerm", terms), ("MissionCondition", conditions) })
+            tables[name] = rows.ToJsonString(Json);
     }
 
     private IEnumerable<(string Key, string Text)> Texts()

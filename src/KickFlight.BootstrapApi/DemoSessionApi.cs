@@ -3255,6 +3255,8 @@ public sealed partial class DemoSessionApi : IDisposable
         var guardianId = GuardianBalance.RowId(battleRuleId, guardianRank);
         // The arena: the room's draw (same for every human in it) or a fresh draw when the room is unknown.
         var fieldId = _matchmaking.GetRoomFieldId(battleId) ?? _matchmaking.PickField(battleRuleId);
+        // Drawn here for the client's ready screen and again, identically, when the result pays it.
+        var lotteryFestivalPointId = battleRuleId == FestivalEvent.RuleId ? _festival?.Draw(battleId)?.Id ?? 0 : 0;
         var resp = new
         {
             fieldId,
@@ -3263,7 +3265,7 @@ public sealed partial class DemoSessionApi : IDisposable
                 id = guardianId,
                 rank = guardianRank
             },
-            lotteryFestivalPointId = 0
+            lotteryFestivalPointId
         };
 
         context.Response.Headers["x-app-status-code"] = "0";
@@ -3578,9 +3580,12 @@ public sealed partial class DemoSessionApi : IDisposable
         // A regular-match win counts, and the MVP flag is the validated report's: the caller's own row in userScoreList
         // (the result body has no top-level mvpFlag).
         var mvpBattle = creditedReport is not null && creditedReport.Stats.GetValueOrDefault(BadgeStatNames.Mvp) > 0;
+        // Before the counters: a festival mission counts only a battle the festival accepted.
+        var festivalPoint = CreditFestivalBattle(state, battleEntryId, ownedEntry?.BattleRuleId, statReport);
         if (playedMatch)
         {
-            await ReportBattleProgressAsync(ticket, battleEntryId, wonBattle, killCount, mvpBattle,
+            var festivalMissions = FestivalMissions().Count > 0 && IsCreditedFestivalBattle(state, battleEntryId);
+            await ReportBattleProgressAsync(ticket, battleEntryId, wonBattle, killCount, mvpBattle, festivalMissions,
                 context.RequestAborted);
         }
 
@@ -3602,8 +3607,6 @@ public sealed partial class DemoSessionApi : IDisposable
         // entitlement trigger mints it. Keyed by the entry, so a retried result shows the same capsule.
         var capsule = await ShownBattleCapsuleAsync(ticket, state, battleEntryId, battleHonors.Fact, context.RequestAborted);
         var missionProgress = await ReadMissionProgressAfterBattleAsync(ticket, state, context.RequestAborted);
-
-        var festivalPoint = CreditFestivalBattle(state, battleEntryId, ownedEntry?.BattleRuleId, statReport);
 
         var rank = new { battleRuleType, battlePoint = after.BattlePoint, rank = after.Rank };
         var resp = new
@@ -3629,7 +3632,8 @@ public sealed partial class DemoSessionApi : IDisposable
                 ? new { battleRuleId = 1, festivalTeamId = 0, festivalPoint = 0 }
                 : UserFestivalTeam(state),
             festivalPoint,
-            lotteryFestivalPointId = 0
+            lotteryFestivalPointId = ownedEntry?.BattleRuleId == FestivalEvent.RuleId
+                ? FestivalMultiplierOfEntry(battleEntryId)?.Id ?? 0 : 0
         };
 
         _ops.RecordBattleResult(state.UserId, battleEntryId, OpsClientInfo.FromRequest(context));

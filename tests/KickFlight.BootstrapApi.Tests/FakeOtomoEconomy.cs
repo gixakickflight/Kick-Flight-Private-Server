@@ -49,6 +49,61 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
     // One player's grants of one class that answer this status and code instead of paying, until removed.
     public ConcurrentDictionary<(string PlayerId, string Class), (int Status, string Code)> GrantFailures { get; } = new();
 
+    // The players whose task list carries the festival tracks (kf-otomo's to declare); what they count is what was
+    // reported to the progress route.
+    public System.Collections.Concurrent.ConcurrentDictionary<string, bool> FestivalTrackAccounts { get; } = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<string, (string Track, int Step)> _festivalClaims = new();
+
+    private static readonly (string Track, string Counter, long[] Targets)[] FestivalTrackTable =
+    [
+        ("mission.festival.xmas2026.play", "festival.play", [3, 10]),
+        ("mission.festival.xmas2026.win", "festival.win", [1, 5])
+    ];
+
+    public long Reported(string account, string counter) => Requests
+        .Where(request => request.Path == "/internal/economy/progress" && request.Body is not null)
+        .Select(request => JsonDocument.Parse(request.Body!).RootElement)
+        .Where(body => body.GetProperty("player_id").GetString() == account && body.GetProperty("counter").GetString() == counter)
+        .DistinctBy(body => body.GetProperty("key").GetString())
+        .Sum(body => body.GetProperty("delta").GetInt64());
+
+    private bool FestivalStepClaimed(string account, string track, int step) =>
+        _festivalClaims.Any(claim => claim.Key.StartsWith(account + ":", StringComparison.Ordinal) && claim.Value == (track, step));
+
+    private IEnumerable<object> FestivalTracks(string account) => FestivalTrackTable.Select(row =>
+    {
+        var value = Reported(account, row.Counter);
+        return (object)new
+        {
+            track_id = row.Track, counter = row.Counter, period = "all", value, best = value, mode = "cumulative", repeat = false,
+            steps = row.Targets.Select((target, step) => new
+            {
+                step, target, @class = $"{row.Track}.{target}", reached = value >= target,
+                claimed = FestivalStepClaimed(account, row.Track, step),
+                claimable = value >= target && !FestivalStepClaimed(account, row.Track, step)
+            }).ToArray(),
+            repetition = 0
+        };
+    });
+
+    private object? ClaimFestivalStep(string account, string trackId, string key)
+    {
+        lock (_festivalClaims)
+        {
+            var replayed = _festivalClaims.TryGetValue(key, out var claim);
+            if (!replayed)
+            {
+                var row = FestivalTrackTable.FirstOrDefault(row => row.Track == trackId);
+                if (row.Track is null) return null;
+                var step = Enumerable.Range(0, row.Targets.Length).Cast<int?>().FirstOrDefault(index =>
+                    Reported(account, row.Counter) >= row.Targets[index!.Value] && !FestivalStepClaimed(account, trackId, index.Value));
+                if (step is null) return null;
+                _festivalClaims[key] = claim = (trackId, step.Value);
+            }
+            return new { player_id = account, track_id = claim.Track, step = claim.Step, replayed };
+        }
+    }
+
     public IReadOnlyList<RecordedRequest> Requests => _requests.ToArray();
 
     // When true, POST /internal/economy/items/advance answers 503 and moves nothing. It is how a test proves the
@@ -401,52 +456,57 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
         {
             var (account, failure) = await IdentifyAsync(context);
             if (account is null) return failure;
-            return Results.Json(new
+            var tracks = new List<object>
             {
-                player_id = account,
-                tracks = new[]
+                new
                 {
-                    new
+                    // A served mission (EconomyMissions: 102 / task 10201) with its one step reached and not
+                    // claimed, so a test can see both the row and the badge it lights.
+                    track_id = "mission.daily.win",
+                    counter = "battle.win",
+                    period = "d04:2026-10-28",
+                    value = 1L,
+                    best = 1L,
+                    mode = "cumulative",
+                    repeat = false,
+                    steps = new[]
                     {
-                        // A served mission (EconomyMissions: 102 / task 10201) with its one step reached and not
-                        // claimed, so a test can see both the row and the badge it lights.
-                        track_id = "mission.daily.win",
-                        counter = "battle.win",
-                        period = "d04:2026-10-28",
-                        value = 1L,
-                        best = 1L,
-                        mode = "cumulative",
-                        repeat = false,
-                        steps = new[]
-                        {
-                            new { step = 0, target = 1L, @class = "mission.daily.win.1", reached = true, claimed = false, claimable = true }
-                        },
-                        repetition = 0
+                        new { step = 0, target = 1L, @class = "mission.daily.win.1", reached = true, claimed = false, claimable = true }
                     },
-                    // A badge track as the service lists it: auto_claim, so its steps are paid by the report and read claimed.
-                    new
+                    repetition = 0
+                },
+                // A badge track as the service lists it: auto_claim, so its steps are paid by the report and read claimed.
+                new
+                {
+                    track_id = "badge.login_days",
+                    counter = "",
+                    period = "all",
+                    value = 30L,
+                    best = 30L,
+                    mode = "cumulative",
+                    repeat = false,
+                    steps = new[]
                     {
-                        track_id = "badge.login_days",
-                        counter = "",
-                        period = "all",
-                        value = 30L,
-                        best = 30L,
-                        mode = "cumulative",
-                        repeat = false,
-                        steps = new[]
-                        {
-                            new { step = 0, target = 30L, @class = "badge.6010101", reached = true, claimed = true, claimable = false }
-                        },
-                        repetition = 0
-                    }
+                        new { step = 0, target = 30L, @class = "badge.6010101", reached = true, claimed = true, claimable = false }
+                    },
+                    repetition = 0
                 }
-            });
+            };
+            if (FestivalTrackAccounts.ContainsKey(account)) tracks.AddRange(FestivalTracks(account));
+            return Results.Json(new { player_id = account, tracks });
         });
 
         _app.MapPost("/api/player/economy/tasks/claim", async (HttpContext context) =>
         {
             var (account, failure) = await IdentifyAsync(context);
             if (account is null) return failure;
+            if (FestivalTrackAccounts.ContainsKey(account))
+            {
+                using var body = await JsonDocument.ParseAsync(context.Request.Body);
+                var trackId = body.RootElement.GetProperty("track_id").GetString() ?? "";
+                var key = $"{account}:{body.RootElement.GetProperty("idempotency_key").GetString()}";
+                if (ClaimFestivalStep(account, trackId, key) is { } claim) return Results.Json(claim);
+            }
             return Error(context, StatusCodes.Status409Conflict, "not_claimable", "track not claimable");
         });
 

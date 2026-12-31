@@ -9,6 +9,18 @@
   "crystals": 100,
   "win_points": 100,
   "loss_points": 40,
+  "point_lottery": [
+    { "id": 1, "name": "x1", "coefficient": 1, "weight": 70 },
+    { "id": 2, "name": "x2", "coefficient": 2, "weight": 25 },
+    { "id": 3, "name": "x3", "coefficient": 3, "weight": 5 }
+  ],
+  "missions_enabled": false,
+  "missions": [
+    { "id": 401, "track": "mission.festival.xmas2026.play", "condition": "play", "title": "Play festival battles",
+      "steps": [ { "target": 3, "coins": 300 }, { "target": 10, "coins": 1000 } ] },
+    { "id": 402, "track": "mission.festival.xmas2026.win", "condition": "win", "title": "Win festival battles",
+      "steps": [ { "target": 1, "coins": 200, "tickets": 1 }, { "target": 5, "coins": 1000 } ] }
+  ],
   "winner_discs": 3,
   "other_discs": 1,
   "featured_discs": [3010102, 3010112, 3010120, 3010116, 3010094],

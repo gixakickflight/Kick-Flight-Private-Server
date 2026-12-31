@@ -25,9 +25,14 @@ public sealed partial class KothTests
         json["end"] = FestivalEvent.Wire(start.AddDays(3));
         json["result_at"] = FestivalEvent.Wire(start.AddDays(4));
         json["result_until"] = FestivalEvent.Wire(start.AddDays(10));
+        // One outcome, so a test's points do not depend on the draw; the multiplier tests set their own.
+        json["point_lottery"] = Lottery(1);
         change?.Invoke(json);
         return json.ToJsonString();
     }
+
+    private static JsonNode Lottery(int coefficient) => JsonNode.Parse(
+        $$"""[{"id":{{coefficient}},"name":"x{{coefficient}}","coefficient":{{coefficient}},"weight":1}]""")!;
 
     private WebApplicationFactory<Program> FestivalServer(Clock clock, bool on = true, bool koth = false)
     {
@@ -101,8 +106,8 @@ public sealed partial class KothTests
         var factory = FestivalServer(new Clock(start.AddHours(1)), koth: koth);
         var on = await ServedAsync(factory, factory.CreateClient());
 
-        Assert.Equal(FestivalEvent.Tables.Order(),
-            on.Bodies.Keys.Where(name => !on.Bodies[name].SequenceEqual(off.Bodies[name])).Order());
+        Assert.Equal(FestivalEvent.Tables.Append("LotteryFestivalPointParameter").Order(),
+            on.Bodies.Keys.Where(name => !off.Bodies.ContainsKey(name) || !on.Bodies[name].SequenceEqual(off.Bodies[name])).Order());
 
         var rule = on.Table("BattleRule").Single(row => Int(row, "id") == FestivalEvent.RuleId)!;
         Assert.Equal((4, 1, 100), (Int(rule, "matchType"), Int(rule, "battleRuleType"), Int(rule, "crystalAmount")));

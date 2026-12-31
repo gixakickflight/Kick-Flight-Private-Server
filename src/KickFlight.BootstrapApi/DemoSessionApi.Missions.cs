@@ -40,11 +40,11 @@ public sealed partial class DemoSessionApi
 
     // userMissionProgressList for any payload: economy's tracks, or nothing for a client without the masters.
     private object[] MissionRows(SessionState state, IReadOnlyList<EconomyTrack>? tracks) =>
-        HasMissionMasters(state) ? Payloads(state).BuildMissionProgressList(tracks) : [];
+        HasMissionMasters(state) ? Payloads(state).BuildMissionProgressList(tracks, FestivalMissions()) : [];
 
     // The home's mission badge, counted over exactly the rows MissionRows serves.
     private int MissionBadge(SessionState state, IReadOnlyList<EconomyTrack>? tracks) =>
-        HasMissionMasters(state) ? EconomyPayloads.CountClaimable(tracks) : 0;
+        HasMissionMasters(state) ? EconomyPayloads.CountClaimable(tracks, FestivalMissions()) : 0;
 
     private async Task<IResult?> TryHandleMissionAsync(string path, HttpContext context, KfIdentityTicket ticket,
         SessionState state, byte[] key)
@@ -94,7 +94,7 @@ public sealed partial class DemoSessionApi
             return StatusError(context, key);
         }
 
-        if (EconomyMissions.ByTaskId(missionTaskId) is not { } target)
+        if (EconomyMissions.ByTaskId(missionTaskId, FestivalMissions()) is not { } target)
         {
             _logger.LogWarning("mission/receipt for user {UserId}: task {TaskId} is not a served mission", state.UserId,
                 missionTaskId);

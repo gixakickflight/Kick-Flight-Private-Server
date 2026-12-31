@@ -25,6 +25,8 @@ public sealed partial class DemoSessionApi
         try
         {
             var festival = FestivalEvent.Load(_contentRoot, _mastersOverrides.Directory);
+            if (festival.Missions.Any(mission => EconomyMissions.Badges.Any(badge => badge.HonorId == mission.MissionId)))
+                throw new InvalidDataException("a festival mission id is also a badge's");
             WithFestival(_encryptedMasters, festival);
             _festival = festival;
             _battleRuleTypeById[FestivalEvent.RuleId] = FestivalEvent.BattleRuleType;
@@ -43,12 +45,27 @@ public sealed partial class DemoSessionApi
     private static Dictionary<string, byte[]> WithFestival(IReadOnlyDictionary<string, byte[]> masters, FestivalEvent festival)
     {
         var key = Encoding.ASCII.GetBytes(CommonCode);
-        var tables = FestivalEvent.Tables.Where(masters.ContainsKey).ToDictionary(name => name,
+        var tables = festival.ReadTables.Where(masters.ContainsKey).ToDictionary(name => name,
             name => Encoding.UTF8.GetString(D2CCodec.Decode(masters[name], key)), StringComparer.Ordinal);
         festival.ApplyTo(tables);
         var served = new Dictionary<string, byte[]>(masters, StringComparer.Ordinal);
         foreach (var (name, json) in tables) served[name] = EncryptMaster(json);
         return served;
+    }
+
+    // Listed and claimable from the opening until the results close; only festival battles move them.
+    private IReadOnlyList<EconomyMissions.Mission> FestivalMissions() =>
+        _festival is { } festival && FestivalPhaseNow() is not (FestivalPhase.Before or FestivalPhase.Over)
+            ? festival.Missions : [];
+
+    // The match's drawn multiplier, from the server's own record of which match the entry is in.
+    private FestivalMultiplier? FestivalMultiplierOfEntry(string battleEntryId) =>
+        _festival?.Draw(_matchmaking.GetBadgeBattleContext(battleEntryId)?.BattleId);
+
+    // Whether this entry's battle was accepted as a festival battle (it earned points, possibly none).
+    private bool IsCreditedFestivalBattle(SessionState state, string battleEntryId)
+    {
+        lock (state) return FestivalEntryOf(state)?.Battles.ContainsKey(battleEntryId) == true;
     }
 
     private FestivalEntry? FestivalEntryOf(SessionState state) =>
@@ -193,9 +210,12 @@ public sealed partial class DemoSessionApi
             if (entry.Battles.TryGetValue(battleEntryId, out var earned)) return earned;
             if (FestivalPhaseNow() is not (FestivalPhase.Open or FestivalPhase.Counting)) return 0;
             if (report is not { CreditStats: true, CallerFlagged: false }) return 0;
+            // The lottery's bonus is a win's: the client announces it as the multiplier "if you win". The client adds this
+            // number to its total as is, so it has to be the multiplied one.
+            var multiplier = FestivalMultiplierOfEntry(battleEntryId)?.Coefficient ?? 1;
             earned = report.Outcome switch
             {
-                BadgeBattleOutcome.Win => festival.WinPoints,
+                BadgeBattleOutcome.Win => festival.WinPoints * multiplier,
                 BadgeBattleOutcome.Loss or BadgeBattleOutcome.Tie => festival.LossPoints,
                 _ => 0
             };

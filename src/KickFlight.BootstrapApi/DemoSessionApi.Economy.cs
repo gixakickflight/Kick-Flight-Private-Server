@@ -134,7 +134,7 @@ public sealed partial class DemoSessionApi
     // track's step, which the player claims on their own plane; a game server that could pay directly would be a
     // payout route with fewer checks. The key is <matchId>:<counter>, so a retried report counts once.
     private async Task ReportBattleProgressAsync(KfIdentityTicket ticket, string battleEntryId, bool won,
-        int killCount, bool mvp, CancellationToken cancellationToken)
+        int killCount, bool mvp, bool festivalMissions, CancellationToken cancellationToken)
     {
         if (!_economy.ProgressEnabled)
         {
@@ -154,6 +154,12 @@ public sealed partial class DemoSessionApi
         if (killCount > 0) counters.Add(("battle.kill", killCount));
         if (won) counters.Add(("battle.win", 1));
         if (mvp) counters.Add(("battle.mvp", 1));
+        // Declared by the festival tracks only, so they are sent only while those missions are switched on.
+        if (festivalMissions)
+        {
+            counters.Add(("festival.play", 1));
+            if (won) counters.Add(("festival.win", 1));
+        }
 
         foreach (var (counter, delta) in counters)
         {

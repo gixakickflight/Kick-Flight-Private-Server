@@ -39,8 +39,8 @@ public static class EconomyMissions
     private const int BattlePlay = 4, BattleWin = 5, BattleMvp = 6, BattleKill = 17;
     private const int TermNone = 1, TermDaily = 2;
 
-    private static Reward Coins(int amount) => new(101, 1, amount);
-    private static Reward Tickets(int amount) => new(401, 7, amount);
+    internal static Reward Coins(int amount) => new(101, 1, amount);
+    internal static Reward Tickets(int amount) => new(401, 7, amount);
 
     public static readonly IReadOnlyList<Mission> All =
     [
@@ -152,13 +152,14 @@ public static class EconomyMissions
         return description.Length > 0 ? description : entry.TryGetProperty("name", out var n) ? n.GetString() ?? "" : "";
     }
 
-    public static Mission? ByTrack(string? trackId) =>
-        All.FirstOrDefault(mission => string.Equals(mission.TrackId, trackId, StringComparison.Ordinal));
+    // `extra` is the festival's missions while their window is open (FestivalEvent.Missions).
+    public static Mission? ByTrack(string? trackId, IReadOnlyList<Mission>? extra = null) =>
+        All.Concat(extra ?? []).FirstOrDefault(mission => string.Equals(mission.TrackId, trackId, StringComparison.Ordinal));
 
     // The track and step a client missionTaskId names, or null when it names nothing this server serves.
-    public static (Mission Mission, Step Step)? ByTaskId(int missionTaskId)
+    public static (Mission Mission, Step Step)? ByTaskId(int missionTaskId, IReadOnlyList<Mission>? extra = null)
     {
-        foreach (var mission in All)
+        foreach (var mission in All.Concat(extra ?? []))
         {
             foreach (var step in mission.Steps)
             {

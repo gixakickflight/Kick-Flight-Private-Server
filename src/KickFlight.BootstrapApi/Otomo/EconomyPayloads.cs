@@ -270,12 +270,13 @@ public sealed class EconomyPayloads
     // actually pays is still economy's decision (the next one), so a client tapping a later rung cannot skip ahead.
     //
     // Only for a client that has the mission masters loaded: the caller decides that (DemoSessionApi.MissionRows).
-    public object[] BuildMissionProgressList(IReadOnlyList<EconomyTrack>? tracks)
+    public object[] BuildMissionProgressList(IReadOnlyList<EconomyTrack>? tracks,
+        IReadOnlyList<EconomyMissions.Mission>? festival = null)
     {
         var rows = new List<object>();
         foreach (var track in tracks ?? [])
         {
-            var mission = EconomyMissions.ByTrack(track.TrackId);
+            var mission = EconomyMissions.ByTrack(track.TrackId, festival);
             if (mission is null)
             {
                 // A badge track is one Badge-tab mission per step that pays a badge (EconomyMissions.BadgeMission).
@@ -284,6 +285,8 @@ public sealed class EconomyPayloads
                     rows.AddRange(BadgeProgressRows(track));
                     continue;
                 }
+                // A festival's tracks have rows only while it is on.
+                if (track.TrackId.StartsWith("mission.festival.", StringComparison.Ordinal)) continue;
                 _logger.LogWarning("Economy reports track {Track}, which the mission masters have no row for; not shown",
                     track.TrackId);
                 continue;
@@ -358,8 +361,8 @@ public sealed class EconomyPayloads
     }
 
     // The home's mission badge: how many steps are reached and not yet claimed.
-    public static int CountClaimable(IReadOnlyList<EconomyTrack>? tracks) =>
-        (tracks ?? []).Where(track => EconomyMissions.ByTrack(track.TrackId) is not null)
+    public static int CountClaimable(IReadOnlyList<EconomyTrack>? tracks, IReadOnlyList<EconomyMissions.Mission>? festival = null) =>
+        (tracks ?? []).Where(track => EconomyMissions.ByTrack(track.TrackId, festival) is not null)
             .Sum(track => (track.Steps ?? []).Count(step => (step.Reached || step.Claimable) && !step.Claimed));
 
     // ResponseUserKicker[]: one row per kicker the player owns a costume of, with the costumes they own.
