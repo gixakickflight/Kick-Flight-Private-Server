@@ -1,4 +1,5 @@
 using System.Text.Json;
+using KickFlight.BootstrapApi.ChatTranslation;
 
 namespace KickFlight.BootstrapApi.BalanceUpdates;
 
@@ -15,7 +16,20 @@ public static class BalanceUpdatesAdmin
 
     public static IServiceCollection AddBalanceUpdates(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton<IBalanceTranslationQueue, NullBalanceTranslationQueue>();
+        services.AddSingleton(provider =>
+        {
+            var chat = provider.GetService<ChatTranslationOptions>() ?? ChatTranslationOptions.FromConfiguration(configuration);
+            // A registered client is only for tests; the chat builds its own and is not affected.
+            var client = provider.GetService<ITextGenerationClient>() ?? (chat.Enabled
+                ? GeminiInteractionsClient.Create(chat, provider.GetRequiredService<ILogger<GeminiInteractionsClient>>())
+                : null);
+            return new BalanceTranslationQueue(
+                () => provider.GetRequiredService<BalanceUpdatesService>(), client,
+                BalanceTranslationOptions.FromConfiguration(configuration),
+                provider.GetRequiredService<ILogger<BalanceTranslationQueue>>());
+        });
+        services.AddSingleton<IBalanceTranslationQueue>(provider => provider.GetRequiredService<BalanceTranslationQueue>());
+        services.AddHostedService(provider => provider.GetRequiredService<BalanceTranslationQueue>());
         services.AddSingleton(provider =>
         {
             var root = provider.GetRequiredService<IWebHostEnvironment>().ContentRootPath;
@@ -60,6 +74,8 @@ public static class BalanceUpdatesAdmin
             Route(context, "id"), w.Revision, w.Actor, Route(context, "lang"), w.Title, w.Body)));
         app.MapPost(post + "/translations/{lang}/accept", Writing((service, context, w) => service.AcceptTranslation(
             Route(context, "id"), w.Revision, w.Actor, Route(context, "lang"))));
+        app.MapPost(post + "/translations/{lang}/retry", Writing((service, context, w) => service.RetryTranslation(
+            Route(context, "id"), w.Actor, Route(context, "lang"))));
 
         void Get(string pattern, Func<BalanceUpdatesService, HttpContext, object> handler) =>
             app.MapGet(pattern, (HttpContext context, BalanceUpdatesService service) =>

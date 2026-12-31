@@ -38,6 +38,12 @@ public sealed class BalanceTranslation
     public string Origin { get; set; } = TranslationOrigins.Template;
     public string State { get; set; } = TranslationStates.Ready;
     public string SourceHash { get; set; } = "";
+    /// <summary>Machine code of the last failed automatic translation.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Error { get; set; }
+    /// <summary>A pending "translate again" that may replace a manual translation.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Retranslate { get; set; }
 }
 
 public sealed class BalanceContent
