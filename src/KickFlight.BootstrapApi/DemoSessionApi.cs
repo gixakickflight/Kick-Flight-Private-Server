@@ -1602,7 +1602,7 @@ public sealed partial class DemoSessionApi : IDisposable
             var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, path);
             if (own is null) return loadoutFailure!;
             await DeliverFestivalPrizesAsync(ticket, state, context.RequestAborted);
-            var (capsules, capsuleError) = await TryBuildUserCapsuleListAsync(ticket, context.RequestAborted);
+            var (capsules, capsuleError) = await TryBuildUserCapsuleListAsync(ticket, state, context.RequestAborted);
             if (capsules is null) return EconomyUnavailable(context, path, capsuleError);
             var equippedHonor = await EquippedHonorAsync(ticket, context.RequestAborted);
             var json = BuildHomeJson(state, snapshot, ranks, own, capsules, equippedHonor, IncludesKothRank(context.Request),

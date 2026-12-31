@@ -247,6 +247,95 @@ public sealed class CapsuleEntitlementTests : IDisposable
         Assert.Equal(0, _economy.BalanceOf(account, "capsule_golden"));
     }
 
+    [Fact]
+    public async Task A_paid_capsule_whose_roll_failed_is_still_offered_and_opens_after_a_restart()
+    {
+        var f = NewFixture();
+        var uuid = Guid.NewGuid().ToString("N");
+        var player = await f.AuthAsync(uuid);
+        var account = f.AccountOf(player);
+        await CreateDirectAsync(account, "stranded-" + uuid);
+        await FailOpenAsync(f, player, account, slot: 1);
+        Assert.Equal(2, _economy.BalanceOf(account, "capsule_golden"));
+
+        // The server restarts and the player comes back an hour later, the pool fixed.
+        _economy.MissingPools.TryRemove((account, "capsule.golden"), out _);
+        var later = NewFixture(ahead: TimeSpan.FromHours(1));
+        var back = await later.AuthAsync(uuid);
+        using var home = await later.PostAsync(back, "/home/index", "{}");
+        Assert.Equal(1, Assert.Single(home.RootElement.GetProperty("userCapsuleList").EnumerateArray())
+            .GetProperty("slotNumber").GetInt32());
+
+        using var open = await later.PostAsync(back, "/capsule/open", JsonSerializer.Serialize(new { slotNumber = 1 }));
+        Assert.Equal(2, open.RootElement.GetProperty("dropDiscList").GetArrayLength());
+        Assert.Equal(0, _economy.BalanceOf(account, "capsule_golden"));
+        using var after = await later.PostAsync(back, "/home/index", "{}");
+        Assert.Empty(after.RootElement.GetProperty("userCapsuleList").EnumerateArray());
+    }
+
+    [Fact]
+    public async Task A_retried_open_draws_what_its_own_claim_paid_not_the_whole_wallet()
+    {
+        var f = NewFixture();
+        var player = await f.AuthAsync();
+        var account = f.AccountOf(player);
+        await CreateDirectAsync(account, "first-" + account);
+        await CreateDirectAsync(account, "second-" + account);
+        await FailOpenAsync(f, player, account, slot: 1);
+        await FailOpenAsync(f, player, account, slot: 2);
+        Assert.Equal(4, _economy.BalanceOf(account, "capsule_golden"));
+        _economy.MissingPools.TryRemove((account, "capsule.golden"), out _);
+
+        using var first = await f.PostAsync(player, "/capsule/open", JsonSerializer.Serialize(new { slotNumber = 1 }));
+        Assert.Equal(2, first.RootElement.GetProperty("dropDiscList").GetArrayLength());
+        using var second = await f.PostAsync(player, "/capsule/open", JsonSerializer.Serialize(new { slotNumber = 2 }));
+        Assert.Equal(2, second.RootElement.GetProperty("dropDiscList").GetArrayLength());
+        Assert.Equal(0, _economy.BalanceOf(account, "capsule_golden"));
+    }
+
+    [Fact]
+    public async Task A_new_capsule_in_the_freed_slot_opens_first_and_the_pending_one_is_offered_after_it()
+    {
+        var f = NewFixture();
+        var player = await f.AuthAsync();
+        var account = f.AccountOf(player);
+        await CreateDirectAsync(account, "old-" + account);
+        await FailOpenAsync(f, player, account, slot: 1);
+        _economy.MissingPools.TryRemove((account, "capsule.golden"), out _);
+        await CreateDirectAsync(account, "new-" + account);
+        _economy.MakeDue(account);
+
+        for (var n = 0; n < 2; n++)
+        {
+            using var home = await f.PostAsync(player, "/home/index", "{}");
+            Assert.Single(home.RootElement.GetProperty("userCapsuleList").EnumerateArray());
+            using var open = await f.PostAsync(player, "/capsule/open", JsonSerializer.Serialize(new { slotNumber = 1 }));
+            Assert.Equal(2, open.RootElement.GetProperty("dropDiscList").GetArrayLength());
+        }
+
+        Assert.All(_economy.EntitlementsOf(account), row => Assert.True(row.Claimed));
+        Assert.Equal(0, _economy.BalanceOf(account, "capsule_golden"));
+    }
+
+    [Fact]
+    public async Task Concurrent_opens_of_one_slot_pay_and_draw_once()
+    {
+        var f = NewFixture();
+        var player = await f.AuthAsync();
+        var account = f.AccountOf(player);
+        await CreateDirectAsync(account, "race-" + account);
+        _economy.MakeDue(account);
+        long DiscsHeld() => _economy.ItemsOf(account, "disc:3010014") + _economy.ItemsOf(account, "disc_copy:3010014");
+        var before = DiscsHeld();
+
+        var responses = await Task.WhenAll(Enumerable.Range(0, 4).Select(_ =>
+            f.PostRawAsync(player, "/capsule/open", JsonSerializer.Serialize(new { slotNumber = 1 }))));
+        foreach (var response in responses) response.Dispose();
+
+        Assert.Equal(before + 2, DiscsHeld());
+        Assert.Equal(0, _economy.BalanceOf(account, "capsule_golden"));
+    }
+
     [Theory]
     [InlineData("/capsule/open")]
     [InlineData("/capsule/immediateOpen")]
@@ -442,6 +531,15 @@ public sealed class CapsuleEntitlementTests : IDisposable
         response.EnsureSuccessStatusCode();
     }
 
+    // Pays for the slot's capsule and loses the roll: economy does not have the pool.
+    private async Task FailOpenAsync(Fixture f, Player player, string account, int slot)
+    {
+        _economy.MakeDue(account);
+        _economy.MissingPools[(account, "capsule.golden")] = true;
+        using var refused = await f.PostRawAsync(player, "/capsule/open", JsonSerializer.Serialize(new { slotNumber = slot }));
+        Assert.Equal("1", refused.Headers.GetValues("x-app-status-code").Single());
+    }
+
     private async Task ClaimDirectAsync(string account, string id)
     {
         using var http = new HttpClient { BaseAddress = new Uri(_economy.BaseUrl) };
@@ -462,12 +560,12 @@ public sealed class CapsuleEntitlementTests : IDisposable
     });
 
     // Every battle draws `rule` (golden, two discs, unless a test says otherwise).
-    private Fixture NewFixture(string rule = Golden)
+    private Fixture NewFixture(string rule = Golden, TimeSpan ahead = default)
     {
         _economy.CapsuleClassOverride = rule;
         var keyFile = Path.Combine(_tempDirectory, "gameserver.key");
         File.WriteAllText(keyFile, "test-gameserver-key");
-        var fixture = new Fixture(new AdjustableClock(DateTimeOffset.UtcNow.AddMinutes(5)), new Dictionary<string, string?>
+        var fixture = new Fixture(new AdjustableClock(DateTimeOffset.UtcNow.AddMinutes(5) + ahead), new Dictionary<string, string?>
         {
             ["Otomo:Economy:ProgressEnabled"] = "true",
             ["Otomo:Economy:InternalBaseUrl"] = _economy.BaseUrl,
@@ -539,9 +637,9 @@ public sealed class CapsuleEntitlementTests : IDisposable
 
         public string AccountOf(Player player) => _store.FindOtomoPlayer(player.PlayerId)!.OtomoPlayerId;
 
-        public async Task<Player> AuthAsync()
+        public async Task<Player> AuthAsync(string? uuid = null)
         {
-            var payload = JsonSerializer.Serialize(new { hash = SessionKey, uuid = Guid.NewGuid().ToString("N") });
+            var payload = JsonSerializer.Serialize(new { hash = SessionKey, uuid = uuid ?? Guid.NewGuid().ToString("N") });
             using var request = new HttpRequestMessage(HttpMethod.Post, "/auth/index")
             {
                 Content = new ByteArrayContent(D2CCodec.Encode(Encoding.UTF8.GetBytes(payload), Encoding.ASCII.GetBytes(CommonCode), new byte[16]))

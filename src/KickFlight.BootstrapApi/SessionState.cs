@@ -68,6 +68,10 @@ public sealed class SessionState
     // per player, so this only saves the call on later startups; a lost flag pays nothing twice.
     public bool StarterDiscForcePaid { get; set; }
 
+    // Capsule entitlements whose open was started and whose roll has not answered (DemoSessionApi.Capsules.cs). Saved
+    // before the claim pays, so a paid capsule stays openable however long it takes. Replaced, never mutated.
+    public List<string> PendingCapsuleOpens { get; set; } = new();
+
     // The team this player chose in a festival and what they earned for it (DemoSessionApi.Festival.cs). Null until
     // they choose one; an entry of an earlier event is replaced by the next choice.
     public FestivalEntry? Festival { get; set; }

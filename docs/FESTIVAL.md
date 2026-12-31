@@ -49,7 +49,8 @@ python3 scripts/otomo/check_festival_capsules.py /opt/kf-otomo
 
 `featured_discs` is not read by the server: the pool has its own list, so change both. An owed capsule is granted on the
 player's next visit to Home once the class is published. A missing pool is worse: the capsule is granted, opening it
-takes the discs' tokens and fails, and after 10 minutes the API can no longer roll it.
+takes the discs' tokens and fails. The API keeps that capsule pending in the player's save and offers it on Home until
+the pool exists and the open succeeds.
 
 ## How it works
 
