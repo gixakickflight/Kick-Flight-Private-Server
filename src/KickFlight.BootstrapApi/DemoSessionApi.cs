@@ -2086,7 +2086,8 @@ public sealed partial class DemoSessionApi : IDisposable
         InsufficientFundsRefused(context, "Disc level-up", message);
 
     // The same answer for any spend the wallet cannot cover (an early capsule open is one): the title names the screen.
-    private IResult InsufficientFundsRefused(HttpContext context, string title, string message)
+    private IResult InsufficientFundsRefused(HttpContext context, string title, string message,
+        int httpStatus = StatusCodes.Status200OK)
     {
         const string code = "2502";
         var language = RequestLanguage(context);
@@ -2094,7 +2095,7 @@ public sealed partial class DemoSessionApi : IDisposable
         message = _localization.Text(language, message);
         context.Response.Headers["x-app-status-code"] = code;
         var body = JsonSerializer.Serialize(new { error = new { code, title, message } });
-        return Results.Text(body, "application/json", Encoding.UTF8, StatusCodes.Status200OK);
+        return Results.Text(body, "application/json", Encoding.UTF8, httpStatus);
     }
 
     // A disc as the client is to be shown it: the level economy holds for it, and the copies that level has already

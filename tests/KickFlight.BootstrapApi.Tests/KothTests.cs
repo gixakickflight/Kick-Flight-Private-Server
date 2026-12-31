@@ -505,7 +505,9 @@ public sealed partial class KothTests : IDisposable
         request.Headers.Host = Host;
         request.Headers.Add("x-app-access-token", session.Token);
         var response = await client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        // A refused festival entry is the one answer sent with an HTTP error, so the client reads its text.
+        if (path != "/battle/entry" || response.StatusCode != HttpStatusCode.BadRequest)
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return response;
     }
 

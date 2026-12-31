@@ -144,6 +144,8 @@ public sealed partial class KothTests
         Assert.False((await JsonAsync(arena, 1, "/home/index", new { })).GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
         Assert.Equal((0, 0), Team(await JsonAsync(arena, 0, "/startup/index", new { })));
         Assert.Equal(Refused, await StatusAsync(arena, 0, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
+        using (var shown = await SendAsync(arena.Client, arena.Players[0], "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }))
+            Assert.Equal(System.Net.HttpStatusCode.BadRequest, shown.StatusCode); // the client reads the text of an error status only
 
         Assert.Equal(Refused, await StatusAsync(arena, 1, "/festival/select", new { festivalTeamId = 1 }));
         Assert.Equal(Refused, await StatusAsync(arena, 0, "/festival/select", new { festivalTeamId = 9 }));

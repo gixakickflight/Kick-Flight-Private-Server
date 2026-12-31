@@ -89,8 +89,8 @@ public sealed partial class DemoSessionApi
     private const string FestivalClosedMessage = "You need a team in an open festival to play.";
 
     // The client's own error window, with this text. A bare status 1 has no error object for it to show.
-    private IResult FestivalRefused(HttpContext context, string message) =>
-        InsufficientFundsRefused(context, "Festival match", message);
+    private IResult FestivalRefused(HttpContext context, string message, int httpStatus = StatusCodes.Status200OK) =>
+        InsufficientFundsRefused(context, "Festival match", message, httpStatus);
 
     // Null for every other rule. The festival's admits a rank S player who has a team, and only while it is open.
     private async Task<IResult?> FestivalRefusalAsync(HttpContext context, KfIdentityTicket ticket, SessionState state,
@@ -111,7 +111,10 @@ public sealed partial class DemoSessionApi
         if (ranked && FestivalPhaseNow() == FestivalPhase.Open && FestivalEntryOf(state) is not null) return null;
         _logger.LogInformation("Rejected festival entry for {UserId}: phase {Phase}, team {TeamId}, rank S {Ranked}",
             state.UserId, FestivalPhaseNow(), FestivalEntryOf(state)?.TeamId ?? 0, ranked);
-        return FestivalRefused(context, ranked ? FestivalClosedMessage : FestivalRankMessage);
+        // /battle/entry's failure handler (CallbackNetworkServerCommonFailed, 0x13E7050) reads the error body only of
+        // an HTTP error: on a 200 it shows "Communication Error" instead. 400 and not 401, which returns to the title.
+        return FestivalRefused(context, ranked ? FestivalClosedMessage : FestivalRankMessage,
+            path == "/battle/entry" ? StatusCodes.Status400BadRequest : StatusCodes.Status200OK);
     }
 
     private async Task<IResult?> TryHandleFestivalAsync(string path, HttpContext context, KfIdentityTicket ticket,

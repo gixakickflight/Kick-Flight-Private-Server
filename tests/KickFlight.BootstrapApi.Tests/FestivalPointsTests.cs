@@ -174,19 +174,36 @@ public sealed partial class KothTests
 
         var win = (await RowsAsync()).Single(row => Number(row, "missionId") == 402);
         Assert.Equal(1, Number(win, "value"));
-        Assert.Equal(2, Number(win.GetProperty("userMissionTaskStatusList")[0], "missionTaskStatus"));
+        Assert.Equal([(40201, 2), (40202, 1)], Steps(win));
 
         Assert.Equal("0", await StatusAsync(arena, 0, "/mission/receipt", new { missionTaskId = 40201 }));
         Assert.NotEqual("0", await StatusAsync(arena, 0, "/mission/receipt", new { missionTaskId = 40201 }));
         Assert.Equal(before + 1, ClaimCalls());
         win = (await RowsAsync()).Single(row => Number(row, "missionId") == 402);
-        Assert.Equal(3, Number(win.GetProperty("userMissionTaskStatusList")[0], "missionTaskStatus"));
+        Assert.Equal([(40201, 3), (40202, 1)], Steps(win));
 
         // Gone with the results: no rows, and a claim never reaches economy.
         arena.Clock.Now = start.AddDays(11);
         Assert.Empty(await RowsAsync());
         Assert.NotEqual("0", await StatusAsync(arena, 0, "/mission/receipt", new { missionTaskId = 40101 }));
         Assert.Equal(before + 1, ClaimCalls());
+    }
+
+    private static (int, int)[] Steps(JsonElement row) => row.GetProperty("userMissionTaskStatusList").EnumerateArray()
+        .Select(step => (Number(step, "missionTaskId"), Number(step, "missionTaskStatus"))).ToArray();
+
+    // The client keeps one in-progress step per mission and shows the step below it as received, so a second
+    // status 1 made the first step of an untouched mission look claimed.
+    [Fact]
+    public async Task An_untouched_mission_sends_only_its_first_step()
+    {
+        var (arena, _, _) = await PointsArenaAsync(MissionsOn);
+        OtomoTestEnvironment.Economy.FestivalTrackAccounts[arena.Players[0].Account] = true;
+        await FinishTutorialAsync(arena);
+        var rows = (await JsonAsync(arena, 0, "/mission/index", new { })).GetProperty("userMissionProgressList")
+            .EnumerateArray().ToDictionary(row => Number(row, "missionId"));
+        Assert.Equal([(40101, 1)], Steps(rows[401]));
+        Assert.Equal([(40201, 1)], Steps(rows[402]));
     }
 
     [Fact]
