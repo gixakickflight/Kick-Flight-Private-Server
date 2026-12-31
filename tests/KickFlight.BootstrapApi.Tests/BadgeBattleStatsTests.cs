@@ -506,7 +506,7 @@ public sealed class BadgeBattleStatsTests
     {
         // The test clock is "now + 5 minutes": entry and room use the real clock, so the room is >= 90 s old.
         var clock = new FixedClock(DateTimeOffset.UtcNow.AddMinutes(5));
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureTestServices(services =>

@@ -96,7 +96,7 @@ public sealed class RankedModeRotationTests
     public async Task Battle_entry_rejects_previous_hour_rule_and_accepts_current_rule()
     {
         var clock = new AdjustableTimeProvider(DateTimeOffset.FromUnixTimeSeconds(2 * 3600));
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureTestServices(services =>
@@ -219,7 +219,7 @@ public sealed class RankedModeRotationTests
     public async Task Battle_result_progresses_only_the_owned_ranked_entry_mode()
     {
         var clock = new AdjustableTimeProvider(DateTimeOffset.UnixEpoch);
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureTestServices(services =>
@@ -328,7 +328,7 @@ public sealed class RankedModeRotationTests
     [Fact]
     public async Task Unrecognized_battle_entry_id_does_not_move_any_rank()
     {
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        using var factory = TestHosts.New().WithWebHostBuilder(builder =>
             builder.UseContentRoot(AppContext.BaseDirectory));
         var client = factory.CreateClient();
         var sessionKey = Encoding.ASCII.GetBytes(SessionKey);

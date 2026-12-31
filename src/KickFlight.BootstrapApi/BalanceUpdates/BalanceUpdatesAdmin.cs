@@ -11,7 +11,7 @@ public static class BalanceUpdatesAdmin
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
-    private sealed record Write(int? Revision, string? Actor, string? Title, string? Body, string? SourceLang);
+    private sealed record Write(int? Revision, string? Actor, string? Title, string? Body, string? SourceLang, string? Lang);
 
     public static IServiceCollection AddBalanceUpdates(this IServiceCollection services, IConfiguration configuration)
     {
@@ -22,18 +22,20 @@ public static class BalanceUpdatesAdmin
             var configured = configuration[StoreDirKey];
             var store = new BalancePostStore(Path.Combine(
                 root, string.IsNullOrWhiteSpace(configured) ? DefaultStoreDir : configured));
+            // Resolved now: the startup diff may still run while the host is being disposed.
+            var time = provider.GetRequiredService<TimeProvider>();
             return new BalanceUpdatesService(
                 store,
                 () => SnapshotExtractor.Extract(
                     BalanceMasters.Load(new MasterOverrides(configuration[MasterOverrides.ConfigurationKey], root), root),
-                    provider.GetRequiredService<TimeProvider>().GetUtcNow()),
+                    time.GetUtcNow()),
                 live => DiscReference.Load().ComposeBaseline(live),
                 NameCatalog.Load(),
                 provider.GetRequiredService<IBalanceTranslationQueue>(),
-                provider.GetRequiredService<TimeProvider>(),
+                time,
                 provider.GetRequiredService<ILogger<BalanceUpdatesService>>(),
                 () => SnapshotExtractor.Extract(
-                    BalanceMasters.LoadShipped(root), provider.GetRequiredService<TimeProvider>().GetUtcNow()));
+                    BalanceMasters.LoadShipped(root), time.GetUtcNow()));
         });
         return services;
     }
@@ -60,6 +62,12 @@ public static class BalanceUpdatesAdmin
             Route(context, "id"), w.Revision, w.Actor, Route(context, "lang"), w.Title, w.Body)));
         app.MapPost(post + "/translations/{lang}/accept", Writing((service, context, w) => service.AcceptTranslation(
             Route(context, "id"), w.Revision, w.Actor, Route(context, "lang"))));
+
+        app.MapPost(post + "/preview", Writing((service, context, w) => BalancePages.PreviewPost(
+            service, app.Services.GetRequiredService<TimeProvider>(), Route(context, "id"), w.Lang, w.Title, w.Body,
+            w.SourceLang)));
+        app.MapPost(root + "/preview", Writing((service, _, w) => BalancePages.PreviewPost(
+            service, app.Services.GetRequiredService<TimeProvider>(), null, w.Lang, w.Title, w.Body, w.SourceLang)));
 
         void Get(string pattern, Func<BalanceUpdatesService, HttpContext, object> handler) =>
             app.MapGet(pattern, (HttpContext context, BalanceUpdatesService service) =>

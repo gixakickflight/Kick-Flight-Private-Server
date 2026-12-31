@@ -302,7 +302,7 @@ public sealed class SocialRankingEndpointsTests
     }
 
     private static WebApplicationFactory<Program> NewFactory(TimeProvider? clock = null, string? contentRoot = null) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(contentRoot ?? AppContext.BaseDirectory);
             if (clock is not null)

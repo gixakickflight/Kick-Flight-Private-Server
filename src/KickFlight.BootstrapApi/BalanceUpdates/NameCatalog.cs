@@ -31,6 +31,9 @@ public sealed record NameResolution(CatalogEntity? Match, IReadOnlyList<CatalogE
 public sealed class NameCatalog
 {
     private const int MaxSuggestions = 3;
+    /// <summary>Longer than any name; comparing longer text letter by letter would only cost time.</summary>
+    private const int MaxSuggestedQueryLength = 64;
+    private readonly Dictionary<string, CatalogEntity> _byName = new(StringComparer.Ordinal);
     private const string KickerResource = "BalanceUpdates.reference-kickers.json";
 
     private sealed record ReferenceKicker(int Id, Dictionary<string, string> Names, string[] Aliases);
@@ -38,6 +41,10 @@ public sealed class NameCatalog
     public NameCatalog(IEnumerable<CatalogEntity> entities)
     {
         Entities = entities.OrderBy(entity => entity.Kind).ThenBy(entity => entity.Id).ToList();
+        foreach (var entity in Entities)
+        {
+            foreach (var known in entity.KnownNames) _byName.TryAdd(Normalise(known), entity);
+        }
     }
 
     /// <summary>The embedded catalogue: the reference discs (en, ja) and the kickers.</summary>
@@ -66,17 +73,21 @@ public sealed class NameCatalog
     public string NameOf(EntityKind kind, int id) =>
         Entities.FirstOrDefault(entity => entity.Kind == kind && entity.Id == id)?.Names["en"] ?? $"{kind} {id}";
 
+    /// <summary>The exact match of <see cref="Resolve"/>, without looking for suggestions.</summary>
+    public CatalogEntity? Find(string name) => _byName.GetValueOrDefault(Normalise(name));
+
     /// <summary>Finds an entity by any known name or alias, ignoring case and extra spaces.</summary>
     public NameResolution Resolve(string name)
     {
         var query = Normalise(name);
         if (query.Length == 0) return new NameResolution(null, []);
 
-        var match = Entities.FirstOrDefault(entity => entity.KnownNames.Any(known => Normalise(known) == query));
+        var match = _byName.GetValueOrDefault(query);
         if (match is not null) return new NameResolution(match, []);
 
         // Spaces are dropped here so that "fairylizard" still finds "Fairy Lizard".
         var compact = query.Replace(" ", "");
+        if (compact.Length > MaxSuggestedQueryLength) return new NameResolution(null, []);
         var suggestions = Entities
             .Select(entity => (Entity: entity, Distance: entity.KnownNames
                 .Min(known => Distance(compact, Normalise(known).Replace(" ", "")))))

@@ -78,7 +78,10 @@ ExperimentalAiRoleService.CurrentProvider = app.Services.GetRequiredService<IBot
 // startup summary - and any missing config - is reported while the server boots.
 var demoSessionApi = app.Services.GetRequiredService<DemoSessionApi>();
 // Balance-change posts: the startup diff runs in the background and reports its own failures (/status).
-app.Services.GetRequiredService<BalanceUpdatesService>().Start();
+var balanceUpdates = app.Services.GetRequiredService<BalanceUpdatesService>();
+balanceUpdates.Start();
+// A shutdown during the diff lets it finish writing instead of pulling the services and files from under it.
+app.Lifetime.ApplicationStopping.Register(() => balanceUpdates.Startup.Wait(TimeSpan.FromSeconds(20)));
 // One server_runs row per start, tagged with the release (KF_RELEASE_SHA from the deploy workflow): the Health
 // dashboard's default window starts at the first run of the current release.
 app.Services.GetRequiredService<OpsTelemetryService>().RecordServerStart(
@@ -113,8 +116,13 @@ app.MapGet("/admin/ops/battle/{battleId}", (HttpContext context, OpsTelemetrySer
 app.Map("/admin/{**rest}", () => Results.NotFound());
 // The client's noticeboard opens a WebView and paints its network-error page for any non-200 answer, so every
 // /webview/ URL has to return HTML: the real one below, and the catch-all for every other page it may link to.
-app.MapGet("/webview/information/index", (HttpContext context, LatestInformationState latestInformation, DemoSessionApi api) =>
-    latestInformation.Serve(context, english => api.PageText(context, english)));
+IResult Announcements(HttpContext context, LatestInformationState latestInformation, DemoSessionApi api) =>
+    latestInformation.Serve(context, english => api.PageText(context, english),
+        new AnnouncementTabs(BalancePages.ResolveLanguage(context), () => BalancePages.HasPublished(balanceUpdates)));
+app.MapGet("/webview/information/index", Announcements);
+// The public website's name for the same page (nginx rewrites it), and where the tabs link to.
+app.MapGet("/updates", Announcements);
+app.MapBalancePages();
 app.MapGet("/webview/{**rest}", (HttpContext context, string? rest, DemoSessionApi api) => Results.Content($"""
 <!doctype html><html><meta charset="utf-8">
 <meta name=viewport content="width=device-width,initial-scale=1">

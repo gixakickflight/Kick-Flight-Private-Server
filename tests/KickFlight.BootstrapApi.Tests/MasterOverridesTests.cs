@@ -140,7 +140,7 @@ public sealed class MasterOverrideHostTests : IDisposable
     {
         Directory.CreateDirectory(_root);
         File.WriteAllText(Path.Combine(_root, "masters_kicker.json"), OverriddenKickerJson);
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        Factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting(MasterOverrides.ConfigurationKey, _root));
     }

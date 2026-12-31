@@ -17,7 +17,7 @@ public sealed class AnalysisTelemetryFixture : IDisposable
     {
         Directory = Path.Combine(Path.GetTempPath(), "kf-analysis-" + Guid.NewGuid().ToString("N"));
         System.IO.Directory.CreateDirectory(Directory);
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        Factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.ConfigureAppConfiguration((_, config) => config.AddInMemoryCollection(new Dictionary<string, string?>

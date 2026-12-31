@@ -79,5 +79,7 @@ public sealed class BalanceUpdatePost
     public string CreatedBy { get; set; } = "";
     public string UpdatedBy { get; set; } = "";
     public DateTimeOffset? PublishedAt { get; set; }
+    /// <summary>When it was last published again; editing alone does not change it.</summary>
+    public DateTimeOffset? RepublishedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }

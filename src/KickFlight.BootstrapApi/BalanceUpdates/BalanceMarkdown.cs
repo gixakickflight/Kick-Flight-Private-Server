@@ -125,6 +125,26 @@ public static class BalanceMarkdown
 
     public static IReadOnlyList<string> SupportedLanguages { get; } = ["en", "es", "ja", "zh", "pt"];
 
+    /// <summary>
+    /// <c>buff</c>, <c>nerf</c> or <c>adjust</c> when a heading is one of the generated section headings, in any
+    /// language, so the pages can mark those sections.
+    /// </summary>
+    public static string? SectionOf(string heading)
+    {
+        foreach (var texts in Languages.Values)
+        {
+            if (string.Equals(heading, texts.Buffs, StringComparison.OrdinalIgnoreCase)) return "buff";
+            if (string.Equals(heading, texts.Nerfs, StringComparison.OrdinalIgnoreCase)) return "nerf";
+            if (string.Equals(heading, texts.Adjustments, StringComparison.OrdinalIgnoreCase)) return "adjust";
+        }
+
+        return null;
+    }
+
+    /// <summary>Whether a generated part is one published without numbers.</summary>
+    public static bool IsEffectAdjusted(string part) =>
+        Languages.Values.Any(texts => part.StartsWith(texts.EffectAdjusted, StringComparison.Ordinal));
+
     public static BalancePost Render(
         IReadOnlyList<BalanceChange> changes, NameCatalog catalog, string language,
         BalancePostKind kind = BalancePostKind.Update)

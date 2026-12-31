@@ -21,7 +21,7 @@ public sealed class MaintenanceFixture : IDisposable
     public MaintenanceFixture()
     {
         StateFile = Path.Combine(Path.GetTempPath(), $"kf-maintenance-{Guid.NewGuid():N}.json");
-        Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        Factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting("Maintenance:FilePath", StateFile));
     }
@@ -220,7 +220,7 @@ public sealed class MaintenanceTests : IClassFixture<MaintenanceFixture>, IDispo
     public void Bypass_version_suffix_is_read_from_configuration()
     {
         var stateFile = Path.Combine(Path.GetTempPath(), $"kf-maintenance-{Guid.NewGuid():N}.json");
-        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        using var factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting("Maintenance:FilePath", stateFile)
             .UseSetting("Maintenance:BypassVersionSuffix", "-canary"));

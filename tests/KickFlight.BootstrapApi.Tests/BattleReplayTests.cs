@@ -465,7 +465,7 @@ public sealed class BattleReplayTests
         });
 
     private static WebApplicationFactory<Program> NewFactory(string replayDirectory) =>
-        new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(AppContext.BaseDirectory);
             builder.UseSetting(BattleReplayService.DirectoryKey, replayDirectory);

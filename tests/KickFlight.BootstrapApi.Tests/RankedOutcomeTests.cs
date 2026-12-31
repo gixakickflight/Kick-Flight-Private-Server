@@ -85,7 +85,7 @@ public sealed class RankedOutcomeTests
             // Entry and room use the real clock; the API clock is 5 minutes ahead so the room is old enough.
             var clock = new FixedClock(DateTimeOffset.UtcNow.AddMinutes(5));
             var fixture = new Fixture();
-            fixture.Factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            fixture.Factory = TestHosts.New().WithWebHostBuilder(builder =>
             {
                 builder.UseContentRoot(AppContext.BaseDirectory);
                 builder.ConfigureTestServices(services =>

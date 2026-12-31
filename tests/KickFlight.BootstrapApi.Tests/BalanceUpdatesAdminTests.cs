@@ -18,7 +18,7 @@ public sealed class BalanceUpdatesAdminTests : IDisposable
 
     private async Task<WebApplicationFactory<Program>> Server(string? storeDir = null)
     {
-        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
+        var factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting(BalanceUpdatesAdmin.StoreDirKey, storeDir ?? _directory)
             // Overrides left on the machine must not change what these tests draft.
@@ -57,7 +57,7 @@ public sealed class BalanceUpdatesAdminTests : IDisposable
         {
             ("GET", Root + "/status"), ("GET", Root + "/entities"), ("GET", Root + "/posts"), ("GET", post),
             ("POST", Root + "/posts"), ("PUT", post), ("PUT", post + "/translations/es"),
-            ("POST", post + "/translations/es/accept"),
+            ("POST", post + "/translations/es/accept"), ("POST", post + "/preview"), ("POST", Root + "/preview"),
         };
         routes.AddRange(new[] { "publish", "unpublish", "dismiss", "delete", "merge-auto" }
             .Select(action => ("POST", $"{post}/{action}")));

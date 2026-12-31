@@ -207,6 +207,7 @@ public sealed partial class BalanceUpdatesService
             CheckPublishable(post.Working);
             post.Status = BalancePostStatuses.Published;
             post.Published = Clone(post.Working);
+            if (post.PublishedAt is not null) post.RepublishedAt = now;
             post.PublishedAt ??= now;
         }, consumes: true);
         QueueTranslations(published.Id, published.Revision);
@@ -632,28 +633,8 @@ public sealed partial class BalanceUpdatesService
         if (string.IsNullOrWhiteSpace(content.Title)) codes.Add("title_required");
         if (string.IsNullOrWhiteSpace(content.Body)) codes.Add("body_required");
 
-        var texts = new List<string> { content.Title, content.Body };
-        foreach (var (language, translation) in content.Translations)
-        {
-            if (language != content.SourceLang && translation.Origin == TranslationOrigins.Manual)
-            {
-                texts.Add(translation.Title);
-                texts.Add(translation.Body);
-            }
-        }
+        var unknown = UnknownNames(content, int.MaxValue);
 
-        var unknown = texts.SelectMany(text => NamePlaceholder().Matches(text))
-            .Select(match => match.Groups[1].Value.Trim())
-            .Distinct(StringComparer.Ordinal)
-            .Select(name => (Name: name, Resolution: Catalog.Resolve(name)))
-            .Where(entry => entry.Resolution.Match is null)
-            .Select(entry => new
-            {
-                name = entry.Name,
-                suggestions = entry.Resolution.Suggestions
-                    .Select(entity => new { kind = entity.Kind, id = entity.Id, names = entity.Names }),
-            })
-            .ToList();
         if (unknown.Count > 0) codes.Add("unknown_name");
 
         if (codes.Count > 0)
@@ -664,6 +645,34 @@ public sealed partial class BalanceUpdatesService
                 unknownNames = unknown,
             });
         }
+    }
+
+    /// <summary>Name placeholders that match nothing, in the source text and the hand-written translations.</summary>
+    public IReadOnlyList<object> UnknownNames(BalanceContent content, int limit)
+    {
+        var texts = new List<string> { content.Title, content.Body };
+        foreach (var (language, translation) in content.Translations)
+        {
+            if (language != content.SourceLang && translation.Origin == TranslationOrigins.Manual)
+            {
+                texts.Add(translation.Title);
+                texts.Add(translation.Body);
+            }
+        }
+
+        return texts.SelectMany(text => NamePlaceholder().Matches(text))
+            .Select(match => match.Groups[1].Value.Trim())
+            .Distinct(StringComparer.Ordinal)
+            .Select(name => (Name: name, Resolution: Catalog.Resolve(name)))
+            .Where(entry => entry.Resolution.Match is null)
+            .Take(limit)
+            .Select(entry => (object)new
+            {
+                name = entry.Name,
+                suggestions = entry.Resolution.Suggestions
+                    .Select(entity => new { kind = entity.Kind, id = entity.Id, names = entity.Names }),
+            })
+            .ToList();
     }
 
     private static void SourceChanged(BalanceContent content)

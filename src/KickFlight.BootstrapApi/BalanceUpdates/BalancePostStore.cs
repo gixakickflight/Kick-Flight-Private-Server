@@ -90,7 +90,13 @@ public sealed partial class BalancePostStore(string directory)
         System.IO.Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         // Unique, so that two processes sharing a store cannot interleave their bytes.
         var temporary = $"{path}.{Guid.NewGuid():N}.tmp";
-        File.WriteAllText(temporary, JsonSerializer.Serialize(value, Json));
+        // Flushed before the rename: a power loss must not leave an empty snapshot that the state points to.
+        using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write))
+        {
+            stream.Write(JsonSerializer.SerializeToUtf8Bytes(value, Json));
+            stream.Flush(flushToDisk: true);
+        }
+
         File.Move(temporary, path, overwrite: true);
     }
 }

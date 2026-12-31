@@ -21,6 +21,8 @@
          build only sees src/. -->
     <EmbeddedResource Include="BalanceUpdates\reference-discs.json" LogicalName="BalanceUpdates.reference-discs.json" />
     <EmbeddedResource Include="BalanceUpdates\reference-kickers.json" LogicalName="BalanceUpdates.reference-kickers.json" />
+    <!-- Small copies of tools/balance/icons (scripts/generate_balance_web_icons.py). -->
+    <EmbeddedResource Include="BalanceUpdates\icons\*.png" LogicalName="balance-icons/%(Filename).png" />
   </ItemGroup>
   <ItemGroup>
     <None Update="catalog-ios-12346.json;boot-index-ios-platform-2.json"

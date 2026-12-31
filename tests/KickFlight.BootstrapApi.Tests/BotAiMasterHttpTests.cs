@@ -41,7 +41,7 @@ public class BotAiMasterHttpTests : IDisposable
 
         Environment.SetEnvironmentVariable(BotAiProfileProvider.ConfigPathEnvVar, _configFilePath);
 
-        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        _factory = TestHosts.New().WithWebHostBuilder(builder =>
         {
             builder.UseContentRoot(_tempDir);
         });
