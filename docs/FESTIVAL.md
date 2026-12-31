@@ -6,7 +6,7 @@ client still has every screen of it; the server and the event's pictures were mi
 ## Turning it on
 
 1. Edit `config/festival_settings.json`, or put a file of that name in the masters override directory (it wins).
-2. Set `KF_FESTIVAL_ENABLED=true` in the NAS `deploy/.env` and recreate the API. The VPS compose file does not pass it.
+2. Set `KF_FESTIVAL_ENABLED=true` in `deploy/.env` (VPS or NAS) and recreate the API. Both the NAS and the VPS compose files pass it (default off).
 3. The log says `Festival <event_id> enabled`, or `stays OFF` with the reason. A bad file never stops the server.
 
 Settings are read at startup. A change reaches the app as a small data update at its next title screen.
@@ -43,13 +43,23 @@ stays owed and the log says so. The results window has no place for prizes, so i
 ## How it works
 
 - Battle rule 6 (`matchType` 4) is the festival rule. `FestivalEvent.ApplyTo` writes the event over the served tables.
-- S rank and up. The client hides the match below S; the server also refuses the choice, and an entry without a team.
+- S rank and up, on the Scramble ladder (`battleRuleType` 1). Everyone gets the rule and the card; below S the
+  client draws it locked. The server refuses the choice, `/battle/entry`, `teamCreate`, `teamJoin` and `teamRejoin`
+  below S, without a team or outside the event, and `teamEntry` after it closes. Refusals use the client's error
+  window (status 2502). The team choice is only offered from S.
+- Matchmaking seats as many humans as fit, then keeps each festival team on one side and the two teams apart. Bots fill
+  the rest, so nobody waits for the right opponent. A party is never split.
 - A player's team and points are in their saved document (`Festival`). Team totals are the sum over all players.
 - A match counts once per entry, and only when the server accepted its result. Rank points never move.
 - `/home/index` opens the team choice (`festivalMatchTeamSelectionNotificationFlag`) and, once per player, the results
   (`festivalMatchResultNotification`). The client has no "seen" request, so the results count as seen when sent.
 - Shares in the results are percentages, 0 to 100.
 - `/festival/follow` lists the players the caller follows; `/battleSummary/festival` is the history tab, newest event only.
+
+## Current event
+
+`christmas-2026`: opens 2026-12-30 00:00 UTC (09:00 JST), ends 2027-01-07 00:00 JST, results from 12:00 JST that day
+until 2027-01-21 00:00 JST.
 
 ## Not done
 
@@ -60,3 +70,5 @@ stays owed and the log says so. The results window has no place for prizes, so i
 
 Tested on 2026-12-28 with the 2.11.900 Android client against NAS staging: all five pages, team choice, full matches in 302
 and 102 and a match started in 402, points, counting, results, replays and history.
+Not tested on a device: the locked card below S, the refusal windows and the team sides (unit tests and a reading of the
+client only).

@@ -103,6 +103,8 @@ public sealed class BattleMatchmakingService
         /// matches these tickets instead of refusing them (see StreamAssignmentsCoreAsync).
         /// </summary>
         public bool IsDiag { get; set; }
+        /// <summary>The player's festival team, 0 without one. Only the festival rule's side allocation reads it.</summary>
+        public int FestivalTeamId { get; set; }
         /// <summary>Display-only profile shown in the matchmaking roster. Null = not provided (legacy 13 / default badge).</summary>
         public int? DisplayRank { get; set; }
         public int? DisplayHonorId { get; set; }
@@ -439,6 +441,11 @@ public sealed class BattleMatchmakingService
         session.DisplayHonorId = honorId;
     }
 
+    public void SetEntryFestivalTeam(string battleEntryId, int festivalTeamId)
+    {
+        if (_entriesByBattleEntryId.TryGetValue(battleEntryId, out var session)) session.FestivalTeamId = festivalTeamId;
+    }
+
     private BattleEntrySession RegisterTeamMember(
         string userId, string userName, int kickerId, int costumeId, int battleRuleId, List<int> deck, string? partyId,
         bool isDiag = false, int? matchType = null, int? battleRuleType = null, List<int>? deckLevels = null,
@@ -475,8 +482,8 @@ public sealed class BattleMatchmakingService
 
     // Arenas that ship complete in the capture: field/fld{id:05}, fielddata/fld{id:05}_{1,2,3} (crystal / flag / ball
     // variants), itemdata/ite{id:05}_{1,2,3} and minimap/mim{id:05}_0. 102/302/402/602/702/902 have a model but no
-    // fielddata, 11/0 are tutorial, 801 is the Trial arena, 9000x are the home stages. Every room draws one at random;
-    // /battle/start answers it (the client only reads the field from that response). Set KF_FIELDS=101 to pin one.
+    // fielddata, 11/0 are tutorial, 801 is the Trial arena, 9000x are the home stages. A room of a rule without arenas of
+    // its own (below) draws one at random; /battle/start answers it (the client only reads the field from that response). Set KF_FIELDS=101 to pin one.
     public static readonly int[] FieldPool = ParseFieldPool(Environment.GetEnvironmentVariable("KF_FIELDS"));
     private static readonly Random _fieldRandom = new();
 
@@ -1350,6 +1357,10 @@ public sealed class BattleMatchmakingService
             .Select(group => group.ToList())
             .ToList();
 
+        // A festival room already shows the sides its teams will get.
+        var festival = IsFestivalRoom(players) ? AllocateSides(GroupParties(players), festival: true).Assignments : null;
+        if (festival is not null && festival.Count == players.Count) return festival;
+
         // Recruiting may temporarily contain a party combination that cannot fit. Keep groups intact in the
         // waiting display; final allocation below selects the largest compatible set for the battle.
         var interimTeams = new Dictionary<BattleEntrySession, int>();
@@ -1365,10 +1376,12 @@ public sealed class BattleMatchmakingService
 
     private sealed record PartyAllocation(Dictionary<BattleEntrySession, int> Assignments);
 
-    /// <summary>Select the largest whole-party subset that fits two four-player sides.</summary>
-    private PartyAllocation SelectBattleParties(IReadOnlyList<BattleEntrySession> players, string battleId)
-    {
-        var parties = players
+    private static bool IsFestivalRoom(IReadOnlyList<BattleEntrySession> players) =>
+        players.Count > 0 && players[0].BattleRuleId == FestivalEvent.RuleId && players.Any(player => player.FestivalTeamId > 0);
+
+    // Whole parties, oldest first.
+    private static List<List<BattleEntrySession>> GroupParties(IReadOnlyList<BattleEntrySession> players) =>
+        players
             .GroupBy(player => player.PartyId is { Length: > 0 } partyId
                 ? $"party:{partyId}"
                 : $"solo:{player.TicketId}", StringComparer.Ordinal)
@@ -1378,18 +1391,36 @@ public sealed class BattleMatchmakingService
             .ThenBy(group => group[0].UserId, StringComparer.Ordinal)
             .ToList();
 
-        var useModeAwareHumanComposition = players.Count > 0
+    /// <summary>Select the largest whole-party subset that fits two four-player sides.</summary>
+    private PartyAllocation SelectBattleParties(IReadOnlyList<BattleEntrySession> players, string battleId)
+    {
+        var parties = GroupParties(players);
+        // Festival sides follow the players' teams, so composition only picks the bots there.
+        var festival = IsFestivalRoom(players);
+
+        var useModeAwareHumanComposition = players.Count > 0 && !festival
             && !GymEnabled && !TestBotDiscDeckEnabled && _scrambleBotDecks.Count > 0
             && ScrambleBotCompositionSelector.ModeForBattleRuleId(players[0].BattleRuleId) is not null;
         if (useModeAwareHumanComposition)
             return SelectModeAwareBattleParties(parties, battleId, players[0].BattleRuleId);
 
+        return AllocateSides(parties, festival);
+    }
+
+    // Seats as many humans as fit, then the oldest parties; a festival then keeps each team on one side and the two
+    // apart, as far as that allows. It never leaves a player waiting for the right opponent: bots fill the rest.
+    private static PartyAllocation AllocateSides(IReadOnlyList<List<BattleEntrySession>> parties, bool festival)
+    {
+        var festivalTeam = festival
+            ? parties.SelectMany(party => party).Where(player => player.FestivalTeamId > 0).Min(player => player.FestivalTeamId)
+            : 0;
         // Each party has three states: queued for this match's Blue side, queued for Red, or left for the
         // next match. A room has at most eight entries, so this checks at most 3^8 combinations.
         var optionCount = (int)Math.Pow(3, parties.Count);
         var bestOption = -1;
         var bestPlayers = 0;
         var bestPriority = -1L;
+        var bestConflicts = int.MaxValue;
         var bestDifference = int.MaxValue;
         var bestBlueCount = -1;
         for (var option = 0; option < optionCount; option++)
@@ -1413,14 +1444,18 @@ public sealed class BattleMatchmakingService
 
             if (blueCount > MaxPerTeam || redCount > MaxPerTeam) continue;
             var difference = Math.Abs(blueCount - redCount);
+            var conflicts = festival ? FestivalConflicts(parties, option, festivalTeam) : 0;
+            var sameSeats = selectedPlayers == bestPlayers && priority == bestPriority;
             if (selectedPlayers > bestPlayers
                 || selectedPlayers == bestPlayers && priority > bestPriority
-                || selectedPlayers == bestPlayers && priority == bestPriority && difference < bestDifference
-                || selectedPlayers == bestPlayers && priority == bestPriority && difference == bestDifference && blueCount > bestBlueCount)
+                || sameSeats && conflicts < bestConflicts
+                || sameSeats && conflicts == bestConflicts && difference < bestDifference
+                || sameSeats && conflicts == bestConflicts && difference == bestDifference && blueCount > bestBlueCount)
             {
                 bestOption = option;
                 bestPlayers = selectedPlayers;
                 bestPriority = priority;
+                bestConflicts = conflicts;
                 bestDifference = difference;
                 bestBlueCount = blueCount;
             }
@@ -1438,6 +1473,25 @@ public sealed class BattleMatchmakingService
             foreach (var player in parties[i]) assignments[player] = team;
         }
         return new PartyAllocation(assignments);
+    }
+
+    // How many seated players sit away from their team's side, under the better of the two ways to colour the teams.
+    private static int FestivalConflicts(IReadOnlyList<List<BattleEntrySession>> parties, int option, int blueTeam)
+    {
+        var seated = 0;
+        var misplaced = 0;
+        foreach (var party in parties)
+        {
+            var side = option % 3;
+            option /= 3;
+            if (side == 0) continue;
+            foreach (var player in party.Where(player => player.FestivalTeamId > 0))
+            {
+                seated++;
+                if ((player.FestivalTeamId == blueTeam) != (side == 1)) misplaced++;
+            }
+        }
+        return Math.Min(misplaced, seated - misplaced);
     }
 
     private PartyAllocation SelectModeAwareBattleParties(

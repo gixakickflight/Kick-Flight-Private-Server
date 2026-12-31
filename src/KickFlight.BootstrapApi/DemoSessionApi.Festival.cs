@@ -60,21 +60,41 @@ public sealed partial class DemoSessionApi
         return new { battleRuleId = FestivalEvent.RuleId, festivalTeamId = entry?.TeamId ?? 0, festivalPoint = entry?.Points ?? 0 };
     }
 
-    // The client opens the choice whenever the flag is set, without looking at the rank, but shows the match only from S.
+    // The client opens the choice whenever the flag is set, without looking at the rank, and draws the match locked below S.
     private bool FestivalTeamChoiceOpen(SessionState state, IReadOnlyList<BattleRankLine> ranks) =>
         FestivalPhaseNow() == FestivalPhase.Open && FestivalEntryOf(state) is null && IsFestivalRank(ranks);
 
+    // The festival rule's own ladder (Scramble), which is the one the client's lock reads.
     private static bool IsFestivalRank(IReadOnlyList<BattleRankLine> ranks) =>
-        ranks.Any(line => line.Rank >= FestivalEvent.MinimumRank);
+        ranks.Any(line => line.Key == (ProgressionKey)FestivalEvent.BattleRuleType && line.Rank >= FestivalEvent.MinimumRank);
 
-    // True for every other rule; for the festival's, only a player who has a team may enter, and only while it is open.
-    private bool FestivalAdmits(SessionState state, int battleRuleId)
+    private const string FestivalRankMessage = "Festival matches open at rank S in Scramble.";
+    private const string FestivalClosedMessage = "You need a team in an open festival to play.";
+
+    // The client's own error window, with this text. A bare status 1 has no error object for it to show.
+    private IResult FestivalRefused(HttpContext context, string message) =>
+        InsufficientFundsRefused(context, "Festival match", message);
+
+    // Null for every other rule. The festival's admits a rank S player who has a team, and only while it is open.
+    private async Task<IResult?> FestivalRefusalAsync(HttpContext context, KfIdentityTicket ticket, SessionState state,
+        int battleRuleId, string path)
     {
-        if (battleRuleId != FestivalEvent.RuleId || _festival is null) return true;
-        if (FestivalPhaseNow() == FestivalPhase.Open && FestivalEntryOf(state) is not null) return true;
-        _logger.LogInformation("Rejected festival entry for {UserId}: phase {Phase}, team {TeamId}", state.UserId,
-            FestivalPhaseNow(), FestivalEntryOf(state)?.TeamId ?? 0);
-        return false;
+        if (battleRuleId != FestivalEvent.RuleId || _festival is null) return null;
+        IReadOnlyList<BattleRankLine> ranks;
+        try
+        {
+            ranks = await ReadOwnBattleRanksAsync(ticket, context.RequestAborted);
+        }
+        catch (Exception exception) when (exception is OtomoRankException or OtomoIdentityException)
+        {
+            return SocialUnavailable(context, path, exception);
+        }
+
+        var ranked = IsFestivalRank(ranks);
+        if (ranked && FestivalPhaseNow() == FestivalPhase.Open && FestivalEntryOf(state) is not null) return null;
+        _logger.LogInformation("Rejected festival entry for {UserId}: phase {Phase}, team {TeamId}, rank S {Ranked}",
+            state.UserId, FestivalPhaseNow(), FestivalEntryOf(state)?.TeamId ?? 0, ranked);
+        return FestivalRefused(context, ranked ? FestivalClosedMessage : FestivalRankMessage);
     }
 
     private async Task<IResult?> TryHandleFestivalAsync(string path, HttpContext context, KfIdentityTicket ticket,
@@ -151,7 +171,7 @@ public sealed partial class DemoSessionApi
                 {
                     _logger.LogInformation("Rejected festival team {TeamId} for {UserId}: phase {Phase}", teamId,
                         state.UserId, FestivalPhaseNow());
-                    return StatusError(context, key);
+                    return FestivalRefused(context, IsFestivalRank(ranks) ? FestivalClosedMessage : FestivalRankMessage);
                 }
                 state.Festival = new FestivalEntry { EventId = festival.EventId, TeamId = teamId };
                 SaveUserState(state);

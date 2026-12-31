@@ -2801,7 +2801,7 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
-        if (!FestivalAdmits(state, battleRuleId)) return StatusError(context, key);
+        if (await FestivalRefusalAsync(context, ticket, state, battleRuleId, "/battle/teamCreate") is { } refused) return refused;
 
         NormalizeCostume(state);
         var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/teamCreate");
@@ -2849,8 +2849,9 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             return StatusError(context, key);
         }
-        if (_matchmaking.GetTeams([teamId]).FirstOrDefault() is { } team && !FestivalAdmits(state, team.BattleRuleId))
-            return StatusError(context, key);
+        if (_matchmaking.GetTeams([teamId]).FirstOrDefault() is { } team
+            && await FestivalRefusalAsync(context, ticket, state, team.BattleRuleId, "/battle/teamJoin") is { } refused)
+            return refused;
 
         NormalizeCostume(state);
         var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/teamJoin");
@@ -2904,6 +2905,9 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             return StatusError(context, key);
         }
+        if (_matchmaking.GetBattleResultEntry(battleEntryId) is { } previous
+            && await FestivalRefusalAsync(context, ticket, state, previous.BattleRuleId, "/battle/teamRejoin") is { } refused)
+            return refused;
 
         NormalizeCostume(state);
         var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/teamRejoin");
@@ -2965,6 +2969,10 @@ public sealed partial class DemoSessionApi : IDisposable
         {
             return StatusError(context, key);
         }
+        // Members were checked when they came in; the event can have closed while the team waited.
+        if (_festival is not null && FestivalPhaseNow() != FestivalPhase.Open
+            && _matchmaking.GetTeams([teamId]).FirstOrDefault()?.BattleRuleId == FestivalEvent.RuleId)
+            return FestivalRefused(context, FestivalClosedMessage);
         if (!_matchmaking.StartTeam(teamId, state.UserId, userIds))
         {
             _logger.LogWarning("Rejected team entry {TeamId} from {UserId}", teamId, state.UserId);
@@ -3130,7 +3138,7 @@ public sealed partial class DemoSessionApi : IDisposable
             return StatusError(context, key);
         }
 
-        if (!FestivalAdmits(state, battleRuleId)) return StatusError(context, key);
+        if (await FestivalRefusalAsync(context, ticket, state, battleRuleId, "/battle/entry") is { } refused) return refused;
 
         var (own, loadoutFailure) = await TryReadOwnLoadoutAsync(context, ticket, "/battle/entry");
         if (own is null) return loadoutFailure!;
@@ -3293,6 +3301,8 @@ public sealed partial class DemoSessionApi : IDisposable
                 return BadgeCatalog.DefaultHonorId;
             }
         }
+        // Matchmaking puts a festival team on one side. Every way into a queue passes here.
+        _matchmaking.SetEntryFestivalTeam(battleEntryId, FestivalEntryOf(state)?.TeamId ?? 0);
         var ranks = Ranks();
         var honor = Honor();
         var lines = await ranks;

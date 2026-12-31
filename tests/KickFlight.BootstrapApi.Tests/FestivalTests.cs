@@ -15,6 +15,7 @@ namespace KickFlight.BootstrapApi.Tests;
 public sealed partial class KothTests
 {
     private const int SRankPoints = 3000;
+    private const string Refused = "2502";
 
     private static string FestivalSettings(DateTimeOffset start, Action<JsonObject>? change = null)
     {
@@ -137,10 +138,10 @@ public sealed partial class KothTests
         Assert.True((await JsonAsync(arena, 0, "/home/index", new { })).GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
         Assert.False((await JsonAsync(arena, 1, "/home/index", new { })).GetProperty("festivalMatchTeamSelectionNotificationFlag").GetBoolean());
         Assert.Equal((0, 0), Team(await JsonAsync(arena, 0, "/startup/index", new { })));
-        Assert.Equal("1", await StatusAsync(arena, 0, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
+        Assert.Equal(Refused, await StatusAsync(arena, 0, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
 
-        Assert.Equal("1", await StatusAsync(arena, 1, "/festival/select", new { festivalTeamId = 1 }));
-        Assert.Equal("1", await StatusAsync(arena, 0, "/festival/select", new { festivalTeamId = 9 }));
+        Assert.Equal(Refused, await StatusAsync(arena, 1, "/festival/select", new { festivalTeamId = 1 }));
+        Assert.Equal(Refused, await StatusAsync(arena, 0, "/festival/select", new { festivalTeamId = 9 }));
         Assert.Equal((2, 0), Team(await JsonAsync(arena, 0, "/festival/select", new { festivalTeamId = 2 })));
         // Asking again, for either team, answers the choice already made.
         Assert.Equal((2, 0), Team(await JsonAsync(arena, 0, "/festival/select", new { festivalTeamId = 1 })));
@@ -151,9 +152,53 @@ public sealed partial class KothTests
         // Nor can a player without a team come in through someone else's party.
         var party = (await JsonAsync(arena, 0, "/battle/teamCreate", new { battleRuleId = FestivalEvent.RuleId, code = "1234" }))
             .GetProperty("matchmakingTeamId").GetString();
-        Assert.Equal("1", await StatusAsync(arena, 1, "/battle/teamJoin", new { matchmakingTeamId = party }));
+        Assert.Equal(Refused, await StatusAsync(arena, 1, "/battle/teamJoin", new { matchmakingTeamId = party }));
         // Other rules never needed a team.
         Assert.Equal("0", await StatusAsync(arena, 1, "/battle/entry", new { battleRuleId = 1 }));
+    }
+
+    [Fact]
+    public void Shipped_festival_opens_at_30_December_UTC_and_ends_on_7_January_JST()
+    {
+        var festival = FestivalEvent.Parse(File.ReadAllText(Path.Combine(RepositoryPaths.FindRoot(AppContext.BaseDirectory),
+            "config/festival_settings.json")));
+        var opening = new DateTimeOffset(2026, 12, 30, 0, 0, 0, TimeSpan.Zero);
+        var end = new DateTimeOffset(2027, 1, 7, 0, 0, 0, TimeSpan.FromHours(9));
+        var second = TimeSpan.FromSeconds(1);
+        Assert.Equal(FestivalPhase.Before, festival.PhaseAt(opening - second));
+        Assert.Equal(FestivalPhase.Open, festival.PhaseAt(opening));
+        Assert.Equal(FestivalPhase.Open, festival.PhaseAt(end - second));
+        Assert.Equal(FestivalPhase.Counting, festival.PhaseAt(end));
+        Assert.Equal(end.AddHours(12), festival.ResultAt);
+        Assert.Equal(new DateTimeOffset(2027, 1, 21, 0, 0, 0, TimeSpan.FromHours(9)), festival.ResultUntil);
+    }
+
+    [Fact]
+    public async Task Below_S_sees_the_festival_and_is_refused_at_every_way_in()
+    {
+        var (arena, factory, start) = await FestivalArenaAsync();
+        await JsonAsync(arena, 1, "/festival/select", new { festivalTeamId = 1 });
+        _otomo.SeedRank(arena.Players[1].Account, Crystal, 100); // has a team, no longer S
+
+        // The rule is in the tables whoever asks, which is what draws the (locked) card.
+        var rule = (await ServedAsync(factory, arena.Client)).Table("BattleRule").Single(row => Int(row, "id") == FestivalEvent.RuleId)!;
+        Assert.Equal(FestivalEvent.Wire(start), rule["startDatetime"]!.GetValue<string>());
+
+        Assert.Equal(Refused, await StatusAsync(arena, 1, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
+        Assert.Equal(Refused, await StatusAsync(arena, 1, "/battle/teamCreate", new { battleRuleId = FestivalEvent.RuleId, code = "1234" }));
+
+        await JsonAsync(arena, 0, "/festival/select", new { festivalTeamId = 2 });
+        var party = await JsonAsync(arena, 0, "/battle/teamCreate", new { battleRuleId = FestivalEvent.RuleId, code = "1234" });
+        var teamId = party.GetProperty("matchmakingTeamId").GetString();
+        var entryId = party.GetProperty("battleEntryId").GetString();
+        Assert.Equal(Refused, await StatusAsync(arena, 1, "/battle/teamJoin", new { matchmakingTeamId = teamId }));
+        Assert.Equal("0", await StatusAsync(arena, 0, "/battle/teamRejoin", new { battleEntryId = entryId }));
+
+        // A team that waited past the end neither starts nor takes anyone back.
+        arena.Clock.Now = start.AddDays(3);
+        Assert.Equal(Refused, await StatusAsync(arena, 0, "/battle/teamRejoin", new { battleEntryId = entryId }));
+        Assert.Equal(Refused, await StatusAsync(arena, 0, "/battle/teamEntry",
+            new { matchmakingTeamId = teamId, userIdList = new[] { arena.Players[0].PlayerId.ToString() } }));
     }
 
     [Fact]
@@ -196,7 +241,7 @@ public sealed partial class KothTests
         var counting = await JsonAsync(arena, 0, "/home/index", new { });
         Assert.Equal(JsonValueKind.Null, counting.GetProperty("festivalMatchResultNotification").ValueKind);
         Assert.Equal(FestivalEvent.Wire(start.AddDays(4)), counting.GetProperty("appFestivalMatchResult").GetProperty("resultDatetime").GetString());
-        Assert.Equal("1", await StatusAsync(arena, 0, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
+        Assert.Equal(Refused, await StatusAsync(arena, 0, "/battle/entry", new { battleRuleId = FestivalEvent.RuleId }));
 
         arena.Clock.Now = start.AddDays(4).AddHours(1);
         var result = (await JsonAsync(arena, 1, "/home/index", new { })).GetProperty("festivalMatchResultNotification");
