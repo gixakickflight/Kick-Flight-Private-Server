@@ -311,6 +311,8 @@ def main():
         "KF_BALANCE_HEALTH_CMD": "true",
         "KF_BALANCE_APPLY_TIMEOUT": "3",
         "KF_BALANCE_HEALTH_INTERVAL": "0.2",
+        # No balance-updates API behind the fake docker: do not wait 15s for it after an apply.
+        "KF_BALANCE_UPDATES_ANNOUNCE_TIMEOUT": "0.5",
         "KF_FAKE_STARTED_AT": str(STARTED_AT),
         "PATH": str(FAKEBIN) + os.pathsep + env.get("PATH", ""),
     })

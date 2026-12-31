@@ -72,6 +72,11 @@ runs `docker restart deploy-api-1` and polls `/health/ready`). There is no hot r
 | `KF_BALANCE_OPS_CONTAINER` | container the default Health `docker exec` command targets (defaults to `KF_BALANCE_ADMIN_CONTAINER`) |
 | `KF_BALANCE_OPS_INTERNAL_URL` | loopback base URL used inside that container (default `http://127.0.0.1:8080/admin/ops`) |
 | `KF_BALANCE_OPS_CMD` | escape hatch: a shell command template with `{url}` replaced by the shell-quoted ops URL; stdout is JSON |
+| `KF_BALANCE_UPDATES_CMD` | base command that receives curl arguments for `/admin/balance-updates`; split into an argument list, no shell (default `docker exec -i <container> curl`; local development: `curl`) |
+| `KF_BALANCE_UPDATES_CONTAINER` | container of the default command (defaults to `KF_BALANCE_ADMIN_CONTAINER`) |
+| `KF_BALANCE_UPDATES_INTERNAL_URL` | base URL of the balance-updates API as seen by that command (default `http://127.0.0.1:8080/admin/balance-updates`) |
+| `KF_BALANCE_UPDATES_TIMEOUT` | seconds per balance-updates call before a 503 (default `20`) |
+| `KF_BALANCE_UPDATES_ANNOUNCE_TIMEOUT` | seconds an apply waits for the restarted API's announcement draft (default `15`) |
 | `KF_BALANCE_ALLOWED_HOSTS` | extra comma-separated `Host` values accepted alongside `127.0.0.1:<port>`, `localhost:<port>` and `[::1]:<port>` (needed when binding to a LAN address or sitting behind a proxy) |
 | `KF_BOT_AI_PROFILES_PATH` | path to the durable bot AI profiles JSON (default: `.local/masters-overrides/bot_ai_profiles.json`) |
 | `KF_BOT_AI_SEED_PATH` | path to the seed bot AI profiles JSON fallback (default: `config/bot_ai_profiles.json`) |
@@ -354,6 +359,11 @@ and JSON body are passed through to the browser.
 | `GET /api/ops/exceptions?window=` | proxied `/admin/ops/exceptions`: client error reports grouped by fingerprint |
 | `GET /api/ops/battle/<id>` | proxied `/admin/ops/battle/{id}`: one battle's row, participants and event timeline |
 | `GET /icons/<file>.png` | the extracted kicker/disc icons |
+| `GET /api/balance-updates/status`, `/entities`, `/posts`, `/posts/{id}` | balance posts, forwarded to `/admin/balance-updates` |
+| `POST /api/balance-updates/posts`, `PUT /posts/{id}` | create / edit a post (`actor` is always the signed-in user) |
+| `POST /api/balance-updates/posts/{id}/publish\|unpublish\|dismiss\|delete\|merge-auto` | post actions |
+| `POST /api/balance-updates/preview`, `/posts/{id}/preview` | render a preview |
+| `PUT /api/balance-updates/posts/{id}/translations/{lang}`, `POST .../accept`, `POST .../retry` | translations |
 | `GET /` | `tools/balance/index.html` |
 
 Every route (including static files), exports and state-changing actions require an authenticated
@@ -364,6 +374,7 @@ session. `GET /login` and `POST /api/login` are the only public UI/API routes.
 ```
 python3 tools/balance/test_auth.py     # auth/store unit tests (unittest)
 python3 tools/balance/test_balance.py  # end-to-end: override flow, apply, admin and ops proxies
+python3 tools/balance/test_balance_updates.py  # balance posts routes and apply announcement (needs curl)
 python3 -m pytest tools/balance/test_koth.py  # KotH settings endpoints
 ```
 
