@@ -86,7 +86,7 @@ public sealed partial class KothTests
         Assert.InRange(drawn.Count(value => value == 1), 1300, 1500);
         Assert.Same(festival.Draw("battle-7"), festival.Draw("battle-7"));
         Assert.Null(festival.Draw(null));
-        Assert.Empty(festival.Missions); // until economy holds their tracks
+        Assert.Equal(2, festival.Missions.Count()); // shipped on: kf-otomo must hold their tracks
     }
 
     [Theory]
@@ -115,7 +115,7 @@ public sealed partial class KothTests
     public async Task Festival_missions_are_served_only_while_switched_on()
     {
         File.WriteAllText(Path.Combine(_overrides, FestivalEvent.SettingsFileName),
-            FestivalSettings(DateTimeOffset.UtcNow.AddDays(-1)));
+            FestivalSettings(DateTimeOffset.UtcNow.AddDays(-1), json => json["missions_enabled"] = false));
         var plain = await ServedAsync(false);
         var quiet = FestivalServer(new Clock(DateTimeOffset.UtcNow));
         var off = await ServedAsync(quiet, quiet.CreateClient());

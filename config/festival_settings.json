@@ -14,7 +14,7 @@
     { "id": 2, "name": "x2", "coefficient": 2, "weight": 25 },
     { "id": 3, "name": "x3", "coefficient": 3, "weight": 5 }
   ],
-  "missions_enabled": false,
+  "missions_enabled": true,
   "missions": [
     { "id": 401, "track": "mission.festival.xmas2026.play", "condition": "play", "title": "Play festival battles",
       "steps": [ { "target": 3, "coins": 300 }, { "target": 10, "coins": 1000 } ] },

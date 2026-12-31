@@ -13,8 +13,8 @@ client still has every screen of it; the server and the event's pictures were mi
 
 2. Check `config/festival_settings.json` (a file of that name in the masters override directory wins): dates, `event_id`,
    `featured_discs`.
-3. Keep `missions_enabled` at `false`: the festival mission tracks are not published in kf-otomo yet (see "Festival
-   missions").
+3. `missions_enabled` ships `true`: publish kf-otomo with the festival mission tracks **before** deploying this server
+   with the festival on, otherwise progress is lost (see "Festival missions").
 4. Set `KF_FESTIVAL_ENABLED=true` in `deploy/.env` (VPS or NAS) and recreate the API. Both compose files pass it (default
    off). The log says `Festival <event_id> enabled`, or `stays OFF` with the reason. A bad file never stops the server.
 5. Device checks still pending: see "Device checks".
@@ -33,7 +33,7 @@ Settings are read at startup. A change reaches the app as a small data update at
 | `win_points`, `loss_points` | Our numbers. The original's are not known. A draw pays `loss_points` |
 | `winner_discs`, `other_discs` | Discs in the prize capsule, 1 to 5: the winning team, and everyone else (also in a draw) |
 | `point_lottery` | Point multiplier outcomes: `id`, `name`, `coefficient` (whole, 1 to 10), `weight` (1 to 1000). Empty or absent: no lottery |
-| `missions_enabled`, `missions` | Festival missions, see below. Off until economy has their tracks |
+| `missions_enabled`, `missions` | Festival missions, see below. Shipped on; economy must hold their tracks first |
 | `featured_discs` | Five disc ids, only for the picture on the last page. What the capsule holds is the pool below |
 | `teams`, `theme`, `rules` | Two teams, one line of theme, five explanation pages |
 
@@ -109,15 +109,15 @@ with battles the festival accepted (counters `festival.play`, `festival.win`).
 | 401 Play festival battles | `mission.festival.xmas2026.play` | 3: 300 JetCoin; 10: 1000 JetCoin |
 | 402 Win festival battles | `mission.festival.xmas2026.win` | 1: 200 JetCoin + 1 Kicker Ticket; 5: 1000 JetCoin |
 
-**They ship off (`missions_enabled: false`).** Economy owns progress and pays claims, and kf-otomo has no such tracks
-yet. Before setting it to `true`:
+**They ship on (`missions_enabled: true`).** Economy owns progress and pays claims, so kf-otomo **must be published with
+the mission tracks before this server is deployed with the festival on**, otherwise progress is lost. It needs:
 
 1. `economy.tasks.json`: the two tracks, with counters `festival.play` / `festival.win`, those targets, and a term of
    kind `window` with `start` = the event's `start` and `end` = its `result_until` (so a claim still works after the last
    match).
 2. `economy.rules.json`: one class per step, named `<track>.<target>`, paying the rewards above (`jetcoin`,
    `kicker_ticket`). The table above and the config only draw the icons; the class is what is paid.
-3. Publish, then set `missions_enabled` and restart. Also needs economy's `ProgressEnabled`.
+3. Publish it, with economy's `ProgressEnabled`. If the tracks cannot be published, set `missions_enabled` to `false`.
 
 A later event needs new track ids.
 
@@ -128,7 +128,6 @@ until 2027-01-21 00:00 JST.
 
 ## Not done
 
-- Festival mission tracks in kf-otomo (above).
 - Pictures in ko, fr and de are missing (the server does not translate into those languages either).
 - The pictures are new, except the capsule and the discs. None of the original event's art was preserved.
 - iOS is untested.

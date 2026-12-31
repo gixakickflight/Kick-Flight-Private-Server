@@ -101,7 +101,7 @@ public sealed partial class KothTests
     public async Task Festival_tables_carry_the_event_and_move_no_other_row(bool koth)
     {
         var start = new DateTimeOffset(2026, 12, 28, 0, 0, 0, TimeSpan.FromHours(9));
-        File.WriteAllText(Path.Combine(_overrides, FestivalEvent.SettingsFileName), FestivalSettings(start));
+        File.WriteAllText(Path.Combine(_overrides, FestivalEvent.SettingsFileName), FestivalSettings(start, json => json["missions_enabled"] = false)); // mission tables: FestivalPointsTests
         var off = await ServedAsync(koth);
         var factory = FestivalServer(new Clock(start.AddHours(1)), koth: koth);
         var on = await ServedAsync(factory, factory.CreateClient());
