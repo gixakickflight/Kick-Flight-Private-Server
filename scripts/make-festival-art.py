@@ -3,9 +3,14 @@
 
 None of the original event's art (ui/localize/<language>/banner/festival/...) is among the preserved Octo files, so this
 is new art and not a restoration. Names, colours, points and the crystal count come from config/festival_settings.json;
-the typeface, the capsule and the discs are the client's.
+the typefaces, the capsule and the discs are the client's. The event and team names in the other languages are the rows of
+config/i18n/masters.psv, so they match the served texts.
 
-    make-festival-art.py <folder with RoGSanSrfStd-UB.ttf and the extracted sprites> <output folder>
+    make-festival-art.py <folder with the fonts and the extracted sprites> <output folder>
+
+The folder holds RoGSanSrfStd-UB.ttf (font/localize/ja, the same glyphs as the .otf) and, for zh, the client's
+FOTC-arnewheib5heavy.otf (font/localize/zh); RoGSan lacks Traditional Chinese glyphs and FOTC lacks Latin accents.
+English goes to <output folder>, every other language to <output folder>/<language>.
 """
 import json
 import random
@@ -21,6 +26,54 @@ K = 3  # drawn at three times the size
 INK, WHITE, YELLOW, NIGHT, SNOW = (24, 24, 30), (255, 255, 255), (255, 222, 0), (22, 30, 74), (232, 240, 255)
 LEFT, RIGHT = EVENT["teams"]
 FESTIVAL_CAPSULE = 5010006  # EconomyTuning's "festival" capsule type
+LANGUAGES = ("en", "ja", "es", "pt", "zh")
+W, H = 770, 1010  # the rules pages
+FONT_FILES = {"zh": "FOTC-arnewheib5heavy.otf"}
+# The words that exist only in the pictures.
+WORDS = {
+    "en": dict(which="WHICH SIDE?", one="One choice for the whole event", arenas="NIGHT ARENAS",
+               only="Only during the festival", crystals="CRYSTALS IN PLAY", hold="Hold the most at the end",
+               win="WIN", lose="LOSE", points="+{}pt", every="Every match counts", team="for your team",
+               capsule="FESTIVAL CAPSULE", featured="Featured discs", winners="Winning team", others="Other team",
+               disc="{} disc", discs="{} discs"),
+    "ja": dict(which="どっち派？", one="チーム選びはイベント中一度だけ", arenas="夜のステージ",
+               only="フェス期間限定", crystals="登場するクリスタル", hold="最後に多く持っていれば勝利",
+               win="勝ち", lose="負け", points="+{}pt", every="すべての試合が", team="チームのポイントに",
+               capsule="フェスカプセル", featured="注目ディスク", winners="勝利チーム", others="敗北チーム",
+               disc="ディスク{}枚", discs="ディスク{}枚"),
+    "es": dict(which="¿DE QUÉ LADO?", one="Eliges una vez para todo el evento", arenas="ARENAS NOCTURNAS",
+               only="Solo durante el festival", crystals="CRISTALES EN JUEGO", hold="Gana quien tenga más al final",
+               win="VICTORIA", lose="DERROTA", points="+{} pts", every="Cada partida suma", team="para tu equipo",
+               capsule="CÁPSULA DE FESTIVAL", featured="Discos destacados", winners="Equipo ganador",
+               others="Otro equipo", disc="{} disco", discs="{} discos"),
+    "pt": dict(which="DE QUE LADO?", one="Uma escolha para o evento todo", arenas="ARENAS NOTURNAS",
+               only="Só durante o festival", crystals="CRISTAIS EM JOGO", hold="Vence quem tiver mais no fim",
+               win="VITÓRIA", lose="DERROTA", points="+{} pts", every="Toda partida conta", team="para a sua equipe",
+               capsule="CÁPSULA DO FESTIVAL", featured="Discos em destaque", winners="Equipe vencedora",
+               others="Outra equipe", disc="{} disco", discs="{} discos"),
+    "zh": dict(which="支持哪一邊？", one="整個活動只能選擇一次", arenas="雪夜場地",
+               only="僅限祭典期間", crystals="場上水晶數量", hold="結束時持有較多者獲勝",
+               win="勝利", lose="落敗", points="+{}點", every="每場對戰", team="都為隊伍加分",
+               capsule="祭典膠囊", featured="精選光碟", winners="獲勝隊伍", others="其他隊伍",
+               disc="{}張光碟", discs="{}張光碟"),
+}
+PSV = [line.split("|") for line in
+       (Path(__file__).resolve().parents[1] / "config/i18n/masters.psv").read_text(encoding="utf-8").splitlines()
+       if line and not line.startswith("#")]
+LANG = "en"
+
+
+def served(english):
+    """The served translation of an English master text."""
+    if LANG == "en":
+        return english
+    return next(row for row in PSV if row[0] == english)[("en", "ja", "es", "pt", "zh").index(LANG)]
+
+
+def short_name(name):
+    for affix in ("Team ", "Equipo ", "Equipe "):
+        name = name.removeprefix(affix)
+    return name.removesuffix("チーム").removesuffix("隊")
 
 
 def rgb(value):
@@ -51,10 +104,11 @@ class Page:
         self.draw.ellipse([x0 * K, y0 * K, x1 * K, y1 * K], fill=fill, outline=INK if line else None, width=round(line * K))
 
     def text(self, x, y, value, size, fill=WHITE, outline=0, width=None, anchor="mm"):
-        font = ImageFont.truetype(str(FONTS / "RoGSanSrfStd-UB.ttf"), round(size * K))
+        path = str(FONTS / FONT_FILES.get(LANG, "RoGSanSrfStd-UB.ttf"))
+        font = ImageFont.truetype(path, round(size * K))
         while width and self.draw.textlength(value, font=font) > width * K:
             size -= 1
-            font = ImageFont.truetype(str(FONTS / "RoGSanSrfStd-UB.ttf"), round(size * K))
+            font = ImageFont.truetype(path, round(size * K))
         self.draw.text((x * K, y * K), value, font=font, fill=fill, anchor=anchor, stroke_width=round(outline * K), stroke_fill=INK)
 
     def rays(self, cx, cy, colour, count=16):
@@ -73,7 +127,8 @@ class Page:
         self.poly([(x0 + slant, y0), (x1, y0), (x1 - slant, y1), (x0, y1)], fill)
 
     def save(self, name):
-        self.image.resize((self.w, self.h), Image.LANCZOS).save(OUT / f"{name}.png", optimize=True)
+        folder = OUT if LANG == "en" else OUT / LANG
+        self.image.resize((self.w, self.h), Image.LANCZOS).save(folder / f"{name}.png", optimize=True)
 
 
 def crystal(page, cx, cy, s):
@@ -102,7 +157,7 @@ def town(page, base, seed):
 def team_plate(team, width, height, size, y=.5, value=None):
     """A plain plate in the team's colour with its name. There is no drawn team art."""
     page = Page(width, height, rgb(team["color"]))
-    page.text(width / 2, height * y, value or team["name"], size, WHITE, 3, width * .84)
+    page.text(width / 2, height * y, value or served(team["name"]), size, WHITE, 3, width * .84)
     return page
 
 
@@ -113,8 +168,8 @@ def versus(page, top, bottom, size):
     page.poly([(mid + lean, top), (w, top), (w, bottom), (mid - lean, bottom)], rgb(RIGHT["color"]))
     page.poly([(mid + lean - 7, top), (mid + lean + 7, top), (mid - lean + 7, bottom), (mid - lean - 7, bottom)], WHITE)
     cy, r = (top + bottom) / 2, size * 1.05
-    page.text(w * .22, cy, LEFT["name"], size, WHITE, 4, w * .34)
-    page.text(w * .78, cy, RIGHT["name"], size, WHITE, 4, w * .34)
+    page.text(w * .22, cy, served(LEFT["name"]), size, WHITE, 4, w * .34)
+    page.text(w * .78, cy, served(RIGHT["name"]), size, WHITE, 4, w * .34)
     page.oval(mid - r, cy - r, mid + r, cy + r, YELLOW, 6)
     page.text(mid, cy, "VS", r * .95, INK)
 
@@ -127,45 +182,8 @@ def sprite(page, name, cx, cy, width):
     page.draw = ImageDraw.Draw(page.image)
 
 
-OUT.mkdir(parents=True, exist_ok=True)
-for team in (LEFT, RIGHT):
-    i = team["id"]
-    team_plate(team, 420, 420, 58).save(f"thumbnail_team_select_{i}")
-    # The results window draws it 330..640 wide with the team's share (485 at a tie) and 450 high, shows the middle 330
-    # and lays the score bar over the lowest quarter of that.
-    team_plate(team, 485, 450, 44, .47).save(f"thumbnail_team_banner_{i}")
-    short = team["name"].removeprefix("Team ")
-    team_plate(team, 170, 70, 30, value=short).save(f"thumbnail_team_list_{i}")
-    icon = Page(100, 100)
-    icon.oval(2, 2, 98, 98, rgb(team["color"]), 3)
-    icon.text(50, 51, short[0], 56, WHITE, 3)
-    icon.save(f"thumbnail_team_icon_{i}")
-
-header = Page(910, 307, NIGHT)
-versus(header, 0, 256, 46)
-header.slab(235, 6, 675, 62, INK, 22)
-header.text(455, 34, EVENT["name"].upper(), 38, YELLOW, width=360)
-header.rect(0, 256, 910, 307, INK)  # the client writes the dates here, in white
-header.save("thumbnail_detail")
-
-W, H = 770, 1010
-page = Page(W, H, NIGHT)
-versus(page, 150, 860, 58)
-page.text(W / 2, 80, "WHICH SIDE?", 74, YELLOW, 5)
-page.text(W / 2, 935, "One choice for the whole event", 38, WHITE)
-page.save("thumbnail_rule_1")
-
-page = Page(W, H, NIGHT)
-town(page, 800, 11)
-page.snow(170, 3)
-page.slab(60, 60, 710, 170, INK, 34)
-page.text(W / 2, 115, "NIGHT ARENAS", 66, YELLOW, width=540)
-page.slab(60, 840, 710, 940, YELLOW, 30)
-page.text(W / 2, 890, "Only during the festival", 40, INK, width=560)
-page.save("thumbnail_rule_2")
-
-
 def crystals_page():
+    words = WORDS[LANG]
     page = Page(W, H, mix(NIGHT, (40, 90, 190), .5))
     page.rays(W / 2, 470, (*mix(NIGHT, (70, 130, 230), .6), 255), 20)
     rng, spots = random.Random(8), []
@@ -176,36 +194,80 @@ def crystals_page():
         spots.append((x, y, s))
         crystal(page, x, y, s)
     page.text(W / 2, 480, str(EVENT["crystals"]), 290, YELLOW, 14)
-    page.text(W / 2, 110, "CRYSTALS IN PLAY", 62, WHITE, 5, W - 90)
+    page.text(W / 2, 110, words["crystals"], 62, WHITE, 5, W - 90)
     page.slab(60, 840, 710, 940, INK, 30)
-    page.text(W / 2, 890, "Hold the most at the end", 40, WHITE, width=560)
+    page.text(W / 2, 890, words["hold"], 40, WHITE, width=560)
     return page
 
 
-crystals_page().save("thumbnail_rule_3")
-crystals_page().save("thumbnail_battle_rule_1")
+def draw_pictures():
+    words = WORDS[LANG]
+    for team in (LEFT, RIGHT):
+        i = team["id"]
+        team_plate(team, 420, 420, 58).save(f"thumbnail_team_select_{i}")
+        # The results window draws it 330..640 wide with the team's share (485 at a tie) and 450 high, shows the middle 330
+        # and lays the score bar over the lowest quarter of that.
+        team_plate(team, 485, 450, 44, .47).save(f"thumbnail_team_banner_{i}")
+        short = short_name(served(team["name"]))
+        team_plate(team, 170, 70, 30, value=short).save(f"thumbnail_team_list_{i}")
+        icon = Page(100, 100)
+        icon.oval(2, 2, 98, 98, rgb(team["color"]), 3)
+        icon.text(50, 51, short[0], 56, WHITE, 3)
+        icon.save(f"thumbnail_team_icon_{i}")
 
-page = Page(W, H, YELLOW)
-page.rays(W / 2, 480, (255, 236, 90, 255), 20)
-page.text(W / 2, 100, "EARN POINTS", 74, INK)
-for y, word, points, fill in ((330, "WIN", EVENT["win_points"], (232, 46, 70)), (600, "LOSE", EVENT["loss_points"], (150, 180, 255))):
-    page.slab(50, y - 105, 720, y + 105, INK, 50)
-    page.text(210, y, word, 78, fill, width=200)
-    page.text(510, y, f"+{points}pt", 96, WHITE, width=320)
-page.text(W / 2, 800, "Every match counts", 46, INK)
-page.text(W / 2, 870, "for your team", 46, INK)
-page.save("thumbnail_rule_4")
+    header = Page(910, 307, NIGHT)
+    versus(header, 0, 256, 46)
+    header.slab(235, 6, 675, 62, INK, 22)
+    header.text(455, 34, served(EVENT["name"]).upper(), 38, YELLOW, width=360)
+    header.rect(0, 256, 910, 307, INK)  # the client writes the dates here, in white
+    header.save("thumbnail_detail")
 
-page = Page(W, H, NIGHT)
-page.snow(120, 21)
-page.text(W / 2, 90, "FESTIVAL CAPSULE", 66, YELLOW, 5, W - 80)
-sprite(page, f"ui_goods_thumbnail_{FESTIVAL_CAPSULE}", W / 2, 290, 430)
-page.text(W / 2, 480, "Featured discs", 40, WHITE)
-for n, disc in enumerate(EVENT["featured_discs"]):
-    sprite(page, f"ui_disc_thumbnail_{disc}", 90 + n * 147.5, 600, 136)
-for y, who, count, fill in ((770, "Winning team", EVENT["winner_discs"], YELLOW), (890, "Other team", EVENT["other_discs"], SNOW)):
-    page.slab(60, y - 50, 710, y + 50, fill, 32)
-    page.text(120, y, who, 42, INK, anchor="lm", width=330)
-    page.text(650, y, f"{count} disc" + ("s" if count > 1 else ""), 42, INK, anchor="rm", width=200)
-page.save("thumbnail_rule_5")
-print(len(list(OUT.glob("*.png"))), "pictures,", sum(p.stat().st_size for p in OUT.glob("*.png")) // 1024, "KB")
+    page = Page(W, H, NIGHT)
+    versus(page, 150, 860, 58)
+    page.text(W / 2, 80, words["which"], 74, YELLOW, 5, W - 60)
+    page.text(W / 2, 935, words["one"], 38, WHITE, width=W - 20)
+    page.save("thumbnail_rule_1")
+
+    page = Page(W, H, NIGHT)
+    town(page, 800, 11)
+    page.snow(170, 3)
+    page.slab(60, 60, 710, 170, INK, 34)
+    page.text(W / 2, 115, words["arenas"], 66, YELLOW, width=540)
+    page.slab(60, 840, 710, 940, YELLOW, 30)
+    page.text(W / 2, 890, words["only"], 40, INK, width=560)
+    page.save("thumbnail_rule_2")
+
+
+    crystals_page().save("thumbnail_rule_3")
+    crystals_page().save("thumbnail_battle_rule_1")
+
+    page = Page(W, H, YELLOW)
+    page.rays(W / 2, 480, (255, 236, 90, 255), 20)
+    page.text(W / 2, 100, served("Earn points").upper(), 74, INK, width=W - 60)
+    for y, word, points, fill in ((330, words["win"], EVENT["win_points"], (232, 46, 70)), (600, words["lose"], EVENT["loss_points"], (150, 180, 255))):
+        page.slab(50, y - 105, 720, y + 105, INK, 50)
+        page.text(210, y, word, 78, fill, width=200)
+        page.text(510, y, words["points"].format(points), 96, WHITE, width=320)
+    page.text(W / 2, 800, words["every"], 46, INK, width=W - 60)
+    page.text(W / 2, 870, words["team"], 46, INK, width=W - 60)
+    page.save("thumbnail_rule_4")
+
+    page = Page(W, H, NIGHT)
+    page.snow(120, 21)
+    page.text(W / 2, 90, words["capsule"], 66, YELLOW, 5, W - 80)
+    sprite(page, f"ui_goods_thumbnail_{FESTIVAL_CAPSULE}", W / 2, 290, 430)
+    page.text(W / 2, 480, words["featured"], 40, WHITE, width=W - 60)
+    for n, disc in enumerate(EVENT["featured_discs"]):
+        sprite(page, f"ui_disc_thumbnail_{disc}", 90 + n * 147.5, 600, 136)
+    for y, who, count, fill in ((770, words["winners"], EVENT["winner_discs"], YELLOW), (890, words["others"], EVENT["other_discs"], SNOW)):
+        page.slab(60, y - 50, 710, y + 50, fill, 32)
+        page.text(120, y, who, 42, INK, anchor="lm", width=330 if LANG == "en" else 305)
+        page.text(650, y, words["discs" if count > 1 else "disc"].format(count), 42, INK, anchor="rm", width=200)
+    page.save("thumbnail_rule_5")
+
+
+for LANG in LANGUAGES:
+    (OUT if LANG == "en" else OUT / LANG).mkdir(parents=True, exist_ok=True)
+    draw_pictures()
+    pictures = list((OUT if LANG == "en" else OUT / LANG).glob("*.png"))
+    print(LANG, len(pictures), "pictures,", sum(p.stat().st_size for p in pictures) // 1024, "KB")

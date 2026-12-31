@@ -3,11 +3,23 @@
 The original game's team event (it was called "Flying Fes"; the mode is named "Scramble" here): pick one of two teams, play festival matches, and the team with more points wins. The
 client still has every screen of it; the server and the event's pictures were missing. Off by default.
 
-## Turning it on
+## Deployment checklist
 
-1. Edit `config/festival_settings.json`, or put a file of that name in the masters override directory (it wins).
-2. Set `KF_FESTIVAL_ENABLED=true` in `deploy/.env` (VPS or NAS) and recreate the API. Both the NAS and the VPS compose files pass it (default off).
-3. The log says `Festival <event_id> enabled`, or `stays OFF` with the reason. A bad file never stops the server.
+1. Publish kf-otomo with the capsule pool and classes (see "The prize"), then check the installed fork:
+
+   ```sh
+   python3 scripts/otomo/check_festival_capsules.py /opt/kf-otomo
+   ```
+
+2. Check `config/festival_settings.json` (a file of that name in the masters override directory wins): dates, `event_id`,
+   `featured_discs`.
+3. Keep `missions_enabled` at `false`: the festival mission tracks are not published in kf-otomo yet (see "Festival
+   missions").
+4. Set `KF_FESTIVAL_ENABLED=true` in `deploy/.env` (VPS or NAS) and recreate the API. Both compose files pass it (default
+   off). The log says `Festival <event_id> enabled`, or `stays OFF` with the reason. A bad file never stops the server.
+5. Device checks still pending: see "Device checks".
+
+## Settings
 
 Settings are read at startup. A change reaches the app as a small data update at its next title screen.
 
@@ -30,7 +42,12 @@ Team names, points, the crystal count and the prize are also drawn into the pict
     python scripts/make-festival-art.py <folder with the font and sprites> assets/generated/festival
     python scripts/build-festival-bundles.py --regenerate-catalog
 
-The folder needs `RoGSanSrfStd-UB.ttf` from the client and the game's own `ui_goods_thumbnail_5010006.png` and
+The pictures exist in en (`assets/generated/festival`), ja, es, pt and zh (a folder each); the client asks for its own
+language's `ui/localize/<language>/banner/festival/6/`. Team and event names come from `config/i18n/masters.psv`; the
+words that are only in pictures are `WORDS` in the script. They show no dates.
+
+The folder needs `RoGSanSrfStd-UB.ttf` (client font of `font/localize/ja`), `FOTC-arnewheib5heavy.otf` (the client's zh
+font, from `font/localize/zh`), and the game's own `ui_goods_thumbnail_5010006.png` and
 `ui_disc_thumbnail_<id>.png`. The teams have plain name plates: there is no team art.
 
 ## The prize
@@ -43,11 +60,7 @@ The discs are the pool `capsule.festival` in kf-otomo's `economy.gacha`, and the
 stays owed and the log says so. The results window has no place for prizes, so its text mentions the capsule.
 
 Both files are part of kf-otomo (since `6df166f`), so every publish carries them, including the one each deploy runs.
-Before turning a festival on, or after changing `featured_discs`, check the installed fork against these settings:
-
-```sh
-python3 scripts/otomo/check_festival_capsules.py /opt/kf-otomo
-```
+Run the check (checklist step 1) before turning a festival on, and after changing `featured_discs`.
 
 `featured_discs` is not read by the server: the pool has its own list, so change both. An owed capsule is granted on the
 player's next visit to Home once the class is published. A missing pool is worse: the capsule is granted, opening it
@@ -115,13 +128,19 @@ until 2027-01-21 00:00 JST.
 ## Not done
 
 - Festival mission tracks in kf-otomo (above).
-- The multiplier and the mission tab are not tested on a device. Unconfirmed: that the client loads the lottery master
-  under that table name, and that the Festival tab needs nothing beyond the condition.
-- Pictures exist in English only. Other client languages show the windows without them.
+- Pictures in ko, fr and de are missing (the server does not translate into those languages either).
 - The pictures are new, except the capsule and the discs. None of the original event's art was preserved.
 - iOS is untested.
 
-Tested on 2026-12-28 with the 2.11.900 Android client against NAS staging: all five pages, team choice, full matches in 302
-and 102 and a match started in 402, points, counting, results, replays and history.
-Not tested on a device: the locked card below S, the refusal windows and the team sides (unit tests and a reading of the
-client only).
+## Device checks
+
+Tested on 2026-12-28 with the 2.11.900 Android client against NAS staging: all five pages (English), team choice, full
+matches in 302 and 102 and a match started in 402, points, counting, results, replays and history.
+
+Still pending (unit tests and a reading of the client only):
+
+- The locked card below S, the refusal windows and the team sides.
+- The point multiplier (that the client loads the lottery master under that table name) and the Festival mission tab
+  (that it needs nothing beyond the condition).
+- The ja, es, pt and zh pictures.
+- Resumed capsule openings.

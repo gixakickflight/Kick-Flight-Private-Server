@@ -3,7 +3,7 @@
 
 The client loads ui/localize/<language>/banner/festival/<battle rule id>/thumbnail_* (ResourceUtil.GetBannerFestival*).
 The original art was never among the preserved Octo objects; the PNGs in assets/generated/festival are new, drawn by
-scripts/make-festival-art.py. Their text is English, like the served translation. Android only.
+scripts/make-festival-art.py, English in that folder and the other languages in a folder per language. Android only.
 
     .local/assets-venv/bin/python scripts/build-festival-bundles.py --regenerate-catalog
 """
@@ -26,26 +26,34 @@ def load_builder():
     return module
 
 
+def picture_dir(language: str) -> Path:
+    return PNG_DIR if language == "en" else PNG_DIR / language
+
+
 def select(builder, language: str, name: str) -> None:
     folder = f"localize/{language}/banner/festival/{RULE_ID}"
     builder.ASSETS = [name]
     builder.LOGICAL_NAME = f"ui/{folder}/{name}.unity3d"
     builder.CONTAINER_DIR = f"assets/colorful/assetbundleresources/ui/{folder}"
     builder.ENTRY_ID = f"festival-{language}-{RULE_ID}-{name}"
-    builder.PNG_DIR = PNG_DIR
+    builder.PNG_DIR = picture_dir(language)
     builder.OUTPUT_DIR = ROOT / "content/resources/ui-festival"
     builder.DESCRIPTION = "Festival picture (new art); built by scripts/build-festival-bundles.py"
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--languages", default="en", help="comma separated; the client asks only for its own language")
+    parser.add_argument("--languages", default="en,ja,es,pt,zh", help="comma separated; the client asks only for its own language")
     parser.add_argument("--dry-run", action="store_true", help="build and verify only; write nothing")
     parser.add_argument("--regenerate-catalog", action="store_true", help="also rebuild fixtures and catalog.json")
     args = parser.parse_args()
     names = sorted(path.stem for path in PNG_DIR.glob("*.png"))
     if not names:
         raise SystemExit(f"no pictures in {PNG_DIR}")
+    for language in args.languages.split(","):
+        missing = [name for name in names if not (picture_dir(language) / f"{name}.png").is_file()]
+        if missing:
+            raise SystemExit(f"{language}: no picture for {', '.join(missing)}")
     builder = load_builder()
     before = json.loads(builder.TITLE_MINIMUM.read_text(encoding="utf-8-sig"))["revision"]
     size = 0
