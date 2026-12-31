@@ -2795,7 +2795,10 @@ async function applyNow() {
       News.notice(function () { return BalanceI18n.t("news.applyBusy", { who: who }); });
     } else {
       const why = /^HTTP /.test(error.message) ? BalanceI18n.t("news.serverNoAnswer") : error.message;
-      setStatus([["err", BalanceI18n.t("footer.applyFailed", { err: why })]]);
+      setStatus([
+        ["err", BalanceI18n.t("footer.applyFailed")],
+        ["info", BalanceI18n.t("footer.applyFailedDetail", { err: why })],
+      ]);
     }
     try { state.apply = await fetchJSON("/api/apply", { cache: "no-store" }); } catch (ignored) { /* keep the old status */ }
   }

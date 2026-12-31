@@ -279,7 +279,10 @@ class NewsUiTests(unittest.TestCase):
         self.open()
         self.fail_apply.touch()
         self.apply()
-        expect(self.page.locator("#saveStatus .line.err")).to_be_visible(timeout=20000)
+        main = self.page.locator("#saveStatus .line.err")
+        expect(main).to_contain_text("No se pudo reiniciar la API", timeout=20000)
+        expect(main).not_to_contain_text("apply command")
+        expect(self.page.locator("#saveStatus")).to_contain_text("Detalle técnico: apply command exited 3")
         expect(self.dialog()).to_have_count(0)
         expect(self.page.locator(".news-toast")).to_have_count(0)
 
