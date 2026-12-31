@@ -197,6 +197,12 @@ class BalanceUpdatesTests(unittest.TestCase):
         status, payload, _ = self.send(method, PANEL + path, body, **kwargs)
         return status, payload
 
+    def test_publish_answers_with_the_public_page_address(self):
+        status, payload = self.panel("POST", "/posts/%s/publish" % POST_ID, {"revision": 1})
+        self.assertEqual((status, payload["publicUrl"]), (200, "https://kick-flight-fenix.us.ci/updates/balance"))
+        status, payload = self.panel("POST", "/posts/%s/unpublish" % POST_ID, {"revision": 1})
+        self.assertNotIn("publicUrl", payload)
+
     def apply(self):
         status, payload, _ = self.send("POST", "/api/apply", {})
         return status, payload
@@ -210,7 +216,9 @@ class BalanceUpdatesTests(unittest.TestCase):
                    ("PUT", post, ("revision", "title", "body", "sourceLang"))]
         routes += [("POST", post + "/" + name, ("revision",))
                    for name in ("publish", "unpublish", "dismiss", "delete", "merge-auto")]
-        routes += [("POST", path, ("lang", "title", "body")) for path in ("/preview", post + "/preview")]
+        # a preview not tied to a post says what language its text is written in
+        routes += [("POST", "/preview", ("lang", "title", "body", "sourceLang")),
+                   ("POST", post + "/preview", ("lang", "title", "body"))]
         routes += [("PUT", lang, ("revision", "title", "body")), ("POST", lang + "/accept", ("revision",)),
                    ("POST", lang + "/retry", ())]
         return routes

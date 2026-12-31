@@ -3,8 +3,10 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using KickFlight.BootstrapApi.BalanceUpdates;
+using KickFlight.BootstrapApi.ChatTranslation;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
@@ -22,13 +24,17 @@ public sealed class BalancePagesTests : IDisposable
         Directory.Delete(_directory, recursive: true);
     }
 
-    private async Task<HttpClient> Start()
+    private async Task<HttpClient> Start(ITextGenerationClient? translator = null)
     {
         _factory = TestHosts.New().WithWebHostBuilder(builder => builder
             .UseContentRoot(AppContext.BaseDirectory)
             .UseSetting(BalanceUpdatesAdmin.StoreDirKey, Path.Combine(_directory, "store"))
             .UseSetting("LatestInformation:FilePath", Path.Combine(_directory, "latest.json"))
-            .UseSetting(MasterOverrides.ConfigurationKey, Path.Combine(_directory, "no-overrides")));
+            .UseSetting(MasterOverrides.ConfigurationKey, Path.Combine(_directory, "no-overrides"))
+            .ConfigureTestServices(services =>
+            {
+                if (translator is not null) services.AddSingleton(translator);
+            }));
         var client = _factory.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
         await _factory.Services.GetRequiredService<BalanceUpdatesService>().Startup;
         return client;
@@ -110,6 +116,45 @@ public sealed class BalancePagesTests : IDisposable
         {
             Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/updates/balance/" + id)).StatusCode);
         }
+    }
+
+    /// <summary>Holds every request until released, then answers with the document it was given.</summary>
+    private sealed class HeldTranslator : ITextGenerationClient
+    {
+        public TaskCompletionSource Release { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public async Task<GenerationResult> GenerateAsync(GenerationRequest request, CancellationToken cancellationToken)
+        {
+            await Release.Task.WaitAsync(cancellationToken);
+            return new(GenerationOutcome.Success, request.UserText);
+        }
+    }
+
+    [Fact]
+    public async Task A_translation_finishing_after_publishing_reaches_the_public_page()
+    {
+        var translator = new HeldTranslator();
+        var client = await Start(translator);
+        var post = await Publish(await Create("Late title", "Late body"));
+        var path = $"/updates/balance/{post.Id}?lang=es";
+        const string notice = "aún no está traducida";
+        Assert.Contains(notice, Decoded(await client.GetStringAsync(path)));
+
+        translator.Release.SetResult();
+        var page = "";
+        for (var i = 0; i < 500; i++)
+        {
+            page = Decoded(await client.GetStringAsync(path));
+            if (!page.Contains(notice)) break;
+            await Task.Delay(10);
+        }
+
+        Assert.DoesNotContain(notice, page);
+        Assert.Contains("Late body", page);
+        Assert.DoesNotContain("class=\"body\" lang=", page);
+        var published = _factory.Services.GetRequiredService<BalanceUpdatesService>().Get(post.Id).Published!;
+        Assert.Equal((TranslationStates.Ready, published.SourceHash),
+            (published.Translations["es"].State, published.Translations["es"].SourceHash));
     }
 
     [Fact]
@@ -218,7 +263,8 @@ public sealed class BalancePagesTests : IDisposable
             Assert.DoesNotContain("src=\"/", html);
             Assert.Contains("src=\"/updates/assets/kicker_", published);
             Assert.Equal(ImageSource.Replace(published, "$1\""), ImageSource.Replace(html, "$1\""));
-            Assert.Equal(language == "en" ? "source" : language == "es" ? "ready" : "missing",
+            Assert.Equal(// Publishing without an API key leaves the other languages failed, never "outdated".
+                language == "en" ? "source" : language == "es" ? "ready" : "failed",
                 preview.GetProperty("translationState").GetString());
             Assert.Empty(preview.GetProperty("unknownNames").EnumerateArray());
         }

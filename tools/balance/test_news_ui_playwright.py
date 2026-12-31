@@ -90,6 +90,11 @@ class NewsApi(base.FakeApi):
         if path == "/entities":
             return self.reply(200, ENTITIES)
         if parts[-1] == "preview":
+            if "title" not in data:       # a saved post: the real API picks the text itself
+                saved = STORE.posts[parts[1]]["working"]
+                translation = saved["translations"].get(data["lang"], {})
+                shown = translation if translation.get("state") == "ready" else saved
+                data = dict(data, title=shown["title"], body=shown["body"])
             page = "<!doctype html><meta charset=utf-8><body style='font:16px sans-serif;padding:16px'><h1>%s</h1><div style='white-space:pre-wrap'>%s</div>" % (
                 html.escape(data["title"]), html.escape(data["body"]))
             return self.reply(200, {"html": page, "unknownNames": unknown(data["title"] + data["body"]),
@@ -114,7 +119,6 @@ class NewsApi(base.FakeApi):
             post["working"].update({k: data[k] for k in ("title", "body", "sourceLang")})
         elif action == "publish":
             post["status"], post["published"] = "published", copy.deepcopy(post["working"])
-            post["publicUrl"] = "https://example.invalid/news/1"
         elif action == "unpublish":
             post["status"] = "unpublished"
         elif action in ("delete", "dismiss"):
@@ -222,12 +226,31 @@ class NewsUiTests(unittest.TestCase):
             self.assertTrue(self.page.evaluate("!!document.activeElement.closest('.news-dialog')"))
         self.dialog().locator("[data-act=lang-es]").click()
         expect(self.page.frame_locator(".news-dialog iframe").locator("h1")).to_have_text("Cambios de equilibrio")
+        # the saved post is previewed as it is: sent text would replace the original
+        self.assertEqual([c[2] for c in STORE.calls if c[1].endswith("/preview") and c[2]["lang"] == "es"],
+                         [{"lang": "es"}])
         # a translation arrives without a new revision
         STORE.posts[POST_ID]["working"]["translations"]["ja"].update(state="ready", title="調整", body="本文")
         expect(self.dialog().locator("[data-act=lang-ja]")).to_have_attribute("data-state", "ready", timeout=15000)
         self.dialog().locator("[data-act=confirm]").click()
-        expect(self.dialog().locator("a")).to_have_attribute("href", "https://example.invalid/news/1")
+        expect(self.dialog().locator("a")).to_have_attribute("href", "https://kick-flight-fenix.us.ci/updates/balance")
+        expect(self.dialog()).to_contain_text("Cambios de equilibrio")
+        # readable on the dark dialog, not the browser's default dark blue
+        expect(self.dialog().locator("a")).to_have_css("color", "rgb(77, 163, 255)")
         self.assertEqual(STORE.posts[POST_ID]["status"], "published")
+
+    def test_restart_confirmation_is_plain_text(self):
+        asked = []
+        self.page.on("dialog", lambda dialog: asked.append(dialog.message))
+        self.open()
+        for lang, start in (("es", "¿Reiniciar la API"), ("en", "Restart the API")):
+            self.page.select_option("#langSelect", lang)
+            self.apply()
+            expect(self.page.locator(".news-toast")).to_be_visible(timeout=20000)
+            self.assertIn(start, asked[-1])
+            self.assertNotRegex(asked[-1], r"(?i)docker|command|comando|\{")
+            self.assertNotRegex(self.page.locator("#saveStatus").inner_text(), r"(?i)docker")
+            self.page.click(".news-toast [data-act='news.close']")
 
     def test_apply_popup_edit_and_escape(self):
         self.restart_creates_draft()
@@ -339,6 +362,9 @@ class NewsUiTests(unittest.TestCase):
         expect(self.page.locator("#newsTrStatus")).to_have_text("lista", timeout=15000)
         expect(self.page.locator("#newsTrTitle")).to_have_value("typing")
         self.page.click("[data-act=trlang-pt]")
+        expect(self.page.frame_locator(".news-grid iframe").locator("h1")).to_have_text("Antigo")
+        self.assertIn(("POST", "/preview", {"lang": "pt", "sourceLang": "pt", "title": "Antigo",
+                                            "body": "Texto antigo."}), STORE.calls)
         self.page.click("[data-act=tr-accept]")
         expect(self.page.locator("#newsTrStatus")).to_have_text("lista")
         self.page.click("[data-act=tr-retry]")

@@ -622,6 +622,7 @@
   .news-backdrop { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.65); display: flex; align-items: center; justify-content: center; padding: 16px; }
   .news-dialog { background: var(--bg2); border: 1px solid var(--line); border-radius: 10px; width: min(900px, 100%); height: min(860px, 100%);
     display: flex; flex-direction: column; overflow: hidden; }
+  .news-dialog a { color: var(--accent); }
   .news-dialog header { display: flex; gap: 10px; align-items: flex-start; padding: 14px 16px 8px; }
   .news-dialog header h2 { margin: 0; font-size: 17px; }
   .news-dialog header p { margin: 4px 0 0; color: var(--fg2); }
@@ -2765,15 +2766,14 @@ async function revert() {
 /* Restart the API so it re-reads the override files, then wait for the health probe. */
 async function applyNow() {
   if (state.applying) return;
-  const command = (state.apply && state.apply.applyCmd) || "docker restart deploy-api-1";
   const pending = (state.apply && state.apply.pending) || [];
   const pendingText = pending.length ? BalanceI18n.t("footer.pendingOverrides", { list: pending.join(", ") }) : "";
-  if (!window.confirm(BalanceI18n.t("footer.confirmRestart", { pending: pendingText, cmd: command }))) {
+  if (!window.confirm(BalanceI18n.t("footer.confirmRestart", { pending: pendingText }))) {
     return;
   }
   state.applying = true;
   renderApplyStatus();
-  setStatus([["info", BalanceI18n.t("footer.restartingApi", { cmd: command })]]);
+  setStatus([["info", BalanceI18n.t("footer.restartingApi")]]);
   try {
     const body = await fetchJSON("/api/apply", {
       method: "POST",
@@ -4440,9 +4440,6 @@ function renderBotAiPanel(panel) {
 const News = (function () {
   const LANGS = ["en", "es", "ja", "zh", "pt"];
   const LANG_NAMES = { en: "English", es: "Español", ja: "日本語", zh: "中文", pt: "Português" };
-  /* Address of the player-facing page. The server does not publish one yet; when a saved post carries
-     `publicUrl` that is used instead. */
-  const PUBLIC_PAGE_URL = "";
   const API = "/api/balance-updates";
   const POLL_MS = 3000;
 
@@ -4605,11 +4602,6 @@ const News = (function () {
     return T("news.langFallback");
   }
 
-  function previewText(post, lang) {
-    const content = working(post);
-    return langState(post, lang) === "ready" ? content.translations[lang] : content;
-  }
-
   async function fetchPreview(postId, lang, title, body) {
     return api("POST", postId ? "/posts/" + postId + "/preview" : "/preview", { lang: lang, title: title, body: body });
   }
@@ -4718,8 +4710,9 @@ const News = (function () {
     const modal = s.modal;
     if (!modal || modal.kind !== "preview") return;
     const lang = modal.lang, revision = modal.post.revision;
-    const text = previewText(modal.post, lang);
-    const result = await fetchPreview(modal.post.id, lang, text.title, text.body);
+    /* The post is saved, so send no text: text sent here replaces the original, and the API would then
+       report every translation of it as missing. */
+    const result = await fetchPreview(modal.post.id, lang);
     if (s.modal !== modal || modal.post.revision !== revision) return;
     if (modal.lang !== lang && modal.html[modal.lang] === undefined) loadPopupPreview();
     if (result.ok) {
@@ -4763,9 +4756,8 @@ const News = (function () {
       box.append(
         h("header", null, h("div", null, h("h2", { id: "newsDialogTitle", text: T("news.publishedTitle") }),
           h("p", { text: T("news.publishedText") })), closeButton()),
-        h("div", { class: "content" }, url
-          ? h("p", null, h("a", { href: url, target: "_blank", rel: "noopener", text: T("news.publicLink") }))
-          : h("p", { text: T("news.publicNoLink") })),
+        h("div", { class: "content" },
+          h("p", null, h("a", { href: url, target: "_blank", rel: "noopener", text: T("news.publicLink") }))),
         h("footer", null, h("button", { type: "button", class: "primary", "data-act": "done", onclick: closeModal, text: T("news.close") })));
       return;
     }
@@ -4809,7 +4801,7 @@ const News = (function () {
     modal.busy = false;
     if (result.ok) {
       s.modalDone = true;
-      modal.done = { url: (result.data && result.data.publicUrl) || PUBLIC_PAGE_URL };
+      modal.done = { url: result.data.publicUrl };
       refresh();
     } else {
       if (result.data && result.data.unknownNames) modal.unknown = result.data.unknownNames;
@@ -5756,7 +5748,12 @@ const News = (function () {
 
   async function translationPreview(lang, local) {
     const ed = s.ed, source = working(ed.post);
-    const result = await fetchPreview(ed.id, lang, local.title || source.title, local.body || source.body);
+    /* A translation being typed is previewed as a page written in that language: sent as a change to this
+       post, it would replace the original and be shown as "not translated yet". */
+    const result = local.title || local.body
+      ? await api("POST", "/preview", { lang: lang, sourceLang: lang,
+        title: local.title || source.title, body: local.body || source.body })
+      : await fetchPreview(ed.id, lang);
     const view = s.ed === ed && s.view === "translation" && ed.trLang === lang && $(".news-frame");
     if (view && result.ok) setFrame(view, result.data.html);
   }

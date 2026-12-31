@@ -77,6 +77,7 @@ runs `docker restart deploy-api-1` and polls `/health/ready`). There is no hot r
 | `KF_BALANCE_UPDATES_INTERNAL_URL` | base URL of the balance-updates API as seen by that command (default `http://127.0.0.1:8080/admin/balance-updates`) |
 | `KF_BALANCE_UPDATES_TIMEOUT` | seconds per balance-updates call before a 503 (default `20`) |
 | `KF_BALANCE_UPDATES_ANNOUNCE_TIMEOUT` | seconds an apply waits for the restarted API's announcement draft (default `15`) |
+| `KF_BALANCE_PUBLIC_URL` | address of the player-facing balance page, linked after publishing (default `https://kick-flight-fenix.us.ci/updates/balance`) |
 | `KF_BALANCE_ALLOWED_HOSTS` | extra comma-separated `Host` values accepted alongside `127.0.0.1:<port>`, `localhost:<port>` and `[::1]:<port>` (needed when binding to a LAN address or sitting behind a proxy) |
 | `KF_BOT_AI_PROFILES_PATH` | path to the durable bot AI profiles JSON (default: `.local/masters-overrides/bot_ai_profiles.json`) |
 | `KF_BOT_AI_SEED_PATH` | path to the seed bot AI profiles JSON fallback (default: `config/bot_ai_profiles.json`) |

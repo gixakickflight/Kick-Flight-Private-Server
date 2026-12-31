@@ -24,6 +24,8 @@ TIMEOUT = float(os.environ.get("KF_BALANCE_UPDATES_TIMEOUT", "20"))
 ANNOUNCE_TIMEOUT = float(os.environ.get("KF_BALANCE_UPDATES_ANNOUNCE_TIMEOUT", "15"))
 ANNOUNCE_INTERVAL = 0.5
 ANNOUNCE_CALL_TIMEOUT = 5.0
+# The player-facing page, linked from the panel once a post is published.
+PUBLIC_URL = os.environ.get("KF_BALANCE_PUBLIC_URL") or "https://kick-flight-fenix.us.ci/updates/balance"
 
 PREFIX = "/api/balance-updates"
 MAX_BODY_BYTES = 128 * 1024
@@ -46,7 +48,7 @@ ROUTES = tuple(
         ("POST", r"/posts", ("title", "body", "sourceLang"), True),
         ("PUT", _ID, _EDIT, True),
         ("POST", _ID + r"/(?:publish|unpublish|dismiss|delete|merge-auto)", ("revision",), True),
-        ("POST", r"/preview", ("lang", "title", "body"), False),
+        ("POST", r"/preview", ("lang", "title", "body", "sourceLang"), False),
         ("POST", _ID + r"/preview", ("lang", "title", "body"), False),
         ("PUT", _LANG, ("revision", "title", "body"), True),
         ("POST", _LANG + r"/accept", ("revision",), True),
@@ -125,7 +127,10 @@ def forward(method, subpath, raw_body, username):
             return 422, error("unsupported_language")
     if send_actor:
         payload["actor"] = username
-    return call(method, subpath, payload)
+    status, result = call(method, subpath, payload)
+    if status == 200 and subpath.endswith("/publish") and isinstance(result, dict):
+        result["publicUrl"] = PUBLIC_URL
+    return status, result
 
 
 # --------------------------------------------------------------------------- #

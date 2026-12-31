@@ -294,7 +294,12 @@ public static class BalancePages
 
         if (language == content.SourceLang) return Original("source");
         if (!content.Translations.TryGetValue(language, out var translation)) return Original("missing");
-        if (translation.SourceHash != content.SourceHash) return Original(TranslationStates.Outdated);
+        // An empty hash is a language never translated yet (pending or failed), not a stale translation.
+        if (translation.SourceHash != content.SourceHash && translation.SourceHash.Length > 0)
+        {
+            return Original(TranslationStates.Outdated);
+        }
+
         if (translation.State != TranslationStates.Ready) return Original(translation.State);
         return string.IsNullOrWhiteSpace(translation.Body)
             ? Original("missing")
