@@ -5,7 +5,9 @@ client still has every screen of it; the server and the event's pictures were mi
 
 ## Deployment checklist
 
-1. Publish kf-otomo with the capsule pool and classes (see "The prize"), then check the installed fork:
+1. Publish kf-otomo with the capsule pool and classes (see "The prize") and the mission tracks. On the VPS, follow
+   "Before turning a festival on" in `docs/otomo-vps-cutover.md`: `/opt/kf-otomo` pinned to `64f70a0` from the fork until
+   https://github.com/tanukifurhire/kf-otomo/pull/1 merges. Then check the installed checkout:
 
    ```sh
    python3 scripts/otomo/check_festival_capsules.py /opt/kf-otomo
@@ -15,7 +17,8 @@ client still has every screen of it; the server and the event's pictures were mi
    `featured_discs`.
 3. `missions_enabled` ships `true`: publish kf-otomo with the festival mission tracks **before** deploying this server
    with the festival on, otherwise progress is lost (see "Festival missions").
-4. Set `KF_FESTIVAL_ENABLED=true` in `deploy/.env` (VPS or NAS) and recreate the API. Both compose files pass it (default
+4. Set `KF_FESTIVAL_ENABLED=true` in the API's env file (`/opt/kickflight/.env` on the VPS, `deploy/.env` on the NAS)
+   and recreate the API. Both compose files pass it (default
    off). The log says `Festival <event_id> enabled`, or `stays OFF` with the reason. A bad file never stops the server.
 5. Device checks still pending: see "Device checks".
 

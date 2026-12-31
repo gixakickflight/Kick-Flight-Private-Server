@@ -50,15 +50,93 @@ Things to know:
 
 ## Before turning a festival on
 
-As root, from a copy of the release being deployed, after the newer fork (if any) is installed in `/opt/kf-otomo`:
+The festival missions need kf-otomo commit `64f70a002fc587e32fe0424d321e5939581578a0`
+(https://github.com/tanukifurhire/kf-otomo/pull/1). Until that PR merges, `/opt/kf-otomo` takes it from the fork
+`https://github.com/Gixarde3/kf-otomo` (public: the VPS needs no credentials). It differs from `6df166f` only in
+`economy.tasks.json`, `economy.rules.json` and `RUNBOOK.md`: no image rebuild or restart of Otomo.
 
-```sh
-python3 scripts/otomo/check_festival_capsules.py /opt/kf-otomo   # must print OK
-```
+Do this before the merge that puts the festival on `main`, and not while a deploy is running (`publish.sh` run by hand
+does not take `.ci/deploy.lock`). PR 121 is stacked (110, 115, 119, 121): merging it into its base deploys nothing.
+
+1. Check the installed checkout. `HEAD` must be `6df166f`; the only local change expected is the memory and CPU limits
+   in `deploy/compose.kf.yaml`. Stop if it is not a git checkout or shows anything else.
+
+   ```sh
+   cd /opt/kf-otomo
+   git rev-parse HEAD
+   git status --short
+   ```
+
+2. Pin the exact commit and verify it:
+
+   ```sh
+   git remote add fork https://github.com/Gixarde3/kf-otomo.git
+   git fetch fork feat/festival-missions
+   git checkout --detach 64f70a002fc587e32fe0424d321e5939581578a0
+   git rev-parse HEAD                  # 64f70a002fc587e32fe0424d321e5939581578a0
+   git diff --stat 6df166f HEAD        # RUNBOOK.md, economy.rules.json, economy.tasks.json
+   git status --short                  # same as in step 1
+   ```
+
+3. Publish kf-otomo's own documents. This overwrites edits made to them in the Otomo admin interface.
+
+   ```sh
+   /opt/kf-otomo/kf/deploy/publish.sh --economy --dry-run
+   /opt/kf-otomo/kf/deploy/publish.sh --economy
+   sh /opt/kf-otomo/kf/deploy/check.sh /opt/kickflight
+   ```
+
+4. Check the capsules with the checker of the release being deployed (it is not on `main` before the merge):
+
+   ```sh
+   git clone --depth 1 --branch feat/festival-complete \
+     https://github.com/gixakickflight/Kick-Flight-Private-Server.git /root/kf-festival-check
+   python3 /root/kf-festival-check/scripts/otomo/check_festival_capsules.py /opt/kf-otomo   # must print OK
+   ```
+
+   If the masters override directory has its own `festival_settings.json`, pass its path as the second argument.
 
 - [ ] The check prints `OK`. Do not set `KF_FESTIVAL_ENABLED=true` otherwise.
-- [ ] Set it and deploy. The deploy publishes the capsule pool and classes before it replaces the containers; if the
-      release is already deployed, publish with the balance panel's Apply first. Publishing again changes nothing.
+- [ ] Set it, then merge. The deploy publishes again from `/opt/kf-otomo`, so leave the checkout pinned.
+
+   ```sh
+   cp -a /opt/kickflight/.env /opt/kickflight/.env.bak-festival-$(date -u +%Y%m%dT%H%M%SZ)
+   sed -i '/^KF_FESTIVAL_ENABLED=/d' /opt/kickflight/.env
+   printf '\nKF_FESTIVAL_ENABLED=true\n' >> /opt/kickflight/.env
+   rm -rf /root/kf-festival-check
+   ```
+
+   After the deploy: `docker logs deploy-api-1 2>&1 | grep -E 'Festival .* (enabled|stays OFF)'`.
+
+### Returning kf-otomo to `6df166f`
+
+Turn the festival off first, otherwise the server keeps sending counters that no track names and that progress is lost:
+set `KF_FESTIVAL_ENABLED=false` in `/opt/kickflight/.env` and run the `Deploy VPS (main)` workflow again (laptop). Then:
+
+```sh
+cd /opt/kf-otomo
+git checkout --detach 6df166f59d2bbc51c9d397d4556053e75e3a17f2
+/opt/kf-otomo/kf/deploy/publish.sh --economy
+sh /opt/kf-otomo/kf/deploy/check.sh /opt/kickflight
+```
+
+### Back to tanukifurhire/kf-otomo after its PR merges
+
+```sh
+cd /opt/kf-otomo
+git fetch origin main
+git merge-base --is-ancestor 64f70a002fc587e32fe0424d321e5939581578a0 origin/main && echo contained
+git diff --stat 64f70a002fc587e32fe0424d321e5939581578a0 origin/main    # review before moving
+git checkout main && git merge --ff-only origin/main
+git remote remove fork
+/opt/kf-otomo/kf/deploy/publish.sh --economy --dry-run
+/opt/kf-otomo/kf/deploy/publish.sh --economy
+sh /opt/kf-otomo/kf/deploy/check.sh /opt/kickflight
+```
+
+Without `contained` (squash or rebase merge), move only if this prints nothing:
+`git diff 64f70a0 origin/main -- kf/tenant/namespaces/economy.tasks.json kf/tenant/namespaces/economy.rules.json`.
+If `main` also changed anything outside `kf/tenant` and the runbook, review it first: it may need images rebuilt.
 
 ## What players see at the cutover
 
@@ -110,7 +188,8 @@ Observed on two emulators with the published 2.11.900 APK (not on phones or iOS)
 
 ## Merge order
 
-1. kf-otomo stays at `6df166f`. A newer fork is installed and checked before the merge, never during it.
+1. kf-otomo stays at `6df166f`, or at the commit in "Before turning a festival on" for a festival release. It is
+   installed and checked before the merge, never during it.
 2. Merge PR 110 into `main` (laptop). The deploy workflow runs the preflight, publishes to Otomo and replaces the
    containers. No manual step on the VPS.
 
