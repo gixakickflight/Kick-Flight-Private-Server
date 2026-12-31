@@ -102,15 +102,17 @@ public sealed partial class DemoSessionApi
         rule[CapsuleRulePrefix.Length..].Split('.') is [_, var suffix] &&
         int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out var discs) && discs > 0 ? discs : 1;
 
-    private void SetCapsuleOpenPending(SessionState state, string entitlementId, bool pending)
+    // True when this call changed the list.
+    private bool SetCapsuleOpenPending(SessionState state, string entitlementId, bool pending)
     {
         lock (state)
         {
-            if (state.PendingCapsuleOpens.Contains(entitlementId) == pending) return;
+            if (state.PendingCapsuleOpens.Contains(entitlementId) == pending) return false;
             state.PendingCapsuleOpens = pending
                 ? [.. state.PendingCapsuleOpens, entitlementId]
                 : state.PendingCapsuleOpens.Where(id => id != entitlementId).ToList();
             SaveUserState(state);
+            return true;
         }
     }
 
@@ -326,7 +328,7 @@ public sealed partial class DemoSessionApi
             }
 
             // Saved before the claim pays, so no crash or failure after the payment can lose the capsule.
-            SetCapsuleOpenPending(state, capsule.EntitlementId, true);
+            var added = SetCapsuleOpenPending(state, capsule.EntitlementId, true);
             try
             {
                 var claim = await _economy.ClaimEntitlementAsync(capsule.EntitlementId, ticket.OtomoPlayerId,
@@ -344,6 +346,12 @@ public sealed partial class DemoSessionApi
                 // The claim of an earlier attempt that paid and then lost the roll: the class is paid, go on to the roll.
                 _logger.LogInformation("{Path}: capsule {Id} was claimed by an earlier attempt; rolling", path,
                     capsule.EntitlementId);
+            }
+            catch (OtomoEconomyException ex) when (ex.Failure == OtomoEconomyFailure.Refused && added && !capsule.Claimed)
+            {
+                // Refused outright, so nothing was paid: no roll is owed. An id another attempt saved stays.
+                SetCapsuleOpenPending(state, capsule.EntitlementId, false);
+                throw;
             }
 
             // One draw per token this capsule's class paid. A roll that had already happened is a replay of its key.

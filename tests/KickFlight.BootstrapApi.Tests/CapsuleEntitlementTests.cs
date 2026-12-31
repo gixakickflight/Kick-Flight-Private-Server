@@ -436,6 +436,24 @@ public sealed class CapsuleEntitlementTests : IDisposable
     }
 
     [Fact]
+    public async Task A_refused_open_owes_no_roll_when_the_capsule_is_claimed_elsewhere()
+    {
+        var f = NewFixture();
+        var player = await f.AuthAsync();
+        var account = f.AccountOf(player);
+        var (entry, ctx) = await f.EnterAsync(player);
+        using var result = await f.PostAsync(player, "/battle/result", Result(entry, player.PlayerId, ctx.OwnTeamType!.Value));
+
+        using var refused = await f.PostRawAsync(player, "/capsule/open", JsonSerializer.Serialize(new { slotNumber = 1 }));
+        Assert.Equal("1", refused.Headers.GetValues("x-app-status-code").Single());
+        _economy.MakeDue(account);
+        await ClaimDirectAsync(account, Assert.Single(_economy.EntitlementsOf(account)).Id);
+
+        using var home = await f.PostAsync(player, "/home/index", "{}");
+        Assert.Empty(home.RootElement.GetProperty("userCapsuleList").EnumerateArray());
+    }
+
+    [Fact]
     public async Task Home_with_no_capsules_serves_an_empty_list_and_creates_nothing()
     {
         var f = NewFixture();

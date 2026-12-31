@@ -107,6 +107,14 @@ The client's Festival mission tab lists missions whose condition names the festi
 claims are the normal mission path; a mission is listed and claimable from `start` until `result_until`, and moves only
 with battles the festival accepted (counters `festival.play`, `festival.win`).
 
+Limits of the client, not changeable by the server:
+
+- The claim popup shows one reward, `receivedRewardList[0]` (callback at `0x17242A8`; element read at `0x1724D6C`), and
+  the mission row's thumbnail one too. The Kicker Ticket of 402 step 1 is granted but not announced.
+- The ribbon above the friends' detail window is empty: no code sets a title there.
+
+The tab is a logo with the text of `missionListType.festival` written over it, so the event serves that key blank.
+
 | Mission | Track | Step: target, reward |
 |---|---|---|
 | 401 Play festival battles | `mission.festival.xmas2026.play` | 3: 300 JetCoin; 10: 1000 JetCoin |
