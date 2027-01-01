@@ -886,7 +886,7 @@ public sealed partial class FakeOtomoEconomy : IAsyncDisposable
 
     // What a duplicate disc pays besides its copy, as kf-otomo's economy.gacha declares it (copy_currency).
     public const long DiscPoolDuplicateForce = 50;
-    public const long CapsulePoolDuplicateForce = 25;
+    public const long CapsulePoolDuplicateForce = 250;
 
     // One draw of a disc under copy_currency, as services/economy rolls it: a disc the player lacks is granted (a
     // possession, qty 1); one they own is a duplicate that grants one disc_copy:<id> and pays disc_force. The moves are

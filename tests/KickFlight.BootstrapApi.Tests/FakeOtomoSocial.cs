@@ -20,8 +20,8 @@ namespace KickFlight.BootstrapApi.Tests;
 // does too (POST /me/init assigns "Player####").
 //
 // The ladder is Kick-Flight's published session.rank, in the client's own units: rule types crystal_scramble /
-// flag_flight / rapid_ball / king_of_the_hill, start_points 200, floor 200, ceiling 7500, outcomes win +50 / loss -20, and tiers
-// rank_1@200 ... rank_16@7500. Besides the player plane this fake serves
+// flag_flight / rapid_ball / king_of_the_hill, start_points 200, floor 200, ceiling 7500, outcomes priced per tier (tier_outcomes,
+// win +150 / loss -20 at rank_1 down to +5 / -95 at rank_16), and tiers rank_1@200 ... rank_16@7500. Besides the player plane this fake serves
 //
 //   * the internal plane (service key): POST /internal/session/rank/awards, idempotent by key per player and rule
 //     type, by a declared outcome (400 unknown_outcome otherwise) with points clamped to floor..ceiling, and GET /internal/session/rank/players/{id} with every rule type present;
@@ -44,7 +44,18 @@ public sealed partial class FakeOtomoSocial : IAsyncDisposable
     public const int Floor = 200;
     public const int Ceiling = 7500;
     public static readonly IReadOnlyDictionary<string, int> Outcomes =
-        new Dictionary<string, int> { ["win"] = 50, ["loss"] = -20, ["regular_win"] = 50, ["regular_loss"] = -20 };
+        new Dictionary<string, int> { ["win"] = 150, ["loss"] = -20, ["regular_win"] = 150, ["regular_loss"] = -20 };
+
+    // tier_outcomes: what a win and a loss are worth to a player holding rank_<index + 1> before the award, in both
+    // modes. Outcomes above is the flat fallback.
+    private static readonly int[] TierWin = [150, 130, 110, 90, 70, 50, 50, 45, 40, 35, 30, 25, 20, 15, 10, 5];
+    private static readonly int[] TierLoss = [-20, -25, -30, -35, -40, -45, -50, -55, -60, -65, -70, -75, -80, -85, -90, -95];
+    public static readonly IReadOnlyDictionary<string, Dictionary<string, int>> TierOutcomes =
+        Enumerable.Range(0, TierWin.Length).ToDictionary(index => "rank_" + (index + 1), index => new Dictionary<string, int>
+        {
+            ["win"] = TierWin[index], ["loss"] = TierLoss[index],
+            ["regular_win"] = TierWin[index], ["regular_loss"] = TierLoss[index]
+        });
     public static readonly int[] TierMinPoints =
         [200, 500, 900, 1400, 1900, 2400, 2900, 3400, 3900, 4400, 4900, 5400, 5900, 6400, 6900, 7500];
 
@@ -96,6 +107,7 @@ public sealed partial class FakeOtomoSocial : IAsyncDisposable
         floor = Floor,
         ceiling = Ceiling,
         outcomes = Outcomes,
+        tier_outcomes = TierOutcomes,
         tiers = TierMinPoints.Select((min, index) => new { key = "rank_" + (index + 1), min_points = min }).ToArray()
     });
 
@@ -509,7 +521,6 @@ public sealed partial class FakeOtomoSocial : IAsyncDisposable
                 return Error(context, StatusCodes.Status404NotFound, "player_not_found", "no such player");
             if (outcome is not null && !Outcomes.ContainsKey(outcome))
                 return Error(context, StatusCodes.Status400BadRequest, "unknown_outcome", "the ladder declares no such outcome");
-            var delta = outcome is not null ? Outcomes[outcome] : deltaProp.GetInt32();
 
             var account = Ensure(playerId);
             lock (_lock)
@@ -523,7 +534,9 @@ public sealed partial class FakeOtomoSocial : IAsyncDisposable
                     return Results.Json(new { player_id = playerId, rule_type = ruleType, points = current,
                         tier = TierFor(current), applied = false, outcome });
                 }
-                var points = Math.Clamp(account.Points.GetValueOrDefault(ruleType, StartPoints) + delta, Floor, Ceiling);
+                var held = account.Points.GetValueOrDefault(ruleType, StartPoints);
+                var delta = outcome is not null ? TierOutcomes[TierFor(held)][outcome] : deltaProp.GetInt32();
+                var points = Math.Clamp(held + delta, Floor, Ceiling);
                 account.Points[ruleType] = points;
                 _awards[(playerId, ruleType, key)] = new SessionAward(delta, points);
                 return Results.Json(new { player_id = playerId, rule_type = ruleType, points, tier = TierFor(points), applied = true, outcome });

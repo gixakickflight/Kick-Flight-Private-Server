@@ -15,7 +15,8 @@ namespace KickFlight.BootstrapApi.Otomo;
 // A tier key is always rank_<N>, where N is the client's rank number, and min_points is where the tier begins in
 // battle points. The policy fields (floor, ceiling, rules) are session's and are ignored here, since
 // session applies them. `start_points` is read only for a player session has no King of the Hill entry for.
-// `outcomes` is read for one thing only: /battle/end shows the win outcome's value. Anything that does not fit - a key of another shape, a repeated rank, thresholds that do not rise -
+// `outcomes` is read for one thing only: /battle/end shows the flat win outcome's value (the client does not read it).
+// `tier_outcomes` (points per rank) is ignored here, since session applies it. Anything that does not fit - a key of another shape, a repeated rank, thresholds that do not rise -
 // makes the whole document unusable (Parse throws), because a ladder partly understood is a ladder invented.
 public sealed class RankLadder
 {

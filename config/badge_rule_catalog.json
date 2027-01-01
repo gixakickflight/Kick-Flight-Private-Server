@@ -942,7 +942,7 @@
       },
       "displayName": "Scramble S",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Reach rank S (7) in Scramble. Rank moves +50 per win and -20 per loss, decided from the client-reported teamScoreList bound to the server-held room team; ties and undeterminable results leave rank unchanged."
+      "executedRuleText": "Reach rank S (7) in Scramble. Rank moves points by rank held (+150/-20 at C to +5/-95 at S+9), decided from the client-reported teamScoreList bound to the server-held room team; ties and undeterminable results leave rank unchanged."
     },
     {
       "id": 6010402,
@@ -990,7 +990,7 @@
       },
       "displayName": "Scramble Meister",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Reach rank S+6 (13) in Scramble. Rank moves +50 per win and -20 per loss, decided from the client-reported teamScoreList bound to the server-held room team; ties and undeterminable results leave rank unchanged."
+      "executedRuleText": "Reach rank S+6 (13) in Scramble. Rank moves points by rank held (+150/-20 at C to +5/-95 at S+9), decided from the client-reported teamScoreList bound to the server-held room team; ties and undeterminable results leave rank unchanged."
     },
     {
       "id": 6010501,
@@ -1337,7 +1337,7 @@
       },
       "displayName": "Flag Flight Meister",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Reach rank S+6 (13) in Flag Flight. Rank moves +50 per win and -20 per loss, decided from the client-reported teamScoreList bound to the server-held room team; ties and undeterminable results leave rank unchanged."
+      "executedRuleText": "Reach rank S+6 (13) in Flag Flight. Rank moves points by rank held (+150/-20 at C to +5/-95 at S+9), decided from the client-reported teamScoreList bound to the server-held room team; ties and undeterminable results leave rank unchanged."
     },
     {
       "id": 6010801,
@@ -1817,7 +1817,7 @@
       },
       "displayName": "Rapid Ball King",
       "trust": "client_reported_bounded",
-      "executedRuleText": "Reach rank S+6 (13) in Rapid Ball. Rank moves +50 per win and -20 per loss, decided from the client-reported teamScoreList bound to the server-held room team; ties and undeterminable results leave rank unchanged."
+      "executedRuleText": "Reach rank S+6 (13) in Rapid Ball. Rank moves points by rank held (+150/-20 at C to +5/-95 at S+9), decided from the client-reported teamScoreList bound to the server-held room team; ties and undeterminable results leave rank unchanged."
     },
     {
       "id": 6011201,

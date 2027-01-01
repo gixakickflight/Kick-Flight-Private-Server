@@ -298,9 +298,9 @@ public sealed class RankedOutcomeTests
             {"battleId":"battle-end-1","teamScoreList":[{"teamType":0,"score":5,"remainingDistance":2,"lastRemainingDistance":1}],
              "userScoreList":[{"userId":"{{player.PlayerId}}","score":5,"mvpFlag":true,"breakawayFlag":false,"badConnectionFlag":false,"aiFlag":false}]}
             """);
-        // The KF ladder publishes outcomes.win = 50; the adapter holds no number of its own for it.
+        // The KF ladder publishes outcomes.win = 150 (the flat value); the adapter holds no number of its own for it.
         Assert.Equal(FakeOtomoSocial.Outcomes["win"], end.RootElement.GetProperty("battlePoint").GetInt32());
-        Assert.Equal(50, end.RootElement.GetProperty("battlePoint").GetInt32());
+        Assert.Equal(150, end.RootElement.GetProperty("battlePoint").GetInt32());
     }
 
     [Fact]
