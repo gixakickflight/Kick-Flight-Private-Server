@@ -9,7 +9,7 @@ The full state, the owner's decisions and the traps are in the platform fork:
 | --- | --- | --- |
 | Identity | auth accounts, tokens | the numeric id ↔ otomo account mapping (`players`) |
 | Social | session follows, `rank/board?scope=following` | nothing (migration 6 dropped the three tables) |
-| Rank | session points + the published `session.rank` ladder | unit translation only: +200 offset, `rank_<N>`, the ±50/−20 deltas (`RankTranslation`) |
+| Rank | session points + the published `session.rank` ladder | unit translation only: `rank_<N>` (`RankTranslation`); points per outcome and rank are session's (`outcomes`, `tier_outcomes`) |
 | Economy | wallet, inventory, item attrs (disc levels), tasks | the client's DTO shapes |
 | Capsules | economy entitlements, kind `capsule`, `max_open: 3` | slot rendering from the open rows |
 | Loadout | session Loadout (`session.loadout`): `decks`, `costume_gears`, `active_deck`; the server-decided gear roll stays in session ext: `pending_gear` | nothing (migration 8 dropped `active_deck_number`) |

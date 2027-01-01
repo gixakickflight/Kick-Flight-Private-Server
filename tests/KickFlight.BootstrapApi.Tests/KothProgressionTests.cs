@@ -121,7 +121,9 @@ public sealed partial class KothTests
                 var (before, untouched) = (Points(player, ladder), Points(player, otherLadder));
                 using var result = await ResultAsync(arena, match, i, own, other);
 
-                var expected = before + (own > other ? 50 : own < other ? -20 : 0);
+                // Each ladder is priced by the rank it holds: Hill at rank_9, Flag at rank_8.
+                var (win, loss) = ladder == Hill ? (40, -60) : (45, -55);
+                var expected = before + (own > other ? win : own < other ? loss : 0);
                 Assert.Equal(expected, Points(player, ladder));
                 Assert.Equal(untouched, Points(player, otherLadder));
                 Assert.Equal((1500, 2000), (Points(player, Crystal), Points(player, Ball)));

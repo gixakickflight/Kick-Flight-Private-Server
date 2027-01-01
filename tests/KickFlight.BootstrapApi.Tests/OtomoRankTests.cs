@@ -46,19 +46,20 @@ public sealed class OtomoRankTests
         var first = await client.AwardAsync(player, "flag_flight", "win", "battle:e1:" + player, CancellationToken.None);
         Assert.True(first.Applied);
         Assert.Equal("win", first.Outcome);
-        Assert.Equal(250, first.Points);
+        Assert.Equal(350, first.Points);
         Assert.Equal("rank_1", first.Tier);
 
         var repeat = await client.AwardAsync(player, "flag_flight", "win", "battle:e1:" + player, CancellationToken.None);
         Assert.False(repeat.Applied);
-        Assert.Equal(250, repeat.Points);
+        Assert.Equal(350, repeat.Points);
 
         // The key is per player and rule type: the same key on another rule type is a different award.
         var other = await client.AwardAsync(player, "rapid_ball", "win", "battle:e1:" + player, CancellationToken.None);
         Assert.True(other.Applied);
 
         var down = await client.AwardAsync(player, "flag_flight", "loss", "battle:e2:" + player, CancellationToken.None);
-        Assert.Equal(230, down.Points);
+        Assert.Equal(330, down.Points);
+        OtomoTestEnvironment.Social.SeedRank(player, "flag_flight", 230);
         var floor = await client.AwardAsync(player, "flag_flight", "loss", "battle:e3:" + player, CancellationToken.None);
         Assert.Equal(210, floor.Points);
         var floored = await client.AwardAsync(player, "flag_flight", "loss", "battle:e4:" + player, CancellationToken.None);
@@ -68,7 +69,7 @@ public sealed class OtomoRankTests
 
         // The ceiling clamps the other way.
         var rich = NewAccount();
-        OtomoTestEnvironment.Social.SeedRank(rich, "flag_flight", 7480);
+        OtomoTestEnvironment.Social.SeedRank(rich, "flag_flight", 7495);
         var capped = await client.AwardAsync(rich, "flag_flight", "win", "battle:e1:" + rich, CancellationToken.None);
         Assert.Equal(7500, capped.Points);
         Assert.Equal("rank_16", capped.Tier);
@@ -177,7 +178,7 @@ public sealed class OtomoRankTests
         // Each tier's min_points as published, with no offset, is the table the adapter used to carry by hand.
         int[] retail = [200, 500, 900, 1400, 1900, 2400, 2900, 3400, 3900, 4400, 4900, 5400, 5900, 6400, 6900, 7500];
         Assert.Equal(retail, ladder.Ranks.Select(ladder.MinPoints).ToArray());
-        Assert.Equal(50, ladder.WinOutcome);
+        Assert.Equal(150, ladder.WinOutcome);
         Assert.Equal(-20, ladder.Outcomes["loss"]);
 
         using var master = JsonDocument.Parse(DemoSessionApi.BuildBattleRankMasterJson(ladder));
