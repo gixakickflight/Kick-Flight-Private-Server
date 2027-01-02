@@ -134,8 +134,8 @@ A later event needs new track ids.
 
 ## Current event
 
-`christmas-2026`: opens 2026-12-30 00:00 UTC (09:00 JST), ends 2027-01-07 00:00 JST, results from 12:00 JST that day
-until 2027-01-21 00:00 JST.
+`christmas-2026`: opens 2026-12-30 00:00 UTC (09:00 JST), ends 2027-01-10 00:00 JST (last day January 9), results from 12:00 JST on January 10
+until 2027-01-24 00:00 JST.
 
 ## Not done
 

@@ -165,19 +165,19 @@ public sealed partial class KothTests
     }
 
     [Fact]
-    public void Shipped_festival_opens_at_30_December_UTC_and_ends_on_7_January_JST()
+    public void Shipped_festival_opens_at_30_December_UTC_and_ends_on_10_January_JST()
     {
         var festival = FestivalEvent.Parse(File.ReadAllText(Path.Combine(RepositoryPaths.FindRoot(AppContext.BaseDirectory),
             "config/festival_settings.json")));
         var opening = new DateTimeOffset(2026, 12, 30, 0, 0, 0, TimeSpan.Zero);
-        var end = new DateTimeOffset(2027, 1, 7, 0, 0, 0, TimeSpan.FromHours(9));
+        var end = new DateTimeOffset(2027, 1, 10, 0, 0, 0, TimeSpan.FromHours(9));
         var second = TimeSpan.FromSeconds(1);
         Assert.Equal(FestivalPhase.Before, festival.PhaseAt(opening - second));
         Assert.Equal(FestivalPhase.Open, festival.PhaseAt(opening));
         Assert.Equal(FestivalPhase.Open, festival.PhaseAt(end - second));
         Assert.Equal(FestivalPhase.Counting, festival.PhaseAt(end));
         Assert.Equal(end.AddHours(12), festival.ResultAt);
-        Assert.Equal(new DateTimeOffset(2027, 1, 21, 0, 0, 0, TimeSpan.FromHours(9)), festival.ResultUntil);
+        Assert.Equal(new DateTimeOffset(2027, 1, 24, 0, 0, 0, TimeSpan.FromHours(9)), festival.ResultUntil);
     }
 
     [Fact]
